@@ -166,7 +166,7 @@ def carte(href, attrs, acc, num, h2, p, tag):
     k = type_de(href, h2)
     if re.search(r'professeur|enseignant', tag, re.I): k = 'prof'
     ext = 'target=' in attrs
-    etape = '<span class="etape">Étape %s</span>' % num.strip() if num.strip() else ''
+    etape = ''
     go = ('Regarder ' + EXT) if k == 'video' and ext else ('Ouvrir ' + FLECHE)
     return ('<a class="card" href="%s"%sstyle="--accent:%s">\n <div class="haut"><span class="ic">%s</span><span class="type">%s</span>%s</div>\n'
             ' <h3>%s</h3>\n <p>%s</p>\n <div class="bas"><span class="tag">%s</span><span class="go">%s</span></div>\n</a>'
@@ -180,12 +180,13 @@ def theme(f, slug, c, cf):
     # cartes
     g = re.search(r'<div class="grid">(.*?)</div>\s*(?=<div class="parcours">)', s, re.S)
     cartes = [carte(*m) for m in RX_CARTE.findall(g.group(1))]
-    blocs = []
-    for i, (nom, sous, types) in enumerate(GROUPES):
-        lot = [h for h, k in cartes if k in types]
-        if not lot: continue
-        blocs.append('<section class="groupe">\n <div class="groupe-tete"><h2><span>%d</span>%s</h2><p>%s</p></div>\n <div class="grid">\n%s\n </div>\n</section>'
-                     % (len(blocs) + 1, nom, sous, '\n'.join(lot)))
+    # ordre du hub conservé, la vidéo d'introduction passe en tête
+    ordre_cartes = [c for c in cartes if c[1] == 'video'] + [c for c in cartes if c[1] not in ('video', 'prof')]
+    blocs = ['<section class="groupe">\n <div class="groupe-tete"><h2>Les activités</h2><p>Dans l’ordre de la séquence.</p></div>\n <div class="grid">\n%s\n </div>\n</section>'
+             % '\n'.join(h for h, k in ordre_cartes)]
+    profs = [h for h, k in cartes if k == 'prof']
+    if profs:
+        blocs.append('<section class="groupe">\n <div class="groupe-tete"><h2>Espace professeur</h2><p>Outils de préparation et de suivi, réservés au professeur.</p></div>\n <div class="grid">\n%s\n </div>\n</section>' % '\n'.join(profs))
     s = s[:g.start()] + '\n'.join(blocs) + '\n\n' + s[g.end():]
     # bandeau d'accueil
     h = re.search(r'<header class="seq">\s*<div class="eyebrow">(.*?)</div>\s*<h1>(.*?)</h1>(.*?)<p>((?:(?!<p>).)*?)</p>\s*</header>', s, re.S)
@@ -201,9 +202,16 @@ def theme(f, slug, c, cf):
                     for k, n in sorted(compte.items(), key=lambda kv: ordre.index(kv[0])))
     premier = next((m for m in RX_CARTE.finditer(g.group(1)) if type_de(m.group(1), m.group(5)) == 'cours'), None) or next(RX_CARTE.finditer(g.group(1)))
     prem_tp = next((m for m in RX_CARTE.finditer(g.group(1)) if type_de(m.group(1), m.group(5)) == 'tp'), None)
-    cta = '<a class="btn plein" href="%s">Commencer par le cours %s</a>' % (premier.group(1), FLECHE) if type_de(premier.group(1), premier.group(5)) == 'cours' \
-        else '<a class="btn plein" href="%s">Commencer %s</a>' % (premier.group(1), FLECHE)
-    if prem_tp: cta += '<a class="btn vide" href="%s">Aller aux TP</a>' % prem_tp.group(1)
+    tous = list(RX_CARTE.finditer(g.group(1)))
+    video = next((m for m in tous if type_de(m.group(1), m.group(5)) == 'video'), None)
+    if video:
+        cta = '<a class="btn plein" href="%s" target="_blank" rel="noopener">Commencer par la vidéo %s</a>' % (video.group(1), FLECHE)
+        if type_de(premier.group(1), premier.group(5)) == 'cours': cta += '<a class="btn vide" href="%s">Ouvrir le cours</a>' % premier.group(1)
+    elif type_de(premier.group(1), premier.group(5)) == 'cours':
+        cta = '<a class="btn plein" href="%s">Commencer par le cours %s</a>' % (premier.group(1), FLECHE)
+        if prem_tp: cta += '<a class="btn vide" href="%s">Aller aux TP</a>' % prem_tp.group(1)
+    else:
+        cta = '<a class="btn plein" href="%s">Commencer %s</a>' % (premier.group(1), FLECHE)
     hero = ('<header class="hero">\n <div>\n  <div class="eyebrow">%s</div>\n  <h1>%s</h1>\n  <p class="intro">%s</p>\n  <div class="chips">%s</div>\n  <div class="cta">%s</div>\n </div>\n'
             ' <div class="visuel"><img src="img/portail/%s.webp" alt="" onerror="this.parentNode.remove()"></div>\n</header>'
             % (eyebrow, titre.strip(), intro.strip(), chips, cta, slug))
@@ -214,6 +222,8 @@ def theme(f, slug, c, cf):
     p = re.search(r'<div class="parcours">\s*<h3>(.*?)</h3>\s*<div class="etapes">(.*?)</div>\s*</div>', s, re.S)
     if p:
         et = re.findall(r'<span class="e">(.*?)</span>', p.group(2), re.S)
+        vid = [e for e in et if re.match(r'(Vidéo|Épisode)', e) and not re.search('évaluation', e, re.I)]
+        et = vid + [e for e in et if e not in vid]
         s = s[:p.start()] + ('<section class="parcours"><div class="boite">\n <h2>%s</h2>\n <ol class="frise" style="--n:%d">%s</ol>\n</div></section>'
                              % (p.group(1), len(et), ''.join('<li><span>%s</span></li>' % e for e in et))) + s[p.end():]
     # lien retour au portail dans la barre
