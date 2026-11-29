@@ -125,6 +125,50 @@ ICONS.update({
  'LES ANTENNES &amp; CAPTEURS': ic('<path d="M24 22v22M18 44h12"/><circle cx="24" cy="18" r="3"/><path d="M16 10a11 11 0 0 0 0 16M32 10a11 11 0 0 1 0 16M10 5a18 18 0 0 0 0 26M38 5a18 18 0 0 1 0 26"/>'),
 })
 
+# --- cours 3e refaits
+_g = lambda: ic(gear(24, 24, 15, 10))
+ICONS.update({
+ '1. Extraction': ic('<path d="M6 40l12-20 8 10 6-8 10 18z"/><path d="M14 10l8 8"/>'),
+ '2. Fabrication': ic('<path d="M6 42V22l10 6v-6l10 6V10h8v32z"/>'),
+ '3. Distribution': ic('<rect x="4" y="16" width="24" height="16" rx="2"/><path d="M28 22h8l6 6v4H28"/><circle cx="12" cy="34" r="4"/><circle cx="34" cy="34" r="4"/>'),
+ '4. Utilisation': ic('<rect x="14" y="4" width="20" height="40" rx="4"/><circle cx="24" cy="38" r="1.5"/>'),
+ '5. Fin de vie': ic('<path d="M16 10l8-6 8 6M24 4v14M8 28l-2 10 10 2M6 38l12-10M40 28l2 10-10 2M42 38L30 28"/>'),
+ 'PRODUIRE': ic('<path d="M27 4L11 27h11l-3 17 17-24H25z"/>'),
+ 'TRANSPORTER': ic('<path d="M24 4v40M14 12h20M10 22h28M18 12l-8 32M30 12l8 32"/>'),
+ 'STOCKER': ic('<rect x="8" y="14" width="30" height="20" rx="3"/><path d="M38 20h4v8h-4M14 20v8M20 20v8M26 20v8"/>'),
+ 'PILOTER': ic('<circle cx="24" cy="26" r="16"/><path d="M24 26l8-8M14 32h20"/>'),
+ 'COMMUNICATION': ic('<rect x="18" y="18" width="12" height="12" rx="2"/><path d="M6 20h12M6 28h12M30 20h12M30 28h12"/><path d="M24 12a8 8 0 0 1 8 0" />'),
+ 'NAVIGATION (GPS)': ic('<path d="M24 44s-14-14-14-24a14 14 0 0 1 28 0c0 10-14 24-14 24z"/><circle cx="24" cy="20" r="5"/>'),
+ 'MÉTÉO & OBSERVATION': ic('<path d="M14 30a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z"/><path d="M18 36l-2 6M26 36l-2 6M34 36l-2 6"/>'),
+ 'MÉTÉO &amp; OBSERVATION': ic('<path d="M14 30a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z"/><path d="M18 36l-2 6M26 36l-2 6M34 36l-2 6"/>'),
+ 'SCIENCE': ic('<circle cx="24" cy="24" r="4"/><ellipse cx="24" cy="24" rx="18" ry="7"/><ellipse cx="24" cy="24" rx="18" ry="7" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="18" ry="7" transform="rotate(120 24 24)"/>'),
+ 'LES DONNÉES': ic('<ellipse cx="24" cy="11" rx="14" ry="5"/><path d="M10 11v26c0 3 6 5 14 5s14-2 14-5V11M10 24c0 3 6 5 14 5s14-2 14-5"/>'),
+ 'LE MODÈLE': ic('<circle cx="10" cy="14" r="3"/><circle cx="10" cy="34" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="38" cy="24" r="3"/><path d="M13 14l8-3M13 14l8 10M13 34l8-10M13 34l8 4M27 10l8 13M27 24h8M27 38l8-13"/>'),
+ 'LA PRÉDICTION': ic('<circle cx="24" cy="24" r="17"/><path d="M16 24l6 6 10-12"/>'),
+ 'Le client': ic('<rect x="6" y="8" width="36" height="24" rx="3"/><path d="M18 40h12M24 32v8"/>'),
+ 'Le serveur': ic('<rect x="10" y="4" width="28" height="40" rx="3"/><path d="M16 14h16M16 24h16M16 34h16"/>'),
+ 'Le routeur': ic('<rect x="6" y="24" width="36" height="14" rx="3"/><path d="M14 24l-4-14M34 24l4-14M14 31h.01M22 31h.01"/>'),
+ 'Les liaisons': ic('<circle cx="10" cy="24" r="5"/><circle cx="38" cy="12" r="5"/><circle cx="38" cy="36" r="5"/><path d="M15 22l18-8M15 26l18 8M38 17v14"/>'),
+ 'MESURER': ic('<path d="M4 24h10l4-12 6 24 4-12h16"/>'),
+ 'TRAITER': ic('<rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 6v6M30 6v6M18 36v6M30 36v6M6 18h6M6 30h6M36 18h6M36 30h6"/>'),
+ 'COMMUNIQUER': ic('<path d="M24 22v20"/><circle cx="24" cy="18" r="3"/><path d="M16 10a11 11 0 0 0 0 16M32 10a11 11 0 0 1 0 16"/>'),
+ 'AGIR': ic('<circle cx="24" cy="24" r="15"/><path d="M17 31V17l7 9 7-9v14"/>'),
+ "Fonction d'usage": ic('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/>'),
+ 'Contraintes': ic('<rect x="10" y="20" width="28" height="22" rx="3"/><path d="M16 20v-6a8 8 0 0 1 16 0v6"/>'),
+ 'Critères & niveaux': ic('<path d="M8 40V28M18 40V20M28 40V12M38 40V6"/>'),
+ 'Critères &amp; niveaux': ic('<path d="M8 40V28M18 40V20M28 40V12M38 40V6"/>'),
+ 'Capteurs': ic('<rect x="12" y="16" width="24" height="18" rx="6"/><path d="M18 12a10 10 0 0 1 12 0M15 8a15 15 0 0 1 18 0"/>'),
+ 'Carte programmable': ic('<rect x="6" y="10" width="36" height="28" rx="3"/><rect x="18" y="18" width="12" height="12"/><path d="M10 14h2M10 34h2M36 14h2M36 34h2"/>'),
+ 'Actionneurs': ic('<circle cx="24" cy="24" r="15"/><path d="M17 31V17l7 9 7-9v14"/>'),
+ 'Énergie': ic('<rect x="8" y="14" width="30" height="20" rx="3"/><path d="M38 20h4v8h-4M14 20v8M20 20v8"/>'),
+ 'LES PROTHÈSES': ic('<path d="M20 4v18l-4 16h8l4-16V4"/><path d="M14 40h14"/>'),
+ 'LES IMPLANTS ACTIFS': ic('<path d="M24 42s-16-10-16-22a8 8 0 0 1 16-4 8 8 0 0 1 16 4c0 12-16 22-16 22z"/><path d="M10 24h8l3-6 4 12 3-6h10"/>'),
+ "L'IMAGERIE MÉDICALE": ic('<rect x="6" y="6" width="36" height="36" rx="4"/><path d="M18 12v24M30 12v24M18 18h12M18 30h12"/>'),
+ 'LA TÉLÉMÉDECINE': ic('<rect x="6" y="8" width="36" height="24" rx="3"/><path d="M18 40h12M24 32v8M20 20h8M24 16v8"/>'),
+ 'LA SIMULATION': ic('<rect x="6" y="8" width="36" height="26" rx="3"/><path d="M10 28c6-12 10-12 14-4s8 6 14-8M18 40h12"/>'),
+ "L'ESSAI RÉEL": ic('<path d="M19 5h10M21 5v13L10 38a3 3 0 0 0 3 5h22a3 3 0 0 0 3-5L27 18V5M14 31h20"/>'),
+})
+
 def fill_ic(m):
     h3 = m.group(2)
     return f'<div class="ic">{ICONS.get(h3, "")}</div><h3>{h3}</h3>' if h3 in ICONS else m.group(0)
