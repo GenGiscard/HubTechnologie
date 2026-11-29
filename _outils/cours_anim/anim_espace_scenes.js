@@ -28,7 +28,14 @@ creerAnim('fusee','cvFusee','capFusee','ptsFusee',[
 
 /* ====== ANIM 2 : LE CANON DE NEWTON ====== */
 const TX=410, TY=250, TR=120;
-function terre(c,x,y,r){ const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r); g.addColorStop(0,'#60a5fa'); g.addColorStop(1,'#1e3a8a'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.fillStyle='#22c55e'; c.beginPath(); c.ellipse(x-30,y-20,40,24,.4,0,7); c.ellipse(x+40,y+30,30,40,-.3,0,7); c.fill(); }
+function terre(c,x,y,r){ G.halo(c,x,y,r*1.25,'rgba(96,165,250,.45)'); c.save(); c.beginPath(); c.arc(x,y,r,0,7); c.clip();
+ const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); g.addColorStop(0,'#60a5fa'); g.addColorStop(.7,'#1d4ed8'); g.addColorStop(1,'#1e3a8a'); c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r);
+ c.fillStyle='#22c55e'; c.beginPath(); c.moveTo(x-r*.7,y-r*.35); c.bezierCurveTo(x-r*.4,y-r*.75,x-r*.05,y-r*.55,x-r*.15,y-r*.2); c.bezierCurveTo(x-r*.2,y+r*.1,x-r*.55,y+r*.05,x-r*.7,y-r*.35); c.fill();
+ c.beginPath(); c.moveTo(x+r*.15,y+r*.05); c.bezierCurveTo(x+r*.5,y-r*.15,x+r*.75,y+r*.15,x+r*.55,y+r*.5); c.bezierCurveTo(x+r*.35,y+r*.75,x+r*.05,y+r*.45,x+r*.15,y+r*.05); c.fill();
+ c.fillStyle='#16a34a'; c.beginPath(); c.ellipse(x-r*.45,y-r*.3,r*.12,r*.08,.4,0,7); c.ellipse(x+r*.45,y+r*.3,r*.1,r*.14,-.3,0,7); c.fill();
+ c.fillStyle='rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x-r*.1,y-r*.82,r*.35,r*.08,0,0,7); c.ellipse(x+r*.2,y+r*.85,r*.3,r*.07,0,0,7); c.fill();
+ const o=c.createLinearGradient(x-r,y-r,x+r,y+r); o.addColorStop(0,'rgba(0,0,0,0)'); o.addColorStop(.55,'rgba(0,0,0,0)'); o.addColorStop(1,'rgba(2,6,23,.55)'); c.fillStyle=o; c.fillRect(x-r,y-r,2*r,2*r); c.restore();
+ c.strokeStyle='rgba(147,197,253,.6)'; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+1,0,7); c.stroke(); }
 function trajTir(v,n){ const r0=TR+26, vc=1.6, GM=r0*vc*vc; let px=0, py=-r0, ux=v*vc, uy=0, ang=0, prev=Math.atan2(py,px); const pts=[[TX+px,TY+py]];
  for(let i=0;i<n;i++){ const r=Math.hypot(px,py); if(r<TR) break; const a=GM/(r*r); ux-=a*px/r; uy-=a*py/r; px+=ux; py+=uy; const an=Math.atan2(py,px); let d=an-prev; if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; ang+=d; prev=an; pts.push([TX+px,TY+py]); if(Math.abs(ang)>=2*Math.PI) break; } return pts; }
 let TRAJS=null; function trajs(){ if(!TRAJS) TRAJS=[trajTir(.72,4000),trajTir(.88,4000),trajTir(1,6000)]; return TRAJS; }
