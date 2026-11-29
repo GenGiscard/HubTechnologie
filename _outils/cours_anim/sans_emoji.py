@@ -4,7 +4,7 @@
 import re, sys, json
 f = sys.argv[1]; s = open(f, encoding='utf-8').read()
 VS = '️?'
-EMO = r'[\U0001F300-\U0001FAFF☀-➿⭐⭕]'
+EMO = r'(?![✓✔✗✘✕★☆➜➤➔])[\U0001F300-\U0001FAFF☀-➿⭐⭕⏱⏳⬇]'
 # 1) préfixes décoratifs : « 🎯 Titre », « … ✨ » → supprimés
 s = re.sub(r' ' + EMO + VS + r'(?=<|\'|"|$)', '', s)            # « texte ✨</div> »
 s = re.sub(EMO + VS + r' (?=\S)', '', s)                           # « 🎯 Titre »
@@ -46,6 +46,45 @@ P = {
  '🟧': '<rect x="4" y="4" width="16" height="16" rx="3" fill="#fbbf24" stroke="#fbbf24"/>',
  '🟠': '<circle cx="12" cy="12" r="8" fill="#fb923c" stroke="#fb923c"/>',
  '🔴': '<circle cx="12" cy="12" r="8" fill="#fb7185" stroke="#fb7185"/>',
+ '⚒': '<path d="M4 20l9-9M14 4l6 6-3 3-6-6zM20 20l-9-9M4 8l4-4 3 3-4 4z"/>',
+ '⚔': '<path d="M4 4l10 10M4 4h4l9 9M4 4v4l9 9M14 17l3 3M17 14l3 3M20 4L10 14M20 4h-4M20 4v4M6 17l-2 3M7 18l-3 2"/>',
+ '⚖': '<path d="M12 3v18M8 21h8M4 7h16M4 7l-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/>',
+ '⚠': '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
+ '✅': '<rect x="3" y="3" width="18" height="18" rx="4" fill="#22c55e" stroke="#22c55e"/><path d="M7.5 12.5l3 3 6-7" stroke="#fff"/>',
+ '✈': '<path d="M10 21l2-1 2 1v-2l-1.5-1.5V13l8.5 3v-2.5L12.5 9V4a1 1 0 0 0-2 0v5L2 11.5V14l8.5-3v6.5L9 19z"/>',
+ '✉': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ '✨': '<path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+ '🌽': '<path d="M12 3c3 2 4 6 4 10s-2 8-4 8-4-4-4-8 1-8 4-10zM9.5 9h5M9 13h6M9.5 17h5M12 3v18M6 21c0-5 2-8 6-8M18 21c0-5-2-8-6-8"/>',
+ '🌿': '<path d="M5 21C5 11 11 5 20 4c0 9-6 15-15 17zM5 21l9-9M10 16v-4M14 12h-3"/>',
+ '🎬': '<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9l17-5 1 3-17 5M8 6.5l2 3M13 5l2 3"/>',
+ '🏆': '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6v3H9z"/>',
+ '👍': '<path d="M7 11v10H3V11zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 21H7"/>',
+ '👑': '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5zM5 19h14"/>',
+ '👕': '<path d="M8 3l-5 3 2 5 3-1.5V21h8V9.5l3 1.5 2-5-5-3a4 4 0 0 1-8 0z"/>',
+ '💬': '<path d="M4 5h16v11H9l-5 4z"/>',
+ '📖': '<path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+ '📚': '<path d="M4 4h4v16H4zM9 4h4v16H9zM14.5 5.5l3.8-1 3.7 14.5-3.8 1zM4 8h4M9 8h4"/>',
+ '📝': '<path d="M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
+ '🔍': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+ '🔎': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+ '🔒': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11M12 15v2.5"/>',
+ '🔠': '<path d="M3 18l3.5-12L10 18M4.5 14h4M13 6h4a3 3 0 0 1 0 6h-4zM13 12h5a3 3 0 0 1 0 6h-5z"/>',
+ '🔦': '<path d="M3 9l6-6 4 4-6 6zM9 9l9 9 3-3-9-9M14 14l-1.5 1.5"/>',
+ '🔮': '<circle cx="12" cy="10" r="7"/><path d="M7 20h10l-1.5-3h-7zM9 8a3 3 0 0 1 3-2"/>',
+ '🕵': '<path d="M4 10h16M7 10l1.5-6h7L17 10"/><circle cx="8" cy="15" r="3"/><circle cx="16" cy="15" r="3"/><path d="M11 15h2"/>',
+ '🚄': '<path d="M3 17V9c0-3 4-5 10-5 4 0 7 3 8 7v6zM3 12h17M7 7h6M6 21l2-4M18 21l-2-4"/>',
+ '🚦': '<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="17" r="1.8"/>',
+ '🚲': '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16L9 9h7l2.5 7M9 9l3 7h-1.5M8 6h3M15 6h2l-1 3"/>',
+ '🛢': '<ellipse cx="12" cy="5" rx="7" ry="2"/><path d="M5 5v14c0 1.1 3.1 2 7 2s7-.9 7-2V5M5 10h14M5 15h14"/>',
+ '🥈': '<circle cx="12" cy="15" r="6" fill="#cbd5e1" stroke="#64748b"/><path d="M8 3l4 6 4-6" stroke="#64748b"/>',
+ '🥉': '<circle cx="12" cy="15" r="6" fill="#f0b48a" stroke="#b45309"/><path d="M8 3l4 6 4-6" stroke="#b45309"/>',
+ '🧮': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/><circle cx="8" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="10" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="7" cy="18" r="1"/><circle cx="16" cy="18" r="1"/>',
+ '🎁': '<rect x="3" y="8" width="18" height="5"/><path d="M5 13v8h14v-8M12 8v13M12 8C9 8 7 4 9 3.5S12 8 12 8zM12 8c3 0 5-4 3-4.5S12 8 12 8z"/>',
+ '🚂': '<path d="M3 17V8h8v9M11 17V11h8v6M5 8V5h4v3M15 11V7M2 17h20"/><circle cx="7" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>',
+ '🚢': '<path d="M3 15h18l-3 5H6zM6 15V9h12v6M9 9V5h6v4M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/>',
+ '⏱': '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2h4M12 2v4M18 7l1.5-1.5"/>',
+ '⏳': '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+ '⬇': '<path d="M12 4v15M6 13l6 6 6-6"/>',
 }
 
 def en_chemins(svg):
