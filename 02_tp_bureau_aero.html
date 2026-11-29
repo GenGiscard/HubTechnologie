@@ -1173,19 +1173,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[["POIDS","il attire au sol"],["PORTANCE","elle soulève"],["TRACTION","elle avance"],["TRAÎNÉE","elle freine"]], A='#0369a1', F='#0369a1';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M12 3v13M7 11l5 5 5-5M4 21h16", "M12 21V8M7 13l5-5 5 5M4 3h16", "M3 12h13M11 7l5 5-5 5M21 4v16", "M21 12H8M13 7l-5 5 5 5M3 4v16"];
  T("COMMENT VOLE UN AVION",430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T("poids et portance, traction et traînée : deux couples à équilibrer",430,168,13.5,'#5b544a');
@@ -1254,11 +1260,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"poids","nom":"Poids","court":"vers le bas","role":"Le poids attire l’avion vers le sol. Il dépend de la masse et ne disparaît jamais, même en vol stabilisé."},{"id":"portance","nom":"Portance","court":"vers le haut","role":"L’air passe plus vite sur l’extrados que sous l’intrados : la pression y est plus faible et l’aile est aspirée vers le haut."},{"id":"traction","nom":"Traction","court":"vers l’avant","role":"Fournie par l’hélice ou le réacteur, elle fait avancer l’avion. Sans vitesse, pas de portance."},{"id":"trainee","nom":"Traînée","court":"vers l’arrière","role":"C’est la résistance de l’air au déplacement. Elle freine, et elle augmente très vite avec la vitesse."}];
   const INC=[{"titre":"SITUATION 1 — l’avion descend malgré tout","sous":"Moteur à pleine puissance, vitesse correcte, mais l’appareil perd régulièrement de l’altitude. Il transporte une charge inhabituelle.","bon":"poids","ok":"La traction est là et la vitesse est bonne : ce n’est pas la propulsion. La charge embarquée a augmenté la force qui tire vers le sol.","ko":"Non. Le moteur tourne à pleine puissance et la vitesse est correcte. Cherche ce qu’une charge inhabituelle a modifié."},{"titre":"SITUATION 2 — chute brutale en virage serré","sous":"En cabrant fortement, l’avion s’est mis à trembler puis a brutalement chuté du nez, alors que le moteur tournait normalement.","bon":"portance","ok":"Au-delà d’un certain angle d’incidence, l’air ne suit plus le profil de l’aile : c’est le décrochage, et la force qui soutenait l’avion s’effondre d’un coup.","ko":"Non. Le moteur tournait normalement. C’est un cabrage excessif qui a supprimé une force. Laquelle soutenait l’avion ?"},{"titre":"SITUATION 3 — vitesse qui s’effondre","sous":"Train d’atterrissage sorti par erreur en croisière : la vitesse chute alors que rien d’autre n’a changé.","bon":"trainee","ok":"Sortir le train ajoute une énorme résistance à l’air. La force qui freine l’avion a augmenté, sans que la traction change.","ko":"Non. Rien d’autre n’a changé : ni la masse, ni le moteur. Un élément sorti dans le vent a augmenté une force de freinage."}];
-  const ACC="#0369a1";
+  const ACC="#0369a1"; /* SCHEMAS_ENRICHIS */ const ICO=["M12 3v13M7 11l5 5 5-5M4 21h16", "M12 21V8M7 13l5-5 5 5M4 3h16", "M3 12h13M11 7l5 5-5 5M21 4v16", "M21 12H8M13 7l-5 5 5 5M3 4v16"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1271,21 +1277,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }

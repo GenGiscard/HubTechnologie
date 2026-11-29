@@ -1170,19 +1170,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[['BESOIN','à qui, pourquoi'],['CONTRAINTES','ce qu’il faut respecter'],['SOLUTIONS','plusieurs idées'],['CHOIX','on justifie']], A='#ec4899', F='#be185d';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M8.5 7a3.5 3.5 0 1 0 7.0 0a3.5 3.5 0 1 0 -7.0 0M5 21c0-4 3-7 7-7s7 3 7 7", "M12 3l7 9-7 9-7-9zM12 3v7.5M10.5 12a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 0 1 2.5-1.5L8 14", "M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"];
  T('DU BESOIN À L’OBJET',430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T('le design n’est pas la décoration : c’est la réponse à un usage',430,168,13.5,'#5b544a');
@@ -1251,11 +1257,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"usage","nom":"Usage","court":"qui, comment","role":"Qui se sert de l’objet, dans quelles conditions, combien de temps. L’ergonomie commence par l’observation, pas par le dessin."},{"id":"forme","nom":"Forme","court":"le design","role":"Formes, matières et couleurs. Un objet peut être très beau et pénible à utiliser : la forme ne garantit pas le confort."},{"id":"prise","nom":"Prise en main","court":"la surface de contact","role":"Plus la surface de contact est grande, plus la pression sur la main diminue à force égale. C’est la clé du confort."},{"id":"test","nom":"Test","court":"plusieurs utilisateurs","role":"On fait essayer l’objet à des personnes de morphologies différentes. Un test sur une seule main ne prouve rien."}];
   const INC=[{"titre":"OBJET 1 — la lanière fait mal","sous":"Le sac est très réussi esthétiquement et les testeurs l’adorent, mais tous signalent une douleur à l’épaule après dix minutes.","bon":"prise","ok":"L’objet plaît et l’usage est bien compris : c’est la surface de contact qui est trop faible. Une lanière plus large diviserait la pression d’autant.","ko":"Non. L’objet plaît et les testeurs l’ont bien utilisé. La douleur vient de la façon dont la force se répartit sur le corps."},{"titre":"OBJET 2 — parfait pour l’équipe, pénible pour les autres","sous":"Confortable pour tous les concepteurs, mais inutilisable pour les petites mains et les gauchers, découverts à la mise en vente.","bon":"test","ok":"La conception était bonne pour un profil, un seul. C’est le panel d’essai qui était trop étroit : on teste sur des morphologies variées.","ko":"Non. L’objet est confortable pour les concepteurs : la démarche de conception tient. Ce qui a manqué, c’est la diversité des essayeurs."},{"titre":"OBJET 3 — bel outil, mauvais outil","sous":"Prise en main irréprochable, finitions superbes, mais l’outil est trop lourd pour être tenu à bout de bras pendant une heure, ce que le métier exige.","bon":"usage","ok":"La prise et la forme sont réussies : c’est la CONDITION réelle d’utilisation qui n’avait pas été observée. Une heure à bout de bras change tout.","ko":"Non. La prise en main est irréprochable et les finitions superbes. Ce qui a été mal compris, c’est la situation réelle d’emploi."}];
-  const ACC="#be185d";
+  const ACC="#be185d"; /* SCHEMAS_ENRICHIS */ const ICO=["M8.5 7a3.5 3.5 0 1 0 7.0 0a3.5 3.5 0 1 0 -7.0 0M5 21c0-4 3-7 7-7s7 3 7 7", "M12 3l7 9-7 9-7-9zM12 3v7.5M10.5 12a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 0 1 2.5-1.5L8 14", "M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1268,21 +1274,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }

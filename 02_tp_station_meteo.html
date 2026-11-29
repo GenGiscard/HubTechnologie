@@ -1172,19 +1172,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[["MESURER","les capteurs relèvent"],["ENREGISTRER","les données s’accumulent"],["TRANSMETTRE","elles partent au centre"],["PRÉVOIR","le bulletin est publié"]], A='#ca8a04', F='#ca8a04';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 10v6", "M4 5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3", "M12 22V11M8.5 7a5 5 0 0 1 7 0M5.5 4a9 9 0 0 1 13 0M8 22h8M10.5 9.5a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.5 3.8 3.8 0 0 0 7 19z"];
  T("MESURER ET PRÉVOIR LE TEMPS",430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T("mesurer → enregistrer → transmettre → prévoir : sans unité, une mesure ne dit rien",430,168,13.5,'#5b544a');
@@ -1253,11 +1259,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"mesurer","nom":"Mesurer","court":"les instruments","role":"Thermomètre, baromètre, anémomètre, pluviomètre : chaque instrument mesure UNE grandeur, avec son unité propre."},{"id":"enregistrer","nom":"Enregistrer","court":"les relevés","role":"Les valeurs sont horodatées et stockées. C’est la suite des relevés qui permet de repérer une valeur aberrante."},{"id":"transmettre","nom":"Transmettre","court":"vers le centre","role":"Les données partent vers le centre de prévision, qui rassemble des milliers de stations."},{"id":"prevoir","nom":"Prévoir","court":"le bulletin","role":"Les modèles calculent l’évolution probable et le bulletin est publié. Une prévision ne vaut que ce que valent ses mesures."}];
   const INC=[{"titre":"STATION 1 — 47 °C en février","sous":"La valeur est bien horodatée, transmise et affichée. On découvre que le thermomètre a été déplacé en plein soleil.","bon":"mesurer","ok":"Toute la chaîne a fonctionné : la valeur est arrivée intacte. Mais un thermomètre au soleil mesure le rayonnement, pas la température de l’air.","ko":"Non. La valeur a bien été horodatée, transmise et affichée : la chaîne fonctionne. Le défaut est à la source."},{"titre":"STATION 2 — le bulletin ignore la station","sous":"Les instruments fonctionnent et les relevés s’accumulent correctement dans la mémoire locale, mais le centre n’a rien reçu depuis quatre jours.","bon":"transmettre","ok":"Les mesures sont prises et enregistrées : la station travaille. C’est l’envoi vers le centre qui est rompu.","ko":"Non. Les instruments fonctionnent et les relevés s’accumulent bien localement. C’est plus loin que ça bloque."},{"titre":"STATION 3 — impossible de repérer l’erreur","sous":"Les capteurs sont bons et la transmission fonctionne, mais aucune valeur n’est horodatée : impossible de savoir quand une mesure a été prise.","bon":"enregistrer","ok":"Sans date ni heure, on ne peut plus comparer une valeur à celles qui la précèdent — et c’est justement ainsi qu’on repère une mesure aberrante.","ko":"Non. Les capteurs et la transmission fonctionnent. Ce qui manque, c’est l’information qui permet de situer chaque mesure dans le temps."}];
-  const ACC="#0284c7";
+  const ACC="#0284c7"; /* SCHEMAS_ENRICHIS */ const ICO=["M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 10v6", "M4 5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3", "M12 22V11M8.5 7a5 5 0 0 1 7 0M5.5 4a9 9 0 0 1 13 0M8 22h8M10.5 9.5a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.5 3.8 3.8 0 0 0 7 19z"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1270,21 +1276,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }

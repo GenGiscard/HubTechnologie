@@ -1256,19 +1256,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[["LES DONNÉES","des exemples étiquetés"],["L’ENTRAÎNEMENT","le modèle apprend"],["LE TEST","on mesure la précision"],["L’USAGE","le modèle décide"]], A='#9333ea', F='#9333ea';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M4 5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3", "M3.2 6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M3.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M10.2 12a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M17.2 6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M17.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M6.5 7l4 4M6.5 17l4-4M13.5 11l4-4M13.5 13l4 4", "M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5", "M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"];
  T("INTELLIGENCE ARTIFICIELLE ET DONNÉES",430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T("données → entraînement → test → usage : la qualité des données fait la qualité du modèle",430,168,13.5,'#5b544a');
@@ -1284,11 +1290,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"donnees","nom":"Données","court":"des exemples","role":"Des milliers d’exemples déjà étiquetés. La qualité et la variété de ces exemples déterminent tout ce qui suit."},{"id":"entrainement","nom":"Entraînement","court":"le modèle apprend","role":"Le modèle ajuste ses paramètres pour retrouver les bonnes étiquettes. Personne n’écrit de règles : elles émergent des exemples."},{"id":"test","nom":"Test","court":"on mesure","role":"On évalue le modèle sur des données JAMAIS vues à l’entraînement. Tester sur les exemples d’apprentissage ne prouverait rien."},{"id":"usage","nom":"Usage","court":"il décide","role":"Le modèle est mis en service et traite des cas réels. Il donne toujours une réponse, même quand il se trompe."}];
   const INC=[{"titre":"MODÈLE 1 — parfait en test, nul en vrai","sous":"99 % de réussite annoncée, mais des erreurs constantes en service. On découvre que le jeu de test contenait les mêmes images que l’entraînement.","bon":"test","ok":"Le modèle avait déjà vu les réponses : le score ne mesurait que sa mémoire. Un test valable exige des données jamais vues.","ko":"Non. Le problème n’est pas ce que le modèle a appris, mais la façon dont on a MESURÉ sa réussite."},{"titre":"MODÈLE 2 — il ne reconnaît pas les chats noirs","sous":"Le modèle identifie très bien les chats roux et gris, mais échoue systématiquement sur les chats noirs.","bon":"donnees","ok":"Le modèle n’a jamais vu de chat noir pendant son apprentissage : il ne peut pas deviner. C’est un biais des exemples fournis.","ko":"Non. La méthode est correcte : le modèle reconnaît bien ce qu’il a appris. Ce qui manque, ce sont des exemples d’un certain type."},{"titre":"MODÈLE 3 — une réponse absurde et sûre d’elle","sous":"Devant une image floue et inclassable, le modèle répond « chat » avec 97 % de confiance au lieu de signaler son incertitude.","bon":"usage","ok":"Les données et l’entraînement peuvent être corrects : un modèle répond TOUJOURS, même hors de son domaine. C’est une limite d’utilisation, à encadrer.","ko":"Non. Le modèle a peut-être bien appris. Le problème est qu’on l’emploie sur un cas qui sort de ce qu’il sait traiter."}];
-  const ACC="#7c3aed";
+  const ACC="#7c3aed"; /* SCHEMAS_ENRICHIS */ const ICO=["M4 5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3", "M3.2 6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M3.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M10.2 12a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M17.2 6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M17.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M6.5 7l4 4M6.5 17l4-4M13.5 11l4-4M13.5 13l4 4", "M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5", "M12 3v18M12 5h7l2 2.5-2 2.5h-7M12 12H5l-2 2.5L5 17h7"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1301,21 +1307,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }

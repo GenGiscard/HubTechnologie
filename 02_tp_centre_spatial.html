@@ -1261,19 +1261,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[["LE LANCEUR","il quitte le sol"],["LA SÉPARATION","les étages tombent"],["LA MISE EN ORBITE","la vitesse est atteinte"],["LA MISSION","le satellite travaille"]], A='#0c4a6e', F='#0c4a6e';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M12 2c3 3 4 7 4 11l-1.5 4h-5L8 13c0-4 1-8 4-11zM8 13l-3 3 1 3 3-2M16 13l3 3-1 3-3-2M10.5 20l1.5 2 1.5-2M10.5 9a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M12 2l3 3v6H9V5zM9 14h6v7H9zM5 12.5h2M17 12.5h2", "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M2 12a10 4.5 0 1 0 20 0a10 4.5 0 1 0-20 0M19 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M10 10l4 4M3 7l4-4 4 4-4 4zM13 17l4-4 4 4-4 4zM4 16a4 4 0 0 0 4 4"];
  T("ESPACE ET SATELLITES",430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T("lanceur → séparation → mise en orbite → mission : l’altitude découle du besoin",430,168,13.5,'#5b544a');
@@ -1289,11 +1295,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"lanceur","nom":"Lanceur","court":"il décolle","role":"Les moteurs arrachent la fusée à l’attraction terrestre. L’essentiel du carburant est consommé dans les premières minutes."},{"id":"separation","nom":"Séparation","court":"les étages tombent","role":"Chaque étage vidé est largué : inutile d’emporter des réservoirs vides. La fusée s’allège au fur et à mesure."},{"id":"orbite","nom":"Mise en orbite","court":"la vitesse est atteinte","role":"Le satellite est placé à la bonne altitude ET à la bonne vitesse. Trop lent il retombe, trop rapide il s’échappe."},{"id":"mission","nom":"Mission","court":"il travaille","role":"Le satellite déploie ses panneaux et commence sa mission. L’orbite choisie découle de ce qu’il doit faire."}];
   const INC=[{"titre":"MISSION 1 — retombée après trois semaines","sous":"Le satellite a bien été placé et a fonctionné, mais son orbite s’est dégradée et il est rentré dans l’atmosphère bien trop tôt.","bon":"orbite","ok":"Le lancement et la mission se sont déroulés normalement : c’est l’altitude visée qui était trop basse, où l’atmosphère freine encore le satellite.","ko":"Non. Le satellite a été placé et a fonctionné : lanceur et charge utile vont bien. C’est le choix du point d’arrivée qui est en cause."},{"titre":"MISSION 2 — masse excédentaire","sous":"La fusée a décollé mais n’a jamais atteint la vitesse nécessaire. Un étage vidé est resté accroché à la structure.","bon":"separation","ok":"Emporter un réservoir vide, c’est traîner une masse inutile pendant toute la montée. Sans largage, la vitesse d’orbite devient inatteignable.","ko":"Non. Le décollage a eu lieu : les moteurs ont fonctionné. Cherche pourquoi la fusée était trop lourde en fin de montée."},{"titre":"MISSION 3 — images floues et inutilisables","sous":"Orbite parfaite, satellite en pleine santé, mais les photos de la surface manquent totalement de détail.","bon":"mission","ok":"Tout le lancement est réussi : c’est l’adéquation entre l’orbite et le BESOIN qui a été mal pensée. Observer finement impose de voler bas.","ko":"Non. L’orbite est parfaite et le satellite fonctionne. Le problème est que cette orbite ne convient pas à ce qu’on lui demande."}];
-  const ACC="#4338ca";
+  const ACC="#4338ca"; /* SCHEMAS_ENRICHIS */ const ICO=["M12 2c3 3 4 7 4 11l-1.5 4h-5L8 13c0-4 1-8 4-11zM8 13l-3 3 1 3 3-2M16 13l3 3-1 3-3-2M10.5 20l1.5 2 1.5-2M10.5 9a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0", "M12 2l3 3v6H9V5zM9 14h6v7H9zM5 12.5h2M17 12.5h2", "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M2 12a10 4.5 0 1 0 20 0a10 4.5 0 1 0-20 0M19 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M10 10l4 4M3 7l4-4 4 4-4 4zM13 17l4-4 4 4-4 4zM4 16a4 4 0 0 0 4 4"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1306,21 +1312,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }

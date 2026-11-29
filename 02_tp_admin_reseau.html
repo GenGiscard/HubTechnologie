@@ -1183,19 +1183,25 @@ charger(); majProgression();
  const c=cv.getContext('2d');
  function T(s,x,y,t,coul,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
  const B=[["POSTE","il demande"],["SWITCH","il aiguille"],["ROUTEUR","il sort du réseau"],["SERVEUR","il répond"]], A='#059669', F='#059669';
- c.fillStyle='#fff'; c.fillRect(0,0,860,200);
+ c.fillStyle='#fff'; c.fillRect(0,0,860,200); const ICO=["M3 4h18v12H3zM8 20h8M12 16v4", "M2 9h20v7H2zM5.5 12.5h1M9 12.5h1M12.5 12.5h1M16 12.5h1M7 9V6h10v3", "M3 13h18v6H3zM7 16h.01M11 16h.01M8 13L6 8M16 13l2-5M9.5 5.5a4 4 0 0 1 5 0M7.5 3.2a7 7 0 0 1 9 0", "M4 3h16v6H4zM4 9h16v6H4zM4 15h16v6H4zM8 6h.01M8 12h.01M8 18h.01"];
  T("LE RÉSEAU INFORMATIQUE",430,28,14.5,F);
- const n=B.length, marge=24, esp=18;
+ const n=B.length, marge=24, esp=26;
  const w=Math.floor((860-2*marge-(n-1)*esp)/n);
  B.forEach((b,i)=>{
-  const x=marge+i*(w+esp);
-  c.fillStyle='#fff'; c.strokeStyle=A; c.lineWidth=2.4;
-  c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-  T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,'#5b544a');
+  const x=marge+i*(w+esp), cx=x+w/2;
+  c.save(); c.shadowColor='rgba(15,23,42,.12)'; c.shadowBlur=12; c.shadowOffsetY=4;
+  c.fillStyle='#fff'; c.beginPath(); c.roundRect(x,46,w,96,13); c.fill(); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x,46,w,96,13); c.clip(); c.fillStyle=A+'14'; c.fillRect(x,46,w,44); c.restore();
+  c.strokeStyle=A; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,46,w,96,13); c.stroke();
+  c.beginPath(); c.arc(cx,72,18,0,6.284); c.fillStyle='#fff'; c.fill(); c.lineWidth=2; c.strokeStyle=A+'55'; c.stroke();
+  if(ICO[i]){ c.save(); c.translate(cx-11,61); c.scale(22/24,22/24); c.strokeStyle=A; c.lineWidth=2;
+   c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+  T(b[0],cx,111,13,F); T(b[1],cx,130,11.5,'#5b544a');
   if(i<n-1){
-   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3;
-   c.beginPath(); c.moveTo(x+w,92); c.lineTo(x+w+esp-8,92); c.stroke();
-   c.beginPath(); c.moveTo(x+w+esp,92); c.lineTo(x+w+esp-9,86); c.lineTo(x+w+esp-9,98); c.closePath(); c.fill();
+   const x0=x+w+2, x1=x+w+esp-1, base=x1-9;
+   c.strokeStyle=A; c.fillStyle=A; c.lineWidth=2.6; c.lineCap='butt';
+   c.beginPath(); c.moveTo(x0,72); c.lineTo(base,72); c.stroke();
+   c.beginPath(); c.moveTo(x1,72); c.lineTo(base,66.5); c.lineTo(base,77.5); c.closePath(); c.fill();
   }
  });
  T("poste → switch → routeur → serveur : chaque équipement a un rôle et un seul",430,168,13.5,'#5b544a');
@@ -1264,11 +1270,11 @@ charger(); majProgression();
   const c1=cv1.getContext('2d'), c3=cv3.getContext('2d');
   const Z=[{"id":"poste","nom":"Poste","court":"il demande","role":"Ton ordinateur émet une requête. Il possède une adresse IP unique sur le réseau, sans quoi la réponse ne saurait pas revenir."},{"id":"switch","nom":"Switch","court":"il aiguille","role":"Le switch relie entre elles les machines d’un MÊME réseau et dirige chaque paquet vers le bon port. Il ne sort jamais du collège."},{"id":"routeur","nom":"Routeur","court":"il franchit la frontière","role":"Le routeur relie DEUX réseaux différents. C’est lui la frontière entre le collège et Internet."},{"id":"serveur","nom":"Serveur","court":"il répond","role":"Le serveur stocke les fichiers et renvoie la réponse, découpée en paquets qui seront réassemblés à l’arrivée."}];
   const INC=[{"titre":"SALLE 12 — un seul poste isolé","sous":"Un ordinateur n’accède à rien du tout. Les 14 autres postes de la salle fonctionnent normalement.","bon":"poste","ok":"Si les 14 autres passent par le même switch et fonctionnent, le réseau va bien. Le défaut est sur ce poste : câble débranché ou adresse IP en conflit.","ko":"Non. Quatorze postes de la même salle fonctionnent : tout ce qui est commun est donc opérationnel."},{"titre":"SALLE 8 — toute la salle est coupée","sous":"Aucun des 15 postes de la salle n’a de réseau. Les autres salles du collège n’ont aucun problème.","bon":"switch","ok":"Une salle entière tombe, mais pas les autres : c’est l’équipement commun à cette salle seule qui a lâché.","ko":"Non. Les autres salles fonctionnent, donc le routeur et le serveur vont bien. Cherche ce qui est commun à cette salle et à elle seule."},{"titre":"TOUT LE COLLÈGE — plus d’Internet","sous":"Les fichiers du réseau restent accessibles depuis tous les postes, mais aucun site web ne s’ouvre.","bon":"routeur","ok":"Le réseau interne fonctionne, puisque les fichiers du serveur sont accessibles. Seule la sortie vers l’extérieur est coupée.","ko":"Non. Les fichiers du serveur arrivent bien : le réseau local est intact. C’est le passage vers l’extérieur qui manque."}];
-  const ACC="#4f46e5";
+  const ACC="#4f46e5"; /* SCHEMAS_ENRICHIS */ const ICO=["M3 4h18v12H3zM8 20h8M12 16v4", "M2 9h20v7H2zM5.5 12.5h1M9 12.5h1M12.5 12.5h1M16 12.5h1M7 9V6h10v3", "M3 13h18v6H3zM7 16h.01M11 16h.01M8 13L6 8M16 13l2-5M9.5 5.5a4 4 0 0 1 5 0M7.5 3.2a7 7 0 0 1 9 0", "M4 3h16v6H4zM4 9h16v6H4zM4 15h16v6H4zM8 6h.01M8 12h.01M8 18h.01"];
 
   /* mise en page automatique : une rangée de blocs reliés par des flèches */
   const n=Z.length, marge=30, esp=Math.max(16, Math.round(120/n));
-  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=86;
+  const bw=Math.floor((860-2*marge-(n-1)*esp)/n), bh=110;
   Z.forEach((z,i)=>{ z.x=marge+i*(bw+esp); z.w=bw; z.h=bh; });
 
   function ligne(c,txt,x,y,max,taille,coul){
@@ -1281,21 +1287,33 @@ charger(); majProgression();
     c.clearRect(0,0,860,H);
     c.fillStyle='#fff'; c.fillRect(0,0,860,H);
     Z.forEach((z,i)=>{
-      const on = surbrillance && surbrillance.includes(z.id);
-      c.fillStyle= on? ACC : '#fff';
-      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.4;
-      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,12); c.fill(); c.stroke();
-      c.font='bold 13px Segoe UI'; c.fillStyle= on? '#fff' : ACC; c.textAlign='center';
-      ligne(c,z.nom.toUpperCase(),z.x+z.w/2,yb+26,z.w-14,13,on?'#fff':ACC);
-      ligne(c,z.court||'',z.x+z.w/2,yb+52,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
+      const on = surbrillance && surbrillance.includes(z.id), cx=z.x+z.w/2;
+      /* carte : ombre douce, bandeau teinté en haut */
+      c.save(); c.shadowColor='rgba(15,23,42,.13)'; c.shadowBlur=14; c.shadowOffsetY=5;
+      c.fillStyle= on? ACC : '#fff'; c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.fill(); c.restore();
+      if(!on){ c.save(); c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.clip();
+        c.fillStyle=ACC+'14'; c.fillRect(z.x,yb,z.w,52); c.restore(); }
+      c.strokeStyle=ACC; c.lineWidth= on? 3.4 : 2.2;
+      c.beginPath(); c.roundRect(z.x,yb,z.w,z.h,14); c.stroke();
+      /* pastille du pictogramme */
+      c.beginPath(); c.arc(cx,yb+30,20,0,6.284); c.fillStyle= on? '#fff' : '#fff'; c.fill();
+      c.lineWidth=2; c.strokeStyle= on? '#fff' : ACC+'55'; c.stroke();
+      if(ICO[i]){ c.save(); c.translate(cx-14.4,yb+15.6); c.scale(1.2,1.2); c.strokeStyle=ACC; c.lineWidth=1.75;
+        c.lineCap='round'; c.lineJoin='round'; c.stroke(new Path2D(ICO[i])); c.restore(); }
+      /* numéro d'étape */
+      c.beginPath(); c.arc(z.x+16,yb+16,10,0,6.284); c.fillStyle= on? '#fff' : ACC; c.fill();
+      c.font='bold 11px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle= on? ACC : '#fff'; c.fillText(String(i+1),z.x+16,yb+16.5); c.textBaseline='alphabetic';
+      ligne(c,z.nom.toUpperCase(),cx,yb+72,z.w-14,13,on?'#fff':ACC);
+      ligne(c,z.court||'',cx,yb+92,z.w-14,11.5,on?'#e2e8f0':'#5b544a');
       if(i<n-1){
-        /* flèche + point d'énergie qui circule */
-        const x0=z.x+z.w, x1=z.x+z.w+esp;
-        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6;
-        c.beginPath(); c.moveTo(x0+2,yb+bh/2); c.lineTo(x1-7,yb+bh/2); c.stroke();
-        c.beginPath(); c.moveTo(x1-1,yb+bh/2); c.lineTo(x1-8,yb+bh/2-5); c.lineTo(x1-8,yb+bh/2+5); c.closePath(); c.fill();
+        /* flèche : le trait s'arrête à la base de la pointe */
+        const x0=z.x+z.w+3, x1=z.x+z.w+esp-2, ym=yb+30, base=x1-10;
+        c.strokeStyle=ACC; c.fillStyle=ACC; c.lineWidth=2.6; c.lineCap='butt';
+        c.beginPath(); c.moveTo(x0,ym); c.lineTo(base,ym); c.stroke();
+        c.beginPath(); c.moveTo(x1,ym); c.lineTo(base,ym-6); c.lineTo(base,ym+6); c.closePath(); c.fill();
         const p=(t/1400+i/n)%1;
-        c.beginPath(); c.arc(x0+2+(x1-x0-4)*p, yb+bh/2, 3.4, 0, 6.284); c.fill();
+        c.globalAlpha=Math.sin(p*Math.PI); c.beginPath(); c.arc(x0+(base-x0)*p, ym, 3.2, 0, 6.284); c.fill(); c.globalAlpha=1;
       }
     });
   }
