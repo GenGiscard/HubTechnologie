@@ -48,6 +48,70 @@ th,td{border:1px solid var(--bord);padding:7px 10px;text-align:left}
 th{background:#f8fafc;color:var(--accf)}
 footer{text-align:center;padding:22px;font-size:12px;color:var(--gris)}
 </style>
+<script id="hidpi-shim">
+/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
+   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
+(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
+ const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
+ P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
+  let lw=dW.get.call(cv), lh=dH.get.call(cv); if(!cv.style.width) cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; cv.style.height='auto';
+  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
+  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
+  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
+  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
+  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
+  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
+  appl(); return c; };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-bloc">
+:root{--c:#b45309;--cf:#92400e;--ct:color-mix(in srgb,var(--c) 10%,#fff);--ink:#1b2f4b;--gris:#5b6b80;--ligne:#e3e9f2;--ombre-c:0 16px 36px -18px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,var(--c) 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
+.estic-bar b{color:var(--ink);font-size:15px}.estic-bar span{font-size:12.5px}
+header.cours{max-width:1080px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;text-align:left;padding:40px 24px 10px}
+.cours-txt{display:flex;flex-direction:column;align-items:flex-start}
+.eyebrow{letter-spacing:0;text-transform:none;font-size:14px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:6px 14px}
+h1{font-size:clamp(36px,4.4vw,54px);line-height:1.05;color:var(--ink);font-weight:900;margin:14px 0 12px;text-wrap:balance}
+header.cours .sous{margin:0;font-size:18px;color:#3b4d66;line-height:1.55}
+.cours-img{width:100%;border-radius:28px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre-c)}
+section.bloc{max-width:1080px;background:rgba(255,255,255,.86);border:1px solid #fff;border-radius:26px;box-shadow:var(--ombre-c);padding:28px 32px;margin:26px auto;scroll-margin-top:80px}
+@media(max-width:1180px){section.bloc{margin-left:16px;margin-right:16px}}
+h2{font-size:clamp(24px,2.6vw,30px);color:var(--ink);font-weight:900;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--c),var(--cf));font-size:20px;padding:0 10px;margin:0;box-shadow:0 8px 18px -10px var(--c)}
+h3{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--cf);background:var(--ct);display:inline-block;border-radius:999px;padding:4px 12px}
+.chapo{font-size:16px;color:var(--gris);font-weight:700}
+p{font-size:16.5px;color:#334155} p b,li b{color:var(--cf)}
+.obj ul li::marker{color:var(--c)}
+.retenir{position:relative;background:var(--ct);border-left:0;border-radius:16px;padding:14px 18px 14px 52px;font-size:16px;font-weight:700;color:var(--ink)}
+.retenir::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.blk img{border:1px solid var(--ligne);border-radius:18px;box-shadow:0 10px 26px -18px rgba(15,23,42,.35)}
+.demo{background:linear-gradient(160deg,#2a2f45,#1a1d2e);border-radius:24px;padding:20px;box-shadow:0 18px 40px -20px rgba(15,23,42,.6);position:relative}
+.demo::before{content:"";position:absolute;top:12px;left:16px;width:52px;height:8px;border-radius:99px;background:linear-gradient(90deg,#f87171 0 30%,transparent 30% 38%,#fbbf24 38% 66%,transparent 66% 72%,#4ade80 72%)}
+.dscr{width:min(480px,100%);height:auto;aspect-ratio:4/3;border-radius:14px;box-shadow:0 0 0 6px #0f1220,0 0 0 8px #3a3f58}
+.dcap{font-size:15px;font-weight:700;color:#cbd5e1}
+.dbtn,.wbtns button{border:0;border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;font:900 14.5px Nunito,'Segoe UI',sans-serif;min-height:42px;padding:0 20px;box-shadow:0 8px 18px -10px var(--c)}
+.dbtn:hover,.wbtns button:hover{filter:brightness(1.08)}
+.wid canvas{border:1px solid var(--ligne);border-radius:18px;background:#fff;box-shadow:0 10px 26px -18px rgba(15,23,42,.3)}
+.wlab{font-size:16px;font-weight:800}
+.lst{gap:10px;flex-wrap:wrap;justify-content:center}
+.lst .cell{border:0;border-radius:16px;min-width:78px;padding:10px 14px;background:#fff;box-shadow:0 8px 20px -14px rgba(15,23,42,.4);transition:transform .25s,box-shadow .25s,background .25s}
+.lst .cell span{display:block;font-size:12px;font-weight:800;color:var(--gris)}.lst .cell b{font-size:26px;color:var(--ink)}
+.lst .cell.on{background:linear-gradient(135deg,var(--c),var(--cf));transform:translateY(-6px) scale(1.06);box-shadow:0 14px 26px -12px var(--c)}.lst .cell.on span,.lst .cell.on b{color:#fff}
+.vbox{border:0;border-radius:18px;background:#fff;box-shadow:var(--ombre-c)}.vname{letter-spacing:0;text-transform:none;font-weight:900}
+.sortie{border:0;border-radius:14px;background:#fff;box-shadow:0 8px 20px -14px rgba(15,23,42,.4)}.sortie .lab{letter-spacing:0;text-transform:none}
+#sTrace ul.trace{background:#fff;border-radius:20px;padding:14px 22px 14px 44px;line-height:2;font-size:16px;background-image:repeating-linear-gradient(transparent 0 31px,#e8eef7 31px 32px);background-position:0 14px;box-shadow:0 10px 26px -18px rgba(15,23,42,.3)}
+footer{color:var(--gris);font-weight:700}
+nav.sommaire{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:20px;box-shadow:var(--ombre-c);padding:10px}
+nav.sommaire a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--gris);font-weight:800;font-size:13px;border-radius:12px;padding:6px 10px;max-width:190px}
+nav.sommaire a i{font-style:normal;flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ct);color:var(--cf);font-size:12px}
+nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}nav.sommaire a.on i{background:#fff;color:var(--cf)}
+@media(max-width:1640px){nav.sommaire a span{display:none}}
+@media(max-width:1250px){nav.sommaire{display:none}}
+@media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
+button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
 </head>
 <body>
 <!-- Logo ESTIC Don Bosco -->
@@ -57,14 +121,14 @@ footer{text-align:center;padding:22px;font-size:12px;color:var(--gris)}
  <div class="copy">© ESTIC — Tous droits réservés</div>
 </div>
 
-<header class="cours">
+<header class="cours"><div class="cours-txt">
  <div class="eyebrow">Comment ça marche ? · Cycle 4</div>
  <h1>La chasse d’eau</h1>
  <p class="sous">Tu tires la chasse, le réservoir se vide… puis se remplit et s’arrête
  exactement au bon niveau. Sans électricité, sans capteur électronique, sans personne pour
  surveiller. Ce mécanisme de 1775 fait pourtant, tout seul, ce qu’un thermostat ou un
  régulateur de vitesse font avec de l’électronique.</p>
-</header>
+</div><img class="cours-img" src="img/portail/aucune.webp" alt="" onerror="this.remove()"></header>
 
 <section class="bloc">
  <h2><span class="num">1</span>L’énigme</h2>
@@ -144,8 +208,7 @@ footer{text-align:center;padding:22px;font-size:12px;color:var(--gris)}
 
 <script>
 /* ═══════════ utilitaires de dessin ═══════════ */
-function T(c,s,x,y,t,co,al){c.font='bold '+(t||14)+'px Segoe UI';c.fillStyle=co||'#3f3a34';
- c.textAlign=al||'center';c.fillText(s,x,y);}
+function T(c,s,x,y,t,co,al){ c.font='800 '+(t||14)+'px Nunito, Segoe UI, sans-serif'; c.fillStyle=co||'#334155'; c.textAlign=al||'center'; c.fillText(s,x,y); }
 /* Flèche : la pointe se place AU point d'arrivée, le trait s'arrête à sa base. */
 function FLECHE(c,x0,y0,x1,y1,ep,coul){
  const L=Math.max(12,ep*2.6), W=Math.max(10,ep*2.2);
@@ -158,50 +221,39 @@ function FLECHE(c,x0,y0,x1,y1,ep,coul){
  c.closePath(); c.fill();
 }
 function cadre(c,x,y,w,h,coul,rempli){
- c.fillStyle= rempli? coul : '#fff'; c.strokeStyle=coul; c.lineWidth=2.4;
- c.beginPath(); c.roundRect(x,y,w,h,10); c.fill(); c.stroke();
-}
+ c.save(); c.shadowColor='rgba(15,23,42,.14)'; c.shadowBlur=12; c.shadowOffsetY=4; c.fillStyle=rempli?coul:'#fff'; c.beginPath(); c.roundRect(x,y,w,h,12); c.fill(); c.restore();
+ if(!rempli){ const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,coul+'14'); c.fillStyle=g; c.beginPath(); c.roundRect(x,y,w,h,12); c.fill(); }
+ c.strokeStyle=coul; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,y,w,h,12); c.stroke(); }
 
 /* Dessine le réservoir. `niv` = 0 (vide) à 1 (plein). `ouv` = ouverture du clapet 0..1. */
 function reservoir(c,W,H,niv,ouv,legendes){
- c.clearRect(0,0,W,H);
- c.fillStyle='#fff'; c.fillRect(0,0,W,H);
- const x=210, y=76, w=330, h=210;          // cuve (descendue : le titre occupe le haut)
- const yEau=y+h-(h-16)*niv;
+ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H);
+ const x=210, y=76, w=330, h=210, yEau=y+h-(h-16)*niv;
+ // carrosserie céramique en coupe
+ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=16; c.shadowOffsetY=6; c.fillStyle='#f1f5f9'; c.beginPath(); c.roundRect(x-14,y-10,w+28,h+24,16); c.fill(); c.restore();
+ const gm=c.createLinearGradient(x-14,0,x+w+14,0); gm.addColorStop(0,'#e2e8f0'); gm.addColorStop(.5,'#ffffff'); gm.addColorStop(1,'#cbd5e1'); c.fillStyle=gm; c.beginPath(); c.roundRect(x-14,y-10,w+28,h+24,16); c.fill();
+ c.fillStyle='#f8fafc'; c.fillRect(x,y,w,h); // intérieur
  // eau
- c.fillStyle='#bae6fd';
- c.fillRect(x+3,yEau,w-6,y+h-yEau-3);
- // parois
- c.strokeStyle='#475569'; c.lineWidth=3; c.lineCap='butt';
- c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+h); c.lineTo(x+w,y+h); c.lineTo(x+w,y); c.stroke();
+ const ge=c.createLinearGradient(0,yEau,0,y+h); ge.addColorStop(0,'#7dd3fc'); ge.addColorStop(1,'#0284c7'); c.fillStyle=ge; c.fillRect(x,yEau,w,y+h-yEau);
+ c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2; c.beginPath(); for(let k=0;k<=w;k+=6) c.lineTo(x+k,yEau+2*Math.sin(k/14+Date.now()/400)); c.stroke();
+ // couvercle, bouton poussoir
+ c.fillStyle='#e2e8f0'; c.beginPath(); c.roundRect(x-20,y-24,w+40,16,8); c.fill(); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.fillStyle='#cbd5e1'; c.beginPath(); c.roundRect(x+w/2-26,y-34,52,12,6); c.fill();
+ // soupape de vidange au fond
+ c.fillStyle='#475569'; c.fillRect(x+w/2-40,y+h-6,80,8); c.fillStyle='#334155'; c.fillRect(x+w/2-16,y+h+2,32,14);
  // trop-plein
- c.strokeStyle='#94a3b8'; c.lineWidth=2.5;
- c.beginPath(); c.moveTo(x+w-70,y+h); c.lineTo(x+w-70,y+26); c.stroke();
- // arrivee d'eau + clapet
- const xa=x+46;
- c.strokeStyle='#475569'; c.lineWidth=7;
- c.beginPath(); c.moveTo(xa,y-34); c.lineTo(xa,y+12); c.stroke();
- c.fillStyle= ouv>0.05? '#16a34a':'#dc2626';
- c.beginPath(); c.arc(xa,y+18,8,0,6.284); c.fill();
- // jet d'eau proportionnel a l'ouverture
- if(ouv>0.05){
-  c.strokeStyle='#38bdf8'; c.lineWidth=2+4*ouv; c.lineCap='round';
-  c.beginPath(); c.moveTo(xa,y+26); c.lineTo(xa,yEau-2); c.stroke(); c.lineCap='butt';
- }
- // flotteur, tige, pivot
+ const xt=x+w-70; c.fillStyle='#94a3b8'; c.fillRect(xt-5,y+26,10,h-26); c.fillStyle='#64748b'; c.beginPath(); c.ellipse(xt,y+26,7,3,0,0,6.284); c.fill();
+ // arrivée d'eau + robinet flotteur
+ const xa=x+46; const gt=c.createLinearGradient(xa-6,0,xa+6,0); gt.addColorStop(0,'#64748b'); gt.addColorStop(.5,'#cbd5e1'); gt.addColorStop(1,'#64748b'); c.fillStyle=gt; c.fillRect(xa-6,y-44,12,58);
+ c.fillStyle='#334155'; c.beginPath(); c.roundRect(xa-14,y+8,28,18,5); c.fill();
+ const ok=ouv>0.05; c.fillStyle=ok?'#16a34a':'#dc2626'; c.beginPath(); c.arc(xa,y+30,6,0,6.284); c.fill();
+ if(ok){ const gj=c.createLinearGradient(0,y+34,0,yEau); gj.addColorStop(0,'rgba(56,189,248,.95)'); gj.addColorStop(1,'rgba(56,189,248,.4)'); c.strokeStyle=gj; c.lineWidth=2+5*ouv; c.lineCap='round'; c.beginPath(); c.moveTo(xa,y+36); c.lineTo(xa,yEau-2); c.stroke(); c.lineCap='butt';
+  c.fillStyle='rgba(255,255,255,.8)'; for(let k=0;k<4;k++){ c.beginPath(); c.arc(xa+(k-1.5)*7,yEau+4,2,0,6.284); c.fill(); } }
+ // flotteur + tige articulée
  const xp=x+w-118, yf=yEau-12;
- c.strokeStyle='#b45309'; c.lineWidth=4;
- c.beginPath(); c.moveTo(xa+6,y+18); c.lineTo(xp,yf); c.stroke();
- c.fillStyle='#78350f'; c.beginPath(); c.arc(xa+6,y+18,4,0,6.284); c.fill();
- c.fillStyle='#fbbf24'; c.strokeStyle='#b45309'; c.lineWidth=2.5;
- c.beginPath(); c.ellipse(xp,yf,30,17,0,0,6.284); c.fill(); c.stroke();
- if(legendes){
-  T(c,'flotteur',xp,yf+40,13,'#b45309');
-  T(c,'clapet',xa,y+44,13, ouv>0.05?'#16a34a':'#dc2626');
-  T(c,'arrivée d’eau',xa-58,y-14,13,'#475569','right');
-  T(c,'tube de trop-plein',x+w-70,y+16,12,'#64748b');
-  T(c,'tige articulée',(xa+xp)/2,yf-26,13,'#b45309');
- }
+ c.strokeStyle='#92400e'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.moveTo(xa+8,y+18); c.lineTo(xp,yf); c.stroke(); c.lineCap='butt';
+ c.fillStyle='#78350f'; c.beginPath(); c.arc(xa+8,y+18,5,0,6.284); c.fill(); c.fillStyle='#fde68a'; c.beginPath(); c.arc(xa+8,y+18,2,0,6.284); c.fill();
+ const gf=c.createRadialGradient(xp-10,yf-8,3,xp,yf,32); gf.addColorStop(0,'#fde68a'); gf.addColorStop(1,'#f59e0b'); c.save(); c.shadowColor='rgba(15,23,42,.2)'; c.shadowBlur=8; c.fillStyle=gf; c.beginPath(); c.ellipse(xp,yf,30,17,0,0,6.284); c.fill(); c.restore(); c.strokeStyle='#b45309'; c.lineWidth=2; c.beginPath(); c.ellipse(xp,yf,30,17,0,0,6.284); c.stroke();
+ if(legendes){ T(c,'flotteur',xp,yf+42,13,'#b45309'); T(c,'clapet',xa+22,y+56,13,ok?'#16a34a':'#dc2626','left'); T(c,'arrivée d’eau',xa-22,y-30,13,'#475569','right'); T(c,'tube de trop-plein',x+w-70,y+16,12,'#64748b'); T(c,'tige articulée',(xa+xp)/2,yf-26,13,'#b45309'); }
  return {x:x,y:y,w:w,h:h,yEau:yEau};
 }
 
@@ -344,6 +396,15 @@ const Q=[
                  : 'Relis la partie 4 : mesurer, comparer, agir — puis recommencer.');
   this.disabled=true;
  });
+})();
+</script>
+<script id="sommaire-js">
+(function(){ const secs=[...document.querySelectorAll('section.bloc')].filter(s=>s.querySelector('h2')); if(secs.length<3) return;
+ const nav=document.createElement('nav'); nav.className='sommaire'; nav.setAttribute('aria-label','Sommaire');
+ secs.forEach((s,k)=>{ if(!s.id) s.id='bloc'+k; const h=s.querySelector('h2'), n=h.querySelector('.num'); const t=h.textContent.replace(n?n.textContent:'','').trim();
+  const a=document.createElement('a'); a.href='#'+s.id; a.innerHTML='<i></i><span></span>'; a.querySelector('i').textContent=n?n.textContent:(k===0?'·':'✎'); a.querySelector('span').textContent=t; nav.appendChild(a); });
+ document.body.appendChild(nav); const L=[...nav.children];
+ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const i=secs.indexOf(e.target); L.forEach((a,k)=>a.classList.toggle('on',k===i)); } }),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>io.observe(s));
 })();
 </script>
 </body>

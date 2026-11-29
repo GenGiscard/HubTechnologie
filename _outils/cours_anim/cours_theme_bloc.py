@@ -9,7 +9,7 @@ s = re.sub(r'</b>(?=[A-Za-zÀ-ÿ0-9])', '</b> ', s)
 
 # en-tête : texte + image de la séquence
 if 'class="cours-txt"' not in s:
-    s = re.sub(r'<header class="cours">(.*?)</header>', lambda m: f'<header class="cours"><div class="cours-txt">{m.group(1)}</div><img class="cours-img" src="img/portail/{SLUG}.webp" alt=""></header>', s, count=1, flags=re.S)
+    s = re.sub(r'<header class="cours">(.*?)</header>', lambda m: f'<header class="cours"><div class="cours-txt">{m.group(1)}</div><img class="cours-img" src="img/portail/{SLUG}.webp" alt="" onerror="this.remove()"></header>', s, count=1, flags=re.S)
 
 CSS = f'''<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style id="theme-bloc">
