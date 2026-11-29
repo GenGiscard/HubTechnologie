@@ -90,6 +90,41 @@ ICONS.update({
  'LES SOLUTIONS TECHNIQUES': _P('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z" transform="scale(1.9) translate(1,1)"/>'),
 })
 
+# --- cours 4e refaits
+ICONS.update({
+ 'LA PORTANCE': ic('<path d="M6 30c6-10 30-12 36-2-8 4-28 6-36 2z"/>' + arrow(24, 22, 24, 4)),
+ 'LE POIDS': ic('<path d="M14 18h20l5 24H9z"/><circle cx="24" cy="12" r="5"/>'),
+ 'LA TRACTION': ic('<circle cx="14" cy="24" r="4"/><path d="M14 10v28M8 14l12 20M20 14L8 34"/>' + arrow(26, 24, 44, 24)),
+ 'LA TRAÎNÉE': ic('<path d="M44 24H18"/>' + arrow(30, 14, 6, 14) + arrow(30, 34, 6, 34)),
+ 'LE CONTREPOIDS': ic('<circle cx="24" cy="9" r="5"/><path d="M19 9v24M29 9v14"/><rect x="11" y="33" width="16" height="11" rx="2"/><rect x="25" y="23" width="9" height="16" rx="2"/>'),
+ 'LE TREUIL (POULIE MOTRICE)': ic('<circle cx="20" cy="22" r="12"/><circle cx="20" cy="22" r="3"/><path d="M32 22h10v-8h-6M8 22v20M32 22v20"/>'),
+ 'LE PARACHUTE': ic('<path d="M10 4v40M38 4v40M16 22h16"/><path d="M16 22l-5-6v12zM32 22l5-6v12z" fill="currentColor"/>'),
+ "L'ARMOIRE DE COMMANDE": ic('<rect x="10" y="4" width="28" height="40" rx="3"/><path d="M16 12h16M16 20h16"/><circle cx="18" cy="32" r="3"/><circle cx="30" cy="32" r="3"/>'),
+ 'SÉCURITÉ ACTIVE': ic('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/><path d="M24 7v11M9 31l10-4M39 31l-10-4"/>'),
+ 'SÉCURITÉ PASSIVE': ic('<path d="M24 5l15 6v11c0 10-7 17-15 20-8-3-15-10-15-20V11z"/><path d="M17 24l5 5 9-10"/>'),
+ 'LE COMPORTEMENT': ic('<circle cx="24" cy="24" r="17"/><path d="M17 20h.01M31 20h.01M16 30c4 4 12 4 16 0"/>'),
+ 'LE CROQUIS': ic('<path d="M8 40l4-12L32 8l8 8-20 20zM28 12l8 8"/>'),
+ 'LE DESSIN TECHNIQUE': ic('<rect x="6" y="6" width="36" height="36" rx="3"/><path d="M12 30h14V18h10M12 36h24M12 34v4M36 34v4"/>'),
+ 'LA MAQUETTE NUMÉRIQUE': ic('<path d="M24 4l17 10v20L24 44 7 34V14zM24 24l17-10M24 24v20M24 24L7 14"/>'),
+ 'Lampe classique': ic('<path d="M18 34h12M19 39h10M24 6a10 10 0 0 0-7 17c1.5 1.5 2 3 2 5h10c0-2 .5-3.5 2-5A10 10 0 0 0 24 6z"/>'),
+ 'Lampe connectée': ic('<path d="M18 34h12M19 39h10M24 10a9 9 0 0 0-6 15c1 1 2 2 2 4h8c0-2 1-3 2-4a9 9 0 0 0-6-15z"/><path d="M34 6a10 10 0 0 1 6 6M36 2a14 14 0 0 1 8 8"/>'),
+ 'La domotique': ic('<path d="M6 22L24 6l18 16M11 18v24h26V18"/><circle cx="24" cy="30" r="4"/><path d="M17 23a10 10 0 0 1 14 0"/>'),
+ 'Le CAPTEUR': ic('<rect x="12" y="16" width="24" height="18" rx="6"/><path d="M18 12a10 10 0 0 1 12 0M15 8a15 15 0 0 1 18 0"/>'),
+ "L'ACTIONNEUR": ic('<circle cx="24" cy="24" r="15"/><path d="M17 31V17l7 9 7-9v14"/>'),
+ "L'UNITÉ DE TRAITEMENT": ic('<rect x="12" y="12" width="24" height="24" rx="3"/><rect x="18" y="18" width="12" height="12"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/>'),
+ 'Fabrication SOUSTRACTIVE': ic('<rect x="8" y="28" width="32" height="14" rx="2"/><path d="M24 4v18M20 22h8M14 24l-4-4M34 24l4-4"/>'),
+ 'Fabrication ADDITIVE': ic('<path d="M10 42h28M12 37h24M14 32h20M16 27h16"/><path d="M20 6h8v6l-4 6-4-6z"/>'),
+ 'Et aussi : le moulage': ic('<path d="M6 16h36v26H6zM18 16v-8h12v8"/><path d="M14 28h20v8H14z"/>'),
+ 'Le RÉSEAU LOCAL': ic('<rect x="16" y="20" width="16" height="8" rx="2"/><rect x="4" y="6" width="12" height="9" rx="2"/><rect x="32" y="6" width="12" height="9" rx="2"/><rect x="18" y="36" width="12" height="8" rx="2"/><path d="M10 15v9h6M38 15v9h-6M24 28v8"/>'),
+ "L'ADRESSE IP": ic('<path d="M6 22L24 8l18 14M11 18v24h26V18"/><path d="M19 30v6M19 30h4a2 2 0 0 1 0 4h-4M29 30v6"/>'),
+ 'INTERNET': ic('<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36M9 15h30M9 33h30"/>'),
+ 'LE SoC': ic('<rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/>'),
+ "L'ÉCRAN TACTILE": ic('<rect x="12" y="4" width="24" height="40" rx="5"/><path d="M12 12h24M12 20h24M12 28h24M20 4v40M28 4v40" opacity=".5"/><circle cx="24" cy="24" r="4"/>'),
+ 'LA BATTERIE': ic('<rect x="8" y="14" width="30" height="20" rx="3"/><path d="M38 20h4v8h-4M14 20v8M20 20v8M26 20v8"/>'),
+ 'LES ANTENNES & CAPTEURS': ic('<path d="M24 22v22M18 44h12"/><circle cx="24" cy="18" r="3"/><path d="M16 10a11 11 0 0 0 0 16M32 10a11 11 0 0 1 0 16M10 5a18 18 0 0 0 0 26M38 5a18 18 0 0 1 0 26"/>'),
+ 'LES ANTENNES &amp; CAPTEURS': ic('<path d="M24 22v22M18 44h12"/><circle cx="24" cy="18" r="3"/><path d="M16 10a11 11 0 0 0 0 16M32 10a11 11 0 0 1 0 16M10 5a18 18 0 0 0 0 26M38 5a18 18 0 0 1 0 26"/>'),
+})
+
 def fill_ic(m):
     h3 = m.group(2)
     return f'<div class="ic">{ICONS.get(h3, "")}</div><h3>{h3}</h3>' if h3 in ICONS else m.group(0)

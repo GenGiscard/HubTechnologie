@@ -9,12 +9,9 @@ D = os.path.dirname(os.path.abspath(__file__))
 s = open(f, encoding='utf-8').read()
 
 # 1) animations
-DEB = "/* ====== Moteur d'animations pédagogiques en phases ====== */"
-FIN = "/* ---------- Boutons + auto + menu + clavier ---------- */"
-if DEB in s:
-    a = s.index(DEB); b = s.index(FIN, a)
-else:  # déjà refait : on repart du bloc précédent
-    a = s.index("/* ============================================================\n MOTEUR D'ANIMATIONS"); b = s.index(FIN, a)
+mD = re.search(r"/\* ====== Moteur d'animations pédagogiques en phases[^\n]*\*/", s)
+mF = re.search(r"/\* ---------- Boutons \+[^\n]*\*/", s)
+a = mD.start(); b = mF.start()
 js = open(os.path.join(D, 'anim_lib.js'), encoding='utf-8').read() + '\n' + open(os.path.join(D, 'anim_c4.js'), encoding='utf-8').read() + '\n' + open(SC, encoding='utf-8').read()
 s = s[:a] + js + '\n' + s[b:]
 
