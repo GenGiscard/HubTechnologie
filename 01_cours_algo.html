@@ -735,7 +735,7 @@ creerAnim('vari','cvVari','capVari','ptsVari',[
  {dur:3000,caption:'STRUCTURE — À gauche, le programme. À droite, la mémoire : une boîte étiquetée « score ». Pour l’instant, elle est vide.',
   draw(c,p,W,H,t){ fondApp(c,W,H); editeur(c,40,60,340,CODE_VARI,-1); boite3D(c,540,150,'score',{val:null});
    c.globalAlpha=lisse(p); G.pastille(c,'mémoire',625,92,'#4f46e5',14); G.pastille(c,'vide',625,320,'#94a3b8',13); c.globalAlpha=1; }},
- {dur:7800,caption:'ACTION — Ligne 1 : la boîte reçoit 0. Ligne 2 : score ← score + 10… on LIT 0, on calcule 10, on REMPLACE. Ligne 3 : rebelote, 10 devient 20. La valeur change, la boîte reste !',
+ {dur:7800,caption:'ACTION — Ligne 1 : score reçoit 0. Puis on LIT, on ajoute 10, on REMPLACE.',
   draw(c,p,W,H,t){ fondApp(c,W,H); const q=p*3, etape=Math.min(2,Math.floor(q)), f=q-etape; const avant=[null,0,10][etape], apres=[0,10,20][etape];
    editeur(c,40,60,340,CODE_VARI,etape);
    const tombe=etape>0&&f>.35?lisse(sous(f,.35,.75)):0, arrive=lisse(sous(f,.45,.85));
@@ -744,7 +744,7 @@ creerAnim('vari','cvVari','capVari','ptsVari',[
    if(tombe>0&&tombe<1) carte(c,720+tombe*40,230+tombe*90,avant,'#fee2e2',tombe*1.2,1-tombe);
    if(f>.4&&f<.88) carte(c,420+(625-420)*arrive,130+(232-130)*arrive-60*Math.sin(Math.PI*arrive),apres,'#dcfce7');
    G.pastille(c,'←  veut dire « range dans la boîte »',210,H-26,'#ea580c',14); }},
- {dur:4400,caption:'PROPRIÉTÉ — Ligne 4 : afficher score → 20 ! Une variable mémorise une valeur QUI PEUT CHANGER. Piège du brevet : après « score ← score + 10 », l’ancienne valeur est PERDUE, remplacée.',
+ {dur:4400,caption:'PROPRIÉTÉ — Une variable garde une valeur qui CHANGE. L’ancienne valeur est perdue.',
   draw(c,p,W,H,t){ fondApp(c,W,H); editeur(c,40,60,340,CODE_VARI,3); boite3D(c,540,150,'score',{val:20});
    console_(c,40,280,340,lisse(p)>.2?'20':''); c.globalAlpha=lisse(sous(p,.3,.6)); G.pastille(c,'l’ancienne valeur est remplacée',625,320,'#dc2626',13); c.globalAlpha=1; }},
 ]);
@@ -774,13 +774,13 @@ function decorCond(c,W,H,t,vies,branche,q){
  if(vies!=null&&branche){ G.pastille(c,'test : '+vies+' = 0 ? → '+(vies===0?'VRAI':'FAUX'),cx,cy+92,vies===0?'#dc2626':'#16a34a',14); }
 }
 creerAnim('cond','cvCond','capCond','ptsCond',[
- {dur:3000,caption:'STRUCTURE — Le losange pose UN test : « vies = 0 ? ». Deux sorties possibles : la branche VRAI (game over) et la branche FAUX (continuer). Jamais les deux !',
+ {dur:3000,caption:'STRUCTURE — Le losange pose UN test : « vies = 0 ? ». Deux sorties : VRAI ou FAUX.',
   draw(c,p,W,H,t){ decorCond(c,W,H,t,null,null,0); }},
- {dur:4400,caption:'ACTION 1/2 — Le joueur a encore 3 vies. Test : « 3 = 0 ? » → FAUX. Le programme file dans la branche de droite : on continue la partie.',
+ {dur:4400,caption:'ACTION 1/2 — 3 vies : « 3 = 0 ? » est FAUX. On continue la partie.',
   draw(c,p,W,H,t){ decorCond(c,W,H,t,3,'faux',lisse(sous(p,.15,.85))); }},
- {dur:4400,caption:'ACTION 2/2 — Nouvelle exécution : vies vaut 0. Test : « 0 = 0 ? » → VRAI. Cette fois, direction la branche de gauche : GAME OVER.',
+ {dur:4400,caption:'ACTION 2/2 — 0 vie : « 0 = 0 ? » est VRAI. Direction GAME OVER.',
   draw(c,p,W,H,t){ decorCond(c,W,H,t,0,'vrai',lisse(sous(p,.15,.85))); }},
- {dur:4200,caption:'PROPRIÉTÉ — La condition AIGUILLE le programme selon la valeur des variables au moment du test. Réflexe du brevet : évaluer le test (VRAI ou FAUX ?) puis ne suivre QUE cette branche.',
+ {dur:4200,caption:'PROPRIÉTÉ — La condition AIGUILLE le programme. On évalue le test, on suit UNE branche.',
   draw(c,p,W,H,t){ decorCond(c,W,H,t,0,'vrai',1); c.globalAlpha=lisse(p); G.pastille(c,'si… alors… sinon… : une seule branche s’exécute',W/2,H-18,'#3730a3',15); c.globalAlpha=1; }},
 ]);
 
@@ -810,11 +810,11 @@ function decorBoucle(c,W,H,t,tours,q,ligne,o={}){
  if(tours<4&&q>0){ const qa=Math.min(1,q*2), qr=Math.max(0,q*2-1); lx=pts[tours][0]+(pts[tours+1][0]-pts[tours][0])*qa; ly=pts[tours][1]+(pts[tours+1][1]-pts[tours][1])*qa; c.lineTo(lx,ly); ang=-Math.PI/2*(tours+qr); }
  c.stroke(); tortue(c,lx,ly,ang); }
 creerAnim('boucle','cvBoucle','capBoucle','ptsBoucle',[
- {dur:3000,caption:'STRUCTURE — Trois lignes seulement : « répéter 4 fois : avancer 100, tourner 90° ». La tortue est prête. Que va-t-elle dessiner ?',
+ {dur:3000,caption:'STRUCTURE — « répéter 4 fois : avancer 100, tourner 90° ». Que dessine la tortue ?',
   draw(c,p,W,H,t){ decorBoucle(c,W,H,t,0,0,0); }},
- {dur:8400,caption:'ACTION — Tour 1 : avancer, tourner. Tour 2 : avancer, tourner… La boucle rejoue les MÊMES instructions, et le compteur de tours avance : 1, 2, 3, 4.',
+ {dur:8400,caption:'ACTION — La boucle rejoue les MÊMES instructions. Le compteur avance : 1, 2, 3, 4.',
   draw(c,p,W,H,t){ const q=p*4, tours=Math.min(3,Math.floor(q)), f=Math.min(1,q-tours); decorBoucle(c,W,H,t,p>=1?4:tours,p>=1?0:f,f<.5?1:2); }},
- {dur:4400,caption:'PROPRIÉTÉ — 4 tours de 90° = 360° : un CARRÉ parfait, en 3 lignes au lieu de 8 ! La boucle évite de réécrire le code. Piège du brevet : compter les tours (4, pas 5 !) et bien voir ce qui est DANS la boucle.',
+ {dur:4400,caption:'PROPRIÉTÉ — 4 × 90° = un CARRÉ, en 3 lignes. Bien compter les tours de boucle.',
   draw(c,p,W,H,t){ decorBoucle(c,W,H,t,4,0,-1,{hexa:p>.4}); c.globalAlpha=lisse(sous(p,.4,.7)); G.pastille(c,'répéter 6 fois + tourner 60° = hexagone',605,H-18,'#be185d',14); c.globalAlpha=1; }},
 ]);
 
