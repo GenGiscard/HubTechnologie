@@ -55,6 +55,55 @@ td:first-child{font-weight:800;white-space:nowrap}
 .onglets button.actif{background:var(--acc);border-color:var(--acc);color:#fff}
 .vue{display:none}.vue.on{display:block}
 </style>
+<script id="hidpi-shim">
+/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
+   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
+(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
+ const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
+ P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
+  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
+  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
+  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
+  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
+  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
+  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
+  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
+  appl(); return c; };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-nav">
+:root{--acc:#1d4ed8;--accf:#1e3a8a;--ct:color-mix(in srgb,#1d4ed8 10%,#fff);--ink:#1b2f4b;--ligne:#e3e9f2;--ombre:0 16px 36px -18px color-mix(in srgb,#1d4ed8 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,#1d4ed8 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,#1d4ed8 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
+.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span,.estic-bar .copy{color:#64748b}
+.appli{max-width:1240px;gap:18px;padding:0 14px}
+nav{top:70px;height:auto;max-height:calc(100vh - 90px);margin-top:20px;width:220px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre);padding:14px 10px}
+nav h2{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--accf)}
+nav a{font-weight:800;color:#5b6b80;border-left:0;border-radius:12px}
+nav a:hover{background:var(--ct);color:var(--accf)}
+nav a.actif{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff}
+main{padding:20px 6px 60px}
+.tete-nav{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin:10px 0 26px}
+.tete-nav:has(.tete-txt:only-child){grid-template-columns:1fr}
+.tete-txt h1{text-align:left;font-size:clamp(34px,4vw,50px);line-height:1.05;color:var(--ink);font-weight:900;margin:0 0 10px;text-wrap:balance}
+.tete-txt .sous{text-align:left;font-size:17.5px;color:#3b4d66;line-height:1.55}
+.tete-img{width:100%;border-radius:26px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre)}
+section{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:24px;box-shadow:var(--ombre);padding:26px 28px}
+section h2{font-size:clamp(22px,2.4vw,28px);color:var(--ink);font-weight:900;border-bottom:0;padding-bottom:0}
+section h2::after{content:"";display:block;width:52px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 40%,#fff));margin-top:10px}
+p,li{color:#334155} p b,li b{color:var(--accf)}
+canvas{border-radius:16px;border:1px solid var(--ligne);background:#fff}
+#sObj{border-left-color:var(--acc)!important;border-radius:22px!important;box-shadow:var(--ombre);border-color:#fff!important}
+.cmd button{border-radius:999px;border:1.5px solid var(--ligne);font-weight:800;min-height:42px}
+.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:var(--ct);color:var(--accf)}
+.legende{font-size:15px;font-weight:700;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
+.enigme{border-radius:18px}
+.retenir{border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre)}
+table{border-radius:14px;overflow:hidden} th{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff} th,td{border-color:var(--ligne)}
+button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:900px){.tete-nav{grid-template-columns:1fr}nav{display:none}}
+</style>
 </head>
 <body>
 <div class="estic-bar">
@@ -76,8 +125,8 @@ td:first-child{font-weight:800;white-space:nowrap}
  <a href="#s9">9 · À retenir</a>
 </nav>
 <main>
-<h1>Lire un plan d’ensemble</h1>
-<div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
+<div class="tete-nav"><div class="tete-txt"><h1>Lire un plan d’ensemble</h1>
+</div><img class="tete-img" src="img/portail/lire-un-plan-d-ensemble-si.webp" alt="" onerror="this.remove()"></div><div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
 <div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:6px">OBJECTIFS DE LA SÉQUENCE</div>
 <ul style="margin:0 0 14px 20px;line-height:1.85"><li>Identifier une pièce sur un plan d’ensemble à l’aide de son repère et de la nomenclature.</li><li>Interpréter une vue en coupe et le sens des hachures.</li><li>Relever une cote et en déduire un jeu de fonctionnement entre deux pièces.</li></ul>
 <div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:5px">COMPÉTENCES TRAVAILLÉES</div>
@@ -89,7 +138,7 @@ td:first-child{font-weight:800;white-space:nowrap}
 
 <section id="s1">
  <h2>1 · Pourquoi un plan ?</h2>
- <p>Un plan est le <b>langage commun</b>entre celui qui conçoit et celui qui fabrique. Il doit être compris
+ <p>Un plan est le <b>langage commun</b> entre celui qui conçoit et celui qui fabrique. Il doit être compris
  de la même façon par tout le monde, partout — d’où des <b>règles normalisées</b> : types de traits, disposition
  des vues, hachures, cotation. Une photo montre l’objet ; un plan permet de le <b>refabriquer à l’identique</b>.</p>
  <div class="deux" style="margin-top:10px">
@@ -111,7 +160,7 @@ td:first-child{font-weight:800;white-space:nowrap}
  <button data-c2="3">Correspondance d’un détail</button>
  </div>
  <div class="legende" id="l2">Un simple bloc percé : nous allons le regarder de face, puis de gauche.</div>
- <div class="retenir"><b>À retenir :</b>les vues sont alignées horizontalement (mêmes hauteurs) et verticalement
+ <div class="retenir"><b>À retenir :</b> les vues sont alignées horizontalement (mêmes hauteurs) et verticalement
  (mêmes largeurs). Un cercle vu de face devient un rectangle vu de côté : c’est le même trou.</div>
 </section>
 
@@ -123,16 +172,16 @@ td:first-child{font-weight:800;white-space:nowrap}
  <tr><th>Trait</th><th>Nom</th><th>Sert à</th></tr>
  <tr><td>Fort continu</td><td>trait fort</td><td>les arêtes et contours <b>vus</b></td></tr>
  <tr><td>Fin interrompu</td><td>trait pointillé</td><td>les arêtes et contours <b>cachés</b></td></tr>
- <tr><td>Fin mixte</td><td>trait d’axe</td><td>les <b>axes</b>de symétrie et de révolution</td></tr>
+ <tr><td>Fin mixte</td><td>trait d’axe</td><td>les <b>axes</b> de symétrie et de révolution</td></tr>
  <tr><td>Fort mixte</td><td>plan de coupe</td><td>indiquer <b>par où l’on coupe</b> (avec flèches et lettres)</td></tr>
- <tr><td>Fin continu</td><td>trait fin</td><td>les <b>hachures</b>et les lignes de cote</td></tr>
+ <tr><td>Fin continu</td><td>trait fin</td><td>les <b>hachures</b> et les lignes de cote</td></tr>
  </table>
 </section>
 
 <section id="s4">
  <h2>4 · La coupe : voir l’intérieur</h2>
  <p>Quand une pièce est creuse, la vue extérieure se remplit de traits pointillés illisibles. On imagine alors
- qu’on <b>scie</b>la pièce, qu’on <b>retire</b>la partie située devant, et qu’on dessine ce qu’on voit.
+ qu’on <b>scie</b> la pièce, qu’on <b>retire</b> la partie située devant, et qu’on dessine ce qu’on voit.
  C’est une <b>coupe</b>.</p>
  <canvas id="cv4" width="880" height="330"></canvas>
  <div class="cmd">
@@ -142,14 +191,14 @@ td:first-child{font-weight:800;white-space:nowrap}
  <button data-c4="3">4. On hachure les surfaces coupées</button>
  </div>
  <div class="legende" id="l4">Une pièce creuse vue de l’extérieur : les contours cachés en pointillés sont difficiles à lire.</div>
- <div class="retenir"><b>Le plan de coupe se dessine toujours sur une AUTRE vue</b>que celle qu’il produit :
+ <div class="retenir"><b>Le plan de coupe se dessine toujours sur une AUTRE vue</b> que celle qu’il produit :
  un trait fort mixte, deux flèches qui donnent le sens d’observation, et deux lettres identiques (A-A).
  La vue obtenue prend alors le nom « COUPE A-A ».</div>
 </section>
 
 <section id="s5">
  <h2>5 · Les hachures</h2>
- <p>Les hachures marquent la <b>matière réellement coupée</b>par la scie : traits fins, à 45°, régulièrement espacés.
+ <p>Les hachures marquent la <b>matière réellement coupée</b> par la scie : traits fins, à 45°, régulièrement espacés.
  Elles ne représentent ni une couleur ni une texture — seulement « ici, on a traversé de la matière ».</p>
  <canvas id="cv5" width="880" height="270"></canvas>
  <div class="cmd">
@@ -158,14 +207,14 @@ td:first-child{font-weight:800;white-space:nowrap}
  <button data-c5="inv">Sens inversé</button>
  </div>
  <div class="legende" id="l5">Avec un espacement différent, l’œil sépare immédiatement les deux pièces.</div>
- <div class="retenir"><b>Trois règles :</b>une même pièce garde les mêmes hachures partout sur le plan ·
+ <div class="retenir"><b>Trois règles :</b> une même pièce garde les mêmes hachures partout sur le plan ·
  deux pièces voisines doivent avoir des hachures différentes (sens ou espacement) ·
  les hachures s’arrêtent net sur les contours, elles ne débordent jamais.</div>
 </section>
 
 <section id="s6">
  <h2>6 · Ce qui n’est jamais hachuré</h2>
- <p>Certaines pièces traversées par le plan de coupe ne sont <b>jamais hachurées</b>lorsqu’elles sont coupées
+ <p>Certaines pièces traversées par le plan de coupe ne sont <b>jamais hachurées</b> lorsqu’elles sont coupées
  dans leur <b>longueur</b> : arbres, axes, vis, boulons, rivets, billes, clavettes, ainsi que les nervures.
  Ces pièces sont pleines et normalisées : les hachurer noierait leur forme sous des traits sans rien apprendre.</p>
  <div class="deux">
@@ -187,15 +236,15 @@ td:first-child{font-weight:800;white-space:nowrap}
  <h2>7 · La cotation</h2>
  <p>Une cote donne une <b>dimension réelle</b>, en millimètres, quelle que soit l’échelle du dessin.
  Elle s’écrit sur une ligne de cote terminée par <b>deux flèches opposées</b>, appuyée sur deux lignes d’attache fines.
- Le symbole <b>Ø</b>annonce un diamètre.</p>
+ Le symbole <b>Ø</b> annonce un diamètre.</p>
  <canvas id="cv7" width="880" height="250"></canvas>
- <div class="retenir"><b>Échelle :</b>1:2 signifie que le dessin est <b>deux fois plus petit</b>que la réalité.
+ <div class="retenir"><b>Échelle :</b> 1:2 signifie que le dessin est <b>deux fois plus petit</b> que la réalité.
  On ne mesure JAMAIS un plan à la règle pour connaître une dimension : on lit la cote.</div>
 </section>
 
 <section id="s8">
  <h2>8 · Nomenclature et cartouche</h2>
- <p>La <b>nomenclature</b>est la liste des pièces. Elle se lit <b>de bas en haut</b> : repère, nombre, désignation, matière.
+ <p>La <b>nomenclature</b> est la liste des pièces. Elle se lit <b>de bas en haut</b> : repère, nombre, désignation, matière.
  Chaque repère est relié au dessin par une ligne fine terminée par un cercle. Le <b>cartouche</b>, en bas à droite,
  est la carte d’identité du plan : titre, échelle, format, auteur, mode de projection.</p>
  <div class="onglets">
@@ -369,14 +418,14 @@ td:first-child{font-weight:800;white-space:nowrap}
  <h2>9 · À retenir</h2>
  <table>
  <tr><th>Question</th><th>Réponse</th></tr>
- <tr><td>Où est tracé le plan de coupe ?</td><td>sur une <b>autre vue</b>que celle qu’il produit, en trait <b>fort mixte</b>, avec deux flèches et deux lettres identiques</td></tr>
- <tr><td>Que signifient les flèches ?</td><td>le <b>sens d’observation</b>après avoir retiré la matière</td></tr>
- <tr><td>Que veulent dire les hachures ?</td><td>surface <b>réellement coupée</b>par le plan</td></tr>
+ <tr><td>Où est tracé le plan de coupe ?</td><td>sur une <b>autre vue</b> que celle qu’il produit, en trait <b>fort mixte</b>, avec deux flèches et deux lettres identiques</td></tr>
+ <tr><td>Que signifient les flèches ?</td><td>le <b>sens d’observation</b> après avoir retiré la matière</td></tr>
+ <tr><td>Que veulent dire les hachures ?</td><td>surface <b>réellement coupée</b> par le plan</td></tr>
  <tr><td>Pourquoi des hachures différentes ?</td><td>pour <b>distinguer deux pièces voisines</b></td></tr>
  <tr><td>Qu’est-ce qui n’est jamais hachuré ?</td><td>arbres, axes, vis, boulons, rivets, billes, clavettes, nervures — <b>coupés en long</b></td></tr>
  <tr><td>Comment lit-on une nomenclature ?</td><td><b>de bas en haut</b> : repère, nombre, désignation, matière</td></tr>
- <tr><td>Que signifie l’échelle 1:2 ?</td><td>le dessin est <b>2 fois plus petit</b>que la pièce réelle</td></tr>
- <tr><td>Que signifie Ø50 ?</td><td>un <b>diamètre</b>de 50 mm</td></tr>
+ <tr><td>Que signifie l’échelle 1:2 ?</td><td>le dessin est <b>2 fois plus petit</b> que la pièce réelle</td></tr>
+ <tr><td>Que signifie Ø50 ?</td><td>un <b>diamètre</b> de 50 mm</td></tr>
  </table>
 </section>
 </main>
