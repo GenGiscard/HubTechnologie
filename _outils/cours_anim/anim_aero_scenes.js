@@ -27,11 +27,11 @@ function sceneForces(c,W,H,t,mode,q){ G.ciel(c,W,H); G.nuages(c,W,t,50);
  forceFl(c,xa+142,ya,xa+142+(egal?90:90),ya,CA.trac,'TRACTION',xa+200,ya-16); forceFl(c,xa-150,ya,xa-150-90,ya,CA.trai,'TRAÎNÉE',xa-196,ya-16);
  if(egal){ G.pastille(c,'portance = poids',150,330,CA.port,14); G.pastille(c,'traction = traînée',670,330,CA.trac,14); G.pastille(c,'PALIER : vitesse constante',410,30,CA.c,14); } }
 creerAnim('forces','cvForces','capForces','ptsForces',[
- {dur:3600,caption:'STRUCTURE — Quatre forces s’appliquent sur l’avion : la PORTANCE tire vers le haut, le POIDS vers le bas, la TRACTION vers l’avant, la TRAÎNÉE vers l’arrière. Tout le vol est un duel entre elles.',
+ {dur:3600,caption:'STRUCTURE — Quatre forces : PORTANCE, POIDS, TRACTION, TRAÎNÉE.',
   draw(c,p,W,H,t){ sceneForces(c,W,H,t,'struct',0); }},
- {dur:7000,caption:'ACTION — Décollage : plein gaz, la TRACTION dépasse la traînée → l’avion accélère sur la piste. La vitesse monte, la PORTANCE grossit à vue d’œil… et quand elle DÉPASSE le poids : l’avion quitte le sol !',
+ {dur:7000,caption:'ACTION — La vitesse monte, la portance grossit… et dépasse le poids : décollage !',
   draw(c,p,W,H,t){ sceneForces(c,W,H,t,'piste',p); }},
- {dur:5600,caption:'PROPRIÉTÉ — En montée : portance > poids. En PALIER (croisière) : équilibre parfait, portance = poids et traction = traînée — l’avion file droit à vitesse constante. Tout le pilotage consiste à jouer sur ce duel.',
+ {dur:5600,caption:'PROPRIÉTÉ — En palier : portance = poids, traction = traînée.',
   draw(c,p,W,H,t){ sceneForces(c,W,H,t,'palier',p); }},
 ]);
 
@@ -50,11 +50,11 @@ function sceneAile(c,W,H,t,air,v,prop){ X.fond(c,W,H,'#f0f9ff','#ffffff');
  if(air){ const L=30+120*v*v; G.fleche(c,AX+AL*.3,AY-30,AX+AL*.3,AY-30-L,CA.port,8); G.texte(c,'PORTANCE',AX+AL*.3-14,AY-40-L*.6,CA.port,15,'right'); }
  if(prop){ X.jauge(c,40,350,420,14,v,v<.3?'#dc2626':CA.c,'vitesse de l’air',v<.05?'à l’arrêt : 0 portance':(v<.3?'trop lent : DÉCROCHAGE':'')); } }
 creerAnim('aile','cvAile','capAile','ptsAile',[
- {dur:3600,caption:'STRUCTURE — Une aile vue en coupe : son PROFIL. Regarde bien : le dessus est BOMBÉ, le dessous presque plat. Cette forme n’est pas un hasard — c’est elle qui fabrique la portance.',
+ {dur:3600,caption:'STRUCTURE — Le profil de l’aile : dessus BOMBÉ, dessous presque plat.',
   draw(c,p,W,H,t){ sceneAile(c,W,H,t,false,0,false); }},
- {dur:6400,caption:'ACTION — L’air arrive : au-dessus, il ACCÉLÈRE en épousant la bosse → une DÉPRESSION aspire l’aile vers le haut. En dessous, il appuie → SURPRESSION. Résultat : une force vers le haut, la PORTANCE.',
+ {dur:6400,caption:'ACTION — Au-dessus, l’air ACCÉLÈRE : dépression. En dessous : surpression.',
   draw(c,p,W,H,t){ sceneAile(c,W,H,t,true,.8,false); }},
- {dur:7000,caption:'PROPRIÉTÉ — La portance GRANDIT AVEC LA VITESSE de l’air sur l’aile. Avion à l’arrêt : zéro portance. C’est pour ça qu’on prend de la vitesse sur la piste avant de décoller — et qu’un avion trop lent DÉCROCHE et tombe.',
+ {dur:7000,caption:'PROPRIÉTÉ — La portance grandit avec la VITESSE. Trop lent : l’avion décroche.',
   draw(c,p,W,H,t){ const v=p<.5?lisse(p*2):1-.85*lisse(sous(p,.6,1)); sceneAile(c,W,H,t,true,v,true); }},
 ]);
 
@@ -75,10 +75,10 @@ function sceneGouv(c,W,H,t,etape,prop){ X.fond(c,W,H,'#f0f9ff','#ffffff');
  avionFace(c,145,170,.85,(etape===0||prop?os*.35:0)); avionProfil(c,410,175,.9,(etape===1||prop?-os*.22:0),etape===1||prop?os*.5:0); avionDessus(c,675,175,.7,(etape===2||prop?os*.3:0),0,'der');
  if(prop) G.texte(c,'gouverne ↔ axe : la clé du pilotage',410,340,CA.c,16); }
 creerAnim('gouvernes','cvGouvernes','capGouvernes','ptsGouvernes',[
- {dur:4200,caption:'STRUCTURE — Trois gouvernes, trois axes : les AILERONS au bout des ailes, la GOUVERNE DE PROFONDEUR sur la queue horizontale, la DÉRIVE sur la queue verticale. Chacune fait tourner l’avion autour d’UN axe.',
+ {dur:4200,caption:'STRUCTURE — Trois gouvernes : ailerons, profondeur, dérive. Chacune pour UN axe.',
   draw(c,p,W,H,t){ sceneGouv(c,W,H,t,-1,false); }},
- {dur:7800,caption:'ACTION — Les AILERONS s’inclinent en sens opposés → l’avion penche : c’est le ROULIS. La PROFONDEUR lève ou baisse le nez : le TANGAGE. La DÉRIVE fait pivoter le nez à gauche/droite : le LACET.',
+ {dur:7800,caption:'ACTION — Ailerons : ROULIS. Profondeur : TANGAGE. Dérive : LACET.',
   draw(c,p,W,H,t){ sceneGouv(c,W,H,t,Math.min(2,Math.floor(p*3)),false); }},
- {dur:6000,caption:'PROPRIÉTÉ — ROULIS = ailerons, TANGAGE = profondeur, LACET = dérive. Un virage propre combine roulis + un peu de lacet. Retiens l’association gouverne ↔ axe : c’est la clé de tout le pilotage !',
+ {dur:6000,caption:'PROPRIÉTÉ — Retiens l’association gouverne ↔ axe : la clé du pilotage.',
   draw(c,p,W,H,t){ sceneGouv(c,W,H,t,3,true); }},
 ]);

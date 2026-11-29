@@ -30,11 +30,11 @@ function sceneVues(c,W,H,t,q,prop){ X.fond(c,W,H,'#eff6ff','#ffffff');
  if(prop>0){ c.globalAlpha=prop; ligne(c,fx-10,fy+30,fx+4*S+10,fy+30,'#cbd5e1',false); ligne(c,fx+4*S+30,fy-3*S-10,fx+4*S+30,fy+10,'#cbd5e1',false);
   G.pastille(c,'trait caché = pointillés',fx+4*S+44+PROFY*S/2,fy+70,CG.cache,12); G.pastille(c,'dessus SOUS la face',600,330,'#16a34a',12); G.pastille(c,'côté à DROITE',700,40,'#7c3aed',12); c.globalAlpha=1; } }
 creerAnim('vues','cvVues','capVues','ptsVues',[
- {dur:3600,caption:'STRUCTURE — Une pièce en forme de L, en volume. Comment la décrire À PLAT, sur une feuille, sans rien perdre ? En la regardant depuis trois directions : de FACE, de DESSUS, de CÔTÉ.',
+ {dur:3600,caption:'STRUCTURE — Une pièce en L. Comment la décrire à plat ? Trois regards.',
   draw(c,p,W,H,t){ sceneVues(c,W,H,t,0,0); }},
- {dur:6400,caption:'ACTION — Chaque regard PROJETTE la pièce sur un plan : de face, on voit le L ; de dessus, un rectangle coupé par l’arête de la marche ; de côté, un rectangle où la marche, cachée derrière, apparaît en pointillés. Trois photos plates, prises à angle droit.',
+ {dur:6400,caption:'ACTION — Face, dessus, côté : trois projections. La marche cachée passe en pointillés.',
   draw(c,p,W,H,t){ sceneVues(c,W,H,t,Math.max(.01,p),0); }},
- {dur:6000,caption:'PROPRIÉTÉ — Trois vues à plat suffisent à décrire le volume SANS AMBIGUÏTÉ : leur disposition est normée (le dessus sous la face, le côté à sa droite) — le monde entier les lit pareil. Et les pointillés révèlent ce qui se cache !',
+ {dur:6000,caption:'PROPRIÉTÉ — Trois vues normées décrivent le volume sans ambiguïté.',
   draw(c,p,W,H,t){ sceneVues(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);
 
@@ -55,11 +55,11 @@ function sceneCotes(c,W,H,t,q,prop){ X.fond(c,W,H,'#eff6ff','#ffffff');
  if(q>.9&&!prop) G.pastille(c,'deux lots à la poubelle',145,320,'#dc2626',13);
  if(prop>0){ c.globalAlpha=prop; G.texte(c,'valeurs en mm (l’unité ne s’écrit pas)',145,300,CG.f,12.5); G.pastille(c,'la MÊME pièce partout',145,336,'#16a34a',13); c.globalAlpha=1; } }
 creerAnim('cotes','cvCotes','capCotes','ptsCotes',[
- {dur:3600,caption:'STRUCTURE — Un même croquis SANS COTES est envoyé à deux ateliers : « fabriquez cette cale rectangulaire ». Joli dessin… mais quelle largeur ? Quelle hauteur ? Chacun devine.',
+ {dur:3600,caption:'STRUCTURE — Un croquis SANS COTES envoyé à deux ateliers.',
   draw(c,p,W,H,t){ sceneCotes(c,W,H,t,0,0); }},
- {dur:5600,caption:'ACTION — Catastrophe : l’atelier A a fabriqué une GRANDE cale, l’atelier B une PETITE. Les deux « respectent » le croquis… Aucune n’est montable. Deux lots à la poubelle.',
+ {dur:5600,caption:'ACTION — Une cale trop grande, une trop petite : deux lots à la poubelle.',
   draw(c,p,W,H,t){ sceneCotes(c,W,H,t,p,0); }},
- {dur:6000,caption:'PROPRIÉTÉ — On ajoute les COTES : lignes de rappel, flèches, valeur en millimètres (l’unité ne s’écrit pas). « 150 » = 150 mm, partout, pour tout le monde. Les deux ateliers produisent maintenant la MÊME pièce.',
+ {dur:6000,caption:'PROPRIÉTÉ — Avec les COTES en mm, tout le monde fabrique la même pièce.',
   draw(c,p,W,H,t){ sceneCotes(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);
 
@@ -78,10 +78,10 @@ function sceneEchelle(c,W,H,t,q,prop){ X.fond(c,W,H,'#eff6ff','#ffffff');
  if(q<.05){ G.pastille(c,'maison réelle : 10 m = 1 000 cm',560,80,'#dc2626',14); G.texte(c,'ça ne rentre pas !',560,118,'#dc2626',15); }
  if(q>.05){ G.pastille(c,'échelle 1:50',560,80,CG.c,15); G.texte(c,'1 000 cm ÷ 50 = 20 cm',560,124,'#0f172a',16); if(q>.9){ G.texte(c,'elle rentre, et les proportions',560,170,'#16a34a',14); G.texte(c,'sont toutes conservées',560,192,'#16a34a',14); cote(c,fx+5,fy+fh-20-110-64,fx+205,fy+fh-20-110-64,'20 cm',14); } } }
 creerAnim('echelle','cvEchelle','capEchelle','ptsEchelle',[
- {dur:3600,caption:'STRUCTURE — Problème : une maison de 10 mètres de large… et une feuille A4 de 21 centimètres. Impossible de dessiner en vraie grandeur (échelle 1:1) !',
+ {dur:3600,caption:'STRUCTURE — Une maison de 10 m sur une feuille de 21 cm ?',
   draw(c,p,W,H,t){ sceneEchelle(c,W,H,t,0,0); }},
- {dur:6000,caption:'ACTION — On RÉDUIT tout d’un même facteur : à l’échelle 1:50, chaque dimension est divisée par 50. Les 10 m (1 000 cm) deviennent 20 cm sur le papier : la maison rentre, et TOUTES les proportions sont conservées.',
+ {dur:6000,caption:'ACTION — À l’échelle 1:50, 10 m deviennent 20 cm : la maison rentre.',
   draw(c,p,W,H,t){ sceneEchelle(c,W,H,t,Math.max(.06,p),0); }},
- {dur:6600,caption:'PROPRIÉTÉ — échelle = taille du dessin ÷ taille réelle. En 1:50 (réduction) : réel = dessin × 50. Et pour une minuscule vis, on AGRANDIT : en 2:1, elle est dessinée 2 fois plus grande (réel = dessin ÷ 2). L’échelle est écrite dans le cartouche — toujours la lire d’abord !',
+ {dur:6600,caption:'PROPRIÉTÉ — Échelle = dessin ÷ réel. 1:50 réduit, 2:1 agrandit.',
   draw(c,p,W,H,t){ sceneEchelle(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);

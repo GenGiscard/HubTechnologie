@@ -44,17 +44,17 @@ function liensBlocs(c,P,a){ if(a<=0) return; c.globalAlpha=a; c.setLineDash([4,4
 /* ====== ANIM 1 : LA CHAÎNE DU VAE ====== */
 function sceneVae(c,W,H,t,v){ fondDoux(c,W,H,t); c.fillStyle='#d6d3d1'; c.fillRect(0,H-42,W,42); c.fillStyle='#a8a29e'; for(let x=((-t*v*60)%60+60)%60-60;x<W;x+=60) c.fillRect(x,H-24,30,4); return vae(c,W/2,H-90,t,v); }
 creerAnim('vae','cvVae','capVae','ptsVae',[
- {dur:3000,caption:'STRUCTURE — Quatre blocs, toujours dans cet ordre : la batterie ALIMENTE, le variateur DISTRIBUE, le moteur CONVERTIT, la chaîne TRANSMET à la roue.',
+ {dur:3000,caption:'STRUCTURE — Quatre blocs dans l’ordre : ALIMENTER, DISTRIBUER, CONVERTIR, TRANSMETTRE.',
   draw(c,p,W,H,t){ const P=sceneVae(c,W,H,t,0); chaineBlocs(c,null); liensBlocs(c,P,lisse(p)); }},
- {dur:4800,caption:'ACTION — Tu tournes la poignée : le variateur ouvre le robinet, l’énergie ÉLECTRIQUE file de la batterie vers le moteur…',
+ {dur:4800,caption:'ACTION — Tu tournes la poignée : le variateur laisse passer l’énergie ÉLECTRIQUE.',
   draw(c,p,W,H,t){ const P=sceneVae(c,W,H,t,0); chaineBlocs(c,[0,1]); liensBlocs(c,P,.6);
    flux(c,[P.bat,P.var],t,COUL.alim,3,.8); flux(c,[P.var,P.mot],t,COUL.dist,3,.8);
    G.pastille(c,'énergie ÉLECTRIQUE',P.var[0]+150,P.var[1]-6,COUL.dist,14); }},
- {dur:4800,caption:'ACTION — Dans le moteur, l’énergie CHANGE DE FORME : électrique à l’entrée, MÉCANIQUE à la sortie ! La chaîne l’amène jusqu’à la roue.',
+ {dur:4800,caption:'ACTION — Le moteur CONVERTIT : électrique à l’entrée, MÉCANIQUE à la sortie.',
   draw(c,p,W,H,t){ const v=lisse(sous(p,0,.4)); const P=sceneVae(c,W,H,t,v); chaineBlocs(c,[2,3]); liensBlocs(c,P,.6);
    flux(c,[P.bat,P.var],t,COUL.alim,3,.8); flux(c,[P.var,P.mot],t,COUL.dist,3,.8); flux(c,[P.mot,P.roue],t,COUL.trans,4,.9);
    G.halo(c,P.mot[0],P.mot[1],46,'rgba(234,88,12,.25)'); G.pastille(c,'conversion ici',P.mot[0]-150,P.mot[1]-30,COUL.conv,14); G.pastille(c,'énergie MÉCANIQUE',P.roue[0]-40,P.roue[1]+66,COUL.trans,14); }},
- {dur:4200,caption:'PROPRIÉTÉ — Chaque bloc a UNE fonction précise. Si un seul maillon casse (variateur muet, chaîne déraillée…), toute la chaîne s’arrête : l’énergie ne passe plus.',
+ {dur:4200,caption:'PROPRIÉTÉ — Un seul maillon en panne, et toute la chaîne s’arrête.',
   draw(c,p,W,H,t){ const casse=sous(p,.3,.5); const P=sceneVae(c,W,H,t,1-lisse(casse)); chaineBlocs(c,[0,1,2,3]); liensBlocs(c,P,.4);
    if(casse<1){ flux(c,[P.bat,P.var],t,COUL.alim,3,.8); flux(c,[P.var,P.mot],t,COUL.dist,3,.8); flux(c,[P.mot,P.roue],t,COUL.trans,4,.9); }
    if(casse>0){ c.globalAlpha=casse; const q=P.chaine; c.strokeStyle='#dc2626'; c.lineWidth=5; c.beginPath(); c.moveTo(q[0]-10,q[1]-10); c.lineTo(q[0]+10,q[1]+10); c.moveTo(q[0]+10,q[1]-10); c.lineTo(q[0]-10,q[1]+10); c.stroke();
@@ -79,11 +79,11 @@ function sceneRend(c,W,H,t,q,final){ fondDoux(c,W,H,t); const mx=W/2-20, my=160;
  teteFlux(c,mx-80-0.1,my,40,COUL.dist);
  if(final){ const a=final; c.globalAlpha=a; const cx=W-110, cy=280, r=40; c.strokeStyle='#e2e8f0'; c.lineWidth=12; c.beginPath(); c.arc(cx,cy,r,0,7); c.stroke(); c.strokeStyle='#16a34a'; c.beginPath(); c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*.8*a); c.stroke(); G.texte(c,'80 %',cx,cy+7,'#15803d',20); G.texte(c,'rendement',cx,cy+66,'#475569',13); c.globalAlpha=1; } }
 creerAnim('rend','cvRend','capRend','ptsRend',[
- {dur:3000,caption:'STRUCTURE — Zoom sur le moteur du VAE. On lui donne 100 joules d’énergie électrique. Que va-t-il en faire ?',
+ {dur:3000,caption:'STRUCTURE — Le moteur reçoit 100 joules d’énergie électrique. Qu’en fait-il ?',
   draw(c,p,W,H,t){ sceneRend(c,W,H,t,0); }},
- {dur:5200,caption:'ACTION — À la sortie : 80 J d’énergie MÉCANIQUE utile pour avancer… mais 20 J s’échappent en CHALEUR (frottements, échauffement des bobines). Touche un moteur qui vient de tourner : il est chaud !',
+ {dur:5200,caption:'ACTION — 80 J deviennent du mouvement utile. 20 J partent en CHALEUR.',
   draw(c,p,W,H,t){ sceneRend(c,W,H,t,lisse(p)); }},
- {dur:4400,caption:'PROPRIÉTÉ — rendement = utile ÷ absorbée = 80 ÷ 100 = 0,8 soit 80 %. Aucune machine n’atteint 100 % : il y a TOUJOURS des pertes.',
+ {dur:4400,caption:'PROPRIÉTÉ — Rendement = utile ÷ absorbée = 80 %. Il y a TOUJOURS des pertes.',
   draw(c,p,W,H,t){ sceneRend(c,W,H,t,1,lisse(p)); G.pastille(c,'rendement = 80 ÷ 100 = 80 %',W/2,34,'#15803d',18); }},
 ]);
 
@@ -99,10 +99,10 @@ function sceneCasc(c,W,H,t,q,final){ fondDoux(c,W,H,t); const y=150, k=1.0, xs=[
  ETAPES_C.forEach(([nom,type,col,v],i)=>{ const a=clamp(q*3-i+1); if(a<=0) return; c.globalAlpha=a; G.pastille(c,v+' %',xs[i],y,col,15); c.globalAlpha=1; });
  if(final){ c.globalAlpha=final; G.pastille(c,'100 % au départ → 72 % à la roue',W/2,H-24,'#15803d',17); c.globalAlpha=1; } }
 creerAnim('casc','cvCasc','capCasc','ptsCasc',[
- {dur:2800,caption:'STRUCTURE — On suit maintenant l’énergie sur TOUTE la chaîne du VAE : 100 % au départ de la batterie. Combien arrivera à la roue ?',
+ {dur:2800,caption:'STRUCTURE — 100 % au départ de la batterie. Combien arrive à la roue ?',
   draw(c,p,W,H,t){ sceneCasc(c,W,H,t,0); }},
- {dur:5400,caption:'ACTION — À chaque maillon, un péage : le variateur laisse 95 %, le moteur 80 % de ce qu’il reçoit, la transmission 95 %… Les barres descendent !',
+ {dur:5400,caption:'ACTION — Chaque maillon prélève sa part : 95 %, puis 80 %, puis 95 %.',
   draw(c,p,W,H,t){ sceneCasc(c,W,H,t,lisse(p)); }},
- {dur:4400,caption:'PROPRIÉTÉ — Les pertes se MULTIPLIENT : 0,95 × 0,80 × 0,95 ≈ 72 % à la roue. Améliorer UN seul maillon (un meilleur moteur !) améliore toute la chaîne — c’est le travail de l’ingénieur.',
+ {dur:4400,caption:'PROPRIÉTÉ — Les rendements se MULTIPLIENT : environ 72 % arrivent à la roue.',
   draw(c,p,W,H,t){ sceneCasc(c,W,H,t,1,lisse(p)); }},
 ]);

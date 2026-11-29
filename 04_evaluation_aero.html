@@ -106,6 +106,50 @@ svg .survol{filter:drop-shadow(0 0 4px #ea580c) drop-shadow(0 0 7px #ea580c)}/* 
 .ligne .mc:hover{background:#ffedd5}
 @media print{.ligne .mc{display:none}}
 </style>
+<script id="hidpi-shim">
+/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
+   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
+(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
+ const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
+ P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
+  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
+  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
+  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
+  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
+  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
+  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
+  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
+  appl(); return c; };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-eval">
+:root{--c:#0369a1;--cf:#075985;--ct:color-mix(in srgb,#0369a1 10%,#fff);--ligne:#e3e9f2;--ombre:0 16px 36px -18px color-mix(in srgb,#0369a1 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:#1b2f4b;background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,#0369a1 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,#0369a1 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);box-shadow:none;padding:10px 22px}
+.estic-bar .id b{color:#1b2f4b;font-size:15px}
+.panneau{border-radius:26px;background:rgba(255,255,255,.92);border:1px solid #fff;box-shadow:var(--ombre)}
+#ecranLogin::before,#ecranFin::before{content:"";display:block;height:150px;margin:-1px -1px 18px;border-radius:22px;background:url(img/portail/aeronautique-4e.webp) center/cover no-repeat,var(--ct)}
+h1{font-weight:900;color:#1b2f4b;letter-spacing:-.01em}
+.btn{border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));box-shadow:0 8px 18px -10px var(--c);font-family:inherit;font-weight:900}
+.btn.gris{background:#e2e8f0;color:#1b2f4b;box-shadow:none}
+input,select{border-radius:14px;font-family:inherit}
+input:focus,select:focus{border-color:var(--c);box-shadow:0 0 0 4px var(--ct)}
+.barre{height:9px;border-radius:99px} .barre div{background:linear-gradient(90deg,var(--c),var(--cf));border-radius:99px}
+.titre-act{font-weight:900}
+.consigne-act{background:var(--ct);border-left:0;border-radius:14px;font-weight:700}
+.zone-act svg,.zone-act canvas{border-radius:16px;border-color:var(--ligne)}
+.etiqs button,.choix-cartes .cc{border-radius:16px;font-family:inherit}
+.choix-cartes .cc.sel,.etiqs button.choisi{border-color:var(--c);background:var(--ct)}
+.feedback{border-radius:14px}
+.notefinale{border-radius:22px}
+.notefinale .gros{color:var(--cf)}
+table.res th{background:linear-gradient(135deg,var(--c),var(--cf))}
+.vbox{border-radius:26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+#verrouEval{background:radial-gradient(800px 600px at 50% 30%,color-mix(in srgb,#0369a1 35%,#0f172a),#0f172a)!important}
+button,input,select{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
 </head>
 <body>
 
@@ -1084,7 +1128,7 @@ $('btnCSV').onclick=()=>{
 'use strict';
 if (window.MINICOURS) return;
 
-function T(c,s,x,y,t,co,al){c.font='bold '+(t||13)+'px Segoe UI';c.fillStyle=co||'#3f3a34';
+function T(c,s,x,y,t,co,al){c.font='800 '+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';
  c.textAlign=al||'center';c.fillText(s,x,y);}
 function FL(c,x0,y0,x1,y1,ep,coul){
  const L=Math.max(10,ep*2.6), W=Math.max(8,ep*2.2);

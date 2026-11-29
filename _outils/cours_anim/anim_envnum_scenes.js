@@ -22,11 +22,11 @@ function sceneArbo(c,W,H,t,n,f,prop){ X.fond(c,W,H,'#eef2ff','#ffffff');
  CHEMIN.slice(0,n).forEach((k,i)=>{ const y=104+i*46; c.fillStyle=i===n-1?X.rgba(CN.c,.14):'#f8fafc'; G.boite(c,560,y-18,216,36,10); c.fill(); X.puce(c,580,y,String(i+1),CN.c,11); G.texte(c,NOEUDS[k][2],600,y+5,CN.f,14,'left'); if(i<n-1) X.fl(c,668,y+18,668,y+28,'#a5b4fc',2,7); });
  if(prop>0){ c.globalAlpha=prop; c.fillStyle='#0f172a'; G.boite(c,40,350,740,24,8); c.fill(); G.texte(c,'Travail ▸ 5B ▸ zoe ▸ techno ▸ expose.odt',410,367,'#a5b4fc',13.5); c.globalAlpha=1; } }
 creerAnim('arbo','cvArbo','capArbo','ptsArbo',[
- {dur:3600,caption:'STRUCTURE — Sur le serveur, les dossiers s’emboîtent comme des poupées russes : la racine « Travail », puis un dossier par classe, puis un dossier par élève : c’est l’ARBORESCENCE.',
+ {dur:3600,caption:'STRUCTURE — Les dossiers s’emboîtent : racine, classe, élève. C’est l’ARBORESCENCE.',
   draw(c,p,W,H,t){ sceneArbo(c,W,H,t,0,-1,0); }},
- {dur:5600,caption:'ACTION — L’exposé de Zoé descend l’arbre : Travail → 5B → zoe → techno. À chaque étage, on choisit UNE branche : impossible de se perdre.',
+ {dur:5600,caption:'ACTION — L’exposé descend l’arbre : Travail → 5B → zoe → techno.',
   draw(c,p,W,H,t){ sceneArbo(c,W,H,t,Math.min(5,1+Math.floor(p*5)),p,0); }},
- {dur:5200,caption:'PROPRIÉTÉ — L’adresse complète du fichier s’appelle son CHEMIN : Travail ▸ 5B ▸ zoe ▸ techno ▸ expose.odt. Qui connaît le chemin retrouve le fichier en 3 secondes — sur n’importe quel poste.',
+ {dur:5200,caption:'PROPRIÉTÉ — L’adresse complète du fichier, c’est son CHEMIN.',
   draw(c,p,W,H,t){ sceneArbo(c,W,H,t,5,-1,lisse(sous(p,0,.4))); }},
 ]);
 
@@ -52,13 +52,13 @@ function sceneVoyage(c,W,H,t,phase,q){ X.fond(c,W,H,'#f5f3ff','#ffffff');
  if(phase===3){ const a=lisse(sous(q,0,.4)); c.globalAlpha=a; X.verdict(c,520,92,true,14); G.texte(c,'sur le serveur : partout',542,97,CN.ok,14,'left'); G.texte(c,'+ sauvegardé chaque nuit',542,117,'#475569',12.5,'left');
   X.verdict(c,90,330,false,13); G.texte(c,'sur le bureau du poste 12 : invisible au CDI',110,335,'#dc2626',13.5,'left'); c.globalAlpha=1; } }
 creerAnim('voyage','cvVoyage','capVoyage','ptsVoyage',[
- {dur:3600,caption:'STRUCTURE — Le réseau du collège : des postes partout (salle info, CDI…), reliés par le switch au SERVEUR, l’ordinateur central toujours allumé.',
+ {dur:3600,caption:'STRUCTURE — Des postes partout, reliés par le switch au SERVEUR.',
   draw(c,p,W,H,t){ sceneVoyage(c,W,H,t,0,0); }},
- {dur:5000,caption:'ACTION 1/2 — Lundi, salle info, poste 12 : Zoé clique « Enregistrer » DANS SON DOSSIER RÉSEAU. Le fichier file par le câble, passe le switch… et se range sur le serveur.',
+ {dur:5000,caption:'ACTION 1/2 — Lundi, poste 12 : Zoé enregistre. Le fichier part sur le serveur.',
   draw(c,p,W,H,t){ sceneVoyage(c,W,H,t,1,p); }},
- {dur:5000,caption:'ACTION 2/2 — Mardi, CDI, poste 3 : Zoé ouvre sa session. Son dossier apparaît, elle double-clique… le serveur renvoie le fichier. Même exposé, autre poste !',
+ {dur:5000,caption:'ACTION 2/2 — Mardi, au CDI : le serveur renvoie le même fichier.',
   draw(c,p,W,H,t){ sceneVoyage(c,W,H,t,2,p); }},
- {dur:5200,caption:'PROPRIÉTÉ — Enregistré sur le SERVEUR, ton fichier te suit sur n’importe quel poste du collège (et il est sauvegardé chaque nuit). Laissé sur le bureau du poste 12… il y serait resté, invisible depuis le CDI !',
+ {dur:5200,caption:'PROPRIÉTÉ — Sur le serveur, le fichier te suit partout. Sur le bureau, il reste coincé.',
   draw(c,p,W,H,t){ sceneVoyage(c,W,H,t,3,p); }},
 ]);
 
@@ -73,10 +73,10 @@ function sceneOctets(c,W,H,t,n,echelle,prop){ X.fond(c,W,H,'#fff7ed','#ffffff');
  if(prop>0){ c.globalAlpha=prop; const yk=320; c.fillStyle='#0f172a'; G.boite(c,40,yk-6,90,44,8); c.fill(); c.fillStyle='#94a3b8'; c.fillRect(130,yk+6,22,20); G.texte(c,'32 Go',85,yk+21,'#fff',14);
   G.texte(c,'= 32 000 Mo',170,yk+21,'#0f172a',14,'left'); G.pastille(c,'÷ 4 Mo → 8 000 photos',420,yk+16,'#db2777',13); G.pastille(c,'÷ 4 Go → 8 films',650,yk+16,'#ea580c',13); c.globalAlpha=1; } }
 creerAnim('octets','cvOctets','capOctets','ptsOctets',[
- {dur:3400,caption:'STRUCTURE — Chaque fichier « pèse » un certain nombre d’octets. Petit poids : le texte (des Ko, kilo-octets). Regarde son échelle : minuscule !',
+ {dur:3400,caption:'STRUCTURE — Chaque fichier a un poids. Un texte pèse quelques Ko.',
   draw(c,p,W,H,t){ sceneOctets(c,W,H,t,1,100*(1+0*p),0); }},
- {dur:6400,caption:'ACTION — La photo pèse des Mo (méga-octets) : 80 fois l’exposé ! La chanson, le double. Et le film HD explose l’échelle : des Go (giga-octets), MILLE fois la photo.',
+ {dur:6400,caption:'ACTION — Photo : des Mo. Film : des Go, mille fois plus lourd.',
   draw(c,p,W,H,t){ const e=100*Math.pow(100,lisse(sous(p,0,.5))); sceneOctets(c,W,H,t,p<.15?1:(p<.55?3:4),e,0); }},
- {dur:5600,caption:'PROPRIÉTÉ — Texte = Ko, photo/musique = Mo, vidéo = Go : connaître les ordres de grandeur permet de prévoir : une clé de 32 Go emporte 8 000 photos de 4 Mo (32 000 ÷ 4)… mais seulement 8 films !',
+ {dur:5600,caption:'PROPRIÉTÉ — Texte = Ko, photo = Mo, vidéo = Go. 32 Go = 8 000 photos.',
   draw(c,p,W,H,t){ sceneOctets(c,W,H,t,4,10000,lisse(sous(p,0,.4))); }},
 ]);

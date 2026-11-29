@@ -21,9 +21,9 @@ function sceneAnatO(c,W,H,t,q,prop){ X.fond(c,W,H,'#ecfeff','#ffffff'); montre(c
   G.pastille(c,['le capteur mesure à travers la peau','comparé à ton historique','envoyé au smartphone'][k],410,26,[CK.mes,CK.tra,CK.com][k],12.5); }
  if(prop>0){ c.globalAlpha=prop; G.pastille(c,'mesurer + traiter + communiquer (+ agir), sur BATTERIE',410,26,CK.f,13); G.pastille(c,'pannes classiques : capteur qui délire, batterie à plat',410,360,CK.bat,12.5); c.globalAlpha=1; } }
 creerAnim('anat','cvAnat','capAnat','ptsAnat',[
- {dur:4000,caption:'STRUCTURE — On ouvre la montre : quatre organes. Les CAPTEURS qui mesurent, la BATTERIE qui alimente, le MICRO-ORDINATEUR qui réfléchit, l’ANTENNE qui communique.',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,0,0); }},
- {dur:7000,caption:'ACTION — Un battement de cœur ! Le CAPTEUR le mesure à travers la peau (72 bpm), le MICRO-ORDINATEUR le compare à ton historique… et l’ANTENNE l’envoie au smartphone.',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,Math.max(.01,p*.999),0); }},
- {dur:6400,caption:'PROPRIÉTÉ — Objet connecté = mesurer + traiter + communiquer (+ agir), le tout au bout d’une BATTERIE. Retire un seul organe… et la magie s’arrête. D’où les deux pannes classiques : capteur qui délire, batterie à plat !',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,0,lisse(sous(p,0,.35))); }},
+ {dur:4000,caption:'STRUCTURE — Dans la montre : capteurs, batterie, micro-ordinateur, antenne.',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,0,0); }},
+ {dur:7000,caption:'ACTION — Le capteur mesure 72 bpm, le micro-ordinateur compare, l’antenne envoie.',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,Math.max(.01,p*.999),0); }},
+ {dur:6400,caption:'PROPRIÉTÉ — Mesurer, traiter, communiquer… sur batterie.',draw(c,p,W,H,t){ sceneAnatO(c,W,H,t,0,lisse(sous(p,0,.35))); }},
 ]);
 
 /* ====== ANIM 2 : LE VOYAGE DE LA MESURE ====== */
@@ -41,9 +41,9 @@ function sceneVoyO(c,W,H,t,etape,q){ X.fond(c,W,H,'#ecfeff','#ffffff'); const y=
   c.save(); c.translate(560,80); c.fillStyle='#fef2f2'; G.boite(c,-170,-22,340,44,14); c.fill(); c.strokeStyle='#dc2626'; c.lineWidth=2; c.stroke(); c.strokeStyle='#dc2626'; c.lineWidth=3; c.beginPath(); c.arc(-146,-4,6,Math.PI,0); c.stroke(); c.fillStyle='#dc2626'; G.boite(c,-155,-4,18,14,3); c.fill(); G.texte(c,'tes données intimes chez une entreprise',10,5,'#dc2626',12.5); c.restore();
   G.pastille(c,'réglages de CONFIDENTIALITÉ',410,330,CK.f,13); } }
 creerAnim('voyage','cvVoyage','capVoyage','ptsVoyage',[
- {dur:4000,caption:'STRUCTURE — Cinq relais entre ton poignet et le bout du monde : la montre, le smartphone, la box, internet… et le CLOUD, les serveurs de l’entreprise.',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,0,p); }},
- {dur:7000,caption:'ACTION — 23h04 : ton cœur bat à 72. La mesure saute en Bluetooth vers le smartphone, en wifi vers la box, file sur internet… et atterrit sur un serveur, peut-être en Californie.',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,1,p); }},
- {dur:7000,caption:'PROPRIÉTÉ — Le lendemain, l’appli t’affiche ton sommeil : elle REDESCEND tes données du cloud. Pratique… mais tes mesures les plus intimes vivent chez une entreprise : d’où les réglages de confidentialité !',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,2,p); }},
+ {dur:4000,caption:'STRUCTURE — Cinq relais : montre, smartphone, box, internet, cloud.',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,0,p); }},
+ {dur:7000,caption:'ACTION — La mesure saute de relais en relais jusqu’au serveur.',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,1,p); }},
+ {dur:7000,caption:'PROPRIÉTÉ — L’appli redescend tes données. Règle ta confidentialité !',draw(c,p,W,H,t){ sceneVoyO(c,W,H,t,2,p); }},
 ]);
 
 /* ====== ANIM 3 : LA BOUCLE DU THERMOSTAT ====== */
@@ -64,8 +64,8 @@ function sceneBoucleO(c,W,H,t,etape,q){ X.fond(c,W,H,'#ecfeff','#ffffff');
  if(etape===3){ const B=[['MESURER',CK.mes],['COMPARER à la consigne',CK.tra],['AGIR',CK.agi],['re-mesurer',CK.mes]]; const PX=[90,300,510,690]; B.forEach(([n,col],i)=>G.pastille(c,n,PX[i],330,col,13)); [[140,205],[395,472],[545,622]].forEach(([a,b])=>X.fl(c,a,330,b,330,'#94a3b8',2.4));
   G.texte(c,'thermostat, arrosage, montre qui te dit de bouger…',410,366,'#475569',12.5); } }
 creerAnim('boucle','cvBoucle','capBoucle','ptsBoucle',[
- {dur:4000,caption:'STRUCTURE — Le thermostat connecté : un CAPTEUR mesure la pièce (17,0 °C), le micro-ordinateur garde la CONSIGNE (19,0 °C), le radiateur attend les ordres.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,0,p); }},
- {dur:6400,caption:'ACTION — 17,0 < 19,0 : « trop froid ». Ordre au radiateur : CHAUFFER. Le capteur continue de mesurer… 17,8… 18,4… la température grimpe vers la consigne.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,1,p); }},
- {dur:5600,caption:'ACTION (suite) — 19,0 °C atteints : le micro-ordinateur coupe le radiateur. Et si la pièce se refroidit cette nuit ? La boucle recommencera, toute seule.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,2,p); }},
- {dur:6000,caption:'PROPRIÉTÉ — MESURER → COMPARER à la consigne → AGIR → re-mesurer : cette boucle est le cœur de presque tous les objets connectés — thermostat, arrosage, montre qui te dit de bouger…',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,3,p); }},
+ {dur:4000,caption:'STRUCTURE — Capteur : 17 °C. Consigne : 19 °C. Le radiateur attend.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,0,p); }},
+ {dur:6400,caption:'ACTION — Trop froid : on chauffe. La température monte vers la consigne.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,1,p); }},
+ {dur:5600,caption:'ACTION (suite) — 19 °C atteints : on coupe. La boucle recommencera seule.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,2,p); }},
+ {dur:6000,caption:'PROPRIÉTÉ — Mesurer, comparer, agir, re-mesurer : la boucle des objets connectés.',draw(c,p,W,H,t){ sceneBoucleO(c,W,H,t,3,p); }},
 ]);

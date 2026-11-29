@@ -63,7 +63,7 @@ creerAnim('barrage','cvBarrage','capBarrage','ptsBarrage',[
  {dur:3600,caption:'ACTION — La turbine entraîne l’ALTERNATEUR : l’énergie mécanique devient ÉLECTRIQUE.',
   draw(c,p,W,H,t){ sceneBarrage(c,W,H,t,{debit:1,elec:lisse(sous(p,.1,.5))}); c.globalAlpha=sous(p,.3,.6);
    G.pastille(c,'alternateur',495,258,'#b45309',13); G.pastille(c,'énergie électrique',640,96,'#ca8a04',14); c.globalAlpha=1; }},
- {dur:4200,caption:'PROPRIÉTÉ — Chaîne complète : eau en hauteur (mécanique) → turbine → alternateur → électricité pour la ville. Et le barrage est PILOTABLE : on ouvre quand on veut !',
+ {dur:4200,caption:'PROPRIÉTÉ — Eau en hauteur → turbine → alternateur → électricité. Et c’est PILOTABLE.',
   draw(c,p,W,H,t){ sceneBarrage(c,W,H,t,{debit:1,elec:1,allume:lisse(sous(p,0,.6))});
    const a=lisse(sous(p,.3,.7)); c.globalAlpha=a; c.fillStyle='rgba(255,255,255,.88)'; G.boite(c,W/2-300,14,600,46,23); c.fill();
    const E=[['eau en hauteur','#1d4ed8'],['turbine','#1d4ed8'],['alternateur','#b45309'],['électricité','#ca8a04']];
@@ -108,10 +108,10 @@ creerAnim('stock','cvStock','capStock','ptsStock',[
  {dur:4400,caption:'ACTION — On consomme : le baril SE VIDE… pendant que le Soleil fait sa journée.',
   draw(c,p,W,H,t){ const e=lisse(p); sceneStock(c,W,H,t,1-.7*e,.08+.84*e,1);
    if(p>.05&&p<.95){ c.strokeStyle='#44403c'; c.lineWidth=5; c.setLineDash([6,6]); c.lineDashOffset=t*40; c.beginPath(); c.moveTo(200,92); c.lineTo(200,70); c.lineTo(250,70); c.stroke(); c.setLineDash([]); } }},
- {dur:4400,caption:'ACTION — Le lendemain : le Soleil REVIENT, identique. Le baril, lui, ne se remplira jamais (il a fallu des millions d’années pour le former).',
+ {dur:4400,caption:'ACTION — Le Soleil REVIENT chaque matin. Le baril vide ne se remplira jamais.',
   draw(c,p,W,H,t){ const d=(p*2)%1; sceneStock(c,W,H,t,.3,d,2+Math.floor(p*2-1e-6));
    G.pastille(c,'niveau bloqué',200,80,'#dc2626',13); }},
- {dur:3800,caption:'PROPRIÉTÉ — Renouvelable = la source SE RECONSTITUE à notre échelle de temps. Non renouvelable = le stock diminue à chaque utilisation.',
+ {dur:3800,caption:'PROPRIÉTÉ — Renouvelable : la source se reconstitue. Non renouvelable : le stock baisse.',
   draw(c,p,W,H,t){ sceneStock(c,W,H,t,.3,.5,0); c.globalAlpha=lisse(p);
    G.pastille(c,'STOCK : épuisable',200,H-14,'#dc2626',15); G.pastille(c,'FLUX : se reconstitue',620,H-14,'#16a34a',15); c.globalAlpha=1; }},
 ]);
@@ -154,7 +154,7 @@ creerAnim('eol','cvEol','capEol','ptsEol',[
   draw(c,p,W,H,t){ const v=.9*lisse(sous(p,0,.4)); sceneEol(c,W,H,t,v,lisse(sous(p,.35,.7))); }},
  {dur:3800,caption:'ACTION — Le vent TOMBE… les pales ralentissent, la production s’effondre : la maison s’éteint !',
   draw(c,p,W,H,t){ const e=lisse(p); sceneEol(c,W,H,t,.9-.86*e,clamp(1-e*1.6)); if(e>.6){ c.globalAlpha=sous(e,.6,.9); G.pastille(c,'plus de courant !',530,H-196,'#dc2626',14); c.globalAlpha=1; } }},
- {dur:4400,caption:'PROPRIÉTÉ — Le vent est INTERMITTENT : on ne le commande pas. Il faut donc d’autres sources PILOTABLES (barrage, centrale) en secours : c’est le rôle du MIX énergétique.',
+ {dur:4400,caption:'PROPRIÉTÉ — Le vent est INTERMITTENT : il faut des sources PILOTABLES en secours.',
   draw(c,p,W,H,t){ const sec=lisse(sous(p,.25,.6)); sceneEol(c,W,H,t,.04,sec,{prod:.04+.8*sec});
    if(sec>0){ c.globalAlpha=sec; const x=W-130,yb=H-50; c.fillStyle='#9ca3af'; c.beginPath(); c.moveTo(x-40,yb); c.lineTo(x-30,yb-70); c.lineTo(x+10,yb-70); c.lineTo(x+20,yb); c.closePath(); c.fill(); c.fillStyle='#4fb0e6'; c.fillRect(x+20,yb-60,60,60);
     G.pastille(c,'barrage : pilotable',x,yb-92,'#1d4ed8',13); c.strokeStyle='#d97706'; c.lineWidth=3; c.beginPath(); c.moveTo(x-40,yb+14); c.lineTo(560,yb+14); c.stroke(); etincelles(c,[[x-40,yb+14],[560,yb+14]],t*.5,3); c.globalAlpha=1; }

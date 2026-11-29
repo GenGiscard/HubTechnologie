@@ -22,9 +22,9 @@ function sceneRegles(c,W,H,t,q,prop){ X.fond(c,W,H,'#faf5ff','#ffffff');
  X.jauge(c,460,300,300,14,q>0?.5+.45*lisse(q):(prop?.95:.5),CIA.c,'le modèle s’ajuste tout seul',q>0||prop?Math.round(50+45*(q>0?lisse(q):1))+' %':'');
  if(prop>0){ c.globalAlpha=prop; c.fillStyle='rgba(255,255,255,.94)'; G.boite(c,40,200,340,140,14); c.fill(); X.lignes(c,['l’IA DÉCOUVRE les règles','cachées dans les données'],210,240,CIA.f,15,24); G.pastille(c,'tout dépend des exemples !',210,310,CIA.ko,13); c.globalAlpha=1; } }
 creerAnim('regles','cvRegles','capRegles','ptsRegles',[
- {dur:4400,caption:'STRUCTURE — Mission : trier des photos de chats et de chiens. Méthode 1 : un humain ÉCRIT LES RÈGLES : « si oreilles pointues alors chat »… Méthode 2 : on montre des milliers d’EXEMPLES étiquetés.',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,0,0); }},
- {dur:8000,caption:'ACTION — Les règles écrites CRAQUENT : chien aux oreilles pointues, chat vu de dos, photo sombre… Chaque exception demande une règle de plus, puis une exception à l’exception. Pendant ce temps, le modèle nourri d’exemples s’ajuste tout seul.',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,Math.max(.01,p),0); }},
- {dur:6400,caption:'PROPRIÉTÉ — Une IA par apprentissage n’est PAS programmée avec des règles : elle DÉCOUVRE les règles toute seule, cachées dans les données. Sa force ET sa faiblesse : tout dépend des exemples qu’on lui a montrés.',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,1,lisse(sous(p,0,.35))); }},
+ {dur:4400,caption:'STRUCTURE — Trier chats et chiens : écrire des RÈGLES ou montrer des EXEMPLES ?',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,0,0); }},
+ {dur:8000,caption:'ACTION — Les règles craquent à chaque exception. Le modèle, lui, s’ajuste.',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,Math.max(.01,p),0); }},
+ {dur:6400,caption:'PROPRIÉTÉ — L’IA DÉCOUVRE les règles dans les données.',draw(c,p,W,H,t){ sceneRegles(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);
 
 /* ====== ANIM 2 : L'ENTRAÎNEMENT ====== */
@@ -44,9 +44,9 @@ function sceneEntr(c,W,H,t,q,prop){ X.fond(c,W,H,'#faf5ff','#ffffff');
  if(q<=0&&!prop) G.pastille(c,'départ : 50 %, pile ou face',190,300,'#475569',13);
  if(prop>0){ c.globalAlpha=prop; G.pastille(c,'92 % sur des exemples JAMAIS VUS',190,290,CIA.ok,13); G.pastille(c,'jamais 100 % : une IA peut TOUJOURS se tromper',410,350,CIA.ko,13); c.globalAlpha=1; } }
 creerAnim('entrainement','cvEntrainement','capEntrainement','ptsEntrainement',[
- {dur:4400,caption:'STRUCTURE — Le modèle démarre IGNORANT : ses millions de réglages internes sont au hasard. Sa précision de départ : 50 %, autant que pile ou face. On lui présente le premier exemple étiqueté…',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,0,0); }},
- {dur:8400,caption:'ACTION — La boucle tourne : le modèle DEVINE (« chien ? »), on compare à l’étiquette (« chat ! »), erreur → il S’AJUSTE un tout petit peu. Exemple suivant. Des milliers de fois. La précision grimpe : 60… 75… 90 %.',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,Math.max(.01,p),0); }},
- {dur:6800,caption:'PROPRIÉTÉ — Après l’entraînement : 92 % de précision, mesurée sur des exemples JAMAIS VUS. Plus les exemples sont nombreux et variés, meilleure est la précision… mais elle n’atteint jamais 100 % : une IA peut TOUJOURS se tromper.',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,1,lisse(sous(p,0,.35))); }},
+ {dur:4400,caption:'STRUCTURE — Au départ, le modèle répond au hasard : 50 %.',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,0,0); }},
+ {dur:8400,caption:'ACTION — Il devine, on corrige, il s’ajuste. La précision grimpe.',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,Math.max(.01,p),0); }},
+ {dur:6800,caption:'PROPRIÉTÉ — 92 % sur des exemples jamais vus. Jamais 100 % : elle peut se tromper.',draw(c,p,W,H,t){ sceneEntr(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);
 
 /* ====== ANIM 3 : LE BIAIS ====== */
@@ -61,7 +61,7 @@ function sceneBiais(c,W,H,t,etape,q){ X.fond(c,W,H,'#faf5ff','#ffffff');
  else { const a=lisse(sous(q,0,.3)); c.globalAlpha=a; photo(c,610,190,()=>chat(c,610,194,1.3,'#111827')); if(etape===1&&q>.4){ G.pastille(c,'« CHIEN, à 81 % »',610,262,CIA.ko,15); X.verdict(c,650,160,false,12); G.pastille(c,'BIAIS : données non représentatives',610,310,CIA.ko,12.5); }
   if(etape===2&&q>.4){ G.pastille(c,'CHAT',610,262,CIA.ok,15); X.verdict(c,650,160,true,12); G.pastille(c,'une IA vaut ce que valent ses données',610,310,CIA.f,12.5); } c.globalAlpha=1; } }
 creerAnim('biais','cvBiais','capBiais','ptsBiais',[
- {dur:4400,caption:'STRUCTURE — Une IA « reconnaisseuse de chats » a été entraînée… uniquement avec des chats ROUX. Précision annoncée : 98 % ! Le centre est fier. Mais regarde bien les données d’entraînement…',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,0,p); }},
- {dur:6400,caption:'ACTION — Un chat NOIR se présente : « euh… CHIEN, à 81 % ». Catastrophe ! Le modèle n’a jamais vu de chat noir : pour lui, chat = roux. Les données n’étaient PAS REPRÉSENTATIVES : c’est un BIAIS.',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,1,p); }},
- {dur:6800,caption:'PROPRIÉTÉ — La parade : COMPLÉTER et VARIER les données — chats noirs, blancs, tigrés, de face, de dos… Le modèle réentraîné reconnaît enfin tout le monde. Un BIAIS = des données non représentatives : une IA vaut ce que valent ses données.',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,2,p); }},
+ {dur:4400,caption:'STRUCTURE — Une IA entraînée uniquement avec des chats ROUX : 98 % !',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,0,p); }},
+ {dur:6400,caption:'ACTION — Un chat noir : « chien ». Données non représentatives : un BIAIS.',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,1,p); }},
+ {dur:6800,caption:'PROPRIÉTÉ — Varier les données corrige le biais. Une IA vaut ses données.',draw(c,p,W,H,t){ sceneBiais(c,W,H,t,2,p); }},
 ]);

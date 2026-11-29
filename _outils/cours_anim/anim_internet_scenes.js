@@ -20,9 +20,9 @@ function scenePaq(c,W,H,t,etape,q){ X.fond(c,W,H,'#f0f9ff','#ffffff');
  if(etape===3){ [1,2,3].forEach((n,i)=>paquetN(c,SV0[0]-24+i*26,SV0[1]-62,n,CW.p[i])); G.pastille(c,'RÉASSEMBLÉS dans l’ordre',640,330,CW.ok,13); G.pastille(c,'aucune route n’est indispensable : Internet est ROBUSTE',360,40,CW.c,13); } }
 creerAnim('paq','cvPaq','capPaq','ptsPaq',[
  {dur:3400,caption:'STRUCTURE — Un CLIENT, un SERVEUR… et entre les deux, un MAILLAGE de routeurs reliés par plusieurs routes possibles.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,0,p); }},
- {dur:6000,caption:'ACTION — Le message est DÉCOUPÉ en 3 paquets numérotés. Chacun voyage SEUL, de routeur en routeur… pas forcément par le même chemin !',draw(c,p,W,H,t){ scenePaq(c,W,H,t,1,p); }},
- {dur:6000,caption:'ACTION — Une liaison tombe en PANNE ! Pas de panique : les routeurs aiguillent les paquets par les routes restantes.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,2,p); }},
- {dur:5000,caption:'PROPRIÉTÉ — Les paquets arrivent (même en panne !) et sont RÉASSEMBLÉS dans l’ordre. Ce maillage rend Internet ROBUSTE : aucune route n’est indispensable.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,3,p); }},
+ {dur:6000,caption:'ACTION — Le message part en 3 paquets numérotés, chacun par son propre chemin.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,1,p); }},
+ {dur:6000,caption:'ACTION — Une liaison tombe en PANNE : les routeurs prennent d’autres routes.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,2,p); }},
+ {dur:5000,caption:'PROPRIÉTÉ — Les paquets sont RÉASSEMBLÉS. Aucune route n’est indispensable : Internet est ROBUSTE.',draw(c,p,W,H,t){ scenePaq(c,W,H,t,3,p); }},
 ]);
 
 /* ====== ANIM 2 : LE DNS ====== */
@@ -37,9 +37,9 @@ function sceneDns(c,W,H,t,etape,q){ X.fond(c,W,H,'#f0f9ff','#ffffff'); const moi
   G.pastille(c,'sans DNS : retenir les numéros de TOUS les sites !',410,300,CW.ko,12.5); } }
 creerAnim('dns','cvDns','capDns','ptsDns',[
  {dur:3000,caption:'STRUCTURE — Toi, le serveur DNS (l’annuaire), et le serveur du site que tu veux visiter.',draw(c,p,W,H,t){ sceneDns(c,W,H,t,0,p); }},
- {dur:4000,caption:'ACTION — Tu tapes « estic.fr ». Ta machine demande d’abord au DNS : « quelle est son adresse IP ? »',draw(c,p,W,H,t){ sceneDns(c,W,H,t,1,p); }},
- {dur:4000,caption:'ACTION — Le DNS répond : « estic.fr = 92.243.16.108 ». Maintenant ta machine sait OÙ frapper.',draw(c,p,W,H,t){ sceneDns(c,W,H,t,2,p); }},
- {dur:5000,caption:'PROPRIÉTÉ — La vraie connexion part vers l’adresse IP, et la page arrive. Sans DNS, il faudrait retenir les numéros de TOUS les sites du monde !',draw(c,p,W,H,t){ sceneDns(c,W,H,t,3,p); }},
+ {dur:4000,caption:'ACTION — Tu tapes « estic.fr ». Ta machine demande son adresse IP au DNS.',draw(c,p,W,H,t){ sceneDns(c,W,H,t,1,p); }},
+ {dur:4000,caption:'ACTION — Le DNS répond : « 92.243.16.108 ». Ta machine sait où aller.',draw(c,p,W,H,t){ sceneDns(c,W,H,t,2,p); }},
+ {dur:5000,caption:'PROPRIÉTÉ — La connexion part vers l’adresse IP. Le DNS est l’annuaire d’Internet.',draw(c,p,W,H,t){ sceneDns(c,W,H,t,3,p); }},
 ]);
 
 /* ====== ANIM 3 : LE CHIFFREMENT ====== */
@@ -54,8 +54,8 @@ function sceneChif(c,W,H,t,etape,q){ X.fond(c,W,H,'#f0f9ff','#ffffff');
  if(etape===3){ c.fillStyle='#fff'; G.boite(c,250,36,320,40,20); c.fill(); c.strokeStyle='#cbd5e1'; c.lineWidth=1.5; c.stroke(); cadenas(c,280,58,CW.ok,false); G.texte(c,'https://site-sur.fr',300,62,'#0f172a',15,'left');
   G.pastille(c,'vérifie le CADENAS avant de taper un mot de passe',410,200,CW.ok,13); G.texte(c,'seul le destinataire sait décoder',410,170,'#334155',14); } }
 creerAnim('chif','cvChif','capChif','ptsChif',[
- {dur:3400,caption:'STRUCTURE — Alice envoie son mot de passe au site… mais quelqu’un ÉCOUTE la ligne (Wi-Fi public, par exemple).',draw(c,p,W,H,t){ sceneChif(c,W,H,t,0,p); }},
- {dur:5000,caption:'ACTION — SANS chiffrement (http) : le message passe EN CLAIR. L’espion lit tout : « motdepasse123 » !',draw(c,p,W,H,t){ sceneChif(c,W,H,t,1,p); }},
- {dur:5000,caption:'ACTION — AVEC chiffrement (https) : le message est transformé en code illisible AVANT de partir. L’espion ne voit que du charabia.',draw(c,p,W,H,t){ sceneChif(c,W,H,t,2,p); }},
- {dur:5000,caption:'PROPRIÉTÉ — Le CHIFFREMENT protège les données en transit : seul le destinataire sait décoder. Vérifie toujours le cadenas avant de taper un mot de passe !',draw(c,p,W,H,t){ sceneChif(c,W,H,t,3,p); }},
+ {dur:3400,caption:'STRUCTURE — Alice envoie son mot de passe… mais quelqu’un ÉCOUTE le Wi-Fi.',draw(c,p,W,H,t){ sceneChif(c,W,H,t,0,p); }},
+ {dur:5000,caption:'ACTION — En http, le message passe EN CLAIR : l’espion lit tout.',draw(c,p,W,H,t){ sceneChif(c,W,H,t,1,p); }},
+ {dur:5000,caption:'ACTION — En https, le message est CHIFFRÉ : l’espion ne voit que du charabia.',draw(c,p,W,H,t){ sceneChif(c,W,H,t,2,p); }},
+ {dur:5000,caption:'PROPRIÉTÉ — Seul le destinataire sait décoder. Vérifie le cadenas avant ton mot de passe.',draw(c,p,W,H,t){ sceneChif(c,W,H,t,3,p); }},
 ]);

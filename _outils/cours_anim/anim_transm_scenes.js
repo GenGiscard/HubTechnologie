@@ -51,16 +51,16 @@ function decorEng(c,W,H,a1){
  G.texte(c,'moteur',ENG.x1-82,ENG.y+138,'#334155',13);
  return a2; }
 creerAnim('eng','cvEng','capEng','ptsEng',[
- {dur:2600,caption:'STRUCTURE — Deux roues dentées en contact : la MENANTE (reliée au moteur, 12 dents) engrène la MENÉE (24 dents). Suis les points rouges !',
+ {dur:2600,caption:'STRUCTURE — La MENANTE (12 dents) entraîne la MENÉE (24 dents). Suis les points rouges.',
   draw(c,p,W,H,t){ decorEng(c,W,H,0); }},
  {dur:4200,caption:'ACTION — Le moteur tourne : dent contre dent, la menante ENTRAÎNE la menée… qui tourne en SENS INVERSE.',
   draw(c,p,W,H,t){ const a1=lisse(p)*Math.PI*2.5; decorEng(c,W,H,a1); c.globalAlpha=sous(p,.1,.3);
    flecheRot(c,ENG.x1,ENG.y,ENG.Z1*3.4+24,true,'#6d28d9',2.3,1.5); flecheRot(c,ENG.x2,ENG.y,ENG.Z2*3.4+22,false,'#0f766e',2.4,1.5); c.globalAlpha=1;
    if(p>.5){ c.globalAlpha=sous(p,.5,.7); G.pastille(c,'sens inverse !',W-110,ENG.y+10,'#dc2626',15); c.globalAlpha=1; } }},
- {dur:5200,caption:'ACTION — Comptons : quand la petite (12 dents) fait 2 TOURS complets… la grande (24 dents) n’en fait qu’UN. Deux fois plus de dents = deux fois plus lente.',
+ {dur:5200,caption:'ACTION — La petite fait 2 TOURS quand la grande en fait UN.',
   draw(c,p,W,H,t){ const a1=lisse(p)*Math.PI*4; decorEng(c,W,H,a1);
    compteur(c,W-150,110,a1/(Math.PI*2),'#6d28d9','tours menante'); compteur(c,W-70,110,a1*ENG.Z1/ENG.Z2/(Math.PI*2),'#0f766e','menée'); }},
- {dur:4200,caption:'PROPRIÉTÉ — Sens INVERSÉ, et N₂ = N₁ × Z₁ ÷ Z₂ : ici la sortie tourne 2× plus lentement (réducteur ÷2)… mais avec 2× plus de force !',
+ {dur:4200,caption:'PROPRIÉTÉ — Sens INVERSÉ. Sortie 2 fois plus lente, mais 2 fois plus de force.',
   draw(c,p,W,H,t){ decorEng(c,W,H,t*1.6); const a=lisse(sous(p,0,.5));
    c.globalAlpha=a; G.pastille(c,'N₂ = N₁ × 12 ÷ 24 = N₁ ÷ 2',W/2-40,40,'#15803d',18);
    const bx=W-150; G.texte(c,'vitesse',bx-20,150,'#475569',13); G.texte(c,'force',bx-20,230,'#475569',13);
@@ -88,11 +88,11 @@ function decorSens(c,W,H,a){
 creerAnim('sens','cvSens','capSens','ptsSens',[
  {dur:2600,caption:'STRUCTURE — À gauche, deux roues dentées en CONTACT. À droite, deux poulies reliées par une COURROIE.',
   draw(c,p,W,H,t){ decorSens(c,W,H,0); }},
- {dur:4800,caption:'ACTION — Tout tourne ! Compare les points rouges : les engrenages tournent en sens OPPOSÉS… les poulies dans le MÊME sens (la courroie les entraîne pareil).',
+ {dur:4800,caption:'ACTION — Engrenages : sens OPPOSÉS. Poulies et courroie : MÊME sens.',
   draw(c,p,W,H,t){ const a=lisse(p)*Math.PI*3; const r=decorSens(c,W,H,a); c.globalAlpha=sous(p,.1,.3);
    flecheRot(c,140,190,r+24,true,'#6d28d9',2.3,1.5); flecheRot(c,140+2*r,190,r+24,false,'#6d28d9',2.3,1.5);
    flecheRot(c,526,190,66,true,'#c2410c',2.3,1.5); flecheRot(c,696,190,66,true,'#c2410c',-.75,1.5); c.globalAlpha=1; }},
- {dur:4400,caption:'PROPRIÉTÉ — Engrenages : sens INVERSÉ, jamais de glissement. Courroie : MÊME sens, axes éloignés possibles… mais la courroie peut GLISSER ou casser (pense à la machine à laver !).',
+ {dur:4400,caption:'PROPRIÉTÉ — Engrenage : jamais de glissement. Courroie : axes éloignés, mais elle peut glisser.',
   draw(c,p,W,H,t){ const a=t*2; const R=42; fondAtelier(c,W,H); platine(c,24,62,370,258); platine(c,426,62,370,258);
    G.pastille(c,'ENGRENAGES',209,40,'#6d28d9',15); G.pastille(c,'POULIES-COURROIE',611,40,'#c2410c',15);
    const r=14*3.4; roue(c,140,190,14,a,'#8b5cf6',{fonce:'#5b21b6'}); roue(c,140+2*r,190,14,-a+Math.PI/14,'#8b5cf6',{fonce:'#5b21b6'});
@@ -126,7 +126,7 @@ creerAnim('crem','cvCrem','capCrem','ptsCrem',[
  {dur:4600,caption:'ACTION — Le pignon TOURNE… et pousse la crémaillère dent après dent : la barre GLISSE en ligne droite.',
   draw(c,p,W,H,t){ const a=lisse(p)*1.1; const s=decorCrem(c,W,H,a);
    c.globalAlpha=sous(p,.05,.2); flecheRot(c,s.cx,s.cy,s.rp+24,true,'#15803d',-2.4,1.5); G.fleche(c,s.cx-60,s.yR+56,s.cx-150,s.yR+56,'#ea580c',6); G.pastille(c,'la barre glisse',s.cx+40,s.yR+56,'#ea580c',14); c.globalAlpha=1; }},
- {dur:6000,caption:'PROPRIÉTÉ — La ROTATION est transformée en TRANSLATION. C’est exactement ce qui oriente les roues quand tu tournes un volant de voiture !',
+ {dur:6000,caption:'PROPRIÉTÉ — La ROTATION devient TRANSLATION, comme dans la direction d’une voiture.',
   draw(c,p,W,H,t){ const e=lisse(sous(p,0,.25)); const a=Math.sin(t*1.3)*.9*lisse(sous(p,.2,.4)); const s=decorCrem(c,W,H,a,{volant:e,roues:e});
    c.globalAlpha=e; G.pastille(c,'volant',s.cx+80,48,'#1e293b',13); G.pastille(c,'roue',s.xg,s.yR+72,'#1e293b',13); G.pastille(c,'roue',s.xd,s.yR+72,'#1e293b',13);
    G.pastille(c,'ROTATION → TRANSLATION',W/2,H-18,'#15803d',16); c.globalAlpha=1; }},

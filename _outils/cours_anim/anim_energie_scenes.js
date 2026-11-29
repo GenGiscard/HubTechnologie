@@ -17,9 +17,9 @@ function sceneEq(c,W,H,t,q,prop){ const nuit=q>0||prop?.6:0; G.ciel(c,W,H,nuit?'
  if(q>0&&q<.5) G.pastille(c,'19 h : la consommation BONDIT',410,40,CN3.gaz,13); if(q>=.5&&q<1) G.pastille(c,'dispatching : barrages ouverts, effacements',410,40,CN3.hyd,13);
  if(prop>0){ c.globalAlpha=prop; G.pastille(c,'production = consommation, à chaque instant',410,40,'#0f172a',13,'#fef9c3'); G.pastille(c,'trop d’écart sans correction : BLACKOUT',410,74,'#dc2626',13); c.globalAlpha=1; } }
 creerAnim('equilibre','cvEquilibre','capEquilibre','ptsEquilibre',[
- {dur:4400,caption:'STRUCTURE — À gauche, les centrales qui PRODUISENT. À droite, la ville qui CONSOMME. Au centre, le cadran de la FRÉQUENCE : tant que production = consommation, l’aiguille reste clouée sur 50 Hz. C’est la balance du réseau.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,0,0); }},
- {dur:8000,caption:'ACTION — 19 h : toute la France allume fours et plaques. La consommation BONDIT, la production n’a pas suivi… l’aiguille GLISSE : 49,92 Hz ! Le dispatching réagit en secondes : vannes des barrages ouvertes, effacements déclenchés… l’aiguille remonte à 50.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,Math.max(.01,p),0); }},
- {dur:7000,caption:'PROPRIÉTÉ — L’électricité du réseau ne s’entrepose pas dans un coin : ce qui est consommé DOIT être produit au même instant. La fréquence est l’alarme instantanée du déséquilibre — et si elle s’écarte trop sans correction, les protections décrochent : c’est le BLACKOUT.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,0,lisse(sous(p,0,.35))); }},
+ {dur:4400,caption:'STRUCTURE — Production à gauche, consommation à droite. Équilibre : 50 Hz.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,0,0); }},
+ {dur:8000,caption:'ACTION — 19 h : la consommation bondit, la fréquence glisse. Les barrages corrigent.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,Math.max(.01,p),0); }},
+ {dur:7000,caption:'PROPRIÉTÉ — Produire autant que consommé, à chaque instant. Sinon : BLACKOUT.',draw(c,p,W,H,t){ sceneEq(c,W,H,t,0,lisse(sous(p,0,.35))); }},
 ]);
 
 /* ====== ANIM 2 : LE MIX DE LA JOURNÉE ====== */
@@ -38,9 +38,9 @@ function sceneMix(c,W,H,t,hmax,prop){ X.fond(c,W,H,'#fefce8','#ffffff'); const x
  [['nucléaire',CN3.nuc],['éolien',CN3.eol],['solaire',CN3.sol],['hydraulique, gaz',CN3.hyd]].forEach(([n,col],i)=>{ c.fillStyle=col; G.boite(c,90+i*130,352,14,14,3); c.fill(); G.texte(c,n,110+i*130,364,'#334155',12,'left'); });
  if(prop>0){ c.globalAlpha=prop; X.carte(c,80,40,330,90,CN3.c,false,14); G.texte(c,'la veille, on prévoit :',245,66,CN3.f,14); G.texte(c,'la MÉTÉO (soleil ? vent ?)',245,90,'#0f172a',13); G.texte(c,'la CONSOMMATION (froid ? match ?)',245,112,'#0f172a',13); c.globalAlpha=1; } }
 creerAnim('mix','cvMix','capMix','ptsMix',[
- {dur:4400,caption:'STRUCTURE — Le graphe d’une journée : en bas, le SOCLE nucléaire, stable. Par-dessus viendront le solaire (la bosse de midi), l’éolien (selon le vent)… et les renforts pilotables. La ligne noire : la consommation à suivre, minute par minute.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,0,0); }},
- {dur:8000,caption:'ACTION — Le soleil se lève : la bosse SOLAIRE gonfle jusqu’à midi puis fond au crépuscule. À 19 h, la consommation fait son pic… pile quand le solaire disparaît ! L’HYDRAULIQUE et le gaz bouchent le trou en quelques minutes. Le mix se recompose en continu.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,Math.max(.25,24*p),0); }},
- {dur:7000,caption:'PROPRIÉTÉ — Le pilotage du mix, c’est de l’ANTICIPATION : la prévision MÉTÉO (soleil ? vent ?) et la prévision de CONSOMMATION (match de foot ? vague de froid ?) décident la veille quelles centrales tourneront demain. Plus de renouvelables = plus de prévision, de stockage et d’intelligence.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,24,lisse(sous(p,0,.35))); }},
+ {dur:4400,caption:'STRUCTURE — Le socle nucléaire, et la consommation à suivre.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,0,0); }},
+ {dur:8000,caption:'ACTION — Le solaire monte puis disparaît au pic de 19 h. L’hydraulique comble.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,Math.max(.25,24*p),0); }},
+ {dur:7000,caption:'PROPRIÉTÉ — Piloter, c’est ANTICIPER : météo et consommation, dès la veille.',draw(c,p,W,H,t){ sceneMix(c,W,H,t,24,lisse(sous(p,0,.35))); }},
 ]);
 
 /* ====== ANIM 3 : LE SMART GRID ====== */
@@ -58,7 +58,7 @@ function sceneGrid(c,W,H,t,q,prop){ G.ciel(c,W,H); G.soleil(c,90,50,20); c.fillS
  if(q>0&&!prop){ const k=Math.min(2,Math.floor(q*3)); [['ACQUÉRIR : les compteurs signalent',CN3.info],['TRAITER : l’algorithme décide',CN3.info],['AGIR : batterie, ballons, voitures','#16a34a']].forEach(([n,col],i)=>{ if(i<=k) G.pastille(c,n,410,30+i*30,col,12); }); }
  if(prop>0){ c.globalAlpha=prop; X.carte(c,180,14,460,76,CN3.info,false,14); G.texte(c,'la chaîne d’INFORMATION pilote la chaîne d’ÉNERGIE',410,44,CN3.info,14); G.texte(c,'enjeu vital : la CYBERSÉCURITÉ',410,72,'#dc2626',13.5); c.globalAlpha=1; } }
 creerAnim('smartgrid','cvSmartgrid','capSmartgrid','ptsSmartgrid',[
- {dur:4400,caption:'STRUCTURE — Un quartier moderne : maisons à panneaux solaires, batterie de quartier, voitures en charge, ballons d’eau chaude… et partout des COMPTEURS COMMUNICANTS. Au centre : le dispatching et ses algorithmes. Le réseau a désormais des yeux.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,0,0); }},
- {dur:8000,caption:'ACTION — Midi, grand soleil : les toits produisent PLUS que le quartier ne consomme. Les compteurs le signalent (ACQUÉRIR), l’algorithme décide (TRAITER) : charger la batterie de quartier, lancer les ballons d’eau chaude, charger les voitures (AGIR). Rien ne se perd.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,Math.max(.01,p),0); }},
- {dur:7600,caption:'PROPRIÉTÉ — Le smart grid, c’est une chaîne d’INFORMATION qui pilote la chaîne d’ÉNERGIE : capteurs et compteurs ACQUIÈRENT, les algorithmes du dispatching TRAITENT, batteries, effacements et recharges AGISSENT. Tes séquences Objets connectés + Algorithmes… à l’échelle d’un pays. Avec, comme toujours : la cybersécurité en enjeu vital.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,1,lisse(sous(p,0,.35))); }},
+ {dur:4400,caption:'STRUCTURE — Un quartier équipé de compteurs communicants et d’un dispatching.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,0,0); }},
+ {dur:8000,caption:'ACTION — Midi : surplus solaire. On charge batteries, ballons et voitures.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,Math.max(.01,p),0); }},
+ {dur:7600,caption:'PROPRIÉTÉ — La chaîne d’INFORMATION pilote la chaîne d’ÉNERGIE.',draw(c,p,W,H,t){ sceneGrid(c,W,H,t,1,lisse(sous(p,0,.35))); }},
 ]);
