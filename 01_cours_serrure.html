@@ -37,7 +37,56 @@ canvas{width:100%;display:block;border-radius:12px;background:#fdfcfa;border:1px
 table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
 th,td{border:1px solid #e2d9c8;padding:7px 9px;text-align:left}
 th{background:#f3ecdd;color:var(--accf)}td:first-child{font-weight:800}
-</style></head><body>
+</style><script id="hidpi-shim">
+/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
+   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
+(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
+ const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
+ P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
+  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
+  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
+  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
+  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
+  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
+  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
+  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
+  appl(); return c; };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-nav">
+:root{--acc:#b45309;--accf:#92400e;--ct:color-mix(in srgb,#b45309 10%,#fff);--ink:#1b2f4b;--ligne:#e3e9f2;--ombre:0 16px 36px -18px color-mix(in srgb,#b45309 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,#b45309 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,#b45309 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
+.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span,.estic-bar .copy{color:#64748b}
+.appli{max-width:1240px;gap:18px;padding:0 14px}
+nav{top:70px;height:auto;max-height:calc(100vh - 90px);margin-top:20px;width:220px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre);padding:14px 10px}
+nav h2{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--accf)}
+nav a{font-weight:800;color:#5b6b80;border-left:0;border-radius:12px}
+nav a:hover{background:var(--ct);color:var(--accf)}
+nav a.actif{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff}
+main{padding:20px 6px 60px}
+.tete-nav{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin:10px 0 26px}
+.tete-nav:has(.tete-txt:only-child){grid-template-columns:1fr}
+.tete-txt h1{text-align:left;font-size:clamp(34px,4vw,50px);line-height:1.05;color:var(--ink);font-weight:900;margin:0 0 10px;text-wrap:balance}
+.tete-txt .sous{text-align:left;font-size:17.5px;color:#3b4d66;line-height:1.55}
+.tete-img{width:100%;border-radius:26px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre)}
+section{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:24px;box-shadow:var(--ombre);padding:26px 28px}
+section h2{font-size:clamp(22px,2.4vw,28px);color:var(--ink);font-weight:900;border-bottom:0;padding-bottom:0}
+section h2::after{content:"";display:block;width:52px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 40%,#fff));margin-top:10px}
+p,li{color:#334155} p b,li b{color:var(--accf)}
+canvas{border-radius:16px;border:1px solid var(--ligne);background:#fff}
+#sObj{border-left-color:var(--acc)!important;border-radius:22px!important;box-shadow:var(--ombre);border-color:#fff!important}
+.cmd button{border-radius:999px;border:1.5px solid var(--ligne);font-weight:800;min-height:42px}
+.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:var(--ct);color:var(--accf)}
+.legende{font-size:15px;font-weight:700;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
+.enigme{border-radius:18px}
+.retenir{border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre)}
+table{border-radius:14px;overflow:hidden} th{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff} th,td{border-color:var(--ligne)}
+button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:900px){.tete-nav{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head><body>
 <div class="estic-bar">
   <img alt="Logo ESTIC" src="logo_estic.png">
   <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
@@ -55,8 +104,8 @@ th{background:#f3ecdd;color:var(--accf)}td:first-child{font-weight:800}
  <a href="#s7">7 · À retenir</a>
 </nav>
 <main>
-<h1>La serrure à goupilles</h1>
-<div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
+<div class="tete-nav"><div class="tete-txt"><h1>La serrure à goupilles</h1>
+</div><img class="tete-img" src="img/portail/aucune.webp" alt="" onerror="this.remove()"></div><div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
 <div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:6px">OBJECTIFS DE LA SÉQUENCE</div>
 <ul style="margin:0 0 14px 20px;line-height:1.85"><li>Décrire la position des goupilles avant et après l’introduction de la bonne clé.</li><li>Expliquer pourquoi une clé mal taillée bloque la rotation du barillet.</li><li>Relier la forme du panneton de la clé à la hauteur de chaque goupille.</li></ul>
 <div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:5px">COMPÉTENCES TRAVAILLÉES</div>

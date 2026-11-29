@@ -10,7 +10,7 @@ SHIM = '''<script id="hidpi-shim">
 (function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
  const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
  P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
-  let lw=dW.get.call(cv), lh=dH.get.call(cv); if(!cv.style.width) cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; cv.style.height='auto';
+  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
   const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
   const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
   Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
@@ -24,5 +24,12 @@ SHIM = '''<script id="hidpi-shim">
 if HD and 'id="hidpi-shim"' not in s:
     s = s.replace('</head>', SHIM + '</head>', 1)
 open(f, 'w', encoding='utf-8').write(s)
-r = subprocess.run(['python3', os.path.join(D, 'cours_theme_bloc.py'), f, C, CF, SLUG], capture_output=True, text=True)
+import re
+s2 = open(f, encoding='utf-8').read()
+s2 = re.sub(r"(function T\(c,s,x,y,t,co,al(?:,b)?\)\{c\.font=)'bold '", r"\1'800 '", s2)
+s2 = re.sub(r"(function T\(c,s,x,y,t,co,al,b\)\{c\.font=\(b===false\?'':)'bold '", r"\1'800 '", s2)
+s2 = re.sub(r"(function T\([^)]*\)\{[^}]*?)px Segoe UI'", r"\1px Nunito, Segoe UI, sans-serif'", s2)
+open(f, 'w', encoding='utf-8').write(s2)
+TH = 'cours_theme_nav.py' if '<div class="appli">' in s2 else 'cours_theme_bloc.py'
+r = subprocess.run(['python3', os.path.join(D, TH), f, C, CF, SLUG], capture_output=True, text=True)
 print(r.stdout.strip(), r.stderr.strip()[-300:])
