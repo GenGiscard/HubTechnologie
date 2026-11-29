@@ -50,6 +50,46 @@ ICONS = {
  'Traction': ic('<rect x="17" y="18" width="14" height="12" rx="2"/>' + arrow(17, 24, 3, 24) + arrow(31, 24, 45, 24)),
  'Flexion': ic('<path d="M4 30c8 7 32 7 40 0"/><path d="M4 30v6M44 30v6"/>' + arrow(24, 6, 24, 31)),
 }
+
+# --- cours 5e refaits (besoin, design, eau, numérique, évolution, météo, transports, vélo)
+_P = lambda d: ic(d)
+_pers = '<circle cx="24" cy="13" r="6"/><path d="M12 42c0-9 5-16 12-16s12 7 12 16"/>'
+ICONS.update({
+ 'À QUI rend-il service ?': _P(_pers),
+ 'Sur QUOI agit-il ?': _P('<path d="M24 6c7 9 12 15 12 22a12 12 0 0 1-24 0c0-7 5-13 12-22z"/>'),
+ 'Dans quel BUT ?': _P('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/>'),
+ "Fonction d'USAGE": _P('<path d="M20 4h8M21 4v6c-5 2-7 5-7 9v21a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V19c0-4-2-7-7-9V4"/><path d="M14 26h20"/>'),
+ "Fonction d'ESTIME": _P('<path d="M24 41s-15-9-15-20a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z"/>'),
+ 'Fonctions TECHNIQUES': ic(gear(24, 24, 15, 10)),
+ 'LA FONCTION': _P('<path d="M30 6l12 12-20 20H10V26z"/><path d="M26 10l12 12"/>'),
+ "L'ERGONOMIE": _P('<path d="M16 42V22a4 4 0 0 1 8 0v-6a4 4 0 0 1 8 0v4a4 4 0 0 1 8 0v12c0 6-4 10-10 10h-6c-4 0-8-2-10-6l-6-8a3 3 0 0 1 5-4l3 3"/>'),
+ "L'ESTHÉTIQUE": _P('<path d="M24 5l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z"/>'),
+ 'LE CAPTAGE': _P('<path d="M4 34c4-3 8-3 12 0s8 3 12 0 8-3 12 0M4 42c4-3 8-3 12 0s8 3 12 0 8-3 12 0"/><path d="M24 26V6M16 12h16"/>'),
+ 'LA POTABILISATION': _P('<path d="M19 5h10M21 5v13L10 38a3 3 0 0 0 3 5h22a3 3 0 0 0 3-5L27 18V5M14 31h20"/>'),
+ 'LE STOCKAGE & LA DISTRIBUTION': _P('<path d="M22 44l1-20-12-5v-8h26v8l-12 5 1 20M11 9c0-3 6-5 13-5s13 2 13 5"/>'),
+ 'LE STOCKAGE &amp; LA DISTRIBUTION': _P('<path d="M22 44l1-20-12-5v-8h26v8l-12 5 1 20M11 9c0-3 6-5 13-5s13 2 13 5"/>'),
+ "L'ASSAINISSEMENT": _P('<circle cx="16" cy="30" r="7"/><circle cx="31" cy="18" r="6"/><circle cx="33" cy="35" r="4"/><circle cx="17" cy="12" r="3"/>'),
+ 'Le FICHIER': _P('<path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9M18 22h14M18 29h14M18 36h9"/>'),
+ "L'EXTENSION": _P('<path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9"/><rect x="8" y="27" width="30" height="11" rx="3"/>'),
+ 'Le DOSSIER': _P('<path d="M4 12a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>'),
+ 'Le besoin': _P('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/>'),
+ "La fonction d'usage": ic(gear(24, 24, 15, 10)),
+ "La fonction d'estime": _P('<path d="M24 41s-15-9-15-20a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20z"/>'),
+ 'La lignée': _P('<path d="M4 34h40"/><circle cx="10" cy="34" r="3"/><circle cx="24" cy="34" r="3"/><circle cx="38" cy="34" r="3"/><path d="M10 28v-8M24 28V14M38 28V8"/>'),
+ 'LA TEMPÉRATURE': _P('<path d="M20 28V8a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z"/><path d="M24 14v20"/>'),
+ 'LE VENT': _P('<path d="M4 18h26a5 5 0 1 0-5-5M4 26h34a5 5 0 1 1-5 5M4 34h16"/>'),
+ 'LES PRÉCIPITATIONS': _P('<path d="M14 26a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z"/><path d="M16 32l-3 7M25 32l-3 7M34 32l-3 7"/>'),
+ 'LA PRESSION': _P('<circle cx="24" cy="26" r="16"/><path d="M24 26l8-8M14 32h20"/>'),
+ 'ROUTIER': _P('<path d="M8 30h32v-8l-5-8H13l-5 8z"/><circle cx="15" cy="32" r="4"/><circle cx="33" cy="32" r="4"/>'),
+ 'FERROVIAIRE': _P('<rect x="11" y="6" width="26" height="28" rx="6"/><path d="M11 22h26M16 40l-4 4M32 40l4 4M17 34l-3 6M31 34l3 6"/><circle cx="18" cy="28" r="1.5"/><circle cx="30" cy="28" r="1.5"/>'),
+ 'MARITIME & FLUVIAL': _P('<path d="M6 28h36l-5 9H11zM14 28v-8h20v8M20 20v-6h8v6"/><path d="M4 43c4-3 8-3 12 0s8 3 12 0 8-3 12 0"/>'),
+ 'MARITIME &amp; FLUVIAL': _P('<path d="M6 28h36l-5 9H11zM14 28v-8h20v8M20 20v-6h8v6"/><path d="M4 43c4-3 8-3 12 0s8 3 12 0 8-3 12 0"/>'),
+ 'AÉRIEN': _P('<path d="M44 24c0-2-2-3-5-3H29L19 6h-5l5 15H10l-4-5H3l3 8-3 8h3l4-5h9l-5 15h5l10-15h10c3 0 5-1 5-3z"/>'),
+ "LA FONCTION D'USAGE": _P('<circle cx="11" cy="32" r="8"/><circle cx="37" cy="32" r="8"/><path d="M11 32l10-14h12l4 14M21 18l4 14h-14M31 12h5"/>'),
+ 'LES FONCTIONS TECHNIQUES': ic(gear(24, 24, 15, 10)),
+ 'LES SOLUTIONS TECHNIQUES': _P('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z" transform="scale(1.9) translate(1,1)"/>'),
+})
+
 def fill_ic(m):
     h3 = m.group(2)
     return f'<div class="ic">{ICONS.get(h3, "")}</div><h3>{h3}</h3>' if h3 in ICONS else m.group(0)
