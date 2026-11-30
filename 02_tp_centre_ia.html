@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le système d’apprentissage</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le détecteur de chats s'entraîne sous tes yeux — données qui entrent, neurones qui pulsent, erreur qui revient corriger ! Clique une étiquette, puis le bloc correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="310"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le détecteur de chats à l'entraînement : repère les blocs du système d'apprentissage. Clique une étiquette, puis le bloc correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -624,6 +624,138 @@ function reussir(n,pts){
  if(n<11) setTimeout(()=>{ const el=document.getElementById('a'+(n+1)); if(el.scrollIntoView) el.scrollIntoView({behavior:'smooth'}); },900);
 }
 
+/* ===== GI : bibliothèque d’illustration (même style que le cours) ===== */
+const POLICE_GI='Nunito, Segoe UI, sans-serif';
+const GI={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; GI.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE_GI}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; GI.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; GI.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; GI.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; GI.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; GI.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE_GI}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+/* compléments d'illustration pour les TP */
+Object.assign(GI,{
+ voiture(c,x,y,s=1,coul='#ef4444'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,24,3,0,0,7); c.fill();
+  c.fillStyle=coul; GI.boite(c,-24,-16,48,11,5); c.fill(); GI.boite(c,-14,-26,26,12,6); c.fill();
+  c.fillStyle='#dbeafe'; GI.boite(c,-10,-23,9,8,2); c.fill(); GI.boite(c,1,-23,8,8,2); c.fill();
+  [-13,13].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,5.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,2,0,7); c.fill(); });
+  c.restore(); },
+ pile(c,x,y0,y1,w=22){ const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#d6d3d1'); g.addColorStop(.5,'#f5f5f4'); g.addColorStop(1,'#a8a29e');
+  c.fillStyle=g; c.fillRect(x-w/2,y0,w,y1-y0); c.strokeStyle='#78716c'; c.lineWidth=1.5; c.strokeRect(x-w/2,y0,w,y1-y0);
+  c.fillStyle='#e7e5e4'; c.fillRect(x-w/2-5,y0-5,w+10,6); },
+ poutre(c,x0,x1,y,sag,ep,mat){ /* poutre pleine qui fléchit : sag = flèche au milieu */
+  const C={bois:['#e3b27a','#a86b32','#7c4a1e'],beton:['#e7e5e4','#a8a29e','#78716c'],acier:['#cbd5e1','#64748b','#334155'],rouge:['#fca5a5','#dc2626','#991b1b']}[mat]||['#e7e5e4','#a8a29e','#78716c'];
+  const N=40, yy=u=>y+4*sag*u*(1-u); const g=c.createLinearGradient(0,y-ep/2,0,y+ep/2+sag); g.addColorStop(0,C[0]); g.addColorStop(1,C[1]);
+  c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2); } for(let k=N;k>=0;k--){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)+ep/2); } c.closePath();
+  c.fillStyle=g; c.fill(); c.strokeStyle=C[2]; c.lineWidth=1.8; c.stroke();
+  if(mat==='bois'){ c.strokeStyle='rgba(124,74,30,.35)'; c.lineWidth=1; for(let j=1;j<3;j++){ c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2+ep*j/3); } c.stroke(); } }
+  return yy; },
+ gorge(c,W,H,y,xg,xd,t=0){ GI.ciel(c,W,H); GI.nuages(c,W,t,34);
+  const roche=(pts)=>{ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#c8b59a'); g.addColorStop(1,'#8a7458'); c.fillStyle=g; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill(); c.save(); c.clip();
+   c.strokeStyle='rgba(90,70,50,.28)'; c.lineWidth=2; for(let k=1;k<5;k++){ const yy=y+(H-y)*k/5; c.beginPath(); c.moveTo(0,yy); c.lineTo(W,yy); c.stroke(); } c.restore(); };
+  GI.eau(c,0,W,H-26,H,t);
+  roche([[0,y],[xg,y],[xg+60,H],[0,H]]); roche([[W,y],[xd,y],[xd-60,H],[W,H]]);
+  c.fillStyle='#7cbf66'; c.fillRect(0,y-6,xg,7); c.fillRect(xd,y-6,W-xd,7); },
+ vent(c,x,y,L,t,a=1){ c.save(); c.globalAlpha=a; c.strokeStyle='#0ea5e9'; c.lineWidth=3.2; c.lineCap='round';
+  for(let k=0;k<3;k++){ const yy=y+k*46, ph=t*6+k; c.beginPath(); for(let i=0;i<=L;i+=4) c.lineTo(x+i,yy+Math.sin(i/14+ph)*4); c.stroke(); GI.fleche(c,x+L-6,yy,x+L+16,yy,'#0ea5e9',3.2); }
+  c.restore(); },
+ enfant(c,x,y,coul='#3b82f6',dir=1){ c.save(); c.translate(x,y); c.scale(dir,1);
+  c.fillStyle='#fcd9b6'; c.beginPath(); c.arc(0,-34,7,0,7); c.fill(); c.fillStyle='#7c4a1e'; c.beginPath(); c.arc(0,-37,7,Math.PI,0); c.fill();
+  c.strokeStyle=coul; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(0,-26); c.lineTo(-2,-12); c.stroke();
+  c.strokeStyle='#334155'; c.lineWidth=4; c.beginPath(); c.moveTo(-2,-12); c.lineTo(-8,0); c.moveTo(-2,-12); c.lineTo(5,0); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=4; c.beginPath(); c.moveTo(0,-24); c.lineTo(10,-18); c.stroke(); c.restore(); }
+});
+
+
+Object.assign(GI,{
+ bus(c,x,y,s=1){ c.save(); c.translate(x,y); c.scale(s,s); c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,2,58,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-46,0,-8); g.addColorStop(0,'#38bdf8'); g.addColorStop(1,'#0369a1'); c.fillStyle=g; GI.boite(c,-58,-46,116,38,8); c.fill();
+  c.fillStyle='#e0f2fe'; for(let k=0;k<5;k++){ GI.boite(c,-50+k*20,-40,15,13,3); c.fill(); } c.fillStyle='#1e3a8a'; GI.boite(c,44,-40,12,24,3); c.fill();
+  c.fillStyle='#fde68a'; c.fillRect(54,-18,4,5);
+  [-36,34].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-6,8,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-6,3,0,7); c.fill(); }); c.restore(); },
+ horloge(c,x,y,r,col){ c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle=col; c.lineWidth=2.5; c.stroke(); c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-r*.65); c.moveTo(x,y); c.lineTo(x+r*.5,y); c.stroke(); c.fillStyle=col; c.fillRect(x-3,y-r-5,6,4); },
+ fichier(c,x,y,w,h,type){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w-14,y); c.lineTo(x+w,y+14); c.lineTo(x+w,y+h); c.lineTo(x,y+h); c.closePath(); c.fill(); c.restore();
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.fillStyle='#e2e8f0'; c.beginPath(); c.moveTo(x+w-14,y); c.lineTo(x+w-14,y+14); c.lineTo(x+w,y+14); c.closePath(); c.fill();
+  if(type==='photo'){ c.fillStyle='#bae6fd'; c.fillRect(x+8,y+18,w-16,h-30); c.fillStyle='#22c55e'; c.beginPath(); c.moveTo(x+8,y+h-12); c.lineTo(x+w/2-4,y+h/2); c.lineTo(x+w-8,y+h-12); c.closePath(); c.fill(); c.fillStyle='#fde047'; c.beginPath(); c.arc(x+w-16,y+26,5,0,7); c.fill(); }
+  else { c.fillStyle='#1e293b'; c.fillRect(x+8,y+18,w-16,h-30); c.fillStyle='#fff'; c.beginPath(); c.moveTo(x+w/2-7,y+h/2-8); c.lineTo(x+w/2+9,y+h/2); c.lineTo(x+w/2-7,y+h/2+8); c.closePath(); c.fill(); } },
+ routeur(c,x,y){ c.fillStyle='#e2e8f0'; GI.boite(c,x-34,y-12,68,22,6); c.fill(); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.strokeStyle='#64748b'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(x-22,y-12); c.lineTo(x-30,y-40); c.moveTo(x+22,y-12); c.lineTo(x+30,y-40); c.stroke(); c.fillStyle='#22c55e'; c.beginPath(); c.arc(x+20,y,3,0,7); c.fill(); },
+ ondes(c,x,y,t,col){ c.strokeStyle=col; c.lineWidth=2.5; for(let k=0;k<3;k++){ const r=((t*30+k*14)%42)+8; c.globalAlpha=1-r/50; c.beginPath(); c.arc(x,y,r,-Math.PI*.8,-Math.PI*.2); c.stroke(); } c.globalAlpha=1; },
+ adulte(c,x,y,assis,col='#2563eb'){ c.save(); c.translate(x,y);
+  c.fillStyle='#fcd9b6'; c.beginPath(); c.arc(0,-62,11,0,7); c.fill(); c.fillStyle='#7c4a1e'; c.beginPath(); c.arc(0,-66,11,Math.PI,0); c.fill();
+  c.strokeStyle=col; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(0,-48); c.lineTo(0,-18); c.stroke();
+  c.strokeStyle='#334155'; c.lineWidth=9; c.beginPath(); c.moveTo(0,-14); c.lineTo(assis?-26:-6,assis?-14:20); c.lineTo(assis?-26:-6,assis?16:42); c.stroke(); c.restore(); }
+});
+
+
+Object.assign(GI,{
+ carte(c,x,y,w,h){ c.save(); c.shadowColor='rgba(15,23,42,.16)'; c.shadowBlur=14; c.shadowOffsetY=3; c.fillStyle='#fff'; GI.boite(c,x,y,w,h,14); c.fill(); c.restore(); },
+ jauge(c,x,y,w,h,f,col,lbl){ if(lbl) GI.texte(c,lbl,x,y-8,'#334155',12,'left'); c.fillStyle='#e2e8f0'; GI.boite(c,x,y,w,h,h/2); c.fill();
+  const ww=Math.max(h,w*Math.max(0,Math.min(1,f))); const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,.35)'); g.addColorStop(.5,'rgba(255,255,255,0)');
+  c.fillStyle=col; GI.boite(c,x,y,ww,h,h/2); c.fill(); c.fillStyle=g; GI.boite(c,x,y,ww,h,h/2); c.fill(); },
+ engrenage(c,x,y,r,n,a,col){ c.save(); c.translate(x,y); c.rotate(a); const d=Math.min(9,r*.22);
+  const g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r+d); g.addColorStop(0,'#ffffff'); g.addColorStop(.25,col); g.addColorStop(1,col);
+  c.fillStyle=g; c.beginPath(); for(let k=0;k<n;k++){ const a0=k/n*Math.PI*2, s=Math.PI/n; c.lineTo(r*Math.cos(a0-s*.55),r*Math.sin(a0-s*.55)); c.lineTo((r+d)*Math.cos(a0-s*.3),(r+d)*Math.sin(a0-s*.3)); c.lineTo((r+d)*Math.cos(a0+s*.3),(r+d)*Math.sin(a0+s*.3)); c.lineTo(r*Math.cos(a0+s*.55),r*Math.sin(a0+s*.55)); }
+  c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.35)'; c.lineWidth=1.5; c.stroke();
+  c.fillStyle='rgba(255,255,255,.25)'; c.beginPath(); c.arc(0,0,r*.62,0,7); c.fill(); c.fillStyle='#334155'; c.beginPath(); c.arc(0,0,Math.max(4,r*.16),0,7); c.fill(); c.restore(); },
+ livre(c,x,y,w,h,col){ c.fillStyle=col; GI.boite(c,x,y,w,h,3); c.fill(); c.fillStyle='#fefce8'; c.fillRect(x+4,y+h-5,w-8,3); c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(x+w*.2,y+3,w*.18,h-9); }
+});
+
 /* ================= A1 : QUI SUIS-JE ================= */
 const CAS1=[
  {devinette:' « Des milliers d\u2019exemples ÉTIQUETÉS — cette photo → chat, celle-ci → chien. Je suis la nourriture de l\u2019IA : sans moi, elle n\u2019apprend rien. »', bonne:'les données d\u2019entraînement', autres:['le mode d\u2019emploi']},
@@ -787,65 +919,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'donnees', x:50, y:80, w:150, h:130, lbl:'LES DONNÉES D\u2019ENTRAÎNEMENT', tx:125, ty:70},
- {id:'modele', x:290, y:70, w:180, h:150, lbl:'LE MODÈLE (RÉSEAU DE NEURONES)', tx:380, ty:60},
- {id:'prediction',x:560,y:90, w:150, h:110, lbl:'LA PRÉDICTION', tx:635, ty:80},
- {id:'boucle', x:290, y:236, w:280, h:56, lbl:'LA BOUCLE D\u2019APPRENTISSAGE (L\u2019ERREUR)', tx:430, ty:304},
+ {id:'donnees', x:40, y:85, w:195, h:150, lbl:'LES DONNÉES D\u2019ENTRAÎNEMENT', tx:140, ty:60},
+ {id:'modele', x:445, y:100, w:185, h:145, lbl:'LE MODÈLE (RÉSEAU DE NEURONES)', tx:540, ty:80},
+ {id:'prediction', x:655, y:100, w:160, h:135, lbl:'LA PRÉDICTION', tx:745, ty:60},
+ {id:'boucle', x:330, y:248, w:430, h:80, lbl:'LA BOUCLE D\u2019APPRENTISSAGE (L\u2019ERREUR)', tx:560, ty:345},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-ia-labo.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,310);
- // données : pile d'images étiquetées
- for(let i=0;i<3;i++){
- ctx.fillStyle='#fff'; ctx.strokeStyle='#64748b'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.roundRect(70+i*10,96+i*12,90,70,6); ctx.fill(); ctx.stroke();
- }
- ctx.font='22px Segoe UI'; ctx.textAlign='center';
- SCHEMA(ctx,'oiseau',132,(158)-8,24);
- ctx.font='bold 9px Segoe UI'; ctx.fillStyle='#16a34a';
- ctx.fillText('\u00e9tiquette : \u00ab chat \u00bb',132,184);
- // modèle : 3 couches de neurones qui pulsent
- const L=[[320,3],[380,4],[440,2]];
- ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1;
- for(let a=0;a<2;a++){
- for(let i=0;i<L[a][1];i++) for(let j=0;j<L[a+1][1];j++){
- ctx.beginPath();
- ctx.moveTo(L[a][0],105+i*(120/(L[a][1]-0.999)) - (L[a][1]===1?0:0));
- ctx.lineTo(L[a+1][0],105+j*(120/(L[a+1][1]-0.999)));
- ctx.stroke(); } }
- L.forEach(([lx,nb],li)=>{
- for(let i=0;i<nb;i++){
- const ny=105+i*(120/(nb-0.999));
- const pu=0.5+0.5*Math.sin(t*3+li+i*1.3);
- ctx.fillStyle='rgba(124,58,237,'+(0.35+0.6*pu)+')';
- ctx.beginPath(); ctx.arc(lx,ny,10,0,Math.PI*2); ctx.fill();
- } });
- // prédiction
- ctx.fillStyle='#fff'; ctx.strokeStyle='#16a34a'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.roundRect(576,110,120,70,10); ctx.fill(); ctx.stroke();
- const conf=87+8*Math.sin(t*0.9);
- ctx.font='bold 14px Segoe UI'; ctx.fillStyle='#166534';
- ctx.fillText('\u00ab CHAT \u00bb',636,140);
- ctx.font='bold 11px Segoe UI';
- ctx.fillText('confiance : '+conf.toFixed(0)+' %',636,162);
- // boucle de l'erreur (retour rouge vers le modèle)
- ctx.strokeStyle='#dc2626'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(636,180);
- ctx.quadraticCurveTo(636,264,430,264);
- ctx.quadraticCurveTo(300,264,310,224);
- ctx.stroke();
- ctx.fillStyle='#dc2626';
- ctx.beginPath(); ctx.moveTo(310,224); ctx.lineTo(302,240); ctx.lineTo(320,238); ctx.closePath(); ctx.fill();
- ctx.font='bold 10.5px Segoe UI';
- ctx.fillText('l\u2019erreur revient ajuster les neurones',470,282);
- // flux données ->modèle ->prédiction
- ctx.fillStyle='#ea580c';
- for(let i=0;i<2;i++){ const p=((t*0.5)+i/2)%1;
- if(p<0.5){ const u=p/0.5; ctx.beginPath(); ctx.arc(170+u*(310-170),150,4,0,Math.PI*2); ctx.fill(); }
- else { const u=(p-0.5)/0.5; ctx.beginPath(); ctx.arc(450+u*(576-450),150,4,0,Math.PI*2); ctx.fill(); } }
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -905,7 +994,7 @@ document.getElementById('verif4').onclick=()=>{
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : les données sont la pile de photos étiquetées, le modèle est le réseau violet qui pulse, la prédiction est la carte verte avec le score… et la boucle est la grande flèche ROUGE qui revient en arrière.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : les données sont la pile de photos étiquetées, le modèle est la boîte transparente aux neurones colorés, la prédiction est l\u2019écran avec le chat… et la boucle est la grande flèche ROUGE qui revient en arrière.</div>';
  }
  });
 })();
@@ -916,55 +1005,31 @@ document.getElementById('verif4').onclick=()=>{
  const slider=document.getElementById('slider6'), lecture=document.getElementById('val6');
  const SCEN=[
  {min:70, max:90,
- ok:'\u2705 Entre 70 et 90 % : peu de fausses alertes, peu de chats manqués — le meilleur compromis possible. Retiens ceci : une IA ne répond jamais \u00ab oui \u00bb ou \u00ab non \u00bb, elle répond \u00ab probablement \u00bb\u2026 et c\u2019est un HUMAIN qui choisit le seuil selon les conséquences de chaque erreur ! (+4 pts)',
- kobas:'\u274c Seuil trop bas : le détecteur crie CHAT pour des chiens, des coussins, des ombres\u2026 (regarde les fausses alertes !). À force d\u2019alerter pour rien, plus personne n\u2019écoute. Remonte\u2026',
- kohaut:'\u274c Seuil trop exigeant : il ne valide que les photos parfaites et RATE de vrais chats (regarde le compteur !). Un détecteur muet ne sert à rien non plus. Redescends\u2026'}
+ ok:'Entre 70 et 90 % : peu de fausses alertes, peu de chats manqués — le meilleur compromis possible. Retiens ceci : une IA ne répond jamais \u00ab oui \u00bb ou \u00ab non \u00bb, elle répond \u00ab probablement \u00bb\u2026 et c\u2019est un HUMAIN qui choisit le seuil selon les conséquences de chaque erreur ! (+4 pts)',
+ kobas:'Seuil trop bas : le détecteur crie CHAT pour des chiens, des coussins, des ombres\u2026 (regarde les fausses alertes !). À force d\u2019alerter pour rien, plus personne n\u2019écoute. Remonte\u2026',
+ kohaut:'Seuil trop exigeant : il ne valide que les photos parfaites et RATE de vrais chats (regarde le compteur !). Un détecteur muet ne sert à rien non plus. Redescends\u2026'}
  ];
  let etape=0, t=0, valide=false;
  function dessiner(){
- t+=0.03;
- ctx.clearRect(0,0,860,280);
- const v=+slider.value;
- const sc=SCEN[Math.min(etape,SCEN.length-1)];
- const fausses=Math.round(Math.max(0,(70-v))*0.5);
- const rates=Math.round(Math.max(0,(v-90))*0.7);
- // défilé d'images jugées
- const imgs=['\ud83d\udc31','\ud83d\udc36','\ud83d\udc31','\ud83e\uddf8','\ud83d\udc31','\ud83d\udc30'];
- const scores=[95,62,83,55,74,58];
- for(let i=0;i<6;i++){
- const x=100+i*112;
- ctx.fillStyle='#fff'; ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.roundRect(x-34,60,68,64,8); ctx.fill(); ctx.stroke();
- ctx.font='24px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#000';
- ctx.fillText(imgs[i],x,100);
- const estChat=imgs[i]==='\ud83d\udc31';
- const detecte=scores[i]>=v;
- ctx.font='bold 10px Segoe UI'; ctx.fillStyle='#64748b';
- ctx.fillText(scores[i]+' %',x,138);
- ctx.font='bold 11px Segoe UI';
- if(detecte && estChat){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 CHAT',x,156); }
- else if(detecte && !estChat){ ctx.fillStyle='#dc2626'; ctx.fillText('\u2717 fausse alerte',x,156); }
- else if(!detecte && estChat){ ctx.fillStyle='#f59e0b'; ctx.fillText('\u26a0 raté !',x,156); }
- else { ctx.fillStyle='#94a3b8'; ctx.fillText('— ignoré',x,156); }
- }
- // ligne de seuil visuelle
- ctx.font='bold 13px Segoe UI'; ctx.fillStyle='#ea580c';
- ctx.fillText('seuil : \u00ab CHAT \u00bb si confiance \u2265 '+v+' %',430,40);
- // compteurs
- ctx.fillStyle='#334155'; ctx.font='bold 13px Segoe UI';
- ctx.fillText('FAUSSES ALERTES / JOUR',260,204);
- ctx.fillStyle='#e2e8f0'; ctx.fillRect(160,214,200,16);
- ctx.fillStyle= v<70 ? '#dc2626' : '#16a34a';
- ctx.fillRect(160,214,200*Math.min(1,fausses/12),16);
- ctx.fillStyle='#334155'; ctx.fillText(String(fausses),380,228);
- ctx.fillStyle='#334155';
- ctx.fillText('VRAIS CHATS MANQUÉS / JOUR',610,204);
- ctx.fillStyle='#e2e8f0'; ctx.fillRect(510,214,200,16);
- ctx.fillStyle= v>90 ? '#dc2626' : '#16a34a';
- ctx.fillRect(510,214,200*Math.min(1,rates/8),16);
- ctx.fillStyle='#334155'; ctx.fillText(String(rates),730,228);
- ctx.fillStyle='#64748b'; ctx.font='12.5px Segoe UI';
- ctx.fillText('baisser le seuil \u2192 plus d\u2019alertes \u00b7 monter le seuil \u2192 plus d\u2019oublis',430,262);
+ t+=0.03; const c=ctx; c.clearRect(0,0,860,280); const v=+slider.value;
+ const fausses=Math.round(Math.max(0,(70-v))*0.5), rates=Math.round(Math.max(0,(v-90))*0.7);
+ GI.ciel(c,860,280,'#f5f3ff','#f8fafc'); GI.pastille(c,'seuil : « CHAT » si confiance ≥ '+v+' %',430,24,'#ea580c',13);
+ const A=['chat','chien','chat','ours','chat','lapin'], S=[95,62,83,55,74,58];
+ function bete(k,x,y){ const col={chat:'#f59e0b',chien:'#a16207',ours:'#92400e',lapin:'#e5e7eb'}[k]; c.fillStyle=col;
+  if(k==='chat'){ c.beginPath(); c.moveTo(x-16,y-8); c.lineTo(x-12,y-26); c.lineTo(x-4,y-14); c.moveTo(x+16,y-8); c.lineTo(x+12,y-26); c.lineTo(x+4,y-14); c.fill(); }
+  if(k==='chien'){ c.beginPath(); c.ellipse(x-17,y-2,6,12,0.3,0,7); c.ellipse(x+17,y-2,6,12,-0.3,0,7); c.fill(); }
+  if(k==='ours'){ c.beginPath(); c.arc(x-14,y-14,7,0,7); c.arc(x+14,y-14,7,0,7); c.fill(); }
+  if(k==='lapin'){ c.beginPath(); c.ellipse(x-7,y-26,5,14,0,0,7); c.ellipse(x+7,y-26,5,14,0,0,7); c.fill(); }
+  c.beginPath(); c.arc(x,y,17,0,7); c.fill(); c.fillStyle='#1f2937'; c.beginPath(); c.arc(x-6,y-3,2.4,0,7); c.arc(x+6,y-3,2.4,0,7); c.fill(); c.beginPath(); c.arc(x,y+5,2.2,0,7); c.fill();
+  if(k==='chat'){ c.strokeStyle='#1f2937'; c.lineWidth=1; [-1,1].forEach(s=>{ c.beginPath(); c.moveTo(x+s*5,y+5); c.lineTo(x+s*18,y+2); c.moveTo(x+s*5,y+7); c.lineTo(x+s*18,y+9); c.stroke(); }); } }
+ for(let i=0;i<6;i++){ const x=100+i*132, chat=A[i]==='chat', det=S[i]>=v, bob=3*Math.sin(t*2+i);
+  const etat=det&&chat?['✓ CHAT','#16a34a']:(det&&!chat?['✗ fausse alerte','#dc2626']:(!det&&chat?['raté !','#f59e0b']:['ignoré','#94a3b8']));
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.fillStyle='#fff'; GI.boite(c,x-44,48+bob,88,92,12); c.fill(); c.restore(); c.strokeStyle=etat[1]; c.lineWidth=3; GI.boite(c,x-44,48+bob,88,92,12); c.stroke();
+  bete(A[i],x,92+bob); GI.texte(c,S[i]+' %',x,132+bob,'#64748b',11); GI.pastille(c,etat[0],x,160,etat[1],11); }
+ GI.carte(c,120,186,620,80);
+ GI.jauge(c,150,222,250,16,Math.min(1,fausses/12),v<70?'#dc2626':'#16a34a','FAUSSES ALERTES / JOUR : '+fausses);
+ GI.jauge(c,460,222,250,16,Math.min(1,rates/8),v>90?'#dc2626':'#16a34a','VRAIS CHATS MANQUÉS / JOUR : '+rates);
+ GI.texte(c,'baisser le seuil → plus d’alertes · monter le seuil → plus d’oublis',430,256,'#64748b',11);
  requestAnimationFrame(dessiner);
  }
  dessiner();

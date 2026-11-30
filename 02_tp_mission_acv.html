@@ -252,8 +252,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>La boucle du cycle de vie</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Suis le smartphone-jeton qui parcourt sa vie en boucle ! Clique une étiquette, puis l'étape correspondante du cycle. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="320"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>La vie d'un smartphone, de la mine au recyclage : repère chaque étape de son cycle. Clique une étiquette, puis l'étape correspondante du cycle. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -629,6 +629,138 @@ function reussir(n,pts){
  if(n<11) setTimeout(()=>{ const el=document.getElementById('a'+(n+1)); if(el.scrollIntoView) el.scrollIntoView({behavior:'smooth'}); },900);
 }
 
+/* ===== GI : bibliothèque d’illustration (même style que le cours) ===== */
+const POLICE_GI='Nunito, Segoe UI, sans-serif';
+const GI={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; GI.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE_GI}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; GI.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; GI.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; GI.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; GI.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; GI.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE_GI}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+/* compléments d'illustration pour les TP */
+Object.assign(GI,{
+ voiture(c,x,y,s=1,coul='#ef4444'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,24,3,0,0,7); c.fill();
+  c.fillStyle=coul; GI.boite(c,-24,-16,48,11,5); c.fill(); GI.boite(c,-14,-26,26,12,6); c.fill();
+  c.fillStyle='#dbeafe'; GI.boite(c,-10,-23,9,8,2); c.fill(); GI.boite(c,1,-23,8,8,2); c.fill();
+  [-13,13].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,5.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,2,0,7); c.fill(); });
+  c.restore(); },
+ pile(c,x,y0,y1,w=22){ const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#d6d3d1'); g.addColorStop(.5,'#f5f5f4'); g.addColorStop(1,'#a8a29e');
+  c.fillStyle=g; c.fillRect(x-w/2,y0,w,y1-y0); c.strokeStyle='#78716c'; c.lineWidth=1.5; c.strokeRect(x-w/2,y0,w,y1-y0);
+  c.fillStyle='#e7e5e4'; c.fillRect(x-w/2-5,y0-5,w+10,6); },
+ poutre(c,x0,x1,y,sag,ep,mat){ /* poutre pleine qui fléchit : sag = flèche au milieu */
+  const C={bois:['#e3b27a','#a86b32','#7c4a1e'],beton:['#e7e5e4','#a8a29e','#78716c'],acier:['#cbd5e1','#64748b','#334155'],rouge:['#fca5a5','#dc2626','#991b1b']}[mat]||['#e7e5e4','#a8a29e','#78716c'];
+  const N=40, yy=u=>y+4*sag*u*(1-u); const g=c.createLinearGradient(0,y-ep/2,0,y+ep/2+sag); g.addColorStop(0,C[0]); g.addColorStop(1,C[1]);
+  c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2); } for(let k=N;k>=0;k--){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)+ep/2); } c.closePath();
+  c.fillStyle=g; c.fill(); c.strokeStyle=C[2]; c.lineWidth=1.8; c.stroke();
+  if(mat==='bois'){ c.strokeStyle='rgba(124,74,30,.35)'; c.lineWidth=1; for(let j=1;j<3;j++){ c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2+ep*j/3); } c.stroke(); } }
+  return yy; },
+ gorge(c,W,H,y,xg,xd,t=0){ GI.ciel(c,W,H); GI.nuages(c,W,t,34);
+  const roche=(pts)=>{ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#c8b59a'); g.addColorStop(1,'#8a7458'); c.fillStyle=g; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill(); c.save(); c.clip();
+   c.strokeStyle='rgba(90,70,50,.28)'; c.lineWidth=2; for(let k=1;k<5;k++){ const yy=y+(H-y)*k/5; c.beginPath(); c.moveTo(0,yy); c.lineTo(W,yy); c.stroke(); } c.restore(); };
+  GI.eau(c,0,W,H-26,H,t);
+  roche([[0,y],[xg,y],[xg+60,H],[0,H]]); roche([[W,y],[xd,y],[xd-60,H],[W,H]]);
+  c.fillStyle='#7cbf66'; c.fillRect(0,y-6,xg,7); c.fillRect(xd,y-6,W-xd,7); },
+ vent(c,x,y,L,t,a=1){ c.save(); c.globalAlpha=a; c.strokeStyle='#0ea5e9'; c.lineWidth=3.2; c.lineCap='round';
+  for(let k=0;k<3;k++){ const yy=y+k*46, ph=t*6+k; c.beginPath(); for(let i=0;i<=L;i+=4) c.lineTo(x+i,yy+Math.sin(i/14+ph)*4); c.stroke(); GI.fleche(c,x+L-6,yy,x+L+16,yy,'#0ea5e9',3.2); }
+  c.restore(); },
+ enfant(c,x,y,coul='#3b82f6',dir=1){ c.save(); c.translate(x,y); c.scale(dir,1);
+  c.fillStyle='#fcd9b6'; c.beginPath(); c.arc(0,-34,7,0,7); c.fill(); c.fillStyle='#7c4a1e'; c.beginPath(); c.arc(0,-37,7,Math.PI,0); c.fill();
+  c.strokeStyle=coul; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(0,-26); c.lineTo(-2,-12); c.stroke();
+  c.strokeStyle='#334155'; c.lineWidth=4; c.beginPath(); c.moveTo(-2,-12); c.lineTo(-8,0); c.moveTo(-2,-12); c.lineTo(5,0); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=4; c.beginPath(); c.moveTo(0,-24); c.lineTo(10,-18); c.stroke(); c.restore(); }
+});
+
+
+Object.assign(GI,{
+ bus(c,x,y,s=1){ c.save(); c.translate(x,y); c.scale(s,s); c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,2,58,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-46,0,-8); g.addColorStop(0,'#38bdf8'); g.addColorStop(1,'#0369a1'); c.fillStyle=g; GI.boite(c,-58,-46,116,38,8); c.fill();
+  c.fillStyle='#e0f2fe'; for(let k=0;k<5;k++){ GI.boite(c,-50+k*20,-40,15,13,3); c.fill(); } c.fillStyle='#1e3a8a'; GI.boite(c,44,-40,12,24,3); c.fill();
+  c.fillStyle='#fde68a'; c.fillRect(54,-18,4,5);
+  [-36,34].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-6,8,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-6,3,0,7); c.fill(); }); c.restore(); },
+ horloge(c,x,y,r,col){ c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle=col; c.lineWidth=2.5; c.stroke(); c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-r*.65); c.moveTo(x,y); c.lineTo(x+r*.5,y); c.stroke(); c.fillStyle=col; c.fillRect(x-3,y-r-5,6,4); },
+ fichier(c,x,y,w,h,type){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w-14,y); c.lineTo(x+w,y+14); c.lineTo(x+w,y+h); c.lineTo(x,y+h); c.closePath(); c.fill(); c.restore();
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.fillStyle='#e2e8f0'; c.beginPath(); c.moveTo(x+w-14,y); c.lineTo(x+w-14,y+14); c.lineTo(x+w,y+14); c.closePath(); c.fill();
+  if(type==='photo'){ c.fillStyle='#bae6fd'; c.fillRect(x+8,y+18,w-16,h-30); c.fillStyle='#22c55e'; c.beginPath(); c.moveTo(x+8,y+h-12); c.lineTo(x+w/2-4,y+h/2); c.lineTo(x+w-8,y+h-12); c.closePath(); c.fill(); c.fillStyle='#fde047'; c.beginPath(); c.arc(x+w-16,y+26,5,0,7); c.fill(); }
+  else { c.fillStyle='#1e293b'; c.fillRect(x+8,y+18,w-16,h-30); c.fillStyle='#fff'; c.beginPath(); c.moveTo(x+w/2-7,y+h/2-8); c.lineTo(x+w/2+9,y+h/2); c.lineTo(x+w/2-7,y+h/2+8); c.closePath(); c.fill(); } },
+ routeur(c,x,y){ c.fillStyle='#e2e8f0'; GI.boite(c,x-34,y-12,68,22,6); c.fill(); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.strokeStyle='#64748b'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(x-22,y-12); c.lineTo(x-30,y-40); c.moveTo(x+22,y-12); c.lineTo(x+30,y-40); c.stroke(); c.fillStyle='#22c55e'; c.beginPath(); c.arc(x+20,y,3,0,7); c.fill(); },
+ ondes(c,x,y,t,col){ c.strokeStyle=col; c.lineWidth=2.5; for(let k=0;k<3;k++){ const r=((t*30+k*14)%42)+8; c.globalAlpha=1-r/50; c.beginPath(); c.arc(x,y,r,-Math.PI*.8,-Math.PI*.2); c.stroke(); } c.globalAlpha=1; },
+ adulte(c,x,y,assis,col='#2563eb'){ c.save(); c.translate(x,y);
+  c.fillStyle='#fcd9b6'; c.beginPath(); c.arc(0,-62,11,0,7); c.fill(); c.fillStyle='#7c4a1e'; c.beginPath(); c.arc(0,-66,11,Math.PI,0); c.fill();
+  c.strokeStyle=col; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(0,-48); c.lineTo(0,-18); c.stroke();
+  c.strokeStyle='#334155'; c.lineWidth=9; c.beginPath(); c.moveTo(0,-14); c.lineTo(assis?-26:-6,assis?-14:20); c.lineTo(assis?-26:-6,assis?16:42); c.stroke(); c.restore(); }
+});
+
+
+Object.assign(GI,{
+ carte(c,x,y,w,h){ c.save(); c.shadowColor='rgba(15,23,42,.16)'; c.shadowBlur=14; c.shadowOffsetY=3; c.fillStyle='#fff'; GI.boite(c,x,y,w,h,14); c.fill(); c.restore(); },
+ jauge(c,x,y,w,h,f,col,lbl){ if(lbl) GI.texte(c,lbl,x,y-8,'#334155',12,'left'); c.fillStyle='#e2e8f0'; GI.boite(c,x,y,w,h,h/2); c.fill();
+  const ww=Math.max(h,w*Math.max(0,Math.min(1,f))); const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,.35)'); g.addColorStop(.5,'rgba(255,255,255,0)');
+  c.fillStyle=col; GI.boite(c,x,y,ww,h,h/2); c.fill(); c.fillStyle=g; GI.boite(c,x,y,ww,h,h/2); c.fill(); },
+ engrenage(c,x,y,r,n,a,col){ c.save(); c.translate(x,y); c.rotate(a); const d=Math.min(9,r*.22);
+  const g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r+d); g.addColorStop(0,'#ffffff'); g.addColorStop(.25,col); g.addColorStop(1,col);
+  c.fillStyle=g; c.beginPath(); for(let k=0;k<n;k++){ const a0=k/n*Math.PI*2, s=Math.PI/n; c.lineTo(r*Math.cos(a0-s*.55),r*Math.sin(a0-s*.55)); c.lineTo((r+d)*Math.cos(a0-s*.3),(r+d)*Math.sin(a0-s*.3)); c.lineTo((r+d)*Math.cos(a0+s*.3),(r+d)*Math.sin(a0+s*.3)); c.lineTo(r*Math.cos(a0+s*.55),r*Math.sin(a0+s*.55)); }
+  c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.35)'; c.lineWidth=1.5; c.stroke();
+  c.fillStyle='rgba(255,255,255,.25)'; c.beginPath(); c.arc(0,0,r*.62,0,7); c.fill(); c.fillStyle='#334155'; c.beginPath(); c.arc(0,0,Math.max(4,r*.16),0,7); c.fill(); c.restore(); },
+ livre(c,x,y,w,h,col){ c.fillStyle=col; GI.boite(c,x,y,w,h,3); c.fill(); c.fillStyle='#fefce8'; c.fillRect(x+4,y+h-5,w-8,3); c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(x+w*.2,y+3,w*.18,h-9); }
+});
+
 /* ================= A1 : QUI SUIS-JE ================= */
 const CAS1=[
  {devinette:'« Je mesure TOUS les impacts d\u2019un objet, de la mine à la benne, pour savoir où agir. »', bonne:'l\u2019ACV', autres:['l\u2019économie linéaire']},
@@ -783,57 +915,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'extraction',x:60, y:90, w:150, h:110, lbl:'L\u2019EXTRACTION DES MATIÈRES', tx:135, ty:80},
- {id:'fabrication',x:330,y:40, w:150, h:100, lbl:'LA FABRICATION', tx:405, ty:30},
- {id:'usage', x:610, y:90, w:150, h:110, lbl:'L\u2019USAGE', tx:685, ty:80},
- {id:'recyclage', x:330, y:200, w:150, h:100, lbl:'LE RECYCLAGE (FIN DE VIE)', tx:405, ty:312},
+ {id:'extraction', x:50, y:115, w:145, h:135, lbl:'L\u2019EXTRACTION DES MATIÈRES', tx:125, ty:300},
+ {id:'fabrication', x:230, y:115, w:180, h:135, lbl:'LA FABRICATION', tx:320, ty:335},
+ {id:'usage', x:445, y:110, w:155, h:145, lbl:'L\u2019USAGE', tx:520, ty:300},
+ {id:'recyclage', x:630, y:140, w:190, h:110, lbl:'LE RECYCLAGE (FIN DE VIE)', tx:720, ty:335},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-acv-cycle.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,320);
- // 4 étapes en boucle
- // extraction : mine + pioche
- ctx.fillStyle='#f1f5f9'; ctx.strokeStyle='#b45309'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.roundRect(72,100,126,90,12); ctx.fill(); ctx.stroke();
- ctx.font='26px Segoe UI'; ctx.textAlign='center'; SCHEMA(ctx,'hache',135,(140)-8,24);
- ctx.font='bold 10px Segoe UI'; ctx.fillStyle='#b45309';
- ctx.fillText('cobalt \u00b7 lithium \u00b7 terres rares',135,172);
- // fabrication : usine
- ctx.fillStyle='#f1f5f9'; ctx.strokeStyle='#334155';
- ctx.beginPath(); ctx.roundRect(342,50,126,80,12); ctx.fill(); ctx.stroke();
- ctx.font='26px Segoe UI'; ctx.fillStyle='#000'; SCHEMA(ctx,'usine',405,(92)-8,24);
- const fum=(t*0.6)%1;
- ctx.fillStyle='rgba(100,116,139,'+(0.5-fum*0.5)+')';
- ctx.beginPath(); ctx.arc(430,54-fum*22,6+fum*6,0,Math.PI*2); ctx.fill();
- // usage : main + téléphone
- ctx.fillStyle='#f1f5f9'; ctx.strokeStyle='#16a34a';
- ctx.beginPath(); ctx.roundRect(622,100,126,90,12); ctx.fill(); ctx.stroke();
- ctx.font='26px Segoe UI'; ctx.fillStyle='#000'; SCHEMA(ctx,'telephone',685,(140)-8,24);
- ctx.font='bold 10px Segoe UI'; ctx.fillStyle='#16a34a';
- ctx.fillText('des années\u2026 ou des mois ?',685,172);
- // recyclage
- ctx.fillStyle='#f1f5f9'; ctx.strokeStyle='#15803d';
- ctx.beginPath(); ctx.roundRect(342,210,126,80,12); ctx.fill(); ctx.stroke();
- ctx.font='26px Segoe UI'; ctx.fillStyle='#000'; SCHEMA(ctx,'recyclage',405,(252)-8,24);
- // flèches de la boucle
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- function arc2(x1,y1,x2,y2,cy){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo((x1+x2)/2,cy,x2,y2); ctx.stroke(); }
- arc2(200,120,340,80,70);
- arc2(470,80,620,120,70);
- arc2(700,192,470,250,270);
- arc2(340,250,120,192,282);
- // jeton produit qui parcourt la boucle
- const p=(t*0.12)%1;
- let jx,jy;
- if(p<0.25){ const u=p/0.25; jx=200+u*140; jy=115-30*Math.sin(Math.PI*u); }
- else if(p<0.5){ const u=(p-0.25)/0.25; jx=470+u*150; jy=88+22*u-26*Math.sin(Math.PI*u); }
- else if(p<0.75){ const u=(p-0.5)/0.25; jx=700-u*230; jy=200+46*Math.sin(Math.PI*u); }
- else { const u=(p-0.75)/0.25; jx=340-u*220; jy=250-46*u+30*Math.sin(Math.PI*u); }
- ctx.fillStyle='#ea580c';
- ctx.beginPath(); ctx.arc(jx,jy,8,0,Math.PI*2); ctx.fill();
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -893,7 +990,7 @@ document.getElementById('verif4').onclick=()=>{
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : suis le jeton orange dans le sens de la boucle — la pioche creuse, l\u2019usine fume, la main utilise… et le symbole referme le cercle.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la pelleteuse creuse la mine, l\u2019usine et son bras robot assemblent, l\u2019ado utilise le téléphone sur le canapé… et les bacs de tri referment la boucle.</div>';
  }
  });
 })();
@@ -904,49 +1001,26 @@ document.getElementById('verif4').onclick=()=>{
  const slider=document.getElementById('slider6'), lecture=document.getElementById('val6');
  const SCEN=[
  {min:4, max:10,
- ok:'\u2705 4 ans et plus : les 200 points de fabrication s\u2019amortissent — l\u2019impact annuel s\u2019effondre. GARDER son téléphone est le premier geste d\u2019éco-conception : batterie remplaçable, réparabilité, mises à jour longues\u2026 tout ce qui allonge la vie divise l\u2019impact ! (+4 pts)',
- kobas:'\u274c Changer si vite ? Regarde la jauge : les 200 points de fabrication retombent sur 1 ou 2 ans — l\u2019impact annuel explose. La planète paie la fabrication, pas la charge de la batterie\u2026 Garde-le plus longtemps !',
+ ok:'4 ans et plus : les 200 points de fabrication s\u2019amortissent — l\u2019impact annuel s\u2019effondre. GARDER son téléphone est le premier geste d\u2019éco-conception : batterie remplaçable, réparabilité, mises à jour longues\u2026 tout ce qui allonge la vie divise l\u2019impact ! (+4 pts)',
+ kobas:'Changer si vite ? Regarde la jauge : les 200 points de fabrication retombent sur 1 ou 2 ans — l\u2019impact annuel explose. La planète paie la fabrication, pas la charge de la batterie\u2026 Garde-le plus longtemps !',
  kohaut:''}
  ];
  let etape=0, t=0, valide=false;
  function dessiner(){
- t+=0.03;
- ctx.clearRect(0,0,860,280);
- const v=+slider.value;
- const sc=SCEN[Math.min(etape,SCEN.length-1)];
- const impactAn=200/v+15;
- // téléphone + compteur d'années
- ctx.font='34px Segoe UI'; ctx.textAlign='center';
- SCHEMA(ctx,'telephone',140,(110)-8,24);
- ctx.font='bold 15px Segoe UI'; ctx.fillStyle='#334155';
- ctx.fillText('gardé '+v+' an'+(v>1?'s':''),140,146);
- // barres : fabrication amortie vs usage
- ctx.font='bold 12.5px Segoe UI';
- ctx.fillText('IMPACT PAR ANNÉE D\u2019USAGE',430,54);
- const bh=Math.min(150,impactAn*0.7);
- const bhFab=Math.min(150,(200/v)*0.7);
- ctx.fillStyle='#b45309'; ctx.fillRect(390,210-bh,80,bh-15*0.7);
- ctx.fillStyle='#16a34a'; ctx.fillRect(390,210-15*0.7,80,15*0.7);
- ctx.strokeStyle='#334155'; ctx.lineWidth=2; ctx.strokeRect(390,210-bh,80,bh);
- ctx.fillStyle='#334155'; ctx.font='bold 14px Segoe UI';
- ctx.fillText(Math.round(impactAn)+' pts/an',430,236);
- ctx.font='10.5px Segoe UI'; ctx.fillStyle='#b45309';
- ctx.fillText('\u25a0 part fabrication ('+Math.round(200/v)+')',430,258);
- ctx.fillStyle='#16a34a'; ctx.fillText('\u25a0 part usage (15)',430,274);
- // comparaison : celui qui change chaque année
- const ref=215;
- ctx.fillStyle='#e2e8f0'; ctx.fillRect(580,210-ref*0.7,80,ref*0.7);
- ctx.strokeStyle='#94a3b8'; ctx.setLineDash([5,4]); ctx.strokeRect(580,210-ref*0.7,80,ref*0.7); ctx.setLineDash([]);
- ctx.fillStyle='#64748b'; ctx.font='bold 12px Segoe UI';
- ctx.fillText('215 pts/an',620,236);
- ctx.font='10.5px Segoe UI';
- ctx.fillText('celui qui change chaque année',620,258);
- // verdict économie
- if(v>=2){
- const gain=Math.round((1-impactAn/215)*100);
- ctx.fillStyle= v>=4 ? '#16a34a' : '#f59e0b'; ctx.font='bold 13px Segoe UI';
- ctx.fillText('\u2212'+gain+' % d\u2019impact annuel',430,120);
- }
+ t+=0.03; const c=ctx; c.clearRect(0,0,860,280); const v=+slider.value; const impactAn=200/v+15;
+ GI.ciel(c,860,280,'#f0fdf4','#f8fafc');
+ const IM=window.__acvI||(window.__acvI=Object.assign(new Image(),{src:'img/cours/acv-4-utilisation.webp'}));
+ GI.carte(c,40,40,220,200); if(IM.complete&&IM.naturalWidth){ c.save(); GI.boite(c,52,52,196,124,10); c.clip(); c.drawImage(IM,52,52,196,124); c.restore(); }
+ GI.pastille(c,'gardé '+v+' an'+(v>1?'s':''),150,206,'#0f766e',14);
+ for(let k=0;k<Math.min(v,10);k++){ c.fillStyle='#14b8a6'; c.beginPath(); c.arc(70+k*18,232-0,5,0,7); c.fill(); }
+ GI.texte(c,'IMPACT PAR ANNÉE D’USAGE',470,40,'#334155',13);
+ function barre(x,total,fab,lab,ref){ const H=total*0.7, Hf=fab*0.7; const g=c.createLinearGradient(x,0,x+80,0); g.addColorStop(0,ref?'#cbd5e1':'#f59e0b'); g.addColorStop(1,ref?'#94a3b8':'#b45309');
+  c.save(); c.shadowColor='rgba(15,23,42,.2)'; c.shadowBlur=8; c.fillStyle=g; GI.boite(c,x,210-H,80,Hf,6); c.fill(); c.restore();
+  c.fillStyle='#16a34a'; GI.boite(c,x,210-H+Hf,80,H-Hf,4); c.fill(); GI.pastille(c,lab,x+40,232,ref?'#64748b':'#334155',12); }
+ barre(410,impactAn,200/v,Math.round(impactAn)+' pts/an',false); barre(560,215,200,'215 pts/an',true);
+ GI.texte(c,'toi',450,262,'#334155',12); GI.texte(c,'celui qui change chaque année',600,262,'#64748b',11);
+ if(v>=2) GI.pastille(c,'−'+Math.round((1-impactAn/215)*100)+' % d’impact annuel',450,70,v>=4?'#16a34a':'#f59e0b',13);
+ GI.carte(c,690,90,150,90); c.fillStyle='#f59e0b'; GI.boite(c,706,112,14,14,3); c.fill(); GI.texte(c,'fabrication',728,124,'#b45309',11,'left'); c.fillStyle='#16a34a'; GI.boite(c,706,142,14,14,3); c.fill(); GI.texte(c,'usage (15/an)',728,154,'#15803d',11,'left');
  requestAnimationFrame(dessiner);
  }
  dessiner();
