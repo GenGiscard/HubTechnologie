@@ -132,6 +132,16 @@ nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#f
 @media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<script>/* COURS_STYLE : fond et volumes des schémas CAPET (dégradé, ombre douce) */
+window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#eef3f8');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(148,163,184,.12)';c.lineWidth=1;for(var x=20;x<W;x+=20){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(var y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}};
+(function(){var P=CanvasRenderingContext2D.prototype, fr=P.fillRect;
+ function mix(h,b,t){var A=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';}
+ P.fillRect=function(x,y,w,h){var f=this.fillStyle;
+  if(typeof f==='string'&&/^#[0-9a-f]{6}$/i.test(f)&&f.toLowerCase()!=='#ffffff'&&Math.abs(w)>10&&Math.abs(h)>10&&!(x===0&&y===0)&&this.globalAlpha===1){
+   var y0=Math.min(y,y+h),hh=Math.abs(h),g=this.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(0,mix(f,'#ffffff',.45));g.addColorStop(.5,f);g.addColorStop(1,mix(f,'#1e293b',.14));
+   this.save();this.shadowColor='rgba(15,23,42,.15)';this.shadowBlur=6;this.shadowOffsetY=2;this.fillStyle=g;fr.call(this,x,y,w,h);this.restore();return;}
+  return fr.call(this,x,y,w,h);};
+})();</script>
 </head>
 <body>
 <!-- Logo ESTIC Don Bosco -->
@@ -230,7 +240,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2p
 <script>
 
 'use strict';
-function T(c,s,x,y,t,co,al,b){c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
+function T(c,s,x,y,t,co,al,b){if(y<=34&&co==='#155e75'&&(!al||al==='center')){var tt=(t||13);c.save();c.font='800 '+tt+'px Nunito, Segoe UI, sans-serif';var ww=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';c.beginPath();c.roundRect(x-ww/2-14,y-tt-5,ww+28,tt+12,(tt+12)/2);c.fill();c.restore();}c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
 function FLECHE(c,x0,y0,x1,y1,ep,coul){
  const d=Math.hypot(x1-x0,y1-y0); if(d<1) return;
  const L=Math.max(9,ep*2.8),W=Math.max(7,ep*2.3),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx,bx=x1-tx*L,by=y1-ty*L;
@@ -267,7 +277,7 @@ function V(id){return +document.getElementById(id).value;}
 
 /* 1 · roulement qui tourne */
 ANIMER('cvR1',function(c,t){
- c.fillStyle='#fff'; c.fillRect(0,0,880,300);
+ SCFOND(c,880,300);
  const O={x:220,y:150}, wi=t*1.6, wc=wi*0.4;
  function anneau(r1,r2,f,s){ c.fillStyle=f; c.beginPath(); c.arc(O.x,O.y,r1,0,6.2832); c.arc(O.x,O.y,r2,0,6.2832,true); c.fill(); c.strokeStyle=s; c.lineWidth=2; c.beginPath(); c.arc(O.x,O.y,r1,0,6.2832); c.stroke(); c.beginPath(); c.arc(O.x,O.y,r2,0,6.2832); c.stroke(); }
  anneau(130,98,'#cbd5e1','#475569');
@@ -286,7 +296,7 @@ ANIMER('cvR1',function(c,t){
 });
 /* 2 · quatre types et leurs charges */
 (function(){
- const c=document.getElementById('cvR2').getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,880,260);
+ const c=document.getElementById('cvR2').getContext('2d'); SCFOND(c,880,260);
  const P=[['billes',1,.5],['rouleaux cylindriques',1,0],['rouleaux coniques',1,1],['butée à billes',0,1]];
  P.forEach(function(p,i){
   const x=20+i*215, cx=x+95, y=70;
@@ -315,7 +325,7 @@ ANIMER('cvR1',function(c,t){
   if(fixe){ c.fillStyle='#475569'; c.fillRect(x-24,y-46,6,12); c.fillRect(x+18,y-46,6,12); c.fillRect(x-24,y+34,6,12); c.fillRect(x+18,y+34,6,12); } }
  function dessiner(){
   const dT=V('sT'), dl=dT*0.55, y=150, xa=230, xb=640+(mode===0?dl:0);
-  c.fillStyle='#fff'; c.fillRect(0,0,880,300);
+  SCFOND(c,880,300);
   HACH(c,120,y-80,620,30,'#94a3b8'); HACH(c,120,y+50,620,30,'#94a3b8');
   const rouge=Math.round(dT/60*200), col='rgb('+(100+rouge)+','+(116-rouge/2)+','+(139-rouge/2)+')';
   c.fillStyle=col; c.fillRect(150,y-10,560+dl,20);
@@ -337,7 +347,7 @@ ANIMER('cvR1',function(c,t){
  const c=document.getElementById('cvR4').getContext('2d'), ty=document.getElementById('sTy');
  function dessiner(){
   const C=V('sC'),P=V('sP'),N=V('sN'),n=+ty.value, L10=Math.pow(C/P,n), Lh=L10*1e6/(60*N);
-  c.fillStyle='#fff'; c.fillRect(0,0,880,320);
+  SCFOND(c,880,320);
   const gx=80,gy=30,gw=480,gh=240, Y=function(h){return gy+gh-(Math.log10(Math.max(h,1))-1)/5*gh;}, X=function(p){return gx+(p-0.5)/9.5*gw;};
   c.strokeStyle='#cbd5e1'; c.lineWidth=1; c.strokeRect(gx,gy,gw,gh);
   [10,100,1000,10000,100000,1000000].forEach(function(h){ c.strokeStyle='#f1f5f9'; c.beginPath(); c.moveTo(gx,Y(h)); c.lineTo(gx+gw,Y(h)); c.stroke(); T(c,h>=1000?(h/1000)+' k':String(h),gx-6,Y(h)+4,11,'#64748b','right'); });

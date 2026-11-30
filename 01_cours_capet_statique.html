@@ -119,6 +119,16 @@ nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#f
 @media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<script>/* COURS_STYLE : fond et volumes des schémas CAPET (dégradé, ombre douce) */
+window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#eef3f8');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(148,163,184,.12)';c.lineWidth=1;for(var x=20;x<W;x+=20){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(var y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}};
+(function(){var P=CanvasRenderingContext2D.prototype, fr=P.fillRect;
+ function mix(h,b,t){var A=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';}
+ P.fillRect=function(x,y,w,h){var f=this.fillStyle;
+  if(typeof f==='string'&&/^#[0-9a-f]{6}$/i.test(f)&&f.toLowerCase()!=='#ffffff'&&Math.abs(w)>10&&Math.abs(h)>10&&!(x===0&&y===0)&&this.globalAlpha===1){
+   var y0=Math.min(y,y+h),hh=Math.abs(h),g=this.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(0,mix(f,'#ffffff',.45));g.addColorStop(.5,f);g.addColorStop(1,mix(f,'#1e293b',.14));
+   this.save();this.shadowColor='rgba(15,23,42,.15)';this.shadowBlur=6;this.shadowOffsetY=2;this.fillStyle=g;fr.call(this,x,y,w,h);this.restore();return;}
+  return fr.call(this,x,y,w,h);};
+})();</script>
 </head>
 <body>
 <!-- Logo ESTIC Don Bosco -->
@@ -220,7 +230,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2p
 
 <script>
 'use strict';
-function T(c,s,x,y,t,co,al){c.font='800 '+(t||14)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';
+function T(c,s,x,y,t,co,al){if(y<=34&&co==='#155e75'&&(!al||al==='center')){var tt=(t||14);c.save();c.font='800 '+tt+'px Nunito, Segoe UI, sans-serif';var ww=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';c.beginPath();c.roundRect(x-ww/2-14,y-tt-5,ww+28,tt+12,(tt+12)/2);c.fill();c.restore();}c.font='800 '+(t||14)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';
  c.textAlign=al||'center';c.fillText(s,x,y);}
 function FLECHE(c,x0,y0,x1,y1,ep,coul){
  const L=Math.max(12,ep*2.6), W=Math.max(10,ep*2.2);
@@ -246,9 +256,9 @@ function HACH(c,x,y,w,h,coul,pas){
 /* ═══ 1 · résultante et moment ═══ */
 (function(){
  const c=document.getElementById('cv1').getContext('2d');
- c.fillStyle='#fff'; c.fillRect(0,0,880,240);
+ SCFOND(c,880,240);
  T(c,'LA MÊME RÉSULTANTE, DEUX MOMENTS DIFFÉRENTS',440,28,14,'#155e75');
- const y=140;
+ const y=118;
  c.strokeStyle='#334155'; c.lineWidth=5; c.lineCap='butt';
  c.beginPath(); c.moveTo(180,y); c.lineTo(700,y); c.stroke();
  [[220,'A','#0e7490'],[620,'B','#7c3aed']].forEach(function(q){
@@ -258,19 +268,15 @@ function HACH(c,x,y,w,h,coul,pas){
  });
  FLECHE(c,440,y-70,440,y-8,4,'#ea580c');
  T(c,'R',456,y-42,15,'#ea580c','left');
- c.strokeStyle='#94a3b8'; c.lineWidth=1.6; c.setLineDash([5,4]);
- c.beginPath(); c.moveTo(220,y+58); c.lineTo(440,y+58); c.stroke();
- c.beginPath(); c.moveTo(440,y+58); c.lineTo(620,y+58); c.stroke();
- c.setLineDash([]);
- T(c,'d(A)',330,y+76,12.5,'#0e7490');
- T(c,'d(B)',530,y+76,12.5,'#7c3aed');
- T(c,'le moment dépend du point choisi — la résultante, jamais',440,218,13,'#5b544a');
+ c.strokeStyle='#94a3b8'; c.lineWidth=1; c.setLineDash([4,4]); c.beginPath(); c.moveTo(440,y+4); c.lineTo(440,y+62); c.stroke(); c.setLineDash([]);
+ [[220,'#0e7490','d(A)'],[620,'#7c3aed','d(B)']].forEach(function(q){ const m=(q[0]+440)/2; FLECHE(c,m,y+52,q[0]+1,y+52,1.4,q[1]); FLECHE(c,m,y+52,439,y+52,1.4,q[1]); T(c,q[2],m,y+72,12.5,q[1]); });
+ T(c,'le moment dépend du point choisi — la résultante, jamais',440,226,13,'#5b544a');
 })();
 
 /* ═══ 3 · isolement ═══ */
 (function(){
  const c=document.getElementById('cv2').getContext('2d');
- c.fillStyle='#fff'; c.fillRect(0,0,880,270);
+ SCFOND(c,880,270);
  T(c,'CE QUI TRAVERSE LA FRONTIÈRE ENTRE DANS LE BILAN',440,28,14,'#155e75');
  /* deux solides */
  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2.6;
@@ -306,7 +312,7 @@ function HACH(c,x,y,w,h,coul,pas){
   const Tn=F*L/(Math.sin(a)*dd);
   const Ax=Tn*Math.cos(a), Ay=F-Tn*Math.sin(a);
   const An=Math.hypot(Ax,Ay);
-  c.fillStyle='#fff'; c.fillRect(0,0,880,340);
+  SCFOND(c,880,340);
   T(c,'POTENCE MURALE — ÉQUILIBRE DU BRAS',440,26,14,'#155e75');
   /* mur */
   HACH(c,120,60,34,220,'#475569');
@@ -353,7 +359,7 @@ function HACH(c,x,y,w,h,coul,pas){
 /* ═══ 5 · trois forces concourantes ═══ */
 (function(){
  const c=document.getElementById('cv4').getContext('2d');
- c.fillStyle='#fff'; c.fillRect(0,0,880,260);
+ SCFOND(c,880,260);
  T(c,'TROIS FORCES : SUPPORTS CONCOURANTS, DYNAMIQUE FERMÉ',440,28,14,'#155e75');
  /* solide et trois supports concourants */
  const I=[330,132];

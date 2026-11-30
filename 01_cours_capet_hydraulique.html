@@ -132,6 +132,16 @@ nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#f
 @media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<script>/* COURS_STYLE : fond et volumes des schémas CAPET (dégradé, ombre douce) */
+window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#eef3f8');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(148,163,184,.12)';c.lineWidth=1;for(var x=20;x<W;x+=20){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(var y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}};
+(function(){var P=CanvasRenderingContext2D.prototype, fr=P.fillRect;
+ function mix(h,b,t){var A=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';}
+ P.fillRect=function(x,y,w,h){var f=this.fillStyle;
+  if(typeof f==='string'&&/^#[0-9a-f]{6}$/i.test(f)&&f.toLowerCase()!=='#ffffff'&&Math.abs(w)>10&&Math.abs(h)>10&&!(x===0&&y===0)&&this.globalAlpha===1){
+   var y0=Math.min(y,y+h),hh=Math.abs(h),g=this.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(0,mix(f,'#ffffff',.45));g.addColorStop(.5,f);g.addColorStop(1,mix(f,'#1e293b',.14));
+   this.save();this.shadowColor='rgba(15,23,42,.15)';this.shadowBlur=6;this.shadowOffsetY=2;this.fillStyle=g;fr.call(this,x,y,w,h);this.restore();return;}
+  return fr.call(this,x,y,w,h);};
+})();</script>
 </head>
 <body>
 <!-- Logo ESTIC Don Bosco -->
@@ -223,7 +233,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2p
 <script>
 
 'use strict';
-function T(c,s,x,y,t,co,al,b){c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
+function T(c,s,x,y,t,co,al,b){if(y<=34&&co==='#155e75'&&(!al||al==='center')){var tt=(t||13);c.save();c.font='800 '+tt+'px Nunito, Segoe UI, sans-serif';var ww=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';c.beginPath();c.roundRect(x-ww/2-14,y-tt-5,ww+28,tt+12,(tt+12)/2);c.fill();c.restore();}c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
 function FLECHE(c,x0,y0,x1,y1,ep,coul){
  const d=Math.hypot(x1-x0,y1-y0); if(d<1) return;
  const L=Math.max(9,ep*2.8),W=Math.max(7,ep*2.3),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx,bx=x1-tx*L,by=y1-ty*L;
@@ -263,7 +273,7 @@ function V(id){return +document.getElementById(id).value;}
  const c=document.getElementById('cvH1').getContext('2d');
  function dessiner(){
   const F=V('hF'), s1=Math.PI*10*10, s2=Math.PI*100*100, p=F/s1, F2=p*s2;
-  c.fillStyle='#fff'; c.fillRect(0,0,880,300);
+  SCFOND(c,880,300);
   c.fillStyle='#fde68a'; c.fillRect(100,230,520,40); c.fillRect(100,150,40,80); c.fillRect(360,140,260,90);
   c.strokeStyle='#475569'; c.lineWidth=3;
   c.beginPath(); c.moveTo(96,80); c.lineTo(96,274); c.lineTo(624,274); c.lineTo(624,110); c.moveTo(144,80); c.lineTo(144,226); c.lineTo(356,226); c.lineTo(356,110); c.stroke();
@@ -284,7 +294,7 @@ function V(id){return +document.getElementById(id).value;}
   const D=V('hD'), d=V('hd'), p=V('hp')/10, Q=V('hQ')/60000, S=Math.PI*D*D/4, s=Math.PI*d*d/4;
   const Fs=p*S, Fr=p*(S-s), Vs=Q/(S*1e-6), Vr=Q/((S-s)*1e-6), dt=Math.min(0.05,t-avant); avant=t;
   x+=sens*(sens>0?Vs:Vr)*dt*600; if(x>200){x=200;sens=-1;} if(x<0){x=0;sens=1;}
-  c.fillStyle='#fff'; c.fillRect(0,0,880,300);
+  SCFOND(c,880,300);
   const y=140, h=Math.max(40,D*1.2), ht=Math.max(10,d*1.2), x0=80, L=300, px=x0+20+x;
   c.fillStyle=sens>0?'#fca5a5':'#bfdbfe'; c.fillRect(x0,y-h/2,px-x0,h);
   c.fillStyle=sens>0?'#bfdbfe':'#fca5a5'; c.fillRect(px+16,y-h/2,x0+L-px-16,h);

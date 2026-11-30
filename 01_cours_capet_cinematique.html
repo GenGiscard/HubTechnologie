@@ -132,6 +132,16 @@ nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#f
 @media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
+<script>/* COURS_STYLE : fond et volumes des schémas CAPET (dégradé, ombre douce) */
+window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#eef3f8');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(148,163,184,.12)';c.lineWidth=1;for(var x=20;x<W;x+=20){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(var y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}};
+(function(){var P=CanvasRenderingContext2D.prototype, fr=P.fillRect;
+ function mix(h,b,t){var A=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';}
+ P.fillRect=function(x,y,w,h){var f=this.fillStyle;
+  if(typeof f==='string'&&/^#[0-9a-f]{6}$/i.test(f)&&f.toLowerCase()!=='#ffffff'&&Math.abs(w)>10&&Math.abs(h)>10&&!(x===0&&y===0)&&this.globalAlpha===1){
+   var y0=Math.min(y,y+h),hh=Math.abs(h),g=this.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(0,mix(f,'#ffffff',.45));g.addColorStop(.5,f);g.addColorStop(1,mix(f,'#1e293b',.14));
+   this.save();this.shadowColor='rgba(15,23,42,.15)';this.shadowBlur=6;this.shadowOffsetY=2;this.fillStyle=g;fr.call(this,x,y,w,h);this.restore();return;}
+  return fr.call(this,x,y,w,h);};
+})();</script>
 </head>
 <body>
 <!-- Logo ESTIC Don Bosco -->
@@ -229,7 +239,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2p
 <script>
 
 'use strict';
-function T(c,s,x,y,t,co,al,b){c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
+function T(c,s,x,y,t,co,al,b){if(y<=34&&co==='#155e75'&&(!al||al==='center')){var tt=(t||13);c.save();c.font='800 '+tt+'px Nunito, Segoe UI, sans-serif';var ww=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';c.beginPath();c.roundRect(x-ww/2-14,y-tt-5,ww+28,tt+12,(tt+12)/2);c.fill();c.restore();}c.font=(b===false?'':'800 ')+(t||13)+'px Nunito, Segoe UI, sans-serif';c.fillStyle=co||'#3f3a34';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);}
 function FLECHE(c,x0,y0,x1,y1,ep,coul){
  const d=Math.hypot(x1-x0,y1-y0); if(d<1) return;
  const L=Math.max(9,ep*2.8),W=Math.max(7,ep*2.3),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx,bx=x1-tx*L,by=y1-ty*L;
@@ -282,7 +292,7 @@ function mecanisme(c,O,s,R,L,th,o){
 }
 /* 1 · animation des trois mouvements */
 ANIMER('cv1',function(c,t){
- c.fillStyle='#fff'; c.fillRect(0,0,880,330);
+ SCFOND(c,880,330);
  const O={x:140,y:170}, s=2.0, th=t*1.3;
  c.save(); c.setLineDash([5,5]); c.strokeStyle='#0e7490'; c.lineWidth=1.6; c.beginPath(); c.arc(O.x,O.y,Rm*s,0,6.2832); c.stroke(); c.restore();
  c.strokeStyle='#7c3aed'; c.lineWidth=1.8; c.beginPath();
@@ -300,7 +310,7 @@ ANIMER('cv1',function(c,t){
  const c=document.getElementById('cv2').getContext('2d');
  function dessiner(){
   const R=V('s2R'),L=V('s2L'),th=V('s2T')*Math.PI/180;
-  c.fillStyle='#fff'; c.fillRect(0,0,880,330);
+  SCFOND(c,880,330);
   const s=Math.min(1.5,330/(L+R+40)), O={x:40,y:180};
   const m=mecanisme(c,O,s,R,L,th);
   T(c,'x_B = '+FR(m.g.xb,1)+' mm',O.x+(L+R)*s/2+20,O.y+82,15,'#ea580c');
@@ -322,7 +332,7 @@ ANIMER('cv1',function(c,t){
 })();
 /* 3 · vitesse de A */
 (function(){
- const c=document.getElementById('cv3').getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,880,270);
+ const c=document.getElementById('cv3').getContext('2d'); SCFOND(c,880,270);
  const O={x:300,y:190}, r=110, th=40*Math.PI/180, A={x:O.x+r*Math.cos(th),y:O.y-r*Math.sin(th)};
  c.save(); c.setLineDash([5,5]); c.strokeStyle='#94a3b8'; c.beginPath(); c.arc(O.x,O.y,r,0,6.2832); c.stroke(); c.restore();
  c.strokeStyle='#0e7490'; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(O.x,O.y); c.lineTo(A.x,A.y); c.stroke(); c.lineCap='butt';
@@ -341,7 +351,7 @@ ANIMER('cv1',function(c,t){
 (function(){
  const c=document.getElementById('cv4').getContext('2d');
  function dessiner(){
-  const thd=V('s4T'), th=thd*Math.PI/180; c.fillStyle='#fff'; c.fillRect(0,0,880,360);
+  const thd=V('s4T'), th=thd*Math.PI/180; SCFOND(c,880,360);
   const O={x:150,y:220}, s=2.2, m=mecanisme(c,O,s,Rm,Lm,th), A=m.A, B=m.B, k=16;
   const ux=(B.x-A.x)/Math.hypot(B.x-A.x,B.y-A.y), uy=(B.y-A.y)/Math.hypot(B.x-A.x,B.y-A.y);
   TIRETS(c,A.x-ux*60,A.y-uy*60,B.x+ux*110,B.y+uy*110,'#cbd5e1',1.2);
@@ -360,7 +370,7 @@ ANIMER('cv1',function(c,t){
 (function(){
  const c=document.getElementById('cv5').getContext('2d');
  function dessiner(){
-  const thd=V('s5T'), th=thd*Math.PI/180; c.fillStyle='#fff'; c.fillRect(0,0,880,440);
+  const thd=V('s5T'), th=thd*Math.PI/180; SCFOND(c,880,440);
   const O={x:110,y:380}, s=1.35, m=mecanisme(c,O,s,Rm,Lm,th,{}), A=m.A, B=m.B, g=m.g;
   const yi=g.xb*Math.tan(th), I={x:O.x+g.xb*s,y:O.y-yi*s};
   const IA=Math.hypot(g.xb-g.ax,yi-g.ay), IB=yi, w2=VA*1000/IA, vb=VA*IB/IA;
