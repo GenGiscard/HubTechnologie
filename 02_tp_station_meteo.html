@@ -247,7 +247,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma de la station</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le site de mesure vu de profil (l'anémomètre tourne, regarde bien !). Clique une étiquette, puis l'endroit du schéma où elle va. Place les 4 étiquettes.</div>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le site de mesure vu de profil. Clique une étiquette, puis l'endroit du schéma où elle va. Place les 4 étiquettes.</div>
  <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
@@ -786,54 +786,23 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'abri', x:60, y:120, w:130, h:140, lbl:'L\u2019ABRI + THERMOMÈTRE', tx:125, ty:105},
- {id:'anemo',x:270, y:40, w:130, h:120, lbl:'L\u2019ANÉMOMÈTRE', tx:335, ty:28},
- {id:'pluvio',x:470,y:170, w:110, h:100, lbl:'LE PLUVIOMÈTRE', tx:525, ty:158},
- {id:'baro', x:640, y:110, w:150, h:150, lbl:'LE BAROMÈTRE', tx:715, ty:98},
+ {id:'abri', x:75, y:60, w:140, h:215, lbl:'L\u2019ABRI + THERMOMÈTRE', tx:145, ty:52},
+ {id:'anemo', x:465, y:60, w:135, h:210, lbl:'L\u2019ANÉMOMÈTRE', tx:532, ty:50},
+ {id:'pluvio', x:685, y:100, w:80, h:175, lbl:'LE PLUVIOMÈTRE', tx:725, ty:92},
+ {id:'baro', x:290, y:95, w:100, h:180, lbl:'LE BAROMÈTRE', tx:340, ty:88},
  ];
  const poses={}; let sel=null, t=0, fini=false;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-meteo-station.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.03;
- ctx.clearRect(0,0,860,330);
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(0,290); ctx.lineTo(860,290); ctx.stroke();
- ctx.font='22px Segoe UI'; ctx.textAlign='center';
- SCHEMA(ctx,'nuage',120+18*Math.sin(t*0.25),(44)-8,24);
- SCHEMA(ctx,'nuage',600+24*Math.sin(t*0.18+2),(58)-8,24);
- // abri météo sur pieds
- ctx.fillStyle='#fff'; ctx.strokeStyle='#64748b'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(90,150,70,64); ctx.fill(); ctx.stroke();
- for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(96,162+i*13); ctx.lineTo(154,162+i*13); ctx.stroke(); }
- ctx.beginPath(); ctx.moveTo(100,214); ctx.lineTo(100,290); ctx.moveTo(150,214); ctx.lineTo(150,290); ctx.stroke();
- // mât + anémomètre qui tourne + girouette
- ctx.strokeStyle='#64748b'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(335,290); ctx.lineTo(335,90); ctx.stroke();
- ctx.save(); ctx.translate(335,90);
- for(let i=0;i<3;i++){ const a=t*2+i*2*Math.PI/3;
- ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(28*Math.cos(a),12*Math.sin(a)); ctx.stroke();
- ctx.fillStyle='#0284c7'; ctx.beginPath(); ctx.arc(28*Math.cos(a),12*Math.sin(a),6,0,Math.PI*2); ctx.fill(); }
- ctx.restore();
- ctx.save(); ctx.translate(335,140); ctx.rotate(0.25*Math.sin(t*0.5));
- ctx.strokeStyle='#a16207'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(-24,0); ctx.lineTo(24,0); ctx.stroke();
- ctx.fillStyle='#a16207'; ctx.beginPath(); ctx.moveTo(24,0); ctx.lineTo(14,-6); ctx.lineTo(14,6); ctx.closePath(); ctx.fill();
- ctx.restore();
- // pluviomètre
- ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(500,190); ctx.lineTo(512,240); ctx.lineTo(538,240); ctx.lineTo(550,190); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(512,240); ctx.lineTo(512,290); ctx.moveTo(538,240); ctx.lineTo(538,290); ctx.stroke();
- // poste + baromètre
- ctx.fillStyle='#fff'; ctx.strokeStyle='#64748b'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(660,170,110,120); ctx.fill(); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(650,170); ctx.lineTo(715,130); ctx.lineTo(780,170); ctx.stroke();
- ctx.strokeStyle='#7c3aed'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(715,225,32,0,Math.PI*2); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(715,225); ctx.lineTo(715+22*Math.cos(-0.9+0.1*Math.sin(t*0.4)),225+22*Math.sin(-0.9+0.1*Math.sin(t*0.4))); ctx.stroke();
- // étiquettes posées
- ctx.font='bold 13px Segoe UI'; 
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
- if(!fini) requestAnimationFrame(dessiner);
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,330,14); c.clip(); c.drawImage(IMG5,0,0,860,330); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,330); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
+ requestAnimationFrame(dessiner);
  }
  dessiner();
  const bar=document.getElementById('etiq5');

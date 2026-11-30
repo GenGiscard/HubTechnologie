@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma du tramway</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le tram en ligne — roues qui tournent, étincelle au contact ! Clique une étiquette, puis l'élément correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="300"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le tram en ligne. Clique une étiquette, puis l'élément correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -786,48 +786,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'panto', x:390, y:95, w:90, h:50, lbl:'LE PANTOGRAPHE', tx:435, ty:88},
- {id:'catenaire',x:60, y:52, w:740, h:26, lbl:'LA CATÉNAIRE', tx:150, ty:42},
- {id:'motrice', x:300, y:148, w:260, h:92, lbl:'LA MOTRICE', tx:640, ty:190},
- {id:'rails', x:60, y:246, w:740, h:26, lbl:'LES RAILS', tx:150, ty:290},
+ {id:'panto', x:560, y:85, w:75, h:60, lbl:'LE PANTOGRAPHE', tx:690, ty:110},
+ {id:'catenaire', x:40, y:50, w:500, h:32, lbl:'LA CATÉNAIRE', tx:170, ty:42},
+ {id:'motrice', x:140, y:145, w:585, h:95, lbl:'LA MOTRICE', tx:300, ty:138},
+ {id:'rails', x:0, y:245, w:860, h:30, lbl:'LES RAILS', tx:150, ty:302},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-transp-tram.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,300);
- const vib=1.5*Math.sin(t*6);
- // poteaux + caténaire
- ctx.strokeStyle='#64748b'; ctx.lineWidth=3;
- [130,730].forEach(px=>{ ctx.beginPath(); ctx.moveTo(px,64); ctx.lineTo(px,252); ctx.stroke(); });
- ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(60,64); ctx.lineTo(800,64); ctx.stroke();
- // rails
- ctx.strokeStyle='#334155'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(60,252); ctx.lineTo(800,252); ctx.stroke();
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(60,262); ctx.lineTo(800,262); ctx.stroke();
- for(let x=70;x<800;x+=34){ ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(x,252); ctx.lineTo(x,262); ctx.stroke(); }
- // motrice
- ctx.fillStyle='#fff'; ctx.strokeStyle='#15803d'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.roundRect(308,156+vib*0.4,244,80,12); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#a5f3fc';
- [326,384,442,500].forEach(wx=>ctx.fillRect(wx,168+vib*0.4,40,30));
- // pantographe (losange) + étincelle
- ctx.strokeStyle='#475569'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(410,156); ctx.lineTo(435,120+vib); ctx.lineTo(460,156); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(435,120+vib); ctx.lineTo(435,100); ctx.lineTo(420,66); ctx.moveTo(435,100); ctx.lineTo(450,66); ctx.stroke();
- if(Math.sin(t*5)>0.86){ ctx.font='16px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#f59e0b'; SCHEMA(ctx,'eclair',436,(60)-8,24); }
- // roues qui tournent
- [350,420,490].forEach(wx=>{
- ctx.save(); ctx.translate(wx,244);
- ctx.strokeStyle='#334155'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(0,0,15,0,Math.PI*2); ctx.stroke();
- ctx.rotate(t*3); ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(-15,0); ctx.lineTo(15,0); ctx.moveTo(0,-15); ctx.lineTo(0,15); ctx.stroke();
- ctx.restore(); });
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,330,14); c.clip(); c.drawImage(IMG5,0,0,860,330); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,330); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();

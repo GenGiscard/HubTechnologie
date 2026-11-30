@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma de la lampe design</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>La lampe de bureau du studio, allumée (regarde le halo pulser et le bras osciller !). Chaque partie incarne une dimension du design : clique une étiquette, puis la partie correspondante.</div>
- <canvas class="canvatp" id="cv5" width="860" height="320"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>La lampe de bureau du studio. Chaque partie incarne une dimension du design : clique une étiquette, puis la partie correspondante.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -786,45 +786,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'socle', x:250, y:246, w:180, h:52, lbl:'LE SOCLE LESTÉ (STABILITÉ)', tx:340, ty:312},
- {id:'bras', x:330, y:130, w:150, h:110, lbl:'LE BRAS ARTICULÉ (ERGONOMIE)', tx:300, ty:120},
- {id:'abat', x:490, y:60, w:130, h:90, lbl:'L\u2019ABAT-JOUR ORIENTABLE (FONCTION)', tx:556, ty:50},
- {id:'palette',x:680, y:80, w:120, h:110, lbl:'LA LIGNE ET LA COULEUR (ESTHÉTIQUE)', tx:740, ty:68},
+ {id:'socle', x:180, y:235, w:140, h:50, lbl:'LE SOCLE LESTÉ (STABILITÉ)', tx:250, ty:302},
+ {id:'bras', x:170, y:110, w:130, h:125, lbl:'LE BRAS ARTICULÉ (ERGONOMIE)', tx:165, ty:100},
+ {id:'abat', x:290, y:10, w:115, h:125, lbl:'L\u2019ABAT-JOUR ORIENTABLE (FONCTION)', tx:475, ty:40},
+ {id:'palette', x:615, y:215, w:190, h:90, lbl:'LA LIGNE ET LA COULEUR (ESTHÉTIQUE)', tx:705, ty:205},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-design-lampe.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,320);
- const osc=0.06*Math.sin(t*0.7);
- // bureau
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(120,296); ctx.lineTo(660,296); ctx.stroke();
- // socle
- ctx.fillStyle='#334155';
- ctx.beginPath(); ctx.roundRect(266,270,148,22,10); ctx.fill();
- // bras articulé (2 segments, oscille)
- const x1=340, y1=270;
- const x2=x1+120*Math.cos(-1.05+osc), y2=y1+120*Math.sin(-1.05+osc);
- const x3=x2+110*Math.cos(-0.25+osc*1.4), y3=y2+110*Math.sin(-0.25+osc*1.4);
- ctx.strokeStyle='#475569'; ctx.lineWidth=8; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3); ctx.stroke();
- ctx.fillStyle='#ea580c';
- ctx.beginPath(); ctx.arc(x2,y2,7,0,Math.PI*2); ctx.fill();
- // abat-jour conique + halo pulsant
- const pul=0.55+0.25*Math.sin(t*1.8);
- ctx.fillStyle='rgba(251,191,36,'+(pul*0.35)+')';
- ctx.beginPath(); ctx.moveTo(x3,y3); ctx.lineTo(x3+90,y3+120); ctx.lineTo(x3-60,y3+120); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#f59e0b'; ctx.strokeStyle='#b45309'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(x3-34,y3+10); ctx.lineTo(x3+34,y3+10); ctx.lineTo(x3+18,y3-26); ctx.lineTo(x3-18,y3-26); ctx.closePath(); ctx.fill(); ctx.stroke();
- // palette esthétique : courbe de style + 3 pastilles
- ctx.strokeStyle='#ec4899'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(692,176); ctx.quadraticCurveTo(740,120,788,168); ctx.stroke();
- [['#ec4899',706],['#f59e0b',740],['#be185d',774]].forEach(([c,px])=>{
- ctx.fillStyle=c; ctx.beginPath(); ctx.arc(px,110,11,0,Math.PI*2); ctx.fill(); });
- ctx.font='italic 12px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#64748b';
- ctx.fillText('nuancier du studio',740,205);
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,330,14); c.clip(); c.drawImage(IMG5,0,0,860,330); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,330); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();

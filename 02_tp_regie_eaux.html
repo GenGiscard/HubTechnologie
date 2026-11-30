@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma du circuit de l'eau</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le grand circuit de l'eau de la ville — suis les gouttes qui circulent de la nappe à la rivière ! Clique une étiquette, puis l'installation correspondante. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="320"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le grand circuit de l'eau de la ville, de la nappe à la rivière. Clique une étiquette, puis l'installation correspondante. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -786,63 +786,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'captage', x:50, y:150, w:110, h:120, lbl:'LE CAPTAGE (FORAGE)', tx:105, ty:140},
- {id:'usine', x:230, y:160, w:130, h:100, lbl:'L\u2019USINE DE POTABILISATION', tx:295, ty:150},
- {id:'chateau', x:440, y:60, w:110, h:200, lbl:'LE CHÂTEAU D\u2019EAU', tx:495, ty:48},
- {id:'epuration',x:660,y:170, w:150, h:100, lbl:'LA STATION D\u2019ÉPURATION', tx:735, ty:160},
+ {id:'captage', x:40, y:150, w:100, h:95, lbl:'LE CAPTAGE (FORAGE)', tx:85, ty:140},
+ {id:'usine', x:170, y:140, w:200, h:100, lbl:'L\u2019USINE DE POTABILISATION', tx:272, ty:128},
+ {id:'chateau', x:400, y:30, w:65, h:95, lbl:'LE CHÂTEAU D\u2019EAU', tx:432, ty:24},
+ {id:'epuration', x:630, y:145, w:200, h:95, lbl:'LA STATION D\u2019ÉPURATION', tx:730, ty:135},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-eau-circuit.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,320);
- // sol + nappe
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(0,268); ctx.lineTo(860,268); ctx.stroke();
- ctx.fillStyle='#bfdbfe'; ctx.fillRect(40,290,180,24);
- ctx.font='11px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#3b82f6';
- ctx.fillText('nappe souterraine',130,286);
- // forage : derrick + tuyau qui plonge
- ctx.strokeStyle='#475569'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(85,268); ctx.lineTo(105,180); ctx.lineTo(125,268); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(95,225); ctx.lineTo(115,225); ctx.stroke();
- ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=5;
- ctx.beginPath(); ctx.moveTo(105,300); ctx.lineTo(105,190); ctx.stroke();
- // usine potabilisation
- ctx.fillStyle='#fff'; ctx.strokeStyle='#0369a1'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(240,190,110,78); ctx.fill(); ctx.stroke();
- ctx.font='20px Segoe UI'; SCHEMA(ctx,'flacon',295,(236)-8,24);
- ctx.font='bold 10px Segoe UI'; ctx.fillStyle='#0369a1'; ctx.fillText('eau rendue potable',295,256);
- // château d'eau
- ctx.fillStyle='#e2e8f0'; ctx.strokeStyle='#475569'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(470,268); ctx.lineTo(482,120); ctx.lineTo(508,120); ctx.lineTo(520,268); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#bfdbfe';
- ctx.beginPath(); ctx.roundRect(452,78,86,46,12); ctx.fill(); ctx.stroke();
- // maisons desservies
- ctx.font='22px Segoe UI'; ctx.fillStyle='#000';
- SCHEMA(ctx,'maison',590,(258)-8,24); SCHEMA(ctx,'batiment',625,(254)-8,24);
- // station épuration : 2 bassins ronds
- ctx.strokeStyle='#16a34a'; ctx.lineWidth=2.5; ctx.fillStyle='#dcfce7';
- ctx.beginPath(); ctx.ellipse(706,225,34,22,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
- ctx.beginPath(); ctx.ellipse(780,225,34,22,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
- const ra=t*1.2;
- ctx.beginPath(); ctx.moveTo(706,225); ctx.lineTo(706+30*Math.cos(ra),225+19*Math.sin(ra)); ctx.stroke();
- // rivière à droite
- ctx.fillStyle='#bfdbfe'; ctx.fillRect(830,180,30,90);
- // canalisations + gouttes qui circulent
- ctx.strokeStyle='#60a5fa'; ctx.lineWidth=4;
- ctx.beginPath(); ctx.moveTo(105,200); ctx.lineTo(240,228); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(350,228); ctx.quadraticCurveTo(420,180,470,110); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(520,110); ctx.quadraticCurveTo(575,180,600,240); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(640,250) ; ctx.lineTo(672,232); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(814,225); ctx.lineTo(834,222); ctx.stroke();
- ctx.fillStyle='#1d4ed8';
- for(let i=0;i<3;i++){ const p=((t*0.35)+i/3)%1;
- ctx.beginPath(); ctx.arc(105+p*135,200+p*28,3.5,0,Math.PI*2); ctx.fill(); }
- for(let i=0;i<3;i++){ const p=((t*0.35)+i/3)%1;
- const qx=350+p*120, qy=228-p*(118)+30*p*(1-p);
- ctx.beginPath(); ctx.arc(qx,qy,3.5,0,Math.PI*2); ctx.fill(); }
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,330,14); c.clip(); c.drawImage(IMG5,0,0,860,330); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,330); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();

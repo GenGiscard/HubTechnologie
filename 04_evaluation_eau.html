@@ -604,9 +604,30 @@ function el(tag,attrs={},parent=null,texte=''){
  if(parent) parent.appendChild(e);
  return e;
 }
+/* ===== HABILLAGE_SVG : décor et matières des schémas (même style que le cours) ===== */
+const EV_DEFS='<linearGradient id="evCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>'+
+ '<linearGradient id="evPile" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7e5e4"/><stop offset=".5" stop-color="#fafaf9"/><stop offset="1" stop-color="#a8a29e"/></linearGradient>'+
+ '<linearGradient id="evMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>'+
+ '<linearGradient id="evBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b27a"/><stop offset="1" stop-color="#a86b32"/></linearGradient>'+
+ '<linearGradient id="evSol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf7a"/><stop offset=".14" stop-color="#7cbf66"/><stop offset=".15" stop-color="#a0794f"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>'+
+ '<linearGradient id="evEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ee"/><stop offset="1" stop-color="#2a7fbf"/></linearGradient>';
+function evDecor(svg,W,H){
+ const NS='http://www.w3.org/2000/svg', d=document.createElementNS(NS,'defs'); d.innerHTML=EV_DEFS; svg.appendChild(d);
+ if(W<500) return;
+ const g=document.createElementNS(NS,'g'); g.setAttribute('pointer-events','none');
+ g.innerHTML='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="14" fill="url(#evCiel)"/>'+
+  [[W*.1,34,1],[W*.5,24,.8],[W*.84,40,1.1]].map(([x,y,s])=>'<g fill="#fff" opacity=".9">'+[[0,0,16],[18,-8,19],[37,0,15],[19,6,16]].map(([dx,dy,r])=>'<circle cx="'+(x+dx*s)+'" cy="'+(y+dy*s)+'" r="'+(r*s)+'"/>').join('')+'</g>').join('');
+ svg.appendChild(g);
+}
 function svgEl(tag,attrs={},parent=null,texte=''){
  const e=document.createElementNS(SVGNS,tag);
- Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ const a=Object.assign({},attrs);
+ if(tag==='polygon'&&a.fill==='#94a3b8') a.fill='url(#evPile)';
+ if(tag==='rect'&&a.fill==='#64748b') a.fill='url(#evMetal)';
+ if(tag==='rect'&&a.fill==='#92610e'){ a.fill='url(#evBois)'; a.stroke='#7c4a1e'; a['stroke-width']='1.5'; a.opacity=1; }
+ if(tag==='rect'&&(a.fill==='#a3b18a'||a.fill==='#e7e5e4')&&+a.x===0&&+a.height>=40) a.fill='url(#evSol)';
+ Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));
+ if(tag==='svg'&&a.viewBox){ const v=String(a.viewBox).split(/\s+/).map(Number); evDecor(e,v[2],v[3]); e.style.borderRadius='14px'; }
  if(texte) e.textContent=texte;
  if(parent) parent.appendChild(e);
  return e;
@@ -796,13 +817,15 @@ const ACTIVITES=[
  const svg=svgEl('svg',{viewBox:'0 0 620 210',width:'620'});
  function element(cx,emoji,coul){
  const g=svgEl('g',{},svg);
- svgEl('rect',{x:cx-46,y:56,width:92,height:88,rx:12,fill:'#fff',stroke:coul,'stroke-width':'3'},g);
- svgEl('text',{x:cx,y:112,'text-anchor':'middle','font-size':'36'},g,emoji);
+ const cid='clipEl'+cx; const cp=svgEl('clipPath',{id:cid},g); svgEl('rect',{x:cx-62,y:50,width:124,height:96,rx:14},cp);
+ svgEl('rect',{x:cx-62,y:52,width:124,height:96,rx:14,fill:'rgba(15,23,42,.15)'},g);
+ if(emoji.indexOf('img:')===0) svgEl('image',{href:'img/cours/'+emoji.slice(4)+'.webp',x:cx-86,y:50,width:172,height:96,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#'+cid+')'},g);
+ svgEl('rect',{x:cx-62,y:50,width:124,height:96,rx:14,fill:'none',stroke:coul,'stroke-width':'4'},g);
  return g;
  }
- const cha=element(110,'','#155e75');
- const pot=element(310,'','#0e7490');
- const epu=element(510,'','#16a34a');
+ const cha=element(110,'img:eau-le-stockage-la-distribut','#155e75');
+ const pot=element(310,'img:eau-la-potabilisation','#0e7490');
+ const epu=element(510,'img:eau-l-assainissement','#16a34a');
  widgetEtiquettes(zone,svg,
  [{id:'cha',forme:cha,tx:110,ty:180},
  {id:'pot',forme:pot,tx:310,ty:180},
@@ -854,7 +877,7 @@ const ACTIVITES=[
  const options=[
  {t:' Purger le réseau et analyser la qualité de l\u2019eau avant de rassurer les habitants', ok:true},
  {t:' Repeindre le château d\u2019eau pour redonner confiance', ok:false, exp:'la peinture n\u2019a jamais clarifié une eau trouble : le problème est DANS les conduites.'},
- {t:'⏳ Attendre que ça passe : l\u2019eau finira bien par redevenir claire', ok:false, exp:'l\u2019eau potable, c\u2019est zéro compromis : on ne laisse jamais les habitants boire une eau douteuse « en attendant ».'},
+ {t:'Attendre que ça passe : l\u2019eau finira bien par redevenir claire', ok:false, exp:'l\u2019eau potable, c\u2019est zéro compromis : on ne laisse jamais les habitants boire une eau douteuse « en attendant ».'},
  ];
  let repondu=false;
  options.forEach(o=>{

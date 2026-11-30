@@ -244,8 +244,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>La vitrine des téléphones</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Quatre téléphones dans la vitrine du musée (regarde le cadran tourner et l'écran s'allumer !). Clique une étiquette, puis l'appareil correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="300"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Quatre téléphones dans la vitrine du musée. Clique une étiquette, puis l'appareil correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -794,43 +794,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'cadran', x:80, y:100, w:110, h:150, lbl:'À CADRAN (1950)', tx:135, ty:88},
- {id:'touches',x:290, y:100, w:110, h:150, lbl:'À TOUCHES (1985)', tx:345, ty:88},
- {id:'clapet', x:500, y:100, w:110, h:150, lbl:'PORTABLE À CLAPET (2000)', tx:555, ty:88},
- {id:'smart', x:706, y:100, w:110, h:150, lbl:'SMARTPHONE (2015)', tx:760, ty:88},
+ {id:'cadran', x:90, y:120, w:160, h:140, lbl:'À CADRAN (1950)', tx:170, ty:288},
+ {id:'touches', x:275, y:135, w:155, h:125, lbl:'À TOUCHES (1985)', tx:352, ty:118},
+ {id:'clapet', x:460, y:120, w:130, h:140, lbl:'PORTABLE À CLAPET (2000)', tx:525, ty:288},
+ {id:'smart', x:625, y:120, w:135, h:140, lbl:'SMARTPHONE (2015)', tx:692, ty:108},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-evo-vitrine.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,300);
- ctx.fillStyle='#f1f5f9';
- [95,305,515,720].forEach(x=>ctx.fillRect(x,236,84,16));
- ctx.fillStyle='#334155';
- ctx.beginPath(); ctx.roundRect(100,160,74,74,8); ctx.fill();
- ctx.beginPath(); ctx.roundRect(94,140,86,16,8); ctx.fill();
- ctx.strokeStyle='#f8fafc'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(137,197,24,0,Math.PI*2); ctx.stroke();
- const aC=t*0.9;
- ctx.beginPath(); ctx.arc(137+15*Math.cos(aC),197+15*Math.sin(aC),4,0,Math.PI*2); ctx.stroke();
- ctx.fillStyle='#64748b';
- ctx.beginPath(); ctx.roundRect(310,140,70,96,8); ctx.fill();
- ctx.fillStyle='#f8fafc';
- for(let r=0;r<4;r++) for(let c=0;c<3;c++) ctx.fillRect(320+c*18,152+r*18,12,11);
- ctx.fillStyle='#475569';
- ctx.beginPath(); ctx.roundRect(302,120,86,14,7); ctx.fill();
- ctx.fillStyle='#b45309';
- ctx.beginPath(); ctx.roundRect(520,120,64,56,6); ctx.fill();
- ctx.beginPath(); ctx.roundRect(520,180,64,56,6); ctx.fill();
- ctx.fillStyle='#a5f3fc'; ctx.fillRect(528,128,48,40);
- ctx.fillStyle='#e0f2fe';
- for(let r=0;r<3;r++) for(let c=0;c<3;c++) ctx.fillRect(529+c*16,186+r*15,12,10);
- ctx.fillStyle='#0f172a';
- ctx.beginPath(); ctx.roundRect(730,120,62,116,10); ctx.fill();
- ctx.fillStyle= Math.sin(t*1.4)>0 ? '#38bdf8' : '#0ea5e9';
- ctx.fillRect(736,128,50,100);
- ctx.font='16px Segoe UI'; ctx.textAlign='center'; SCHEMA(ctx,'cloche',761,(182)-8,24);
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,330,14); c.clip(); c.drawImage(IMG5,0,0,860,330); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,330); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
