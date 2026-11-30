@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma de l’imprimante 3D</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>L'imprimante du fablab en pleine impression — la tête va-et-vient, la pièce grandit couche par couche ! Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>L'imprimante 3D du fablab en pleine impression : repère les organes qui fournissent, déposent et portent la matière. Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -920,52 +920,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'bobine', x:640, y:60, w:110, h:110, lbl:'LA BOBINE DE FILAMENT', tx:695, ty:48},
- {id:'tete', x:300, y:80, w:110, h:70, lbl:'LA TÊTE (BUSE CHAUFFANTE)', tx:250, ty:70},
- {id:'plateau',x:220, y:220, w:280, h:40, lbl:'LE PLATEAU', tx:360, ty:290},
- {id:'axez', x:120, y:70, w:50, h:190, lbl:'L\u2019AXE VERTICAL (Z)', tx:120, ty:56},
+ {id:'bobine', x:115, y:175, w:140, h:125, lbl:'LA BOBINE DE FILAMENT', tx:180, ty:160},
+ {id:'tete', x:400, y:45, w:70, h:80, lbl:'LA TÊTE (BUSE CHAUFFANTE)', tx:300, ty:40},
+ {id:'plateau', x:320, y:240, w:230, h:45, lbl:'LE PLATEAU', tx:440, ty:302},
+ {id:'axez', x:628, y:20, w:48, h:300, lbl:'L\u2019AXE VERTICAL (Z)', tx:760, ty:160},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-imp3d-imprimante.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,330);
- // châssis
- ctx.strokeStyle='#334155'; ctx.lineWidth=4;
- ctx.strokeRect(140,60,420,210);
- // axe Z (vis sans fin gauche)
- ctx.strokeStyle='#64748b'; ctx.lineWidth=6;
- ctx.beginPath(); ctx.moveTo(145,70); ctx.lineTo(145,260); ctx.stroke();
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.6;
- for(let y=76;y<258;y+=8){ ctx.beginPath(); ctx.moveTo(139,y); ctx.lineTo(151,y+4); ctx.stroke(); }
- // tête qui va-et-vient sur rail X
- const hx=250+140*((Math.sin(t*1.7)+1)/2);
- ctx.strokeStyle='#475569'; ctx.lineWidth=4;
- ctx.beginPath(); ctx.moveTo(150,110); ctx.lineTo(556,110); ctx.stroke();
- ctx.fillStyle='#b45309';
- ctx.beginPath(); ctx.roundRect(hx-24,96,48,34,6); ctx.fill();
- ctx.fillStyle='#ea580c';
- ctx.beginPath(); ctx.moveTo(hx-7,130); ctx.lineTo(hx+7,130); ctx.lineTo(hx,144); ctx.closePath(); ctx.fill();
- // filament : bobine ->tête
- ctx.save(); ctx.translate(695,115); ctx.rotate(t*0.7);
- ctx.strokeStyle='#c2410c'; ctx.lineWidth=4;
- ctx.beginPath(); ctx.arc(0,0,42,0,Math.PI*2); ctx.stroke();
- ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(-42,0); ctx.lineTo(42,0); ctx.moveTo(0,-42); ctx.lineTo(0,42); ctx.stroke();
- ctx.restore();
- ctx.strokeStyle='#c2410c'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(695,73); ctx.quadraticCurveTo(560,40,hx,96); ctx.stroke();
- // plateau + pièce en cours (couches)
- ctx.fillStyle='#1e293b'; ctx.fillRect(230,228,260,14);
- const couches=4+Math.floor((t*0.5)%5);
- ctx.fillStyle='#f59e0b';
- for(let c=0;c<couches;c++){ ctx.fillRect(320,222-c*7,80,6); }
- // fil qui coule de la buse quand au-dessus de la pièce
- if(hx>320&&hx<400){ ctx.strokeStyle='#f59e0b'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(hx,144); ctx.lineTo(hx,222-couches*7+6); ctx.stroke(); }
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(60,300); ctx.lineTo(800,300); ctx.stroke();
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -1025,7 +995,7 @@ document.getElementById('verif4').onclick=()=>{
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la bobine est la grande roue de fil bleu, la tête est le chariot orange qui va-et-vient (avec sa buse pointue), le plateau porte la pièce jaune… et l\u2019axe Z est la vis verticale à gauche.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la bobine est la grande roue de fil orange, la tête est le chariot en haut avec sa buse pointue, le plateau porte le vase… et l\u2019axe Z est la longue vis verticale à droite.</div>';
  }
  });
 })();

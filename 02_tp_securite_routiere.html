@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Les anges gardiens de la voiture</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>La voiture d'essai en coupe — disque qui tourne, radar qui balaie ! Quatre organes veillent sur les passagers : clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="310"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>La voiture d'essai en coupe : quatre organes veillent sur les passagers. Repère chacun d'eux. Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -918,63 +918,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'disque', x:150, y:180, w:90, h:90, lbl:'LE DISQUE DE FREIN', tx:195, ty:170},
- {id:'pneu', x:560, y:170, w:110, h:110, lbl:'LE PNEUMATIQUE', tx:615, ty:160},
- {id:'airbag', x:360, y:100, w:90, h:70, lbl:'L\u2019AIRBAG', tx:405, ty:90},
- {id:'radar', x:690, y:110, w:120, h:60, lbl:'LE RADAR DE FREINAGE D\u2019URGENCE', tx:700, ty:100},
+ {id:'disque', x:505, y:190, w:110, h:90, lbl:'LE DISQUE DE FREIN', tx:560, ty:320},
+ {id:'pneu', x:110, y:185, w:120, h:110, lbl:'LE PNEUMATIQUE', tx:170, ty:320},
+ {id:'airbag', x:330, y:85, w:95, h:100, lbl:'L\u2019AIRBAG', tx:380, ty:70},
+ {id:'radar', x:670, y:160, w:170, h:140, lbl:'LE RADAR DE FREINAGE D\u2019URGENCE', tx:730, ty:120},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-auto-voiture.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,310);
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(40,280); ctx.lineTo(820,280); ctx.stroke();
- // carrosserie
- ctx.strokeStyle='#334155'; ctx.lineWidth=3; ctx.fillStyle='#f8fafc';
- ctx.beginPath();
- ctx.moveTo(120,250); ctx.lineTo(140,190); ctx.quadraticCurveTo(240,130,340,124);
- ctx.quadraticCurveTo(430,70,540,110); ctx.quadraticCurveTo(650,120,700,180);
- ctx.lineTo(710,250); ctx.closePath(); ctx.fill(); ctx.stroke();
- // vitres
- ctx.fillStyle='#dbeafe';
- ctx.beginPath(); ctx.moveTo(370,126); ctx.quadraticCurveTo(435,84,520,114); ctx.lineTo(500,140); ctx.lineTo(380,142); ctx.closePath(); ctx.fill();
- // roue avant : disque de frein visible qui tourne
- ctx.save(); ctx.translate(195,238);
- ctx.fillStyle='#1e293b'; ctx.beginPath(); ctx.arc(0,0,44,0,Math.PI*2); ctx.fill();
- ctx.rotate(t*2);
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(0,0,26,0,Math.PI*2); ctx.stroke();
- for(let i=0;i<6;i++){ ctx.rotate(Math.PI/3);
- ctx.beginPath(); ctx.arc(16,0,3,0,Math.PI*2); ctx.stroke(); }
- ctx.restore();
- ctx.fillStyle='#dc2626'; ctx.fillRect(214,208,12,20);
- // roue arrière : pneu (bande + flancs)
- ctx.save(); ctx.translate(615,238);
- ctx.fillStyle='#0f172a'; ctx.beginPath(); ctx.arc(0,0,46,0,Math.PI*2); ctx.fill();
- ctx.fillStyle='#475569'; ctx.beginPath(); ctx.arc(0,0,26,0,Math.PI*2); ctx.fill();
- ctx.rotate(t*2); ctx.strokeStyle='#334155'; ctx.lineWidth=2;
- for(let i=0;i<8;i++){ ctx.rotate(Math.PI/4);
- ctx.beginPath(); ctx.moveTo(38,-6); ctx.lineTo(46,-2); ctx.stroke(); }
- ctx.restore();
- // airbag (volant + coussin qui pulse)
- ctx.strokeStyle='#334155'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(392,150); ctx.lineTo(380,128); ctx.stroke();
- const ab=1+0.12*Math.sin(t*2.4);
- ctx.fillStyle='rgba(234,88,12,.75)';
- ctx.beginPath(); ctx.ellipse(408,136,22*ab,17*ab,0,0,Math.PI*2); ctx.fill();
- ctx.font='18px Segoe UI'; ctx.textAlign='center'; SCHEMA(ctx,'personne',450,(158)-8,24);
- // radar avant : faisceau qui balaie
- ctx.fillStyle='#7c3aed';
- ctx.beginPath(); ctx.arc(706,182,7,0,Math.PI*2); ctx.fill();
- const bal=0.25*Math.sin(t*2);
- ctx.fillStyle='rgba(124,58,237,.16)';
- ctx.beginPath(); ctx.moveTo(706,182);
- ctx.lineTo(706+120*Math.cos(-0.24+bal),182+120*Math.sin(-0.24+bal));
- ctx.lineTo(706+120*Math.cos(0.24+bal),182+120*Math.sin(0.24+bal));
- ctx.closePath(); ctx.fill();
- ctx.font='20px Segoe UI'; SCHEMA(ctx,'marcheur',826,(262)-8,24);
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -1034,7 +993,7 @@ document.getElementById('verif4').onclick=()=>{
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : le disque brillant tourne dans la roue AVANT, le pneu est le boudin noir de la roue ARRIÈRE, l\u2019airbag est le coussin orange au volant… et le radar balaie la route en violet, tout à l\u2019avant.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : le disque brillant (avec son étrier rouge) est dans la roue AVANT, le pneu est le gros boudin noir de la roue ARRIÈRE, l\u2019airbag est le coussin blanc devant le conducteur… et le radar émet ses ondes tout à l\u2019avant.</div>';
  }
  });
 })();

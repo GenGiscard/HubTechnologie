@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Les 4 forces du vol</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>L'avion-école en palier — les quatre flèches pulsent au rythme du vol ! Clique une étiquette, puis la flèche correspondante. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="300"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>L'avion-école en vol en palier : quatre forces s'exercent sur lui. Associe chaque nom à sa flèche. Clique une étiquette, puis la flèche correspondante. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -918,45 +918,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'portance',x:380, y:30, w:100, h:90, lbl:'LA PORTANCE', tx:430, ty:22},
- {id:'poids', x:380, y:180, w:100, h:90, lbl:'LE POIDS', tx:430, ty:288},
- {id:'traction',x:600, y:105, w:130, h:70, lbl:'LA TRACTION', tx:665, ty:94},
- {id:'trainee', x:130, y:105, w:130, h:70, lbl:'LA TRAÎNÉE', tx:195, ty:94},
+ {id:'portance', x:395, y:28, w:72, h:95, lbl:'LA PORTANCE', tx:540, ty:60},
+ {id:'poids', x:398, y:218, w:72, h:110, lbl:'LE POIDS', tx:540, ty:300},
+ {id:'traction', x:560, y:150, w:140, h:65, lbl:'LA TRACTION', tx:640, ty:240},
+ {id:'trainee', x:140, y:158, w:132, h:60, lbl:'LA TRAÎNÉE', tx:205, ty:240},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-aero-forces.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,300);
- // nuages qui défilent
- ctx.font='24px Segoe UI'; ctx.textAlign='center';
- SCHEMA(ctx,'nuage',(820-(t*24)%900),(60)-8,24);
- SCHEMA(ctx,'nuage',(860-(t*16+300)%900),(230)-8,24);
- // avion au centre (fuselage + aile + dérive + hélice qui tourne)
- ctx.strokeStyle='#334155'; ctx.lineWidth=3; ctx.fillStyle='#f8fafc';
- ctx.beginPath(); ctx.ellipse(430,150,88,20,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#0369a1';
- ctx.beginPath(); ctx.moveTo(414,146); ctx.lineTo(360,178); ctx.lineTo(392,180); ctx.lineTo(446,156); ctx.closePath(); ctx.fill();
- ctx.beginPath(); ctx.moveTo(352,140); ctx.lineTo(330,112); ctx.lineTo(352,116); ctx.lineTo(368,142); ctx.closePath(); ctx.fill();
- ctx.save(); ctx.translate(520,150); ctx.rotate(t*7);
- ctx.strokeStyle='#64748b'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(0,22); ctx.stroke(); ctx.restore();
- // 4 flèches qui pulsent
- const pu=1+0.1*Math.sin(t*2);
- function fleche(x1,y1,x2,y2,coul){
- ctx.strokeStyle=coul; ctx.fillStyle=coul; ctx.lineWidth=6;
- ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-14.4*Math.cos(Math.atan2(y2-y1,x2-x1)),y2-14.4*Math.sin(Math.atan2(y2-y1,x2-x1))); ctx.stroke(); /*fleche-ok*/
- const a=Math.atan2(y2-y1,x2-x1);
- ctx.beginPath(); ctx.moveTo(x2,y2);
- ctx.lineTo(x2-16*Math.cos(a-0.45),y2-16*Math.sin(a-0.45));
- ctx.lineTo(x2-16*Math.cos(a+0.45),y2-16*Math.sin(a+0.45));
- ctx.closePath(); ctx.fill();
- }
- fleche(430,118,430,118-64*pu,'#16a34a');
- fleche(430,182,430,182+64*pu,'#dc2626');
- fleche(608,150,608+96*pu,150,'#0369a1');
- fleche(252,150,252-96*pu,150,'#b45309');
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -1011,7 +988,7 @@ document.getElementById('verif4').onclick=()=>{
  const b=bar.querySelector('button[data-z="'+sel+'"]'); b.classList.remove('sel'); b.classList.add('pose');
  sel=null;
  if(Object.keys(poses).length===ZONES.length){
- verd.innerHTML='<div class="verdict ok">✓ Les 4 forces étiquetées ! La PORTANCE (verte, créée par l\u2019aile) s\u2019oppose au POIDS (rouge, la gravité) ; la TRACTION (bleue, l\u2019hélice) s\u2019oppose à la TRAÎNÉE (orange, la résistance de l\u2019air). Vol en palier = les 4 s\u2019équilibrent deux à deux. Voler, c\u2019est gérer ce bras de fer permanent ! (+3 pts)</div>';
+ verd.innerHTML='<div class="verdict ok">✓ Les 4 forces étiquetées ! La PORTANCE (verte, créée par l\u2019aile) s\u2019oppose au POIDS (gris, la gravité) ; la TRACTION (bleue, l\u2019hélice) s\u2019oppose à la TRAÎNÉE (rouge, la résistance de l\u2019air). Vol en palier = les 4 s\u2019équilibrent deux à deux. Voler, c\u2019est gérer ce bras de fer permanent ! (+3 pts)</div>';
  reussir(5, err5===0?3:(err5<=2?2:1));
  }
  } else if(cible){
@@ -1029,7 +1006,7 @@ document.getElementById('verif4').onclick=()=>{
  {min:8, max:14,
  ok:'Entre 8 et 14\u00b0 : portance maximale, filets d\u2019air encore collés à l\u2019aile — l\u2019avion grimpe fort SANS décrocher. Au-delà de 15\u00b0, l\u2019air lâche l\u2019extrados et la portance s\u2019effondre d\u2019un coup : le décrochage, hantise n\u00b01 des pilotes ! (+4 pts)',
  kobas:'Angle trop faible : la portance suffit à peine à tenir l\u2019air — l\u2019avion rase la piste sans monter. Cabre un peu\u2026',
- kohaut:'\u26a0\ufe0f DÉCROCHAGE ! Regarde les filets d\u2019air : ils se détachent de l\u2019aile en tourbillons, la portance s\u2019effondre, l\u2019avion tombe. Réduis l\u2019angle IMMÉDIATEMENT\u2026'}
+ kohaut:'DÉCROCHAGE ! Regarde les filets d\u2019air : ils se détachent de l\u2019aile en tourbillons, la portance s\u2019effondre, l\u2019avion tombe. Réduis l\u2019angle IMMÉDIATEMENT\u2026'}
  ];
  let etape=0, t=0, valide=false;
  function dessiner(){

@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma de la gaine</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>La gaine vue en coupe — l'installation FONCTIONNE sous tes yeux (regarde ce qui monte et ce qui descend !). Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="360"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>La gaine de l'ascenseur vue en coupe : repère les organes qui déplacent, équilibrent et sécurisent la cabine. Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -918,52 +918,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'treuil', x:330, y:20, w:200, h:70, lbl:'LE TREUIL (POULIE MOTRICE)', tx:640, ty:55},
- {id:'cabine', x:330, y:120, w:110, h:120, lbl:'LA CABINE', tx:250, ty:135},
- {id:'contrep', x:470, y:110, w:70, h:110, lbl:'LE CONTREPOIDS', tx:650, ty:150},
- {id:'para', x:330, y:240, w:110, h:55, lbl:'LE PARACHUTE', tx:230, ty:280},
+ {id:'treuil', x:350, y:15, w:155, h:85, lbl:'LE TREUIL (POULIE MOTRICE)', tx:640, ty:50},
+ {id:'cabine', x:298, y:135, w:85, h:115, lbl:'LA CABINE', tx:200, ty:190},
+ {id:'contrep', x:472, y:205, w:60, h:85, lbl:'LE CONTREPOIDS', tx:650, ty:245},
+ {id:'para', x:350, y:250, w:90, h:55, lbl:'LE PARACHUTE', tx:200, ty:285},
  ];
  const poses={}; let sel=null, t=0, fini=false;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-asc-gaine.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,360);
- const q=(Math.sin(t)+1)/2; // 0..1 va-et-vient
- const yCab=200-70*q, yCp=120+70*q; // cabine vs contrepoids opposés
- // gaine
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(340,90); ctx.lineTo(340,340); ctx.moveTo(530,90); ctx.lineTo(530,340); ctx.stroke();
- // local machinerie + poulie qui tourne
- ctx.strokeStyle='#64748b'; ctx.lineWidth=2;
- ctx.strokeRect(350,25,170,60);
- ctx.save(); ctx.translate(435,55);
- ctx.strokeStyle='#0f766e'; ctx.lineWidth=5;
- ctx.beginPath(); ctx.arc(0,0,26,0,Math.PI*2); ctx.stroke();
- ctx.rotate(t*1.6);
- ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(26,0); ctx.moveTo(0,-26); ctx.lineTo(0,26); ctx.stroke();
- ctx.restore();
- // câbles
- ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.moveTo(410,55); ctx.lineTo(410,yCab); ctx.moveTo(500,55); ctx.lineTo(500,yCp); ctx.stroke();
- // cabine + passager
- ctx.fillStyle='#fff'; ctx.strokeStyle='#0f766e'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.rect(360,yCab,95,92); ctx.fill(); ctx.stroke();
- ctx.font='26px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#000';
- SCHEMA(ctx,'personne',408,(yCab+62)-8,24);
- // parachute (mâchoires rouges sous la cabine)
- ctx.fillStyle='#dc2626';
- ctx.fillRect(352,yCab+94,16,12); ctx.fillRect(447,yCab+94,16,12);
- // contrepoids
- ctx.fillStyle='#64748b'; ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(478,yCp,44,66); ctx.fill(); ctx.stroke();
- // flèches de sens
- ctx.font='bold 15px Segoe UI'; ctx.fillStyle='#0f766e';
- ctx.fillText(q>0.5?'\u2b06\ufe0f':'\u2b07\ufe0f',408,yCab-12);
- ctx.fillStyle='#64748b';
- ctx.fillText(q>0.5?'\u2b07\ufe0f':'\u2b06\ufe0f',500,yCp-8);
- // étiquettes posées
- ctx.font='bold 13px Segoe UI';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  if(!fini) requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -1018,12 +988,12 @@ document.getElementById('verif4').onclick=()=>{
  const b=bar.querySelector('button[data-z="'+sel+'"]'); b.classList.remove('sel'); b.classList.add('pose');
  sel=null;
  if(Object.keys(poses).length===ZONES.length){
- verd.innerHTML='<div class="verdict ok">Schéma complet ! Et tu l\u2019as vu fonctionner : la cabine et le contrepoids bougent toujours en sens OPPOSÉS, suspendus au même câble qui passe sur la poulie motrice du treuil — et le parachute (les mâchoires rouges) voyage sous la cabine, prêt à mordre les rails. (+3 pts)</div>';
+ verd.innerHTML='<div class="verdict ok">Schéma complet ! La cabine et le contrepoids bougent toujours en sens OPPOSÉS, suspendus au même câble qui passe sur la poulie motrice du treuil — et le parachute (les mâchoires sur le rail) voyage sous la cabine, prêt à mordre les rails. (+3 pts)</div>';
  reussir(5, err5===0?3:(err5<=2?2:1));
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">Pas là ! Cette zone correspond à un autre organe. Indice : le treuil est dans le local du HAUT, le parachute voyage SOUS la cabine, le contrepoids est le bloc gris qui descend quand la cabine monte\u2026</div>';
+ verd.innerHTML='<div class="verdict ko">Pas là ! Cette zone correspond à un autre organe. Indice : le treuil est dans le local du HAUT, le parachute est la mâchoire SOUS la cabine, sur le rail, le contrepoids est le bloc gris suspendu de l\u2019autre côté\u2026</div>';
  }
  });
 })();

@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>La chaîne d’énergie du VAE</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le vélo à assistance électrique du garage, en pleine côte — suis l'énergie qui circule de la batterie à la roue ! Clique une étiquette, puis le bloc correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="320"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le vélo à assistance électrique du garage : retrouve les blocs de sa chaîne d'énergie, de la batterie à la roue motrice. Clique une étiquette, puis le bloc correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -654,59 +654,22 @@ function VELO(c,x,y,T,coul){
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'batterie', x:330, y:120, w:110, h:50, lbl:'LA BATTERIE (ALIMENTER ou STOCKER)', tx:385, ty:108},
- {id:'controleur',x:470, y:150, w:90, h:60, lbl:'LE CONTRÔLEUR (DISTRIBUER)', tx:585, ty:130},
- {id:'moteur', x:378, y:208, w:64, h:64, lbl:'LE MOTEUR (CONVERTIR)', tx:300, ty:296},
- {id:'roue', x:530, y:170, w:130, h:130, lbl:'LA ROUE (AGIR)', tx:660, ty:296},
+ {id:'batterie', x:395, y:75, w:110, h:120, lbl:'LA BATTERIE (ALIMENTER ou STOCKER)', tx:300, ty:150},
+ {id:'controleur', x:465, y:25, w:75, h:55, lbl:'LE CONTRÔLEUR (DISTRIBUER)', tx:640, ty:40},
+ {id:'moteur', x:340, y:215, w:120, h:75, lbl:'LE MOTEUR (CONVERTIR)', tx:400, ty:325},
+ {id:'roue', x:100, y:130, w:235, h:230, lbl:'LA ROUE (AGIR)', tx:150, ty:110},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-chaine-vae.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,320);
- // côte
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(40,300); ctx.lineTo(820,240); ctx.stroke();
- // roues
- [[250,262],[595,236]].forEach(([wx,wy],k)=>{
- ctx.save(); ctx.translate(wx,wy);
- ctx.strokeStyle= k===1 ? '#7c3aed' : '#334155'; ctx.lineWidth=3.5;
- ctx.beginPath(); ctx.arc(0,0,52,0,Math.PI*2); ctx.stroke();
- ctx.rotate(t*1.6); ctx.lineWidth=1.4; ctx.strokeStyle='#64748b';
- for(let i=0;i<6;i++){ ctx.rotate(Math.PI/3);
- ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(52,0); ctx.stroke(); }
- ctx.restore(); });
- // cadre
- ctx.strokeStyle='#16a34a'; ctx.lineWidth=5; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(250,262); ctx.lineTo(410,240); ctx.lineTo(470,148); ctx.lineTo(595,236); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(410,240); ctx.lineTo(352,140); ctx.lineTo(470,148); ctx.stroke();
- // batterie sur le cadre (diagonale)
- ctx.fillStyle='#1e293b';
- ctx.save(); ctx.translate(395,148); ctx.rotate(0.06);
- ctx.beginPath(); ctx.roundRect(-52,-16,104,32,8); ctx.fill(); ctx.restore();
- ctx.fillStyle='#22c55e'; ctx.fillRect(352,140,26,12);
- // moteur moyeu pédalier
- ctx.fillStyle='#b45309';
- ctx.beginPath(); ctx.arc(410,240,26,0,Math.PI*2); ctx.fill();
- ctx.save(); ctx.translate(410,240); ctx.rotate(t*1.9);
- ctx.strokeStyle='#fff'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(0,-32); ctx.lineTo(0,32); ctx.stroke(); ctx.restore();
- // contrôleur (boîtier au guidon)
- ctx.fillStyle='#fff'; ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.roundRect(482,158,64,40,8); ctx.fill(); ctx.stroke();
- ctx.font='bold 10px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#7c3aed';
- ctx.fillText('ECO+',514,182);
- ctx.strokeStyle='#334155'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(470,148); ctx.lineTo(500,130); ctx.moveTo(486,130) ; ctx.lineTo(516,130); ctx.stroke();
- // cycliste
- VELO(ctx,430,142,34,'#334155');
- // flux d'énergie : batterie ->contrôleur ->moteur ->roue arrière? roue avant. points verts
- ctx.fillStyle='#22c55e';
- for(let i=0;i<3;i++){ const p=((t*0.55)+i/3)%1;
- if(p<0.34){ const u=p/0.34; ctx.beginPath(); ctx.arc(395+u*(514-395),150+u*28,4,0,Math.PI*2); ctx.fill(); }
- else if(p<0.67){ const u=(p-0.34)/0.33; ctx.beginPath(); ctx.arc(514-u*(514-410),178+u*(240-178),4,0,Math.PI*2); ctx.fill(); }
- else { const u=(p-0.67)/0.33; ctx.beginPath(); ctx.arc(410+u*(595-410),240-u*4,4,0,Math.PI*2); ctx.fill(); } }
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -766,7 +729,7 @@ function VELO(c,x,y,T,coul){
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : suis les points verts — ils partent du gros bloc noir sur le cadre, passent par le boîtier du guidon qui décide, arrivent au disque orange qui tourne au pédalier… et finissent à la roue.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la batterie est le gros bloc noir sur le cadre, le contrôleur est le boîtier à LED verte près du guidon, le moteur est au pédalier… et c\u2019est la roue ARRIÈRE, entraînée par la chaîne, qui pousse le vélo.</div>';
  }
  });
 })();

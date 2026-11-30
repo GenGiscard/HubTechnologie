@@ -247,8 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma de la mise en plan</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le plan de la cale d'atelier, épinglé au bureau des méthodes (les lignes de projection pulsent !). Clique une étiquette, puis la zone du plan correspondante. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="330"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le plan de la cale d'atelier, épinglé au bureau des méthodes : repère les vues, la cote et le cartouche. Clique une étiquette, puis la zone du plan correspondante. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -656,49 +656,22 @@ document.getElementById('verif4').onclick=()=>{
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'face', x:130, y:60, w:190, h:110, lbl:'LA VUE DE FACE', tx:225, ty:48},
- {id:'dessus', x:130, y:200, w:190, h:80, lbl:'LA VUE DE DESSUS', tx:225, ty:296},
- {id:'cote', x:360, y:96, w:150, h:44, lbl:'LA COTE (DIMENSION)', tx:435, ty:86},
- {id:'cartouche',x:560,y:220, w:240, h:70, lbl:'LE CARTOUCHE', tx:680, ty:208},
+ {id:'face', x:255, y:175, w:130, h:75, lbl:'LA VUE DE FACE', tx:150, ty:215},
+ {id:'dessus', x:255, y:80, w:130, h:85, lbl:'LA VUE DE DESSUS', tx:150, ty:120},
+ {id:'cote', x:402, y:178, w:45, h:80, lbl:'LA COTE (DIMENSION)', tx:520, ty:200},
+ {id:'cartouche', x:450, y:255, w:195, h:60, lbl:'LE CARTOUCHE', tx:560, ty:340},
  ];
  const poses={}; let sel=null, t=0;
+ const IMG5=new Image(); IMG5.src='img/cours/tp-dessin-plan.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,330);
- // cadre du plan
- ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.strokeRect(90,30,710,270);
- // vue de face : cale en L
- ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.5; ctx.fillStyle='#f8fafc';
- ctx.beginPath(); ctx.moveTo(150,80); ctx.lineTo(220,80); ctx.lineTo(220,120); ctx.lineTo(300,120); ctx.lineTo(300,160); ctx.lineTo(150,160); ctx.closePath(); ctx.fill(); ctx.stroke();
- // vue de dessus (rectangle + trait axe)
- ctx.beginPath(); ctx.rect(150,214,150,56); ctx.fill(); ctx.stroke();
- ctx.setLineDash([10,4,2,4]); ctx.strokeStyle='#64748b'; ctx.lineWidth=1.4;
- ctx.beginPath(); ctx.moveTo(145,242); ctx.lineTo(305,242); ctx.stroke(); ctx.setLineDash([]);
- // lignes de projection qui pulsent
- ctx.strokeStyle='rgba(14,116,144,'+(0.25+0.35*Math.abs(Math.sin(t*1.4)))+')';
- ctx.lineWidth=1.4; ctx.setLineDash([5,5]);
- [150,300].forEach(px=>{ ctx.beginPath(); ctx.moveTo(px,160); ctx.lineTo(px,214); ctx.stroke(); });
- ctx.setLineDash([]);
- // cote 150 au-dessus de la vue de face
- ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.6;
- ctx.beginPath(); ctx.moveTo(150,112); ctx.lineTo(150,102); ctx.moveTo(300,132); ctx.lineTo(380,112); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(380,112); ctx.lineTo(500,112); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(380,112); ctx.lineTo(390,108) ; ctx.moveTo(380,112); ctx.lineTo(390,116); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(500,112); ctx.lineTo(490,108); ctx.moveTo(500,112); ctx.lineTo(490,116); ctx.stroke();
- ctx.font='bold 13px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#dc2626';
- ctx.fillText('150',440,106);
- // cartouche en bas à droite
- ctx.strokeStyle='#334155'; ctx.lineWidth=2;
- ctx.strokeRect(570,228,220,56);
- ctx.beginPath(); ctx.moveTo(570,246); ctx.lineTo(790,246); ctx.moveTo(680,228); ctx.lineTo(680,284); ctx.stroke();
- ctx.font='10.5px Segoe UI'; ctx.fillStyle='#334155'; 
- ctx.fillText('CALE D\u2019ATELIER',625,241);
- ctx.fillText('éch. 1:2',735,241);
- ctx.fillText('ESTIC \u00b7 4\u1d49',625,268);
- ctx.fillText(new Date().getFullYear(),735,268);
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -753,12 +726,12 @@ document.getElementById('verif4').onclick=()=>{
  const b=bar.querySelector('button[data-z="'+sel+'"]'); b.classList.remove('sel'); b.classList.add('pose');
  sel=null;
  if(Object.keys(poses).length===ZONES.length){
- verd.innerHTML='<div class="verdict ok">✓ Plan décodé ! La VUE DE FACE montre le profil en L, la VUE DE DESSUS se déduit par PROJECTION (les pointillés bleus qui pulsent — les deux vues sont alignées !), la COTE donne la dimension vraie en mm, et le CARTOUCHE est la carte d\u2019identité du plan : nom, échelle, auteur, date. Sans cartouche, un plan ne vaut rien à l\u2019atelier ! (+3 pts)</div>';
+ verd.innerHTML='<div class="verdict ok">✓ Plan décodé ! La VUE DE FACE montre le profil en L, la VUE DE DESSUS se déduit par PROJECTION (les deux vues sont alignées !), la COTE donne la dimension vraie en mm, et le CARTOUCHE est la carte d\u2019identité du plan : nom, échelle, auteur, date. Sans cartouche, un plan ne vaut rien à l\u2019atelier ! (+3 pts)</div>';
  reussir(5, err5===0?3:(err5<=2?2:1));
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la vue de face est le L en haut, la vue de dessus est le rectangle juste EN DESSOUS (aligné !), la cote est la double flèche rouge avec son chiffre… et le cartouche est le tableau en bas à droite.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : la vue de face est le L en bas, la vue de dessus est JUSTE AU-DESSUS (alignée), la cote est la double flèche rouge… et le cartouche est le tableau en bas à droite.</div>';
  }
  });
 })();

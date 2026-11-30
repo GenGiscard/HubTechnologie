@@ -251,8 +251,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f59e
 <div class="acti" id="a5">
  <div class="boite">
  <h2><span class="badge">5</span>Le schéma du treuil d’atelier</h2>
- <div class="consigne"><b>Chaque erreur coûte des points.</b>Le treuil de l'atelier en fonctionnement — engrenages qui tournent, courroie qui défile, charge qui monte ! Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
- <canvas class="canvatp" id="cv5" width="860" height="320"></canvas>
+ <div class="consigne"><b>Chaque erreur coûte des points.</b>Le treuil de l'atelier : du moteur à la caisse soulevée, repère chaque organe de la transmission. Clique une étiquette, puis l'organe correspondant. Place les 4 étiquettes.</div>
+ <canvas class="canvatp" id="cv5" width="860" height="368"></canvas>
  <div class="etiqbar" id="etiq5"></div>
  <div id="verd5"></div>
  </div>
@@ -692,118 +692,24 @@ requestAnimationFrame(dessinerTrain);
 (function(){
  const cv=document.getElementById('cv5'), ctx=cv.getContext('2d');
  const ZONES=[
- {id:'pignon', x:180, y:150, w:60, h:60, lbl:'LE PIGNON MOTEUR (MENANT)', tx:210, ty:135},
- {id:'roue', x:264, y:110, w:130, h:130, lbl:'LA ROUE DENTÉE (MENÉE)', tx:330, ty:98},
- {id:'courroie',x:420, y:150, w:180, h:50, lbl:'LA COURROIE', tx:510, ty:140},
- {id:'tambour', x:620, y:140, w:80, h:80, lbl:'LE TAMBOUR DU TREUIL', tx:660, ty:128},
+ {id:'pignon', x:172, y:178, w:42, h:42, lbl:'LE PIGNON MOTEUR (MENANT)', tx:140, ty:262},
+ {id:'roue', x:216, y:110, w:124, h:140, lbl:'LA ROUE DENTÉE (MENÉE)', tx:280, ty:300},
+ {id:'courroie', x:342, y:125, w:72, h:115, lbl:'LA COURROIE', tx:380, ty:105},
+ {id:'tambour', x:420, y:120, w:160, h:100, lbl:'LE TAMBOUR DU TREUIL', tx:510, ty:262},
  ];
  const poses={}; let sel=null, t=0, survol=null;
- /* ===== ZONES CLIQUABLES =====
-    La courroie n'est PAS un rectangle : ce sont deux brins inclinés, tangents aux
-    poulies. L'ancienne zone (rectangle y 150-200) se trouvait ENTRE les deux brins,
-    dans le vide — une régression introduite quand le tracé a été corrigé en
-    tangentes extérieures. On détecte désormais par DISTANCE aux brins. */
- const BRINS=(function(){
-  const P1={x:330,y:180,r:58}, P2={x:660,y:180,r:32};
-  const d=Math.hypot(P2.x-P1.x,P2.y-P1.y), al=Math.asin((P1.r-P2.r)/d);
-  return [-1,1].map(function(s){
-   const nx=Math.sin(al), ny=s*Math.cos(al);
-   return {x1:P1.x+P1.r*nx, y1:P1.y+P1.r*ny, x2:P2.x+P2.r*nx, y2:P2.y+P2.r*ny};
-  });
- })();
- function distSeg(px,py,s){
-  const dx=s.x2-s.x1, dy=s.y2-s.y1;
-  const u=Math.max(0,Math.min(1,((px-s.x1)*dx+(py-s.y1)*dy)/(dx*dx+dy*dy)));
-  return Math.hypot(px-(s.x1+u*dx), py-(s.y1+u*dy));
- }
- function dansZone(z,x,y){
-  if(z.id==='courroie'){
-   /* partie centrale seulement : aux extrémités, la courroie touche les poulies */
-   if(x<395 || x>625) return false;
-   return BRINS.some(function(s){ return distSeg(x,y,s)<=18; });
-  }
-  return x>=z.x && x<=z.x+z.w && y>=z.y && y<=z.y+z.h;
- }
+ function dansZone(z,x,y){ return x>=z.x && x<=z.x+z.w && y>=z.y && y<=z.y+z.h; }
  function zoneSous(x,y){ return ZONES.find(function(z){ return dansZone(z,x,y); }) || null; }
+ const IMG5=new Image(); IMG5.src='img/cours/tp-trans-treuil.webp';
+ function pastille5(c,txt,x,y){ c.font='800 12.5px Nunito, Segoe UI, sans-serif'; const w=c.measureText(txt).width+18, h=24;
+  c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=8; c.fillStyle='#fff'; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.fill(); c.restore();
+  c.strokeStyle='#16a34a'; c.lineWidth=2; c.beginPath(); c.roundRect(x-w/2,y-h/2,w,h,12); c.stroke(); c.fillStyle='#15803d'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; }
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,320);
- function roueDentee(x,y,r,vit,coul){
- ctx.save(); ctx.translate(x,y); ctx.rotate(t*vit);
- ctx.strokeStyle=coul; ctx.lineWidth=3;
- ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
- for(let i=0;i<10;i++){ ctx.rotate(Math.PI/5);
- ctx.beginPath(); ctx.moveTo(r,0); ctx.lineTo(r+7,0); ctx.stroke(); }
- ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(-r*0.6,0); ctx.lineTo(r*0.6,0); ctx.stroke();
- ctx.restore();
- }
- // moteur
- ctx.fillStyle='#fff'; ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.roundRect(90,150,80,60,8); ctx.fill(); ctx.stroke();
- ctx.font='bold 11px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#334155';
- ctx.fillText('MOTEUR',130,184);
- // pignon menant (rapide) engrené sur roue menée (lente, sens inverse)
- roueDentee(210,180,24,3,'#b45309');
- roueDentee(330,180,58,-3*24/58,'#7c3aed');
- // poulie sur l'axe de la roue + courroie vers le tambour
- /* SENS DE DEFILEMENT DE LA COURROIE — corrige.
-    Les deux poulies tournent dans le sens ANTIHORAIRE (vitesse negative passee a
-    roueDentee). Sur une poulie antihoraire, le sommet part vers la GAUCHE : le brin
-    du HAUT doit donc defiler vers la gauche, et celui du BAS vers la droite.
-    Les deux lineDashOffset etaient inverses, la courroie remontait la charge a
-    l'envers par rapport aux roues. */
- /* Les deux brins sont les TANGENTES EXTÉRIEURES aux poulies : une courroie
-    s'appuie sur le bord des poulies, elle ne les traverse pas. Les brins étaient
-    tracés à y=158 et y=202, donc À L'INTÉRIEUR de la roue (qui va de 122 à 238).
-    Les points de tangence sont recalculés d'après les rayons : si on change R1 ou
-    R2, la courroie reste correctement posée.
-    Sens : les poulies tournent en ANTIHORAIRE, donc le brin du haut défile vers la
-    gauche et celui du bas vers la droite. */
- const P1={x:330,y:180,r:58}, P2={x:660,y:180,r:32};
- const dxP=P2.x-P1.x, dyP=P2.y-P1.y, dP=Math.hypot(dxP,dyP);
- const alP=Math.asin((P1.r-P2.r)/dP), angP=Math.atan2(dyP,dxP);
- ctx.strokeStyle='#475569'; ctx.lineWidth=4; ctx.setLineDash([8,6]);
- [[-1,t*20],[1,-t*20]].forEach(function(par){
-  const s=par[0], dec=par[1];
-  const nx=Math.sin(alP)*Math.cos(angP) - s*Math.cos(alP)*Math.sin(angP);
-  const ny=Math.sin(alP)*Math.sin(angP) + s*Math.cos(alP)*Math.cos(angP);
-  ctx.lineDashOffset=dec;
-  ctx.beginPath();
-  ctx.moveTo(P1.x+P1.r*nx, P1.y+P1.r*ny);
-  ctx.lineTo(P2.x+P2.r*nx, P2.y+P2.r*ny);
-  ctx.stroke();
- });
- ctx.setLineDash([]);
- // tambour + câble + charge qui monte
- roueDentee(660,180,32,-3*24/58,'#7c3aed');
- const ch=250-40*((Math.sin(t*0.7)+1)/2);
- ctx.strokeStyle='#334155'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(660,212); ctx.lineTo(660,ch); ctx.stroke();
- ctx.fillStyle='#64748b'; ctx.fillRect(644,ch,32,26);
- ctx.font='bold 10px Segoe UI'; ctx.fillStyle='#fff'; ctx.fillText('50 kg',660,ch+17);
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(40,290); ctx.lineTo(820,290); ctx.stroke();
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
- /* Retour visuel : quand une étiquette est choisie, l'organe survolé s'illumine.
-    L'élève VOIT ce qu'il s'apprête à désigner avant de cliquer. */
- if(sel && survol && !poses[survol.id]){
-  ctx.save();
-  ctx.strokeStyle='rgba(234,88,12,0.9)'; ctx.fillStyle='rgba(234,88,12,0.10)';
-  ctx.lineWidth=3; ctx.setLineDash([7,5]);
-  if(survol.id==='courroie'){
-   ctx.lineWidth=14; ctx.setLineDash([]); ctx.strokeStyle='rgba(234,88,12,0.28)';
-   BRINS.forEach(function(s){ ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke(); });
-  } else {
-   ctx.beginPath(); ctx.roundRect(survol.x-4,survol.y-4,survol.w+8,survol.h+8,10);
-   ctx.fill(); ctx.stroke();
-  }
-  ctx.restore();
-  ctx.font='bold 12px Segoe UI'; ctx.fillStyle='#c2410c'; ctx.textAlign='center';
-  ctx.fillText('clique ici ?', survol.id==='courroie'? 510 : survol.x+survol.w/2,
-               survol.id==='courroie'? 104 : survol.y-10);
- }
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,368);
+ if(IMG5.complete&&IMG5.naturalWidth){ c.save(); c.beginPath(); c.roundRect(0,0,860,368,14); c.clip(); c.drawImage(IMG5,0,0,860,368); c.restore(); }
+ else { c.fillStyle='#f1f5f9'; c.fillRect(0,0,860,368); }
+ ZONES.forEach(z=>{ if(poses[z.id]) pastille5(c,'\u2713 '+z.lbl, z.tx, z.ty); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -832,12 +738,12 @@ requestAnimationFrame(dessinerTrain);
  const b=bar.querySelector('button[data-z="'+sel+'"]'); b.classList.remove('sel'); b.classList.add('pose');
  sel=null;
  if(Object.keys(poses).length===ZONES.length){
- verd.innerHTML='<div class="verdict ok">✓ Treuil décodé ! Le PIGNON menant (24 dents, rapide) entraîne la ROUE menée (58 dents, lente mais FORTE) : on échange de la vitesse contre du couple. La COURROIE transmet ensuite au TAMBOUR qui enroule le câble. Regarde les sens de rotation : deux engrenages tournent en sens INVERSES, la courroie conserve le sens ! (+3 pts)</div>';
+ verd.innerHTML='<div class="verdict ok">✓ Treuil décodé ! Le PIGNON menant (petit, rapide) entraîne la ROUE menée (grande, lente mais FORTE) : on échange de la vitesse contre du couple. La COURROIE transmet ensuite au TAMBOUR qui enroule le câble. À retenir : deux engrenages tournent en sens INVERSES, la courroie conserve le sens ! (+3 pts)</div>';
  reussir(5, err5===0?3:(err5<=2?2:1));
  }
  } else if(cible){
  err5++;
- verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : le menant est la PETITE roue dentée collée au moteur, la menée est la GRANDE qui tourne lentement, la courroie est la double ligne pointillée qui défile… et le tambour enroule le câble de la charge.</div>';
+ verd.innerHTML='<div class="verdict ko">✗ Pas là ! Indice : le menant est la PETITE roue dentée orange collée au moteur, la menée est la GRANDE roue violette, la courroie est la bande noire qui relie la roue au treuil… et le tambour enroule la corde de la charge.</div>';
  }
  });
 })();
