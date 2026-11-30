@@ -16,7 +16,7 @@ V_OK = {'right': 'gauche', 'below': 'dessus'}
 S0 = dict(right='', below='', main='face', cutY=None, scale='1:1', dims=[], title='')
 def ST(**kw): d = dict(S0); d.update(kw); return d
 
-T4_5 = dict(mode='tp', id='tp_cao4_5', title='TP CAO 4e-5 — Mise en plan et vues en coupe', classes=CL4, fileName='tp-cao-4e-5',
+T4_5 = dict(mode='tp', id='tp_cao4_5', title='TP CAO 4e-5 — Mise en plan et vues en coupe', classes=TP4, fileName='tp-cao-4e-5',
   intro='Un objet se fabrique à partir de son dessin technique : la mise en plan. Tu vas placer les vues, choisir l’échelle, coter, puis réaliser une coupe pour montrer l’intérieur d’une pièce.', missions=[
   dict(titre='Les trois vues', pitch='Le palier est déjà modélisé. Réalise sa mise en plan avec la vue de face, la vue de gauche et la vue de dessus, placées selon la <b>projection européenne</b>.',
     start=PALIER, methode=['Clique sur <b>Mise en plan</b>.', 'À droite de la face : la vue de gauche. Sous la face : la vue de dessus.', 'Écris le titre dans le cartouche.'],
@@ -83,7 +83,7 @@ SIM_TRAC = [G_('Ouvre <b>Simulation</b>. Encastrement : clique sur <b>Face encas
 SIM_EQ = lambda F, mat: [G_('Ouvre <b>Simulation</b>. Encastrement : la face arrière, contre le mur (x = 0).', 'Le mur tient l’équerre par sa face arrière.'),
             G_('Effort : la face du dessus de l’aile horizontale (z = 8), F = <b>%d N</b>, direction <b>−Z</b>.' % F, 'L’effort fait plier l’équerre : c’est de la flexion.'),
             G_('Matériau <b>%s</b>. Lance le calcul. Un cercle noir marque le point le plus sollicité.' % mat, 'Le rouge montre où la contrainte est la plus forte ; le bleu, là où la matière travaille peu.')]
-T3_5 = dict(mode='tp', id='tp_cao3_5', title='TP CAO 3e-5 — Concentrations de contraintes', classes=CL3, fileName='tp-cao-3e-5', sim=True,
+T3_5 = dict(mode='tp', id='tp_cao3_5', title='TP CAO 3e-5 — Concentrations de contraintes', classes=TP3, fileName='tp-cao-3e-5', sim=True,
   intro='Un trou ou un angle vif concentrent les efforts : la contrainte y devient bien plus forte qu’ailleurs. Tu vas le voir avec la simulation, puis améliorer la forme.', missions=[
   MI('La barre en traction', 'Une barre d’acier de 100 × 20 × 5 est tirée avec 1000 N. Calcule la contrainte à la main, puis compare avec la simulation.',
      BARRE(), COT_B, ['Modélise la barre.', 'Simulation : encastrement à gauche, 1000 N vers +X à droite, acier.'],

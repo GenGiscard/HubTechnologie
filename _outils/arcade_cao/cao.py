@@ -27,10 +27,12 @@ def MI(titre, pitch, cible, cotes, methode, question=None, **kw):
     if question: d['question'] = question
     d.update(kw); return d
 CL5 = ['5A', '5B', '5C', '5D', '5E']; CL4 = ['4A', '4B', '4C', '4D', '4E']; CL3 = ['3A', '3B', '3C', '3D', '3E', '3PM']
+# TP : toutes les classes du collège, niveau du TP en premier
+TP5 = CL5 + CL4 + CL3; TP4 = CL4 + CL5 + CL3; TP3 = CL3 + CL5 + CL4
 ESQ = 'Clique sur <b>Nouvelle esquisse</b> et choisis le plan <b>%s</b>.'
 
 # =================== 5e ===================
-T5_2 = dict(mode='tp', id='tp_cao5_2', title='TP CAO 2 — Formes et perçages', classes=CL5, fileName='tp-cao-5e-2',
+T5_2 = dict(mode='tp', id='tp_cao5_2', title='TP CAO 2 — Formes et perçages', classes=TP5, fileName='tp-cao-5e-2',
   intro='Cinq pièces avec des cercles, des polygones et des trous. Reproduis la pièce montrée à gauche puis clique sur Vérifier.', missions=[
   MI('Le badge', 'Une plaque de 50 × 30 × 3 avec une fente oblongue pour passer un cordon.',
      [boss(TOP(), [R(0, 0, 50, 30)], 3), cut(TOP(3), [OB(25, 24, 20, 5)], 3, thru=True)],
@@ -57,7 +59,7 @@ T5_2 = dict(mode='tp', id='tp_cao5_2', title='TP CAO 2 — Formes et perçages',
      ['Polygone 6 côtés, Ø50, bossage 60.', 'Cercle Ø36 sur le dessus.', 'Calcule la profondeur de l’enlèvement pour garder 5 mm de fond.'],
      QN('Quelle profondeur as-tu donnée à l’enlèvement ?', 55, expl='60 − 5 = 55 mm.')),
 ])
-T5_3 = dict(mode='tp', id='tp_cao5_3', title='TP CAO 3 — Esquisser sur plusieurs faces', classes=CL5, fileName='tp-cao-5e-3',
+T5_3 = dict(mode='tp', id='tp_cao5_3', title='TP CAO 3 — Esquisser sur plusieurs faces', classes=TP5, fileName='tp-cao-5e-3',
   intro='Certaines pièces se dessinent de face, puis se percent par le dessus ou par le côté.', missions=[
   MI('La marche d’escalier', 'Trois marches de 20 mm de profondeur et 15 mm de haut. Largeur 40.',
      [boss(FRONT, [PL((0, 0), (60, 0), (60, 15), (40, 15), (40, 30), (20, 30), (20, 45), (0, 45))], 40, -1)],
@@ -85,7 +87,7 @@ T5_3 = dict(mode='tp', id='tp_cao5_3', title='TP CAO 3 — Esquisser sur plusieu
      ['Plan Face, polyligne triangle (0;0), (60;0), (30;40).', 'Bossage 120.'],
      QN('Quel est le volume du chevalet ? (aire du triangle × longueur)', 144, unite='cm³', expl='60 × 40 ÷ 2 = 1200 mm² ; × 120 = 144 000 mm³ = 144 cm³.', tol=1)),
 ])
-T5_4 = dict(mode='tp', id='tp_cao5_4', title='TP CAO 4 — Mini-projet : le mobilier miniature', classes=CL5, fileName='tp-cao-5e-4',
+T5_4 = dict(mode='tp', id='tp_cao5_4', title='TP CAO 4 — Mini-projet : le mobilier miniature', classes=TP5, fileName='tp-cao-5e-4',
   intro='Modélise le mobilier de la maquette au 1/10. Chaque meuble se construit avec plusieurs bossages empilés.', missions=[
   MI('Le banc', 'Une assise de 80 × 30 × 4 posée sur deux pieds de 8 × 30, hauteur 30.',
      [boss(TOP(), [R(5, 0, 8, 30), R(67, 0, 8, 30)], 30), boss(TOP(30), [R(0, 0, 80, 30)], 4)],
@@ -107,7 +109,7 @@ T5_4 = dict(mode='tp', id='tp_cao5_4', title='TP CAO 4 — Mini-projet : le mobi
 ])
 
 # =================== 4e ===================
-T4_1 = dict(mode='tp', id='tp_cao4_1', title='TP CAO 4e-1 — Lire un dessin technique', classes=CL4, fileName='tp-cao-4e-1',
+T4_1 = dict(mode='tp', id='tp_cao4_1', title='TP CAO 4e-1 — Lire un dessin technique', classes=TP4, fileName='tp-cao-4e-1',
   intro='Toutes les cotes ne sont pas écrites : certaines se calculent à partir des autres, comme sur un vrai plan.', missions=[
   MI('La plaque de fixation', 'Plaque 80 × 50 × 6. Quatre trous de Ø6 à 8 mm des bords. Au centre, une fente oblongue de longueur 30 et de largeur 8.',
      [boss(TOP(), [R(0, 0, 80, 50)], 6), cut(TOP(6), [C(8, 8, 6), C(72, 8, 6), C(8, 42, 6), C(72, 42, 6), OB(40, 25, 30, 8)], 6, thru=True)],
@@ -134,7 +136,7 @@ T4_1 = dict(mode='tp', id='tp_cao4_1', title='TP CAO 4e-1 — Lire un dessin tec
      ['Disque Ø70 × 8, puis moyeu Ø30 de 12 sur le dessus.', 'Les trous Ø8 sont à 25 mm du centre (rayon du cercle de Ø50).', 'Calcule leurs coordonnées : centre (35 ; 35) ± 25.'],
      QN('À quelle distance du centre sont les trous Ø8 ?', 25, expl='Cercle de Ø50 → rayon 25 mm.')),
 ])
-T4_2 = dict(mode='tp', id='tp_cao4_2', title='TP CAO 4e-2 — Matériaux et masse', classes=CL4, fileName='tp-cao-4e-2',
+T4_2 = dict(mode='tp', id='tp_cao4_2', title='TP CAO 4e-2 — Matériaux et masse', classes=TP4, fileName='tp-cao-4e-2',
   intro='Le logiciel calcule le volume ; la masse dépend du matériau choisi (masse = volume × masse volumique).', missions=[
   MI('Le lingot', 'Un lingot de 50 × 25 × 10.', [boss(TOP(), [R(0, 0, 50, 25)], 10)],
      [L((0, 0, 0), (50, 0, 0), (0, -10, 0), 50), L((50, 0, 0), (50, 25, 0), (10, 0, 0), 25), L((0, 0, 0), (0, 0, 10), (-7, -7, 0), 10)],
@@ -160,7 +162,7 @@ T4_2 = dict(mode='tp', id='tp_cao4_2', title='TP CAO 4e-2 — Matériaux et mass
 ])
 def fixm(titre, pitch, cible, start, cotes, err, q=None):
     return MI(titre, pitch, cible, cotes, ['Compare la pièce affichée au dessin : ' + err, 'Dans l’arbre, clique sur la fonction fautive puis sur <b>Esquisse</b> (ou sur la fonction) pour corriger.', 'Clique sur <b>Vérifier ma pièce</b>.'], q, start=start)
-T4_3 = dict(mode='tp', id='tp_cao4_3', title='TP CAO 4e-3 — Corriger un modèle', classes=CL4, fileName='tp-cao-4e-3',
+T4_3 = dict(mode='tp', id='tp_cao4_3', title='TP CAO 4e-3 — Corriger un modèle', classes=TP4, fileName='tp-cao-4e-3',
   intro='Un camarade a modélisé ces pièces mais s’est trompé. Trouve les erreurs en comparant au dessin et corrige-les dans l’arbre.', missions=[
   fixm('La cale', 'La cale doit mesurer 60 × 30 × 12.', [boss(TOP(), [R(0, 0, 60, 30)], 12)], [boss(TOP(), [R(0, 0, 60, 30)], 15)],
        [L((0, 0, 0), (60, 0, 0), (0, -10, 0), 60), L((60, 0, 0), (60, 30, 0), (10, 0, 0), 30), L((0, 0, 0), (0, 0, 12), (-7, -7, 0), 12)], 'une seule cote est fausse.', QN('Quelle épaisseur était fausse ?', 15)),
@@ -176,7 +178,7 @@ T4_3 = dict(mode='tp', id='tp_cao4_3', title='TP CAO 4e-3 — Corriger un modèl
        [L((0, 0, 0), (50, 0, 0), (0, -10, 0), 50), L((50, 0, 0), (50, 30, 0), (10, 0, 0), 30), L((50, 30, 0), (50, 30, 6), (8, 0, 0), 6), D((25, 15, 20), (0, 0, 1), 12, 0, 16), L((25, 15, 6), (25, 15, 36), (24, 0, 0), 30), D((25, 15, 36), (0, 0, 1), 5, 120, 14), TX((25, 15, 46), 'trou sur toute la hauteur')],
        'trois erreurs : diamètre et hauteur de la colonne, profondeur du trou.'),
 ])
-T4_4 = dict(mode='tp', id='tp_cao4_4', title='TP CAO 4e-4 — Concevoir selon un cahier des charges', classes=CL4, fileName='tp-cao-4e-4',
+T4_4 = dict(mode='tp', id='tp_cao4_4', title='TP CAO 4e-4 — Concevoir selon un cahier des charges', classes=TP4, fileName='tp-cao-4e-4',
   intro='Pas de dessin complet : les dimensions sont données dans le cahier des charges. À toi de concevoir la pièce.', missions=[
   MI('Le support de piles', 'Cahier des charges : bloc de 60 × 25 × 40. Trois logements Ø15 profonds de 35, alignés au milieu de la largeur, espacés de 20 mm, le premier à 10 mm du bord.',
      [boss(TOP(), [R(0, 0, 60, 25)], 40), cut(TOP(40), [C(10, 12.5, 15), C(30, 12.5, 15), C(50, 12.5, 15)], 35)],
@@ -202,7 +204,7 @@ for m in T4_4['missions'][3:]:
     m['pitch'] = m['pitch'].replace('à 12 et 38 mm du bas', 'à 30 et 42 mm du bas')
 
 # =================== 3e ===================
-T3_1 = dict(mode='tp', id='tp_cao3_1', title='TP CAO 3e-1 — Pièces mécaniques', classes=CL3, fileName='tp-cao-3e-1',
+T3_1 = dict(mode='tp', id='tp_cao3_1', title='TP CAO 3e-1 — Pièces mécaniques', classes=TP3, fileName='tp-cao-3e-1',
   intro='Des pièces de mécanique réelles, en plusieurs fonctions et sur plusieurs plans.', missions=[
   MI('La chape', 'Une base 50 × 30 × 8 et deux flasques de 6 × 30, hauteur totale 40, à l’intérieur des bords. Un axe Ø8 traverse les flasques à 30 mm du sol. Deux trous Ø6 dans la base.',
      [boss(TOP(), [R(0, 0, 50, 30)], 8), boss(TOP(8), [R(8, 0, 6, 30), R(36, 0, 6, 30)], 32), cut(RIGHT(42), [C(15, 30, 8)], 42, thru=True), cut(TOP(8), [C(25, 8, 6), C(25, 22, 6)], 8, thru=True)],
@@ -239,7 +241,7 @@ def build_cao(cfg, out):
 def console(t, w=30, Lg=60, H=60): return [boss(FRONT, [PL((0, 0), (Lg, 0), (Lg, t), (t, t), (t, H), (0, H))], w, -1)]
 def cot_console(t): return [L((0, 0, 0), (60, 0, 0), (0, 0, -10), 60), L((0, 0, 0), (0, 0, 60), (-10, 0, 0), 60), L((60, 0, 0), (60, 30, 0), (10, 0, 0), 30), L((60, 0, 0), (60, 0, t), (8, 0, 0), t)]
 SIMSTEPS = lambda F, extra='': ['Ouvre <b>Simulation</b>. Encastrement : la <b>face arrière</b> (contre le mur, x = 0).', 'Effort : la <b>face du dessus</b> de l’aile horizontale, F = %d N, direction <b>−Z</b>.' % F, 'Lance le calcul (Rapide ou Précis) et lis le coefficient de sécurité s.' + extra]
-T3_2 = dict(mode='tp', id='tp_cao3_2', title='TP CAO 3e-2 — Simulation : la pièce va-t-elle tenir ?', classes=CL3, fileName='tp-cao-3e-2', sim=True,
+T3_2 = dict(mode='tp', id='tp_cao3_2', title='TP CAO 3e-2 — Simulation : la pièce va-t-elle tenir ?', classes=TP3, fileName='tp-cao-3e-2', sim=True,
   intro='Le logiciel calcule les contraintes dans la pièce. Le coefficient de sécurité s = Re ÷ σmax doit être assez grand.', missions=[
   MI('La console en PLA', 'Une console d’étagère en L (60 × 60, épaisseur 6, largeur 30), imprimée en PLA, porte 200 N.',
      console(6), cot_console(6), ['Modélise la console (profil en L sur le plan Face, bossage 30).', 'Matériau : PLA.'] + SIMSTEPS(200),
@@ -266,7 +268,7 @@ ASMSTEPS = ['Onglet <b>Assemblage</b>. Insère d’abord le <b>Bâti</b> (il dev
             'Positions : manivelle x = 0, z = 4 ; bielle x = 20 ; piston x = 80.',
             'Liaisons : pivot Bâti–Manivelle en (0 ; 0), <b>motorisée</b> ; pivot Manivelle–Bielle en (20 ; 0) ; pivot Bielle–Piston en (80 ; 0) ; glissière Bâti–Piston, direction 0°.',
             'Clique sur <b>Calculer un tour</b> puis <b>Animer</b>.']
-T3_3 = dict(mode='tp', id='tp_cao3_3', title='TP CAO 3e-3 — Assemblage : le système bielle-manivelle', classes=CL3, fileName='tp-cao-3e-3', asm=True, library=LIB,
+T3_3 = dict(mode='tp', id='tp_cao3_3', title='TP CAO 3e-3 — Assemblage : le système bielle-manivelle', classes=TP3, fileName='tp-cao-3e-3', asm=True, library=LIB,
   intro='Dans un moteur, la bielle transforme la rotation de la manivelle en translation du piston. Tu vas l’assembler et le faire tourner.', missions=[
   MI('La manivelle', 'Un oblong de 20 mm entre centres, largeur 14, épaisseur 5, percé de deux trous de Ø5. Le premier trou est sur l’origine.',
      MANI, [L((0, -7, 5), (20, -7, 5), (0, -12, 0), 20), TX((10, 0, 14), 'oblong largeur 14, épaisseur 5'), D((20, 0, 5), (0, 0, 1), 5, 30, 14)],
@@ -287,7 +289,7 @@ V1 = [boss(FRONT, [PL(*PV)], 30, -1), cut(RIGHT(8), [C(15, 15, 6), C(15, 35, 6)]
 V2 = V1 + [cut(FRONT, [OB(60, 64, 50, 8)], 30, thru=True)]
 CV = [L((0, 0, 0), (0, 0, 80), (-10, 0, 0), 80), L((8, 0, 56), (120, 0, 56), (0, 0, -8), 112), L((120, 0, 56), (120, 0, 72), (8, 0, 0), 16), L((120, 0, 72), (120, 0, 88), (8, 0, 0), 16),
       L((0, 0, 0), (8, 0, 0), (0, 0, -8), 8), L((120, 0, 0), (120, 30, 0), (10, 0, 0), 30), TX((8, 15, 46), 'trous Ø6 à z = 15 et 35')]
-T3_4 = dict(mode='tp', id='tp_cao3_4', title='TP CAO 3e-4 — Projet : le support de vélo mural', classes=CL3, fileName='tp-cao-3e-4', sim=True, defaultMat=1,
+T3_4 = dict(mode='tp', id='tp_cao3_4', title='TP CAO 3e-4 — Projet : le support de vélo mural', classes=TP3, fileName='tp-cao-3e-4', sim=True, defaultMat=1,
   intro='Un client veut un support mural en ABS pour accrocher 2 vélos (300 N). Modélise, vérifie la résistance, puis allège la pièce.', missions=[
   MI('Modéliser le support', 'Plaque murale 8 × 80, bras de 112 sur 16 et crochet de 16 en bout. Épaisseur 30. Deux trous Ø6 pour les vis.',
      V1, CV, ['Plan Face, polyligne : (0;0) (8;0) (8;56) (120;56) (120;88) (112;88) (112;72) (8;72) (8;80) (0;80). Bossage 30.', 'Trous Ø6 sur la face intérieure de la plaque (plan x = 8), en (15 ; 15) et (15 ; 35).'],
