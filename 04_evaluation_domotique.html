@@ -328,9 +328,30 @@ function el(tag,attrs={},parent=null,texte=''){
  if(parent) parent.appendChild(e);
  return e;
 }
+/* ===== HABILLAGE_SVG : décor et matières des schémas (même style que le cours) ===== */
+const EV_DEFS='<linearGradient id="evCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>'+
+ '<linearGradient id="evPile" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7e5e4"/><stop offset=".5" stop-color="#fafaf9"/><stop offset="1" stop-color="#a8a29e"/></linearGradient>'+
+ '<linearGradient id="evMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>'+
+ '<linearGradient id="evBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b27a"/><stop offset="1" stop-color="#a86b32"/></linearGradient>'+
+ '<linearGradient id="evSol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf7a"/><stop offset=".14" stop-color="#7cbf66"/><stop offset=".15" stop-color="#a0794f"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>'+
+ '<linearGradient id="evEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ee"/><stop offset="1" stop-color="#2a7fbf"/></linearGradient>';
+function evDecor(svg,W,H){
+ const NS='http://www.w3.org/2000/svg', d=document.createElementNS(NS,'defs'); d.innerHTML=EV_DEFS; svg.appendChild(d);
+ if(W<500) return;
+ const g=document.createElementNS(NS,'g'); g.setAttribute('pointer-events','none');
+ g.innerHTML='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="14" fill="url(#evCiel)"/>'+
+  [[W*.1,34,1],[W*.5,24,.8],[W*.84,40,1.1]].map(([x,y,s])=>'<g fill="#fff" opacity=".9">'+[[0,0,16],[18,-8,19],[37,0,15],[19,6,16]].map(([dx,dy,r])=>'<circle cx="'+(x+dx*s)+'" cy="'+(y+dy*s)+'" r="'+(r*s)+'"/>').join('')+'</g>').join('');
+ svg.appendChild(g);
+}
 function svgEl(tag,attrs={},parent=null,texte=''){
  const e=document.createElementNS(SVGNS,tag);
- Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ const a=Object.assign({},attrs);
+ if(tag==='polygon'&&a.fill==='#94a3b8') a.fill='url(#evPile)';
+ if(tag==='rect'&&a.fill==='#64748b') a.fill='url(#evMetal)';
+ if(tag==='rect'&&a.fill==='#92610e'){ a.fill='url(#evBois)'; a.stroke='#7c4a1e'; a['stroke-width']='1.5'; a.opacity=1; }
+ if(tag==='rect'&&(a.fill==='#a3b18a'||a.fill==='#e7e5e4')&&+a.x===0&&+a.height>=40) a.fill='url(#evSol)';
+ Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));
+ if(tag==='svg'&&a.viewBox){ const v=String(a.viewBox).split(/\s+/).map(Number); evDecor(e,v[2],v[3]); e.style.borderRadius='14px'; }
  if(texte) e.textContent=texte;
  if(parent) parent.appendChild(e);
  return e;
@@ -518,28 +539,30 @@ const ACTIVITES=[
 { titre:'La chasse aux capteurs', icone:'', max:3,
  consigne:'Voici la maison connectée vue en coupe. Clique sur TOUS les CAPTEURS (et seulement eux !). Un clic sélectionne, un second clic désélectionne. Quand tu es sûr(e) de toi, valide.',
  render(zone,done){
- const svg=svgEl('svg',{viewBox:'0 0 640 320',width:'640'});
- svgEl('rect',{x:60,y:60,width:520,height:220,fill:'#fef3c7',stroke:'#78716c','stroke-width':'3'},svg);
- svgEl('polygon',{points:'40,60 320,10 600,60',fill:'#b91c1c'},svg);
- svgEl('line',{x1:320,y1:60,x2:320,y2:280,stroke:'#d6d3d1','stroke-width':'3'},svg);
+ const svg=svgEl('svg',{viewBox:'0 0 640 330',width:'640'});
+ svgEl('rect',{x:50,y:60,width:540,height:250,fill:'#fef3c7',stroke:'#78716c','stroke-width':'3'},svg);
+ svgEl('polygon',{points:'30,60 320,10 610,60',fill:'#b91c1c'},svg);
  const ELEMS=[
- {n:' sonde de température', capteur:true, x:130,y:110},
- {n:' lampe du salon', capteur:false, x:230,y:110},
- {n:' détecteur de mouvement',capteur:true, x:130,y:200},
- {n:' moteur du volet', capteur:false, x:430,y:110},
- {n:' capteur de luminosité', capteur:true, x:530,y:110},
- {n:' sirène d\u2019alarme', capteur:false, x:430,y:200},
+ {n:'sonde de température', capteur:true, x:140,y:112,img:'ev-domo-sonde'},
+ {n:'lampe du salon', capteur:false, x:320,y:112,img:'domo-lampe-classique'},
+ {n:'capteur de luminosité', capteur:true, x:500,y:112,img:'ev-domo-lumi'},
+ {n:'détecteur de mouvement',capteur:true, x:140,y:222,img:'ev-domo-mouvement'},
+ {n:'moteur du volet', capteur:false, x:320,y:222,img:'ev-domo-volet'},
+ {n:'sirène d\u2019alarme', capteur:false, x:500,y:222,img:'ev-domo-sirene'},
  ];
  const etats=ELEMS.map(()=>false);
  const groupes=[];
  ELEMS.forEach((e,i)=>{
  const g=svgEl('g',{class:'cliquable'},svg);
- const cercle=svgEl('circle',{cx:e.x,cy:e.y,r:34,fill:'#fff',stroke:'#cbd5e1','stroke-width':'3'},g);
- svgEl('text',{x:e.x,y:e.y+8,'text-anchor':'middle','font-size':'26'},g,e.n.split(' ')[0]);
- svgEl('text',{x:e.x,y:e.y+56,'text-anchor':'middle','font-size':'12','font-weight':'bold',fill:'#1e3a5f','font-family':'Segoe UI'},g,e.n.slice(e.n.indexOf(' ')+1));
+ const cp=svgEl('clipPath',{id:'clipD'+i},g); svgEl('circle',{cx:e.x,cy:e.y,r:36},cp);
+ svgEl('circle',{cx:e.x,cy:e.y+3,r:38,fill:'rgba(15,23,42,.18)'},g);
+ svgEl('image',{href:'img/cours/'+e.img+'.webp',x:e.x-58,y:e.y-36,width:116,height:72,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#clipD'+i+')'},g);
+ const cercle=svgEl('circle',{cx:e.x,cy:e.y,r:36,fill:'none',stroke:'#ffffff','stroke-width':'3'},g);
+ const lb=e.n; svgEl('rect',{x:e.x-lb.length*3.2-8,y:e.y+44,width:lb.length*6.4+16,height:20,rx:10,fill:'#fff',stroke:'#cbd5e1'},g);
+ svgEl('text',{x:e.x,y:e.y+58,'text-anchor':'middle','font-size':'11.5','font-weight':'bold',fill:'#1e3a5f','font-family':'Segoe UI'},g,lb);
  g.addEventListener('click',()=>{
  etats[i]=!etats[i];
- cercle.setAttribute('stroke', etats[i]?'#ea580c':'#cbd5e1');
+ cercle.setAttribute('stroke', etats[i]?'#ea580c':'#ffffff');
  cercle.setAttribute('stroke-width', etats[i]?'6':'3');
  valider.disabled=false;
  });

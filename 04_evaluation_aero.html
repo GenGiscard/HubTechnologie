@@ -328,9 +328,30 @@ function el(tag,attrs={},parent=null,texte=''){
  if(parent) parent.appendChild(e);
  return e;
 }
+/* ===== HABILLAGE_SVG : décor et matières des schémas (même style que le cours) ===== */
+const EV_DEFS='<linearGradient id="evCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>'+
+ '<linearGradient id="evPile" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7e5e4"/><stop offset=".5" stop-color="#fafaf9"/><stop offset="1" stop-color="#a8a29e"/></linearGradient>'+
+ '<linearGradient id="evMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>'+
+ '<linearGradient id="evBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b27a"/><stop offset="1" stop-color="#a86b32"/></linearGradient>'+
+ '<linearGradient id="evSol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf7a"/><stop offset=".14" stop-color="#7cbf66"/><stop offset=".15" stop-color="#a0794f"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>'+
+ '<linearGradient id="evEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ee"/><stop offset="1" stop-color="#2a7fbf"/></linearGradient>';
+function evDecor(svg,W,H){
+ const NS='http://www.w3.org/2000/svg', d=document.createElementNS(NS,'defs'); d.innerHTML=EV_DEFS; svg.appendChild(d);
+ if(W<500) return;
+ const g=document.createElementNS(NS,'g'); g.setAttribute('pointer-events','none');
+ g.innerHTML='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="14" fill="url(#evCiel)"/>'+
+  [[W*.1,34,1],[W*.5,24,.8],[W*.84,40,1.1]].map(([x,y,s])=>'<g fill="#fff" opacity=".9">'+[[0,0,16],[18,-8,19],[37,0,15],[19,6,16]].map(([dx,dy,r])=>'<circle cx="'+(x+dx*s)+'" cy="'+(y+dy*s)+'" r="'+(r*s)+'"/>').join('')+'</g>').join('');
+ svg.appendChild(g);
+}
 function svgEl(tag,attrs={},parent=null,texte=''){
  const e=document.createElementNS(SVGNS,tag);
- Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ const a=Object.assign({},attrs);
+ if(tag==='polygon'&&a.fill==='#94a3b8') a.fill='url(#evPile)';
+ if(tag==='rect'&&a.fill==='#64748b') a.fill='url(#evMetal)';
+ if(tag==='rect'&&a.fill==='#92610e'){ a.fill='url(#evBois)'; a.stroke='#7c4a1e'; a['stroke-width']='1.5'; a.opacity=1; }
+ if(tag==='rect'&&(a.fill==='#a3b18a'||a.fill==='#e7e5e4')&&+a.x===0&&+a.height>=40) a.fill='url(#evSol)';
+ Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));
+ if(tag==='svg'&&a.viewBox){ const v=String(a.viewBox).split(/\s+/).map(Number); evDecor(e,v[2],v[3]); e.style.borderRadius='14px'; }
  if(texte) e.textContent=texte;
  if(parent) parent.appendChild(e);
  return e;
@@ -520,8 +541,9 @@ const ACTIVITES=[
  render(zone,done){
  const svg=svgEl('svg',{viewBox:'0 0 620 230',width:'620'});
  // avion stylisé
- svgEl('ellipse',{cx:310,cy:120,rx:80,ry:16,fill:'#e0f2fe',stroke:'#075985','stroke-width':'3'},svg);
- svgEl('polygon',{points:'295,112 345,90 355,94 320,114',fill:'#bae6fd',stroke:'#075985','stroke-width':'2'},svg);
+ const cpa=svgEl('clipPath',{id:'clipAv'},svg); svgEl('rect',{x:205,y:62,width:210,height:116,rx:14},cpa);
+ svgEl('image',{href:'img/cours/ev-aero-avion.webp',x:205,y:62,width:210,height:116,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#clipAv)'},svg);
+ svgEl('rect',{x:205,y:62,width:210,height:116,rx:14,fill:'none',stroke:'#fff','stroke-width':'3'},svg);
  function flecheF(cx,cy,dx,dy,coul){
  const g=svgEl('g',{},svg);
  svgEl('line',{x1:cx,y1:cy,x2:cx+dx,y2:cy+dy,stroke:coul,'stroke-width':'6'},g);
@@ -535,13 +557,13 @@ const ACTIVITES=[
  svgEl('rect',{x:cx+dx/2-30,y:cy+dy/2-14,width:60,height:28,rx:6,fill:'#fff',opacity:'0.01'},g);
  return g;
  }
- const portance=flecheF(340,96,0,-60,'#16a34a');
+ const portance=flecheF(300,100,0,-64,'#16a34a');
  const poids=flecheF(310,142,0,60,'#64748b');
- const trainee=flecheF(222,120,-70,0,'#dc2626');
+ const trainee=flecheF(200,120,-74,0,'#dc2626');
  widgetEtiquettes(zone,svg,
- [{id:'portance',forme:portance,tx:340,ty:22},
+ [{id:'portance',forme:portance,tx:300,ty:22},
  {id:'poids',forme:poids,tx:310,ty:222},
- {id:'trainee',forme:trainee,tx:120,ty:95}],
+ {id:'trainee',forme:trainee,tx:100,ty:95}],
  ['LA PORTANCE','LE POIDS','LA TRAÎNÉE'],
  {portance:'LA PORTANCE',poids:'LE POIDS',trainee:'LA TRAÎNÉE'},
  'La PORTANCE (verte, vers le haut) : créée par l\u2019air sur les ailes, elle soulève l\u2019avion. Le POIDS (gris, vers le bas) : l\u2019attraction de la Terre. La TRAÎNÉE (rouge, vers l\u2019arrière) : l\u2019air qui freine. La quatrième force, vers l\u2019avant, est la TRACTION des moteurs.',
