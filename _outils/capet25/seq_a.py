@@ -107,7 +107,7 @@ A_CADENCE = r'''{W:960,H:540,phases:[
   if(ph===4){ c.globalAlpha=K.ease(p); D.carte(c,560,24,360,70,'#16a34a',{f:'#f0fdf4',actif:true}); D.t(c,'1 coupe / 2,2 s : Id 1.5.1 OK',740,59,{s:19,c:'#166534',w:900}); c.globalAlpha=1; }
  }}'''
 
-HERO = r'''(c,T)=>{ const D=K.D; D.fond(c,'#0b1220','#0c4a6e'); const k=(Math.sin(T*.8)*.5+.5); const v=Math.max(0,Math.sin(T*.8-1.2)); SUP.cisaille(c,90,28,.92,k,v>.6?(v-.6)/.4:0,T,{labels:false}); }'''
+HERO = r'''(c,T)=>{ const D=K.D; D.fond(c,'#0b1220','#0c4a6e'); const k=(Math.sin(T*.8)*.5+.5); const v=Math.max(0,Math.sin(T*.8-1.2)); SUP.cisaille(c,90,28,.92,k,v>.6?(v-.6)/.4:0,T,{labels:false,sombre:true}); }'''
 
 COURS = {
  'sections': [
@@ -139,33 +139,33 @@ COURS = {
 }
 
 MISSIONS = [
- {'id': 'A1', 'q': 'Q1', 'titre': 'Phases du cycle : qui bouge, quand ?', 'pts': 1,
+ {'id': 'A1', 'fig': (A_CYCLE, 2, 'Cisaille CNT4 pendant la coupe'), 'q': 'Q1', 'titre': 'Phases du cycle : qui bouge, quand ?', 'pts': 1,
   'enonce': 'Compléter le DR1 en identifiant les phases A à F. Pour t’y préparer, indique dans quelles phases l’arbre à cames est <b>immobile</b>.',
   'qcm': {'q': 'Arbre à cames immobile (plusieurs réponses) :', 'multi': True, 'cols': 6, 'c': [('A', True), ('B', False), ('C', True), ('D', True), ('E', True), ('F', False)]},
   'qcms': [{'q': 'La tige du vérin est rentrée en :', 'cols': 6, 'c': [('A', False), ('B', False), ('C', False), ('D', False), ('E', True), ('F', False)]}],
   'mini_titre': 'les six phases', 'mini': '<div id="mA1"></div>',
   'reso': etapes(['B et F : seules phases où le servomoteur tourne (fermeture, puis ouverture en sens inverse).', 'D : le vérin rentre sa tige, l’arbre à cames est immobile.', 'E : tige rentrée, porte-lames fermés ; C : mêmes porte-lames fermés mais tige encore sortie.', 'A : position initiale, α = 35°, tige sortie.']),
   'copie': 'Sur le DR1 : repérer d’abord les deux vues « porte-lames ouverts » (A et F en cours), puis distinguer C/E par la tige du vérin. Écrire la lettre dans chaque case, sans rature.'},
- {'id': 'A2', 'q': 'Q2', 'titre': 'Chronogrammes : dates des changements d’état', 'pts': 2,
+ {'id': 'A2', 'fig': (A_ETATS, 1, 'Diagramme d’états simplifié (Annexe D)'), 'q': 'Q2', 'titre': 'Chronogrammes : dates des changements d’état', 'pts': 2,
   'enonce': 'À t = 0, porte-lames ouverts, tige sortie, Nb coupe = 4. Complète les chronogrammes du DR2. Donne les dates de <b>fin</b> des états suivants (premier passage).',
   'donnees': ['Demande à 0,2 s', 'Cap : 0,2 → 0,8 s', 'capteur r à 1,1 s', 'capteur s à 1,4 s', 'pièce évacuée 1,7 s', 'Cap_0 atteint 2,0 s', 'bande en position 2,4 s'],
   'champs': [('fin Fermeture', 0.8, 's', .001), ('fin Rentrée de tige', 1.1, 's', .001), ('fin Évacuation', 1.7, 's', .001), ('fin Avancement', 2.4, 's', .001)],
   'mini_titre': 'construire un chronogramme', 'mini': '<div id="mA2"></div>',
   'reso': etapes(['Fermeture active dès la Demande (0,2 s, capteur haut vrai) jusqu’à Cap = Cap_1 (0,8 s).', 'Rentrée : 0,8 → 1,1 s (capteur vérin r). Sortie : 1,1 → 1,4 s (capteur vérin s).', 'État composite : ouverture 1,4 → 2,0 s (Cap_0) et évacuation 1,4 → 1,7 s, en parallèle.', 'Sortie du composite à 2,0 s (les deux régions finies). Coupes = 1 < 4 : avancement 2,0 → 2,4 s, puis nouvelle fermeture.']),
   'copie': 'Sur le DR2 : tracer les créneaux à la règle, aligner chaque front sur l’événement d’entrée qui le provoque (trait vertical en pointillés). Indiquer 0/1 sur chaque axe.'},
- {'id': 'A3', 'q': 'Q2', 'titre': 'La variable Coupes et les régions parallèles', 'pts': 1,
+ {'id': 'A3', 'fig': (A_ETATS, 4, 'État composite à deux régions parallèles'), 'q': 'Q2', 'titre': 'La variable Coupes et les régions parallèles', 'pts': 1,
   'enonce': 'Donne la valeur de la variable Coupes aux instants demandés, et la durée pendant laquelle ouverture et évacuation sont actives simultanément.',
   'champs': [('Coupes à t = 0,1 s', 4, '', .001), ('Coupes à t = 1,0 s', 0, '', .001), ('Coupes à t = 2,0 s', 1, '', .001), ('Coupes à t = 3,5 s', 2, '', .001), ('durée commune ouverture + évacuation', 0.3, 's', .001)],
   'mini_titre': 'exit et régions parallèles', 'mini': '<div id="mA3"></div>',
   'reso': etapes(['Avant la Demande, Coupes garde la valeur de la bande précédente : 4.', 'À 0,2 s, effet de la transition initiale : Coupes := 0.', 'L’incrément est une action exit de « Rentrée » : Coupes = 1 à 1,1 s, puis 2 à 3,3 s.', 'Ouverture et évacuation démarrent ensemble à 1,4 s ; l’évacuation finit à 1,7 s : 0,3 s en commun.']),
   'copie': 'Chronogramme de Coupes en escalier : 4 → 0 (0,2 s) → 1 (1,1 s) → 2 (3,3 s). Préciser « incrément en sortie de l’état Rentrée (exit) ».'},
- {'id': 'A4', 'q': 'Q3', 'titre': 'Temps t1 à t6', 'pts': 1.5,
+ {'id': 'A4', 'fig': (A_CHRONO, 0, 'Entrées du DR2'), 'q': 'Q3', 'titre': 'Temps t1 à t6', 'pts': 1.5,
   'enonce': 'Compléter le tableau du DR2 : t<sub>1</sub> fermeture, t<sub>2</sub> ouverture, t<sub>3</sub> rentrée de tige, t<sub>4</sub> sortie de tige, t<sub>5</sub> entre le début de la 1re et de la 2e coupe, t<sub>6</sub> entre deux activations de « Fermeture ».',
   'champs': [('t_1', 0.6, 's', .001), ('t_2', 0.6, 's', .001), ('t_3', 0.3, 's', .001), ('t_4', 0.3, 's', .001), ('t_5', 2.2, 's', .001), ('t_6', 2.2, 's', .001)],
   'mini_titre': 'lire une durée', 'mini': '<div id="mA4"></div>',
   'reso': etapes(['t<sub>1</sub> = 0,8 − 0,2 = 0,6 s ; t<sub>2</sub> = 2,0 − 1,4 = 0,6 s.', 't<sub>3</sub> = 1,1 − 0,8 = 0,3 s ; t<sub>4</sub> = 1,4 − 1,1 = 0,3 s.', 't<sub>5</sub> = 3,0 − 0,8 = 2,2 s ; t<sub>6</sub> = 2,4 − 0,2 = 2,2 s.']),
   'copie': 't<sub>1</sub> = 0,6 s ; t<sub>2</sub> = 0,6 s ; t<sub>3</sub> = 0,3 s ; t<sub>4</sub> = 0,3 s ; <span class="encadre">t<sub>5</sub> = t<sub>6</sub> = 2,2 s</span>'},
- {'id': 'A5', 'q': 'Q4', 'titre': 'Conclure sur l’exigence Id 1.5.1', 'pts': .5,
+ {'id': 'A5', 'fig': (A_CYCLE, 0, 'Une coupe = un cycle de la cisaille'), 'q': 'Q4', 'titre': 'Conclure sur l’exigence Id 1.5.1', 'pts': .5,
   'enonce': 'Exigence Id 1.5.1 : « 1 coupe toutes les 2,2 secondes ». Conclure sur l’aptitude de la partie commande.',
   'qcm': {'q': 'Conclusion rédigée attendue :', 'c': [('t<sub>5</sub> = 2,2 s : exigence satisfaite (sans marge)', True), ('t<sub>1</sub> + t<sub>3</sub> = 0,9 s &lt; 2,2 s : exigence satisfaite', False), ('t<sub>6</sub> = 2,2 s &gt; 2,2 s : exigence non satisfaite', False), ('On ne peut pas conclure sans la vitesse du moteur', False)]},
   'reso': etapes(['La cadence se mesure entre deux coupes successives : t<sub>5</sub>.', 't<sub>5</sub> = 2,2 s = valeur exigée : Id 1.5.1 satisfaite, sans marge.']),

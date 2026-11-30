@@ -10,16 +10,16 @@ C_COUPE = r'''{W:960,H:540,phases:[
   const L=[260,330], P=[640,330], j=26; // excentricité exagérée pour la lecture
   const M=[L[0]+j*Math.sin(th*3),L[1]-j*Math.cos(th*3)], N=[P[0]+j*Math.sin(th*3*.92),P[1]-j*Math.cos(th*3*.92)];
   // excentriques
-  [[L,M,'#ea580c','excentrique menant'],[P,N,'#f59e0b','excentrique mené']].forEach(([O,X,col,n])=>{ c.fillStyle=col; c.globalAlpha=.85; c.beginPath(); c.arc(X[0],X[1],34,0,7); c.fill(); c.globalAlpha=1; c.strokeStyle='#7c2d12'; c.lineWidth=2; c.stroke(); D.bati(c,O[0]-24,O[1]+40,48); c.strokeStyle='#0f172a'; c.lineWidth=2; c.beginPath(); c.moveTo(O[0],O[1]); c.lineTo(O[0],O[1]+40); c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.arc(O[0],O[1],6,0,7); c.fill(); c.stroke(); D.t(c,n,O[0],O[1]+78,{s:13,c:'#9a3412',w:800}); });
+  [[L,M,'#ea580c','excentrique menant'],[P,N,'#f59e0b','excentrique mené']].forEach(([O,X,col,n])=>{ const gr=c.createRadialGradient(X[0]-12,X[1]-12,2,X[0],X[1],40); gr.addColorStop(0,SUP.shade(col,.6)); gr.addColorStop(1,SUP.shade(col,-.25)); c.save(); SUP.ombre(c,10,4); c.fillStyle=gr; c.beginPath(); c.arc(X[0],X[1],34,0,7); c.fill(); c.restore(); c.strokeStyle='#7c2d12'; c.lineWidth=2; c.stroke(); D.bati(c,O[0]-24,O[1]+40,48); c.strokeStyle='#0f172a'; c.lineWidth=2; c.beginPath(); c.moveTo(O[0],O[1]); c.lineTo(O[0],O[1]+40); c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.arc(O[0],O[1],6,0,7); c.fill(); c.stroke(); D.t(c,n,O[0],O[1]+78,{s:13,c:'#9a3412',w:800}); });
   // lame (barre MN prolongée jusqu'à Q et F)
   const a=Math.atan2(N[1]-M[1],N[0]-M[0]); const Q=[M[0]+40*Math.cos(a)-0,M[1]+40*Math.sin(a)+70], F=[Q[0]+260*Math.cos(a),Q[1]+260*Math.sin(a)];
-  c.fillStyle='rgba(13,148,136,.22)'; c.strokeStyle='#0d9488'; c.lineWidth=2.5; c.beginPath(); c.moveTo(M[0]-30,M[1]-20); c.lineTo(N[0]+30,N[1]-20); c.lineTo(F[0]+40,F[1]+16); c.lineTo(Q[0]-40,Q[1]+16); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle='#334155'; c.lineWidth=6; c.beginPath(); c.moveTo(Q[0]-30,Q[1]+16); c.lineTo(F[0]+30,F[1]+16); c.stroke(); D.t(c,'lame et porte-lame supérieurs',(Q[0]+F[0])/2,Q[1]+46,{s:14,c:'#0f766e',w:800});
+  c.fillStyle=SUP.lin(c,0,M[1]-20,0,F[1]+16,[[0,'rgba(153,246,228,.55)'],[1,'rgba(13,148,136,.45)']]); c.strokeStyle='#0d9488'; c.lineWidth=2.5; c.beginPath(); c.moveTo(M[0]-30,M[1]-20); c.lineTo(N[0]+30,N[1]-20); c.lineTo(F[0]+40,F[1]+16); c.lineTo(Q[0]-40,Q[1]+16); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle=SUP.lin(c,0,Q[1]+12,0,Q[1]+20,[[0,'#e2e8f0'],[1,'#334155']]); c.lineWidth=8; c.lineCap='round'; c.beginPath(); c.moveTo(Q[0]-30,Q[1]+16); c.lineTo(F[0]+30,F[1]+16); c.stroke(); c.lineCap='butt'; D.t(c,'lame et porte-lame supérieurs',(Q[0]+F[0])/2,Q[1]+46,{s:14,c:'#0f766e',w:800});
   [[L,'L'],[M,'M'],[N,'N'],[P,'P'],[Q,'Q'],[F,'F']].forEach(([X,n])=>{ c.fillStyle='#0f172a'; c.beginPath(); c.arc(X[0],X[1],4,0,7); c.fill(); D.tm(c,n,X[0]-14,X[1]-14,{s:17}); });
   // levier excentrique + vérin
   const Kp=[L[0]-120*Math.cos(th*3),L[1]-120*Math.sin(th*3)-10];
-  c.strokeStyle='#c2410c'; c.lineWidth=12; c.lineCap='round'; c.beginPath(); c.moveTo(L[0],L[1]); c.lineTo(Kp[0],Kp[1]); c.stroke(); c.lineCap='butt';
-  c.fillStyle='#cbd5e1'; c.strokeStyle='#475569'; c.lineWidth=2; D.boite(c,Kp[0]-22,60,44,110,8); c.fill(); c.stroke(); c.fillStyle='#94a3b8'; c.fillRect(Kp[0]-5,170,10,Kp[1]-170); D.t(c,'vérin',Kp[0],48,{s:13,c:'#475569',w:800});
+  c.save(); SUP.ombre(c,8,3); c.strokeStyle='#c2410c'; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(L[0],L[1]); c.lineTo(Kp[0],Kp[1]); c.stroke(); c.restore(); c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(L[0],L[1]-3); c.lineTo(Kp[0],Kp[1]-3); c.stroke(); c.lineCap='butt';
+  c.fillStyle=SUP.metal(c,Kp[0]-22,0,Kp[0]+22,0,'#cbd5e1'); c.strokeStyle='#475569'; c.lineWidth=2; D.boite(c,Kp[0]-22,60,44,110,8); c.fill(); c.stroke(); c.fillStyle=SUP.metal(c,Kp[0]-5,0,Kp[0]+5,0,'#cbd5e1'); c.fillRect(Kp[0]-5,170,10,Kp[1]-170); D.t(c,'vérin',Kp[0],48,{s:13,c:'#475569',w:800});
   c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.beginPath(); c.arc(Kp[0],Kp[1],6,0,7); c.fill(); c.stroke(); D.tm(c,'K',Kp[0]-18,Kp[1]+4,{s:17});
   if(ph>=1){ D.pastille(c,'pivot L (bâti)',L[0]-100,L[1]+40,'#9a3412',{s:12}); D.pastille(c,'pivot P (bâti)',P[0]+100,P[1]+40,'#9a3412',{s:12}); }
   if(ph===2) D.force(c,Kp[0]+60,120,Kp[0]+60,190,'#2563eb',5,'rentrée',{ox:44});
@@ -61,7 +61,7 @@ C_SOLU = r'''{W:960,H:540,phases:[
  {t:"Frettage (fig. 8) : ajustement serré type H7/p6. Mais impossible de régler la position angulaire au montage.",d:5.5},
  {t:"Solution retenue (fig. 9) : chape en U sur méplats. MIP : appui plan + cylindre/plan ; MAP : pincement (adhérence).",d:6}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
-  if(ph<=1){ const P=[300,260]; c.fillStyle='#fdba74'; c.strokeStyle='#9a3412'; c.lineWidth=2; c.beginPath(); c.arc(P[0],P[1],90,0,7); c.fill(); c.stroke(); c.fillStyle='#cbd5e1'; c.strokeStyle='#475569'; c.fillRect(140,350,320,40); c.strokeRect(140,350,320,40); D.t(c,'plaque progressive',300,410,{s:14,c:'#475569',w:800}); D.t(c,'excentrique',300,250,{s:15,c:'#7c2d12',w:800});
+  if(ph<=1){ const P=[300,260]; c.fillStyle=SUP.metal(c,P[0]-90,P[1]-90,P[0]+90,P[1]+90,'#fb923c'); c.strokeStyle='#9a3412'; c.lineWidth=2; c.beginPath(); c.arc(P[0],P[1],90,0,7); c.fill(); c.stroke(); c.fillStyle=SUP.metal(c,0,350,0,390,'#cbd5e1'); c.strokeStyle='#475569'; c.fillRect(140,350,320,40); c.strokeRect(140,350,320,40); D.t(c,'plaque progressive',300,410,{s:14,c:'#475569',w:800}); D.t(c,'excentrique',300,250,{s:15,c:'#7c2d12',w:800});
    for(let i=0;i<7;i++){ const x=300+(i-3)*6, h=ph===1?60+40*Math.sin(T*4+i):30; D.fl(c,x,350-h,x,350,'#dc2626',2.2,8); }
    D.pastille(c,'contact linéique',300,322,'#dc2626',{s:13});
    if(ph===1){ D.carte(c,560,150,360,130,'#dc2626',{f:'#fef2f2',actif:true}); D.tm(c,'p = F / S',740,195,{s:26,c:'#991b1b'}); D.t(c,'S → 0  ⇒  p très grande',740,240,{s:17,c:'#991b1b',w:800}); D.t(c,'usure, matage, dégradation',740,330,{s:16,c:'#991b1b',w:800}); } }
@@ -87,6 +87,25 @@ C_LAME = r'''{W:960,H:540,phases:[
   if(ph>=1){ c.setLineDash([6,6]); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.beginPath(); c.moveTo(Q[0],Q[1]); c.lineTo(F[0]+40,Q[1]); c.stroke(); c.setLineDash([]); D.cote(c,F[0]+30,Q[1],F[0]+30,F[1],'','#dc2626'); D.pastille(c,'0,82 mm (agrandi)',F[0]-60,(Q[1]+F[1])/2+6,'#dc2626',{s:13}); D.cote(c,Q[0],Q[1]-60,F[0],Q[1]-60,'QF = 50 mm','#475569'); }
   if(ph>=2){ c.globalAlpha=ph===2?K.ease(p):1; D.carte(c,180,350,600,80,'#16a34a',{f:'#f0fdf4',actif:ph===2}); D.tm(c,'θ ≈ (67,69 − 66,87) / 50 = 0,0164 rad ≈ 0,94°',480,390,{s:21,c:'#14532d'}); c.globalAlpha=1; }
   if(ph>=3){ c.globalAlpha=K.ease(p); D.carte(c,180,446,600,70,'#0f766e',{f:'#f0fdfa',actif:true}); D.t(c,'Id 1.1.1 : 0,94° ∈ [0,9 ; 1,1] OK    Id 1.1.2 : 0,45 < 0,5 mm OK',480,481,{s:17,c:'#134e4a',w:800}); c.globalAlpha=1; }
+ }}'''
+
+C_FIG = r'''{W:960,H:460,phases:[
+ {t:"Figure 8 : levier excentrique fretté sur l’excentrique menant.",d:3},
+ {t:"Figure 9 : levier en chape (U) serré sur les méplats de l’excentrique.",d:3}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
+  const acier=(x1,y1,x2,y2)=>SUP.lin(c,x1,y1,x2,y2,[[0,'#f1f5f9'],[.5,'#94a3b8'],[1,'#475569']]);
+  if(ph===0){ c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=14; c.shadowOffsetY=6;
+   c.fillStyle=SUP.lin(c,140,90,400,370,[[0,'#fed7aa'],[1,'#ea580c']]); c.beginPath(); c.arc(270,230,130,0,7); c.fill(); c.restore(); c.strokeStyle='#9a3412'; c.lineWidth=2; c.beginPath(); c.arc(270,230,130,0,7); c.stroke();
+   c.fillStyle=SUP.lin(c,400,180,800,280,[[0,'#fdba74'],[1,'#c2410c']]); D.boite(c,330,200,430,60,30); c.fill(); c.stroke();
+   c.fillStyle=acier(215,175,325,285); c.beginPath(); c.arc(270,230,55,0,7); c.fill(); c.strokeStyle='#334155'; c.lineWidth=2; c.stroke();
+   c.strokeStyle='#0f172a'; c.lineWidth=1.2; c.setLineDash([10,4,2,4]); c.beginPath(); c.moveTo(270,70); c.lineTo(270,390); c.moveTo(110,230); c.lineTo(430,230); c.stroke(); c.setLineDash([]);
+   D.cote(c,215,410,325,410,'Ø ? / ?','#dc2626'); D.t(c,'levier excentrique',600,180,{s:15,c:'#9a3412',w:800}); D.t(c,'excentrique menant (arbre)',270,60,{s:15,c:'#334155',w:800}); D.pastille(c,'liaison encastrement par frettage',720,350,'#9a3412',{s:14}); }
+  else { c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=14; c.shadowOffsetY=6;
+   c.fillStyle=SUP.lin(c,150,110,420,380,[[0,'#fed7aa'],[1,'#ea580c']]); D.boite(c,150,110,240,270,26); c.fill(); c.restore(); c.strokeStyle='#9a3412'; c.lineWidth=2; D.boite(c,150,110,240,270,26); c.stroke();
+   c.fillStyle='#fff7ed'; c.fillRect(215,110,110,190); c.strokeRect(215,110,110,190);
+   c.fillStyle=acier(222,90,318,300); D.boite(c,222,90,96,200,12); c.fill(); c.strokeStyle='#334155'; c.stroke(); D.t(c,'méplats',270,76,{s:14,c:'#334155',w:800});
+   c.fillStyle=SUP.lin(c,120,320,420,340,[[0,'#cbd5e1'],[1,'#64748b']]); c.fillRect(110,322,320,16); SUP.vis(c,118,330,9); D.t(c,'vis de serrage',270,362,{s:13,c:'#475569',w:800});
+   D.t(c,'chape en U du levier',270,410,{s:15,c:'#9a3412',w:800}); D.pastille(c,'mise en position ? maintien en position ?',690,230,'#9a3412',{s:15}); }
  }}'''
 
 HERO = r'''(c,T)=>{ const D=K.D; D.fond(c,'#431407','#7c2d12'); const S=[[320,330],[120,210],[320,80],[520,210],[160,360],[480,360]];
@@ -127,62 +146,62 @@ COURS = {
 }
 
 MISSIONS = [
- {'id': 'C1', 'q': 'Q11', 'titre': 'Graphe des liaisons du mécanisme de coupe', 'pts': 1.5,
+ {'id': 'C1', 'fig': (C_COUPE, 1, 'Annexe G : mécanisme d’orientation de la lame'), 'q': 'Q11', 'titre': 'Graphe des liaisons du mécanisme de coupe', 'pts': 1.5,
   'enonce': 'À partir de l’Annexe G, établir le graphe des liaisons en précisant le nom et les caractéristiques géométriques de chaque liaison.',
   'qcm': {'q': 'Liaisons présentes (plusieurs réponses) :', 'multi': True, 'c': [('Pivot d’axe (L, y<sub>1</sub>) bâti / levier excentrique', True), ('Pivot d’axe (M, y<sub>1</sub>) levier excentrique / lame', True), ('Pivot glissant d’axe (K, z<sub>1</sub>) corps / tige du vérin', True), ('Sphérique de centre K tige / levier excentrique', True), ('Glissière de direction z<sub>1</sub> lame / bâti', False)]},
   'champs': [('nombre de solides (bâti compris)', 6, '', .001), ('nombre de liaisons', 7, '', .001)],
   'mini_titre': 'construire le graphe', 'mini': '<div id="mC1"></div>',
   'reso': etapes(['Classes d’équivalence : bâti, {levier excentrique + excentrique menant}, {lame + porte-lame}, excentrique mené, corps du vérin, tige du vérin.', 'Pivots d’axe y<sub>1</sub> : L (bâti/levier), M (levier/lame), N (lame/mené), P (mené/bâti), J (bâti/corps).', 'Pivot glissant d’axe (K, z<sub>1</sub>) entre corps et tige ; sphérique de centre K entre tige et levier.']),
   'copie': 'Dessiner les 6 classes en bulles, relier par 7 arcs étiquetés : LP(L,y⃗<sub>1</sub>), LP(M,y⃗<sub>1</sub>), LP(N,y⃗<sub>1</sub>), LP(P,y⃗<sub>1</sub>), LP(J,y⃗<sub>1</sub>), LPG(K,z⃗<sub>1</sub>), S(K).'},
- {'id': 'C2', 'q': 'Q12', 'titre': 'Degré d’hyperstatisme', 'pts': 2,
+ {'id': 'C2', 'fig': (C_GRAPHE, 2, 'Graphe des liaisons'), 'q': 'Q12', 'titre': 'Degré d’hyperstatisme', 'pts': 2,
   'enonce': 'Déterminer h en précisant la méthode, le nombre d’équations, d’inconnues et de mobilités (utiles et internes, avec les pièces et mouvements associés).',
   'champs': [('E_c (équations cinématiques)', 12, '', .001), ('n_c (inconnues cinématiques)', 10, '', .001), ('m (mobilités)', 2, '', .001), ('h', 4, '', .001)],
   'mini_titre': 'deux approches de l’hyperstatisme', 'mini': '<div id="mC2"></div>',
   'reso': etapes(['γ = 7 − 6 + 1 = 2 ⇒ E<sub>c</sub> = 12.', 'n<sub>c</sub> = 5 × 1 + 3 + 2 = 10.', 'm<sub>u</sub> = 1 (sortie de tige → rotation du levier → mouvement de la lame) ; m<sub>i</sub> = 1 (rotation de la tige autour de (K, z<sub>1</sub>)).', 'h = 12 − 10 + 2 = 4. Statique : n<sub>s</sub> = 32, E<sub>s</sub> = 30, h = 32 − 30 + 2 = 4.']),
   'copie': 'Approche cinématique : γ = 2 ⇒ E<sub>c</sub> = 12 ; n<sub>c</sub> = 10 ; m = m<sub>u</sub> + m<sub>i</sub> = 1 (loi E/S) + 1 (rotation propre de la tige) = 2<br><span class="encadre">h = E<sub>c</sub> − n<sub>c</sub> + m = 4</span>'},
- {'id': 'C3', 'q': 'Q13', 'titre': 'Avantages et inconvénients d’un modèle hyperstatique', 'pts': 1,
+ {'id': 'C3', 'fig': (C_COUPE, 2, 'La lame doit rester bien positionnée sous l’effort'), 'q': 'Q13', 'titre': 'Avantages et inconvénients d’un modèle hyperstatique', 'pts': 1,
   'enonce': 'Énoncer les avantages et inconvénients d’un modèle hyperstatique et justifier le degré d’hyperstatisme pour ce mécanisme.',
   'qcm': {'q': 'Réponses justes (plusieurs) :', 'multi': True, 'c': [('Avantage : plus rigide', True), ('Inconvénient : impose des contraintes géométriques, donc une fabrication plus précise', True), ('Justification : positionner correctement les lames malgré les efforts de coupe', True), ('Avantage : montage plus facile', False), ('Inconvénient : le mécanisme ne peut pas bouger', False)]},
   'reso': etapes(['Rigidité accrue, meilleure tenue aux efforts.', 'Contraintes géométriques à respecter, pièces plus précises, coût et montage plus délicats.', 'Ici justifié : la lame doit rester bien positionnée sous 12 000 N.']),
   'copie': 'Avantage : rigidité. Inconvénient : contraintes géométriques ⇒ fabrication précise et montage délicat. Ici, h = 4 se justifie par le besoin d’un positionnement précis des lames sous les efforts de coupe.'},
- {'id': 'C4', 'q': 'Q14', 'titre': 'Contraintes géométriques à imposer', 'pts': .5,
+ {'id': 'C4', 'fig': (C_GRAPHE, 1, 'Les pivots d’axe y1'), 'q': 'Q14', 'titre': 'Contraintes géométriques à imposer', 'pts': .5,
   'enonce': 'Donner rapidement les contraintes géométriques à imposer au mécanisme.',
   'qcm': {'q': 'Contraintes attendues (plusieurs) :', 'multi': True, 'c': [('Parallélisme entre les axes des liaisons pivots', True), ('Positionnement axial selon y<sub>1</sub> des centres L, M, N, P', True), ('Perpendicularité de z<sub>1</sub> et de l’axe de la tige', False), ('Coaxialité de L et P', False)]},
   'reso': etapes(['Les pivots ont tous l’axe y<sub>1</sub> : il faut les rendre parallèles.', 'Les centres doivent être alignés en position axiale (y<sub>1</sub>) pour le montage.']),
   'copie': 'Parallélisme des axes des pivots (L, M, N, P, J) ; position axiale selon y⃗<sub>1</sub> des centres L, M, N, P.'},
- {'id': 'C5', 'q': 'Q15', 'titre': 'Pourquoi la solution du prototype (fig. 6) est abandonnée', 'pts': .5,
+ {'id': 'C5', 'fig': (C_SOLU, 0, 'Figure 6 : contact excentrique / plaque'), 'q': 'Q15', 'titre': 'Pourquoi la solution du prototype (fig. 6) est abandonnée', 'pts': .5,
   'enonce': 'Indiquer pourquoi la liaison initiale entre l’excentrique menant et la plaque progressive n’a pas été retenue.',
   'qcm': {'q': 'Raison principale :', 'c': [('Surface de contact très faible ⇒ pression de contact élevée ⇒ usure rapide', True), ('Le contact est surfacique, donc trop de frottement', False), ('La pièce est trop lourde', False), ('Elle crée un hyperstatisme de degré 6', False)]},
   'reso': etapes(['Fig. 6 : contact quasi linéique.', 'p = F/S avec S très petite ⇒ pression très élevée ⇒ usure, dégradation des surfaces.']),
   'copie': 'Contact de faible surface ⇒ pressions de contact très importantes ⇒ usure et dégradation rapides des surfaces.'},
- {'id': 'C6', 'q': 'Q16', 'titre': 'Ajustement pour le frettage (fig. 8)', 'pts': .5,
+ {'id': 'C6', 'fig': (C_FIG, 0, 'Figure 8 : solution frettée'), 'q': 'Q16', 'titre': 'Ajustement pour le frettage (fig. 8)', 'pts': .5,
   'enonce': 'Proposer un ajustement entre le levier excentrique et l’excentrique menant permettant de réaliser la solution frettée.',
   'qcm': {'q': 'Ajustement :', 'c': [('H7/p6 (serré)', True), ('H7/g6 (glissant)', False), ('H8/f7 (jeu)', False), ('H7/h6 (incertain, glissant juste)', False)]},
   'reso': etapes(['Encastrement par frettage : il faut un serrage permanent.', 'Arbre en p6 dans un alésage H7 : ajustement serré.']),
   'copie': 'Ajustement serré, par exemple <span class="encadre">Ø H7/p6</span>.'},
- {'id': 'C7', 'q': 'Q17', 'titre': 'Pourquoi le frettage n’est pas retenu', 'pts': .5,
+ {'id': 'C7', 'fig': (C_FIG, 0, 'Figure 8 : solution frettée'), 'q': 'Q17', 'titre': 'Pourquoi le frettage n’est pas retenu', 'pts': .5,
   'enonce': 'Expliquer pourquoi la solution frettée de la figure 8 n’a pas été retenue.',
   'qcm': {'q': 'Raison :', 'c': [('On ne peut pas contrôler facilement au montage la position angulaire de l’excentrique par rapport au levier', True), ('Le frettage ne transmet pas de couple', False), ('Le frettage crée du jeu', False), ('Le frettage est trop léger', False)]},
   'reso': etapes(['L’orientation de l’excentrique conditionne l’inclinaison de la lame (Id 1.1.1).', 'Avec un frettage, la position angulaire est figée au montage et difficile à régler ou contrôler.']),
   'copie': 'La position angulaire relative excentrique / levier n’est pas maîtrisable au montage, alors qu’elle règle l’inclinaison de la lame.'},
- {'id': 'C8', 'q': 'Q18', 'titre': 'Mise en position et maintien en position (fig. 9)', 'pts': 1,
+ {'id': 'C8', 'fig': (C_FIG, 1, 'Figure 9 : solution retenue'), 'q': 'Q18', 'titre': 'Mise en position et maintien en position (fig. 9)', 'pts': 1,
   'enonce': 'Pour la solution de la figure 9, identifier les éléments de mise en position et de maintien en position.',
   'qcm': {'q': 'Mise en position (plusieurs) :', 'multi': True, 'c': [('Appui plan (méplat)', True), ('Contact cylindre / plan', True), ('Ajustement serré H7/p6', False), ('Clavette parallèle', False)]},
   'qcms': [{'q': 'Maintien en position :', 'c': [('Pincement des bras du U sur les méplats (adhérence)', True), ('Frettage', False), ('Goupille élastique', False), ('Gravité', False)]}],
   'mini_titre': 'MIP et MAP', 'mini': '<div id="mC8"></div>',
   'reso': etapes(['Encastrement démontable direct.', 'MIP : appui plan + cylindre/plan (+ sphère/plan si le fond du U touche) ; le dernier degré de liberté est supprimé par adhérence.', 'MAP : serrage de la chape, pincement des bras du U sur les méplats.']),
   'copie': 'MIP : appui plan + cylindre/plan (+ sphère/plan si contact en fond de U). MAP : pincement des bras du U sur les méplats (adhérence).'},
- {'id': 'C9', 'q': 'Q19', 'titre': 'Nature du mouvement de la lame (DR5)', 'pts': 1,
+ {'id': 'C9', 'fig': (C_COUPE, 2, 'Mouvement de la lame pendant la coupe'), 'q': 'Q19', 'titre': 'Nature du mouvement de la lame (DR5)', 'pts': 1,
   'enonce': 'Pour la nouvelle position de l’excentrique menant, tracer sur le DR5 les nouvelles positions de M, N, Q et F, puis conclure sur la nature du mouvement de la lame.',
   'qcm': {'q': 'Mouvement de la lame / bâti :', 'c': [('Mouvement plan', True), ('Translation rectiligne', False), ('Rotation autour d’un axe fixe', False), ('Mouvement hélicoïdal', False)]},
   'reso': etapes(['M décrit un cercle de centre L, N un cercle de centre P (rayon j).', 'MN est constant (lame rigide) : on place N, puis Q et F.', 'La lame se translate et tourne légèrement dans le plan (x<sub>1</sub>, z<sub>1</sub>) : mouvement plan.']),
   'copie': 'Tracer les arcs de centres L et P, reporter MN au compas, placer Q et F. <span class="encadre">La lame a un mouvement plan</span>.'},
- {'id': 'C10', 'q': 'Q20', 'titre': 'Amplitude angulaire du levier (DR6) : la méthode', 'pts': 1,
+ {'id': 'C10', 'fig': (C_COUPE, 2, 'Vérin, levier excentrique et pivot L'), 'q': 'Q20', 'titre': 'Amplitude angulaire du levier (DR6) : la méthode', 'pts': 1,
   'enonce': 'Déterminer graphiquement l’amplitude angulaire du levier excentrique quand le vérin passe de « tige sortie » à « tige rentrée » (course 40 mm, Annexe I).',
   'qcm': {'q': 'Étapes de la construction (plusieurs) :', 'multi': True, 'c': [('Tracer l’arc de cercle de centre L et de rayon LK (trajectoire de K)', True), ('Tracer le cercle de centre J de rayon JK − 40 mm (longueur vérin tige rentrée, à l’échelle 1:2)', True), ('L’intersection donne K’ ; mesurer l’angle KLK’', True), ('Reporter 40 mm directement sur l’arc de centre L', False)]},
   'reso': etapes(['K appartient au levier : arc de centre L, rayon LK.', 'K appartient aussi au vérin : JK diminue de 40 mm (soit 20 mm sur le DR, échelle 1:2) ; cercle de centre J.', 'K’ à l’intersection ; l’angle KLK’ est l’amplitude cherchée, à noter dans le cadre du DR6.']),
   'copie': 'Sur le DR6 : arc (L, LK), cercle (J, JK − 20 mm à l’échelle 1:2), intersection K’, angle KLK’ mesuré au rapporteur et reporté dans le cadre.'},
- {'id': 'C11', 'q': 'Q21', 'titre': 'Conclure sur Id 1.1.1 et Id 1.1.2', 'pts': 1.5,
+ {'id': 'C11', 'fig': (C_LAME, 1, 'Lame QF en position initiale'), 'q': 'Q21', 'titre': 'Conclure sur Id 1.1.1 et Id 1.1.2', 'pts': 1.5,
   'enonce': 'Position initiale : Q à −66,87 mm et F à −67,69 mm selon z<sub>1</sub>, QF = 50 mm. Déplacement latéral maximal (fig. 10 et 11) : 0,45 mm. Conclure.',
   'donnees': ['Id 1.1.1 : 1° ± 0,1°', 'Id 1.1.2 : < 0,5 mm'],
   'champs': [('inclinaison initiale', 0.94, '°', .02)],

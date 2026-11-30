@@ -151,12 +151,23 @@ def mission_html(m, prefixe=''):
         style = f' style="grid-template-columns:repeat({q["cols"]},minmax(0,1fr))"' if q.get('cols') else ''
         qcm += (f'<p style="font-weight:700;margin-top:10px">{q.get("q", "")}</p>' if q.get('q') else '') + f'<div class="qcm" data-multi="{1 if q.get("multi") else 0}"{" data-fixe=1" if q.get("fixe") else ""}{style}>' + ''.join(f'<button data-ok="{1 if ok else 0}">{t}</button>' for t, ok in q['c']) + '</div>'
     don = ''.join(f'<span>{sub(d)}</span>' for d in m.get('donnees', []))
+    schema = m.get('schema') or (f'<div id="fig_{prefixe}{m["id"]}"></div>' if m.get('fig') else '')
     verif = '<button class="btn p verif">Vérifier</button>' if (champs or qcm) else ''
     mini = f'<details class="dep mini"><summary><span class="ic">{svg("mini", 16)}</span>Mini-cours : {m["mini_titre"]}</summary><div>{m["mini"]}</div></details>' if m.get('mini') else ''
     reso = f'<details class="dep reso"><summary><span class="ic">{svg("reso", 16)}</span>Résolution détaillée</summary><div>{m["reso"]}</div></details>'
     cop = f'<details class="dep copie"><summary><span class="ic">{svg("copie", 16)}</span>Sur ta copie : la rédaction qui rapporte tous les points</summary><div><div class="copie-modele">{m["copie"]}</div></div></details>' if m.get('copie') else ''
     return f'''<article class="mission" id="{prefixe}{m["id"]}"{f' data-aide="{html.escape(m["aide"])}"' if m.get("aide") else ""}><div class="mt"><span class="q">{m["q"]}</span><h3>{sub(m["titre"])}</h3><span class="etat">{svg("check", 16, 3)}</span></div>
-<div class="mc"><div class="enonce">{m["enonce"]}</div>{f'<div class="donnees">{don}</div>' if don else ''}{m.get("schema", "")}{qcm}{f'<div class="rep">{champs}{verif}</div>' if champs else (f'<div class="rep">{verif}</div>' if verif else '')}<div class="retour"></div>{mini}{reso}{cop}</div></article>'''
+<div class="mc"><div class="enonce">{m["enonce"]}</div>{f'<div class="donnees">{don}</div>' if don else ''}{schema}{qcm}{f'<div class="rep">{champs}{verif}</div>' if champs else (f'<div class="rep">{verif}</div>' if verif else '')}<div class="retour"></div>{mini}{reso}{cop}</div></article>'''
+
+def figs_js(missions, prefixe):
+    import json as _j
+    out = ''
+    for m in missions:
+        if m.get('fig'):
+            code, ph = m['fig'][0], m['fig'][1]
+            leg = m['fig'][2] if len(m['fig']) > 2 else ''
+            out += f'K.fig("fig_{prefixe}{m["id"]}",{code},{ph},{{leg:{_j.dumps(leg)}}});\n'
+    return out
 
 def page_tp(S):
     T = S['tp']
@@ -167,6 +178,7 @@ def page_tp(S):
 {miss}
 <div class="suite"><a class="btn s" href="{f["cours"]}">Revoir le cours</a><a class="btn p" href="{f["jeu"]}">Passer au jeu {svg("jeu", 16)}</a></div>'''
     anims = ''.join(f'K.anim("{aid}",{code});\n' for aid, code in T.get('anims', {}).items())
+    anims += figs_js(T['missions'], '')
     scripts = anims + f'K.tp("tp-{S["k"]}");'
     h = hero(S, f'CAPET SII 2025 · {S["court"]} · TP', T['titre'], T['sous'], [f'<b>{len(T["missions"])}</b> questions du sujet', 'Mini-cours intégrés', 'Résolutions détaillées', 'Rédaction modèle'])
     return shell(S, 'tp', f'TP — {S["titre"]}', h, corps, scripts)

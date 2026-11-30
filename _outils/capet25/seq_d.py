@@ -11,7 +11,7 @@ D_RESS = r'''{W:960,H:540,phases:[
   const bas=ph===4?K.ease(p):0; const y0=110, l=155+21*bas, sc=1.5, yb=y0+l*sc;
   c.fillStyle='#e2e8f0'; c.fillRect(120,70,320,40); D.bati(c,120,70,320,'#475569');
   D.ressort(c,200,y0,200,yb,9,16,'#2563eb'); D.ressort(c,360,y0,360,yb,9,16,'#2563eb');
-  c.fillStyle='#0d9488'; c.strokeStyle='#115e59'; c.lineWidth=2; D.boite(c,150,yb,260,70,10); c.fill(); c.stroke(); D.t(c,'S4 : m4 = 4,5 kg',280,yb+36,{s:15,c:'#fff',w:800});
+  c.fillStyle=SUP.lin(c,0,yb,0,yb+70,[[0,'#2dd4bf'],[1,'#0f766e']]); c.strokeStyle='#115e59'; c.lineWidth=2; D.boite(c,150,yb,260,70,10); c.fill(); c.stroke(); D.t(c,'S4 : m4 = 4,5 kg',280,yb+36,{s:15,c:'#fff',w:800});
   D.force(c,280,yb+70,280,yb+150,'#dc2626',6,'m4·g',{ox:46});
   if(ph>=0){ D.force(c,200,yb,200,yb-70,'#2563eb',5,'k·ΔL',{ox:-48}); D.force(c,360,yb,360,yb-70,'#2563eb',5,'k·ΔL',{ox:48}); }
   if(ph>=1){ D.cote(c,470,y0,470,y0+130*sc,'l0 = 130','#7c3aed'); D.cote(c,540,y0,540,yb,'l = '+Math.round(l),'#0f766e'); }
@@ -64,8 +64,8 @@ D_PUISS = r'''{W:960,H:540,phases:[
  {t:"TEC : Cm·ωm + (Fmax + m4i·g)·Kλ·Kred·ωm = Jeq·ωm·ω̇m ⇒ Cm = Jeq·ω̇m + (Fmax + m4i·g)·|Kλ|·Kred.",d:6.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff');
   const m=(Math.sin(T*1.6)*.5+.5)*30;
-  c.fillStyle='#0d9488'; c.strokeStyle='#115e59'; c.lineWidth=2; D.boite(c,120,90+m,200,60,10); c.fill(); c.stroke(); D.t(c,'S4',220,120+m,{s:16,c:'#fff',w:900});
-  c.fillStyle='#14b8a6'; D.boite(c,120,370-m,200,60,10); c.fill(); c.stroke(); D.t(c,'S4i',220,400-m,{s:16,c:'#fff',w:900});
+  c.fillStyle=SUP.lin(c,0,90+m,0,150+m,[[0,'#2dd4bf'],[1,'#0f766e']]); c.strokeStyle='#115e59'; c.lineWidth=2; D.boite(c,120,90+m,200,60,10); c.fill(); c.stroke(); D.t(c,'S4',220,120+m,{s:16,c:'#fff',w:900});
+  c.fillStyle=SUP.lin(c,0,370-m,0,430-m,[[0,'#5eead4'],[1,'#0d9488']]); D.boite(c,120,370-m,200,60,10); c.fill(); c.stroke(); D.t(c,'S4i',220,400-m,{s:16,c:'#fff',w:900});
   D.fl(c,350,100+m,350,150+m,'#475569',3,12); D.t(c,'λ̇ < 0',390,124+m,{s:14,c:'#475569',w:800});
   D.fl(c,350,420-m,350,370-m,'#475569',3,12); D.t(c,'−λ̇ > 0',398,396-m,{s:14,c:'#475569',w:800});
   if(ph>=1) D.force(c,180,90+m,180,30+m,'#2563eb',5,'F_max',{ox:-46});
@@ -96,6 +96,24 @@ D_PROFIL = r'''{W:960,H:540,phases:[
   if(ph>=1) box(80,'ω̇_m ≈ 4,2·10³','#dc2626',ph===1);
   if(ph>=3) box(170,'d_c = 0,45 s','#ea580c',ph===3);
   if(ph>=4){ box(260,'2,2 → 2,1 s','#16a34a',true); box(350,'≈ +5 %','#16a34a',true); }
+ }}'''
+
+D_FIG = r'''{W:960,H:480,phases:[
+ {t:"Porte-lame supérieur et ressorts de rappel (fig. 12).",d:3},
+ {t:"Profil de vitesse du servomoteur (fig. 13).",d:3},
+ {t:"Modèle dynamique (Annexe J) : arbre à cames S2, levier S3, porte-lame S4.",d:3}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff');
+  if(ph===0){ c.fillStyle=SUP.lin(c,0,60,0,100,[[0,'#f1f5f9'],[1,'#cbd5e1']]); c.fillRect(160,60,300,36); D.bati(c,160,60,300,'#475569');
+   D.ressort(c,230,96,230,330,10,14,'#2563eb'); D.ressort(c,390,96,390,330,10,14,'#2563eb');
+   c.save(); c.shadowColor='rgba(15,23,42,.25)'; c.shadowBlur=12; c.shadowOffsetY=5; c.fillStyle=SUP.lin(c,0,330,0,400,[[0,'#2dd4bf'],[1,'#0f766e']]); D.boite(c,180,330,260,64,10); c.fill(); c.restore(); D.t(c,'porte-lame S4 : m4 = 4,5 kg',310,362,{s:15,c:'#fff',w:800});
+   D.cote(c,520,96,520,330,'l1 = 155 mm (ouvert)','#0f766e'); D.t(c,'l0 = 130 mm à vide · k = 1 N/mm',310,440,{s:15,c:'#334155',w:800});
+   SUP.axe(c,230,96,5); SUP.axe(c,390,96,5); D.fl(c,780,330,780,250,'#334155',2.4,12); D.tm(c,'z_1',780,234,{s:18}); }
+  if(ph===1){ const x0=120,y0=400,W=640,H=280,X=t=>x0+W*t/.7,Y=w=>y0-H*w; D.fl(c,x0,y0,x0+W+30,y0,'#334155',2.2,11); D.fl(c,x0,y0,x0,y0-H-40,'#334155',2.2,11); D.t(c,'t (s)',x0+W+26,y0+26,{s:14,w:800}); D.tm(c,'ω_m (t)',x0+40,y0-H-36,{s:17});
+   c.fillStyle='rgba(37,99,235,.12)'; c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(.1),Y(1)); c.lineTo(X(.5),Y(1)); c.lineTo(X(.6),Y(0)); c.closePath(); c.fill(); c.strokeStyle='#2563eb'; c.lineWidth=4; c.stroke();
+   [0,.1,.5,.6].forEach(t=>D.t(c,String(t).replace('.',','),X(t),y0+20,{s:13,c:'#475569'})); D.t(c,'ω_mot = 4000 tr/min',x0+W/2,Y(1)-22,{s:15,c:'#1d4ed8',w:800}); c.setLineDash([5,5]); c.strokeStyle='#94a3b8'; c.lineWidth=1.4; c.beginPath(); c.moveTo(X(.1),y0); c.lineTo(X(.1),Y(1)); c.moveTo(X(.5),y0); c.lineTo(X(.5),Y(1)); c.stroke(); c.setLineDash([]); }
+  if(ph===2){ SUP.cisaille(c,40,40,1,.45,0,T,{labels:false}); const L=(t,x,y,col)=>D.pastille(c,t,x,y,col,{s:13});
+   L('S2 : arbre à cames (B2)',150,340,'#1d4ed8'); L('S3 : levier (B3)',300,76,'#b45309'); L('S4 : porte-lame (m4)',470,160,'#0f766e'); L('S3i, S4i : côté inférieur',300,420,'#c2410c');
+   D.carte(c,600,90,330,170,'#2563eb',{f:'#fff'}); D.tm(c,'α = (x_1, x_2)',765,128,{s:18,c:'#1e3a8a'}); D.tm(c,'β = (x_1, x_3)',765,166,{s:18,c:'#1e3a8a'}); D.tm(c,'λ = AF·z_1',765,204,{s:18,c:'#1e3a8a'}); D.tm(c,'α̇ = K_{red}·ω_m',765,240,{s:18,c:'#1e3a8a'}); }
  }}'''
 
 HERO = r'''(c,T)=>{ const D=K.D; D.fond(c,'#0b1220','#1e3a8a'); const x0=60,y0=330,W=520,H=230; const X=t=>x0+W*t/.6, Y=w=>y0-H*w;
@@ -139,87 +157,87 @@ COURS = {
 }
 
 MISSIONS = [
- {'id': 'D1', 'q': 'Q22', 'titre': 'Bilan des actions sur le porte-lame supérieur', 'pts': 1,
+ {'id': 'D1', 'fig': (D_FIG, 0, 'Figure 12 : porte-lame et ressorts'), 'q': 'Q22', 'titre': 'Bilan des actions sur le porte-lame supérieur', 'pts': 1,
   'enonce': 'Faire le bilan des actions mécaniques extérieures sur l’ensemble porte-lame supérieur pendant l’ouverture, sous forme de torseurs.',
   'qcm': {'q': 'Actions et formes correctes (plusieurs) :', 'multi': True, 'c': [('Pesanteur : {−m<sub>4</sub>g·z<sub>1</sub> ; 0⃗} en G<sub>4</sub>', True), ('Ressorts : {2k·ΔL·z<sub>1</sub> ; 0⃗}', True), ('Glissière S1→S4 : Z<sub>14</sub> = 0, les 5 autres composantes inconnues', True), ('Sphère-plan S3→S4 en E : {Z<sub>34</sub>·z<sub>1</sub> ; 0⃗}', True), ('Couple moteur C<sub>m</sub>·y<sub>1</sub>', False)]},
   'reso': etapes(['Quatre actions extérieures : pesanteur, deux ressorts, glissière avec le bâti, contact avec le levier en E.', 'Glissière de direction z<sub>1</sub> : pas de résultante selon z<sub>1</sub>.', 'Sphère-plan de normale z<sub>1</sub> : une seule composante, Z<sub>34</sub>.']),
   'copie': '{T<sub>pes→S4</sub>} = {−m<sub>4</sub>g z⃗<sub>1</sub> ; 0⃗}<sub>G4</sub> ; {T<sub>ress→S4</sub>} = {2kΔL z⃗<sub>1</sub> ; 0⃗} ; {T<sub>S1→S4</sub>} = {X<sub>14</sub> L<sub>14</sub> ; Y<sub>14</sub> M<sub>14</sub> ; 0 N<sub>14</sub>}<sub>P,b1</sub> ; {T<sub>S3→S4</sub>} = {Z<sub>34</sub> z⃗<sub>1</sub> ; 0⃗}<sub>E</sub>'},
- {'id': 'D2', 'q': 'Q23', 'titre': 'Raideur minimale en position haute', 'pts': .5,
+ {'id': 'D2', 'fig': (D_FIG, 0, 'Figure 12 : porte-lame et ressorts'), 'q': 'Q23', 'titre': 'Raideur minimale en position haute', 'pts': .5,
   'enonce': 'Par le TRS projeté sur z<sub>1</sub> (équilibre en position haute, action du levier négligée), exprimer k en fonction de m<sub>4</sub>, ΔL et g.',
   'qcm': {'q': 'k = ?', 'c': [('m<sub>4</sub>g / (2ΔL)', True), ('m<sub>4</sub>g / ΔL', False), ('2m<sub>4</sub>g / ΔL', False), ('m<sub>4</sub>g·ΔL / 2', False)]},
   'mini_titre': 'équilibre et ressorts', 'mini': '<div id="mD2"></div>',
   'reso': etapes(['TRS sur z<sub>1</sub> : −m<sub>4</sub>g + 2kΔL + 0 + 0 = 0 (glissière : Z<sub>14</sub> = 0 ; levier négligé).', 'k = m<sub>4</sub>g/(2ΔL).']),
   'copie': 'TRS · z⃗<sub>1</sub> : −m<sub>4</sub>g + 2kΔL = 0 ⇒ <span class="encadre">k = m<sub>4</sub>g/(2ΔL)</span>'},
- {'id': 'D3', 'q': 'Q24', 'titre': 'Les ressorts assurent-ils l’équilibre ?', 'pts': .5,
+ {'id': 'D3', 'fig': (D_RESS, 1, 'Position haute : ΔL = l1 − l0'), 'q': 'Q24', 'titre': 'Les ressorts assurent-ils l’équilibre ?', 'pts': .5,
   'enonce': 'Avec l<sub>0</sub> = 130 mm, l<sub>1</sub> = 155 mm et m<sub>4</sub> = 4,5 kg, calculer la raideur nécessaire et conclure (k = 1 N/mm).',
   'champs': [('k nécessaire', 0.883, 'N/mm', .02)],
   'qcm': {'q': 'Conclusion :', 'c': [('1 N/mm ≥ 0,88 N/mm : équilibre assuré', True), ('1 N/mm &lt; 1,77 N/mm : équilibre non assuré', False)]},
   'reso': etapes(['ΔL = 155 − 130 = 25 mm = 0,025 m.', 'k = 4,5 × 9,81 / (2 × 0,025) = 883 N/m = 0,88 N/mm.', '1 N/mm &gt; 0,88 N/mm : les ressorts maintiennent S4 en position haute.']),
   'copie': 'k = 4,5 × 9,81/(2 × 25·10⁻³) ≈ 883 N/m = 0,88 N/mm &lt; 1 N/mm ⇒ <span class="encadre">équilibre assuré</span>'},
- {'id': 'D4', 'q': 'Q25', 'titre': 'Effort maximal des ressorts F_max', 'pts': .5,
+ {'id': 'D4', 'fig': (D_RESS, 3, 'Position haute, puis position basse'), 'q': 'Q25', 'titre': 'Effort maximal des ressorts F_max', 'pts': .5,
   'enonce': 'Calculer F<sub>max</sub>, effort des deux ressorts en position basse, pour satisfaire Id 1.6.1 (course du porte-lame ≈ 21 mm).',
   'champs': [('F_max', 92, 'N', .02)],
   'reso': etapes(['Position basse : l = l<sub>1</sub> + course = 155 + 21 = 176 mm.', 'ΔL = 176 − 130 = 46 mm.', 'F<sub>max</sub> = 2 × 1 × 46 = 92 N.']),
   'copie': 'F<sub>max</sub> = 2k(l<sub>1</sub> + course − l<sub>0</sub>) = 2 × 1 × (155 + 21 − 130) = <span class="encadre">92 N</span>'},
- {'id': 'D5', 'q': 'Q26', 'titre': 'Hypothèses sur les matrices d’inertie', 'pts': .5,
+ {'id': 'D5', 'fig': (D_FIG, 2, 'Annexe J : modèle dynamique'), 'q': 'Q26', 'titre': 'Hypothèses sur les matrices d’inertie', 'pts': .5,
   'enonce': 'Exprimer les hypothèses justifiant la forme des matrices d’inertie de l’arbre à cames et du levier supérieur (Annexe J).',
   'qcm': {'q': 'Hypothèses (plusieurs) :', 'multi': True, 'c': [('(A, y<sub>2</sub>) est axe de révolution de l’arbre à cames', True), ('(D, x<sub>3</sub>, z<sub>3</sub>) est plan de symétrie du levier', True), ('Le levier est un disque mince', False), ('L’arbre à cames a trois plans de symétrie quelconques', False)]},
   'reso': etapes(['Arbre : matrice diagonale avec A<sub>2</sub> deux fois ⇒ révolution autour de y<sub>2</sub>.', 'Levier : seuls les produits liés à y<sub>3</sub> sont nuls ⇒ plan de symétrie (D, x<sub>3</sub>, z<sub>3</sub>).']),
   'copie': 'Arbre à cames : (A, y⃗<sub>2</sub>) axe de révolution. Levier : (D, x⃗<sub>3</sub>, z⃗<sub>3</sub>) plan de symétrie matérielle.'},
- {'id': 'D6', 'q': 'Q27 à Q29', 'titre': 'Énergies cinétiques de S2, S3, S4', 'pts': 1.5,
+ {'id': 'D6', 'fig': (D_FIG, 2, 'Annexe J : modèle dynamique'), 'q': 'Q27 à Q29', 'titre': 'Énergies cinétiques de S2, S3, S4', 'pts': 1.5,
   'enonce': 'Exprimer E<sub>c2/1</sub> (B<sub>2</sub>, α̇), E<sub>c3/1</sub> (B<sub>3</sub>, β̇) et E<sub>c4/1</sub> (m<sub>4</sub>, λ̇).',
   'qcm': {'q': 'Expressions correctes (plusieurs) :', 'multi': True, 'c': [('E<sub>c2/1</sub> = ½B<sub>2</sub>α̇²', True), ('E<sub>c3/1</sub> = ½B<sub>3</sub>β̇²', True), ('E<sub>c4/1</sub> = ½m<sub>4</sub>λ̇²', True), ('E<sub>c3/1</sub> = ½(B<sub>3</sub> + m<sub>3</sub>·DB²)β̇²', False), ('E<sub>c2/1</sub> = ½A<sub>2</sub>α̇²', False)]},
   'reso': etapes(['S2 tourne autour de (A, y<sub>1</sub>) fixe, A centre d’inertie : ½B<sub>2</sub>α̇².', 'S3 tourne autour de (D, y<sub>1</sub>) fixe, D centre d’inertie : ½B<sub>3</sub>β̇².', 'S4 en translation : ½m<sub>4</sub>λ̇².']),
   'copie': '<span class="encadre">E<sub>c2/1</sub> = ½B<sub>2</sub>α̇² ; E<sub>c3/1</sub> = ½B<sub>3</sub>β̇² ; E<sub>c4/1</sub> = ½m<sub>4</sub>λ̇²</span>'},
- {'id': 'D7', 'q': 'Q30, Q31', 'titre': 'Linéariser : K_λ et K_β', 'pts': 1.5,
+ {'id': 'D7', 'fig': (D_LIN, 0, 'DR3 : tangente au point pic'), 'q': 'Q30, Q31', 'titre': 'Linéariser : K_λ et K_β', 'pts': 1.5,
   'enonce': 'En linéarisant λ = f(α) (DR3) et β = f(α) (DR4) autour de α<sub>pic</sub> = 65°, déterminer K<sub>λ</sub> (en mm/° puis m/rad) et K<sub>β</sub>.',
   'donnees': ['tangente DR3 : de (35° ; 25 mm) à (100° ; 14 mm)', 'tangente DR4 : de (35° ; 0,2°) à (100° ; 3,4°)'],
   'champs': [('K_λ', -0.17, 'mm/°', .06), ('K_λ', -0.0097, 'm/rad', .06), ('K_β', 0.05, '', .06)],
   'mini_titre': 'tangente au point pic', 'mini': '<div id="mD7"></div>',
   'reso': etapes(['λ̇ = (dλ/dα)·α̇ ; autour du pic, dλ/dα ≈ pente de la tangente = K<sub>λ</sub>.', 'K<sub>λ</sub> = (14 − 25)/(100 − 35) = −0,17 mm/° = −0,17 × 180/π mm/rad ≈ −9,7 mm/rad ≈ −0,01 m/rad.', 'K<sub>β</sub> = (3,4 − 0,2)/(100 − 35) ≈ 0,05 (°/°, donc aussi rad/rad).']),
   'copie': 'λ̇ = (dλ/dα)α̇ ≈ K<sub>λ</sub>α̇ ; tracé de la tangente en α = 65° sur DR3 : <span class="encadre">K<sub>λ</sub> ≈ −0,17 mm/° ≈ −0,01 m/rad</span> ; sur DR4 : <span class="encadre">K<sub>β</sub> ≈ 0,05</span>'},
- {'id': 'D8', 'q': 'Q32, Q33', 'titre': 'Inerties ramenées J₂ et J₃₄', 'pts': 1,
+ {'id': 'D8', 'fig': (D_FIG, 2, 'Chaîne cinématique ramenée au moteur'), 'q': 'Q32, Q33', 'titre': 'Inerties ramenées J₂ et J₃₄', 'pts': 1,
   'enonce': 'Avec α̇ = K<sub>red</sub>·ω<sub>m</sub> (K<sub>red</sub> = 1/40), exprimer J<sub>2</sub> puis J<sub>34</sub> (ensemble S3 + S4).',
   'qcm': {'q': 'Expressions (plusieurs) :', 'multi': True, 'c': [('J<sub>2</sub> = B<sub>2</sub>·K<sub>red</sub>²', True), ('J<sub>34</sub> = (B<sub>3</sub>K<sub>β</sub>² + m<sub>4</sub>K<sub>λ</sub>²)·K<sub>red</sub>²', True), ('J<sub>2</sub> = B<sub>2</sub>/K<sub>red</sub>²', False), ('J<sub>34</sub> = (B<sub>3</sub> + m<sub>4</sub>)·K<sub>red</sub>', False)]},
   'mini_titre': 'inertie ramenée', 'mini': '<div id="mD8"></div>',
   'reso': etapes(['E<sub>c2/1</sub> = ½B<sub>2</sub>(K<sub>red</sub>ω<sub>m</sub>)² ⇒ J<sub>2</sub> = B<sub>2</sub>K<sub>red</sub>².', 'E<sub>c(3+4)/1</sub> = ½(B<sub>3</sub>K<sub>β</sub>² + m<sub>4</sub>K<sub>λ</sub>²)α̇² = ½(B<sub>3</sub>K<sub>β</sub>² + m<sub>4</sub>K<sub>λ</sub>²)K<sub>red</sub>²ω<sub>m</sub>².']),
   'copie': '<span class="encadre">J<sub>2</sub> = B<sub>2</sub>K<sub>red</sub>²</span> ; <span class="encadre">J<sub>34</sub> = (B<sub>3</sub>K<sub>β</sub>² + m<sub>4</sub>K<sub>λ</sub>²)K<sub>red</sub>²</span>'},
- {'id': 'D9', 'q': 'Q34, Q35', 'titre': 'J_MRA et inertie équivalente J_éq', 'pts': 1,
+ {'id': 'D9', 'fig': (D_FIG, 2, 'Ensemble Σ isolé'), 'q': 'Q34, Q35', 'titre': 'J_MRA et inertie équivalente J_éq', 'pts': 1,
   'enonce': 'Calculer J<sub>MRA</sub> (servomoteur 1,5 kg·cm², J<sub>RA</sub> = 1·10⁻⁴ kg·m²) puis exprimer J<sub>éq</sub> avec J<sub>34i</sub> = 0,75·J<sub>34</sub>.',
   'champs': [('J_MRA', 2.5, 'kg·cm²', .02)],
   'qcm': {'q': 'J<sub>éq</sub> = ?', 'c': [('J<sub>2</sub> + 1,75·J<sub>34</sub> + J<sub>MRA</sub>', True), ('J<sub>2</sub> + J<sub>34</sub> + J<sub>MRA</sub>', False), ('J<sub>2</sub> + 0,75·J<sub>34</sub> + J<sub>MRA</sub>', False), ('(J<sub>2</sub> + J<sub>34</sub>)·K<sub>red</sub>² + J<sub>MRA</sub>', False)]},
   'reso': etapes(['J<sub>RA</sub> = 1·10⁻⁴ kg·m² = 1 kg·cm².', 'J<sub>MRA</sub> = 1,5 + 1 = 2,5 kg·cm² = 2,5·10⁻⁴ kg·m².', 'J<sub>éq</sub> = J<sub>2</sub> + J<sub>34</sub> + J<sub>34i</sub> + J<sub>MRA</sub> = J<sub>2</sub> + 1,75·J<sub>34</sub> + J<sub>MRA</sub>.']),
   'copie': 'J<sub>MRA</sub> = J<sub>M</sub> + J<sub>RA</sub> = 1,5 + 1 = <span class="encadre">2,5 kg·cm²</span> ; <span class="encadre">J<sub>éq</sub> = J<sub>2</sub> + 1,75·J<sub>34</sub> + J<sub>MRA</sub></span>'},
- {'id': 'D10', 'q': 'Q36 à Q38', 'titre': 'Les trois puissances extérieures', 'pts': 1.5,
+ {'id': 'D10', 'fig': (D_PUISS, 0, 'Sens des mouvements pendant la fermeture'), 'q': 'Q36 à Q38', 'titre': 'Les trois puissances extérieures', 'pts': 1.5,
   'enonce': 'Exprimer les puissances des ressorts (F<sub>max</sub>), de la pesanteur sur S4i et du couple moteur, en fonction de K<sub>λ</sub>, K<sub>red</sub> et ω<sub>m</sub>.',
   'qcm': {'q': 'Expressions correctes avec K<sub>λ</sub> &lt; 0 (plusieurs) :', 'multi': True, 'c': [('P<sub>res</sub> = F<sub>max</sub>·K<sub>λ</sub>·K<sub>red</sub>·ω<sub>m</sub> (négative)', True), ('P<sub>pes</sub> = m<sub>4i</sub>·g·K<sub>λ</sub>·K<sub>red</sub>·ω<sub>m</sub> (négative)', True), ('P<sub>mot</sub> = C<sub>m</sub>·ω<sub>m</sub>', True), ('P<sub>res</sub> = ½F<sub>max</sub>λ̇²', False), ('P<sub>pes</sub> = 0 car le porte-lame inférieur est en translation', False)]},
   'mini_titre': 'signe d’une puissance', 'mini': '<div id="mD10"></div>',
   'reso': etapes(['Ressorts : F<sub>max</sub>z<sub>1</sub> · λ̇z<sub>1</sub> = F<sub>max</sub>K<sub>λ</sub>K<sub>red</sub>ω<sub>m</sub> &lt; 0 (S4 descend contre les ressorts).', 'S4i monte à la vitesse −λ̇z<sub>1</sub> : −m<sub>4i</sub>g z<sub>1</sub> · (−λ̇z<sub>1</sub>) = m<sub>4i</sub>gK<sub>λ</sub>K<sub>red</sub>ω<sub>m</sub> &lt; 0.', 'Moteur : C<sub>m</sub>y<sub>1</sub> · ω<sub>m</sub>y<sub>1</sub> = C<sub>m</sub>ω<sub>m</sub>.', 'Le corrigé officiel écrit ces puissances avec un signe « − » et K<sub>λ</sub> pris positif : même valeur, mêmes conclusions.']),
   'copie': 'P<sub>res→Σ/1</sub> = F<sub>max</sub>·K<sub>λ</sub>·K<sub>red</sub>·ω<sub>m</sub> (&lt; 0, résistante) ; P<sub>pes→Σ/1</sub> = m<sub>4i</sub>g·K<sub>λ</sub>·K<sub>red</sub>·ω<sub>m</sub> (&lt; 0) ; P<sub>mot→Σ/1</sub> = C<sub>m</sub>·ω<sub>m</sub>'},
- {'id': 'D11', 'q': 'Q39', 'titre': 'TEC : expression du couple moteur', 'pts': 1.5,
+ {'id': 'D11', 'fig': (D_PUISS, 0, 'Sens des mouvements pendant la fermeture'), 'q': 'Q39', 'titre': 'TEC : expression du couple moteur', 'pts': 1.5,
   'enonce': 'Appliquer le TEC à Σ et exprimer C<sub>m</sub> en fonction de F<sub>max</sub>, m<sub>4i</sub>, g, K<sub>λ</sub>, K<sub>red</sub>, J<sub>éq</sub> et ω̇<sub>m</sub>.',
   'qcm': {'q': 'C<sub>m</sub> = ?', 'c': [('J<sub>éq</sub>ω̇<sub>m</sub> + (F<sub>max</sub> + m<sub>4i</sub>g)·|K<sub>λ</sub>|·K<sub>red</sub>', True), ('J<sub>éq</sub>ω̇<sub>m</sub> − (F<sub>max</sub> + m<sub>4i</sub>g)·|K<sub>λ</sub>|·K<sub>red</sub>', False), ('J<sub>éq</sub>ω<sub>m</sub>² + F<sub>max</sub>K<sub>λ</sub>', False), ('(F<sub>max</sub> + m<sub>4i</sub>g)·|K<sub>λ</sub>|/K<sub>red</sub>', False)]},
   'mini_titre': 'le TEC pas à pas', 'mini': '<div id="mD11"></div>',
   'reso': etapes(['Liaisons parfaites : puissances des liaisons nulles (intérieures et extérieures).', 'TEC : J<sub>éq</sub>ω<sub>m</sub>ω̇<sub>m</sub> = C<sub>m</sub>ω<sub>m</sub> + (F<sub>max</sub> + m<sub>4i</sub>g)K<sub>λ</sub>K<sub>red</sub>ω<sub>m</sub>.', 'On simplifie par ω<sub>m</sub> ≠ 0 : C<sub>m</sub> = J<sub>éq</sub>ω̇<sub>m</sub> − (F<sub>max</sub> + m<sub>4i</sub>g)K<sub>λ</sub>K<sub>red</sub> = J<sub>éq</sub>ω̇<sub>m</sub> + (F<sub>max</sub> + m<sub>4i</sub>g)|K<sub>λ</sub>|K<sub>red</sub>.', 'Contrôle : les actions résistantes augmentent bien C<sub>m</sub>.']),
   'copie': 'TEC à Σ dans R<sub>1</sub> galiléen : dE<sub>cΣ/1</sub>/dt = P<sub>res</sub> + P<sub>pes</sub> + P<sub>mot</sub> (liaisons parfaites)<br><span class="encadre">C<sub>m</sub> = J<sub>éq</sub>·ω̇<sub>m</sub> + (F<sub>max</sub> + m<sub>4i</sub>g)·|K<sub>λ</sub>|·K<sub>red</sub></span>'},
- {'id': 'D12', 'q': 'Q40', 'titre': 'Accélération angulaire à la position pic', 'pts': .5,
+ {'id': 'D12', 'fig': (D_FIG, 1, 'Figure 13 : profil de vitesse'), 'q': 'Q40', 'titre': 'Accélération angulaire à la position pic', 'pts': .5,
   'enonce': 'Profil : accélération uniforme de 0 à 0,1 s jusqu’à ω<sub>mot</sub> = 4000 tr/min. Calculer ω̇<sub>m</sub> à la position pic.',
   'champs': [('ω̇_m', 4189, 'rad/s²', .03)],
   'mini_titre': 'lire un profil trapézoïdal', 'mini': '<div id="mD12"></div>',
   'reso': etapes(['ω<sub>mot</sub> = 4000 × 2π/60 ≈ 418,9 rad/s.', 'ω̇<sub>m</sub> = 418,9/0,1 ≈ 4,2·10³ rad/s².']),
   'copie': 'ω̇<sub>m</sub> = ω<sub>mot</sub>/0,1 = 4000 × 2π/(60 × 0,1) ≈ <span class="encadre">4,2·10³ rad·s⁻²</span>'},
- {'id': 'D13', 'q': 'Q41', 'titre': 'Couple moteur et validation du servomoteur', 'pts': 1,
+ {'id': 'D13', 'fig': (D_FIG, 1, 'Figure 13 : profil de vitesse'), 'q': 'Q41', 'titre': 'Couple moteur et validation du servomoteur', 'pts': 1,
   'enonce': 'Calculer C<sub>m</sub> (J<sub>éq</sub> = 2,6·10⁻⁴ kg·m², F<sub>max</sub> = 100 N, m<sub>4i</sub> = 1,2 kg, |K<sub>λ</sub>| = 0,01 m/rad, K<sub>red</sub> = 1/40) et conclure avec l’Annexe K.',
   'champs': [('C_m', 1.117, 'N·m', .04)],
   'qcm': {'q': 'Conclusion :', 'c': [('C<sub>m</sub> ≈ 1,1 N·m &lt; 2,9 N·m (couple nominal) : servomoteur apte', True), ('C<sub>m</sub> &gt; 2,9 N·m : servomoteur sous-dimensionné', False), ('On compare à la puissance 910 W uniquement', False)]},
   'reso': etapes(['Terme d’inertie : 2,6·10⁻⁴ × 4189 ≈ 1,09 N·m.', 'Terme d’efforts : (100 + 1,2 × 9,81) × 0,01 / 40 ≈ 0,028 N·m.', 'C<sub>m</sub> ≈ 1,1 N·m &lt; 2,9 N·m : le servomoteur convient.']),
   'copie': 'C<sub>m</sub> = 2,6·10⁻⁴ × 4,2·10³ + (100 + 11,8) × 0,01 × 1/40 ≈ <span class="encadre">1,1 N·m &lt; 2,9 N·m</span> ⇒ servomoteur apte.'},
- {'id': 'D14', 'q': 'Q42', 'titre': 'Nouvelle durée à vitesse constante et gain de cadence', 'pts': 1,
+ {'id': 'D14', 'fig': (D_PROFIL, 2, 'Angle parcouru = aire sous ω(t)'), 'q': 'Q42', 'titre': 'Nouvelle durée à vitesse constante et gain de cadence', 'pts': 1,
   'enonce': 'On divise par deux les temps d’accélération et de décélération (0,05 s), ω<sub>mot</sub> inchangée. Calculer d<sub>c</sub> pour garder le même angle, puis le nouveau temps entre deux coupes.',
   'champs': [('d_c', 0.45, 's', .02), ('nouveau temps entre deux coupes', 2.1, 's', .01), ('augmentation de cadence', 4.8, '%', .1)],
   'reso': etapes(['Angle = aire : ancien profil 0,05 + 0,4 + 0,05 = 0,5 s × ω<sub>mot</sub>.', 'Nouveau : 0,025 + d<sub>c</sub> + 0,025 = 0,5 ⇒ d<sub>c</sub> = 0,45 s.', 'Fermeture : 0,55 s au lieu de 0,6 s ; ouverture idem : −0,1 s par cycle ⇒ 2,1 s.', 'Cadence : 2,2/2,1 = 1,048 ⇒ environ +5 %.']),
   'copie': 'Aires égales : 0,5·ω<sub>mot</sub> = (d<sub>c</sub> + 0,05)·ω<sub>mot</sub> ⇒ <span class="encadre">d<sub>c</sub> = 0,45 s</span> ; 2,2 − 2 × 0,05 = 2,1 s ⇒ <span class="encadre">+5 % environ</span>'},
- {'id': 'D15', 'q': 'Q43', 'titre': 'Le moteur suit-il la nouvelle cadence ?', 'pts': 1,
+ {'id': 'D15', 'fig': (D_PROFIL, 3, 'Rampes divisées par deux'), 'q': 'Q43', 'titre': 'Le moteur suit-il la nouvelle cadence ?', 'pts': 1,
   'enonce': 'Calculer la nouvelle accélération et le nouveau couple (K<sub>β</sub>, K<sub>λ</sub> inchangés) et conclure.',
   'champs': [('ω̇_m', 8378, 'rad/s²', .03), ('C_m', 2.206, 'N·m', .04)],
   'qcm': {'q': 'Conclusion :', 'c': [('2,2 N·m &lt; 2,9 N·m : le moteur convient encore', True), ('2,2 N·m &gt; 1,1 N·m : le moteur ne convient plus', False), ('Il faut comparer à la vitesse maxi 6400 tr/min seulement', False)]},

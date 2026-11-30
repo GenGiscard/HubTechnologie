@@ -109,6 +109,15 @@ K.anim=(hote,cfg)=>{
  return {aller,el};
 };
 
+/* ---------- figure de schéma (une étape d'animation, figée en fin de phase) ---------- */
+K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('fig'); el.innerHTML=`<canvas></canvas>${o.leg?`<div class="leg">${o.leg}</div>`:''}`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); let T=0, last=null, vis=false; const p=o.p??1;
+ const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ dessine(); requestAnimationFrame(boucle); };
+
 /* ---------- sommaire / progression de lecture du cours ---------- */
 K.sommaire=(cle)=>{ const liens=[...document.querySelectorAll('.sommaire a[href^="#"]')]; const vus=new Set(K.get(cle,[])); const barre=document.querySelector('.sommaire .barre i');
  const maj=()=>{ liens.forEach(a=>a.classList.toggle('vu',vus.has(a.getAttribute('href')))); if(barre) barre.style.width=(100*vus.size/Math.max(1,liens.length))+'%'; K.set(cle,[...vus]); };

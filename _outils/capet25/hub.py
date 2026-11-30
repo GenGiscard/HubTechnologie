@@ -170,6 +170,7 @@ def construire(mods, OUT, g):
             sections += h.replace('<article class="mission"', f'<article class="mission" data-pts="{m.get("pts", 1)}"', 1)
         for aid, code in S['tp'].get('anims', {}).items():
             anims += f'K.anim("{aid}",{code});\n'
+        anims += g['figs_js'](ms, 'bl')
     navb = lien('hub', HUB, 'Parcours') + lien('horloge', BLANCHE, 'Épreuve blanche', True)
     heroB = f'<section class="hero"><div class="in"><div><div class="fil">CAPET SII 2025 · Épreuve blanche</div><h1>Le sujet complet en 5 heures</h1><p class="sous">Lance le chronomètre, traite les questions dans l’ordre de ton choix et vérifie chaque réponse. La note estimée se met à jour en direct.</p><div class="chips"><span class="chip">58 questions en {nb_q} blocs</span><span class="chip">Barème estimé sur 20</span><span class="chip">Chronomètre 5 h</span></div></div></div></section>'
     corpsB = f'''<div class="chrono-bar"><span class="t" id="ch">5:00:00</span><button class="btn p" id="chGo">Démarrer</button><button class="btn s" id="chRaz">Réinitialiser</button><div class="barre" style="flex:1;min-width:120px"><i id="chB"></i></div><div class="n"><small style="display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase">Note estimée</small><b id="nt">0 / 20</b></div></div>

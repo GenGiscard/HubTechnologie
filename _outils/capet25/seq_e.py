@@ -8,7 +8,7 @@ E_2F = r'''{W:960,H:540,phases:[
  {t:"PN = −j·z5 : la droite d’action est (N, z5), inclinée de γ = −38°.",d:4.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fdf2f8'); D.grille(c,30);
   const P=[420,330], g=-38*Math.PI/180; const z5=[Math.sin(g),-Math.cos(g)]; const N=[P[0]+150*z5[0]*-1*-1,P[1]+150*z5[1]];
-  c.fillStyle='rgba(245,158,11,.3)'; c.strokeStyle='#b45309'; c.lineWidth=2.5; c.beginPath(); c.arc((P[0]+N[0])/2,(P[1]+N[1])/2,110,0,7); c.fill(); c.stroke(); D.t(c,'excentrique mené (agrandi)',(P[0]+N[0])/2,(P[1]+N[1])/2+140,{s:14,c:'#92400e',w:800});
+  { const cx=(P[0]+N[0])/2, cy=(P[1]+N[1])/2, gr=c.createRadialGradient(cx-40,cy-40,5,cx,cy,130); gr.addColorStop(0,'#fef3c7'); gr.addColorStop(1,'#f59e0b'); c.save(); SUP.ombre(c,16,6,.22); c.fillStyle=gr; c.beginPath(); c.arc(cx,cy,110,0,7); c.fill(); c.restore(); c.strokeStyle='#b45309'; c.lineWidth=2.5; c.stroke(); } D.t(c,'excentrique mené (agrandi)',(P[0]+N[0])/2,(P[1]+N[1])/2+140,{s:14,c:'#92400e',w:800});
   [[P,'P'],[N,'N']].forEach(([X,n])=>{ c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2.4; c.beginPath(); c.arc(X[0],X[1],8,0,7); c.fill(); c.stroke(); D.tm(c,n,X[0]-22,X[1]+4,{s:20}); });
   if(ph>=2){ c.setLineDash([8,6]); c.strokeStyle='#db2777'; c.lineWidth=2; c.beginPath(); c.moveTo(P[0]-z5[0]*220,P[1]-z5[1]*220); c.lineTo(N[0]+z5[0]*220,N[1]+z5[1]*220); c.stroke(); c.setLineDash([]); }
   if(ph>=1){ const L=ph>=2?110:70, d=ph>=2?z5:[.8,.3]; D.force(c,N[0],N[1],N[0]+d[0]*L,N[1]+d[1]*L,'#db2777',6,'lame → mené',{ox:70}); D.force(c,P[0],P[1],P[0]-d[0]*L,P[1]-(ph>=2?d[1]:-.6)*L,'#2563eb',6,'bâti → mené',{ox:-70}); }
@@ -24,8 +24,8 @@ E_LAME = r'''{W:960,H:540,phases:[
  {t:"A.N. : Fx ≈ −7 420 N. Couple au pivot L : CL = j·|Fx| ≈ 7,4 N·m (j = 1 mm).",d:5.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fdf2f8');
   const M=[260,180], N=[260+92*3.2,180+45*3.2], Q=[260-5*3.2,180+90*3.2], F=[Q[0]+50*3.2,Q[1]];
-  c.fillStyle='rgba(13,148,136,.16)'; c.strokeStyle='#0d9488'; c.lineWidth=2.5; c.beginPath(); c.moveTo(M[0]-40,M[1]-30); c.lineTo(N[0]+50,M[1]-30); c.lineTo(N[0]+50,F[1]+14); c.lineTo(Q[0]-30,F[1]+14); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle='#334155'; c.lineWidth=7; c.beginPath(); c.moveTo(Q[0],Q[1]); c.lineTo(F[0],F[1]); c.stroke(); D.t(c,'lame',(Q[0]+F[0])/2,Q[1]+30,{s:13,c:'#334155',w:800});
+  c.save(); SUP.ombre(c,14,6,.2); c.fillStyle=SUP.lin(c,0,M[1]-30,0,F[1]+14,[[0,'#ccfbf1'],[1,'#5eead4']]); c.strokeStyle='#0d9488'; c.lineWidth=2.5; c.beginPath(); c.moveTo(M[0]-40,M[1]-30); c.lineTo(N[0]+50,M[1]-30); c.lineTo(N[0]+50,F[1]+14); c.lineTo(Q[0]-30,F[1]+14); c.closePath(); c.fill(); c.restore(); c.stroke();
+  c.strokeStyle=SUP.lin(c,0,Q[1]-4,0,Q[1]+4,[[0,'#f1f5f9'],[1,'#334155']]); c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(Q[0],Q[1]); c.lineTo(F[0],F[1]); c.stroke(); c.lineCap='butt'; D.t(c,'lame',(Q[0]+F[0])/2,Q[1]+30,{s:13,c:'#334155',w:800});
   [[M,'M'],[N,'N'],[Q,'Q'],[F,'F']].forEach(([X,n])=>{ c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2.2; c.beginPath(); c.arc(X[0],X[1],7,0,7); c.fill(); c.stroke(); D.tm(c,n,X[0]-20,X[1]-16,{s:19}); });
   if(ph>=1){ D.force(c,F[0],F[1]+90,F[0],F[1]+8,'#dc2626',6,'F_coupe',{ox:56}); const g=-38*Math.PI/180, z5=[Math.sin(g),-Math.cos(g)]; D.force(c,N[0]-z5[0]*110,N[1]-z5[1]*110,N[0],N[1],'#db2777',6,'F_mené',{ox:60}); }
   if(ph>=2){ D.force(c,M[0],M[1],M[0]-110,M[1],'#2563eb',6,'F_x',{oy:-22}); D.force(c,M[0],M[1],M[0],M[1]-70,'#2563eb',5,'F_z',{ox:-34}); }
@@ -41,7 +41,7 @@ E_VERIN = r'''{W:960,H:540,phases:[
  {t:"Simulation (fig. 14) : besoin maximal ≈ 200 N. Le vérin est juste à la limite.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fdf2f8');
   const x=90,y=170,L=360,h=120, pos=ph>=1?.3+.15*Math.sin(T*1.5):.6; const xp=x+30+pos*(L-60);
-  c.fillStyle='#e2e8f0'; c.strokeStyle='#475569'; c.lineWidth=2.5; D.boite(c,x,y,L,h,12); c.fill(); c.stroke();
+  c.fillStyle=SUP.metal(c,0,y,0,y+h,'#cbd5e1'); c.strokeStyle='#475569'; c.lineWidth=2.5; D.boite(c,x,y,L,h,12); c.fill(); c.stroke();
   if(ph>=1){ c.fillStyle='rgba(56,189,248,.35)'; c.fillRect(xp+20,y+6,x+L-xp-26,h-12); for(let i=0;i<4;i++) D.fl(c,xp+90,y+22+i*26,xp+26,y+22+i*26,'#0284c7',2.2,9); }
   c.fillStyle='#64748b'; c.fillRect(xp,y+6,20,h-12); c.fillStyle='#94a3b8'; c.fillRect(xp+20,y+h/2-14,L+80-(xp-x),28); D.t(c,'tige Ø10',x+L+40,y+h/2-30,{s:13,c:'#475569',w:800}); D.t(c,'piston Ø25',xp+10,y-16,{s:13,c:'#475569',w:800});
   if(ph>=1) D.force(c,xp-10,y+h/2,xp-90,y+h/2,'#2563eb',6,'rentrée',{oy:-24});
@@ -61,8 +61,8 @@ E_3F = r'''{W:960,H:540,phases:[
  {t:"La force en O est portée par (OI). Le dynamique se ferme : ‖F_axe→levier‖ ≈ 18 000 N.",d:5.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fdf2f8'); D.grille(c,30);
   const Tp=[170,250], S=[520,110], Cc=[420,108], O=[430,360];
-  c.fillStyle='rgba(234,179,8,.25)'; c.strokeStyle='#a16207'; c.lineWidth=2.5; c.beginPath(); c.moveTo(120,230); c.lineTo(250,230); c.lineTo(250,300); c.lineTo(390,300); c.lineTo(500,120); c.lineTo(560,100); c.lineTo(580,140); c.lineTo(560,300); c.lineTo(480,400); c.lineTo(120,400); c.closePath(); c.fill(); c.stroke(); D.t(c,'levier inférieur',330,380,{s:14,c:'#854d0e',w:800});
-  c.strokeStyle='#64748b'; c.lineWidth=2; c.beginPath(); c.arc(Cc[0],Cc[1],80,0,7); c.stroke(); D.t(c,'came',Cc[0],Cc[1]-96,{s:13,c:'#475569',w:800});
+  c.save(); SUP.ombre(c,16,6,.22); c.fillStyle=SUP.lin(c,120,100,580,400,[[0,'#fef9c3'],[1,'#facc15']]); c.strokeStyle='#a16207'; c.lineWidth=2.5; c.beginPath(); c.moveTo(120,230); c.lineTo(250,230); c.lineTo(250,300); c.lineTo(390,300); c.lineTo(500,120); c.lineTo(560,100); c.lineTo(580,140); c.lineTo(560,300); c.lineTo(480,400); c.lineTo(120,400); c.closePath(); c.fill(); c.restore(); c.stroke(); SUP.vis(c,200,370,6); SUP.vis(c,520,250,6); D.t(c,'levier inférieur',330,380,{s:14,c:'#854d0e',w:800});
+  { const gr=c.createRadialGradient(Cc[0]-25,Cc[1]-25,4,Cc[0],Cc[1],90); gr.addColorStop(0,'#eff6ff'); gr.addColorStop(1,'#93c5fd'); c.fillStyle=gr; c.beginPath(); c.arc(Cc[0],Cc[1],80,0,7); c.fill(); c.strokeStyle='#2563eb'; c.lineWidth=2; c.stroke(); SUP.axe(c,Cc[0],Cc[1],8); } D.t(c,'came',Cc[0],Cc[1]-96,{s:13,c:'#475569',w:800});
   [[Tp,'T'],[S,'S'],[O,'O']].forEach(([X,n])=>{ c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2.4; c.beginPath(); c.arc(X[0],X[1],7,0,7); c.fill(); c.stroke(); D.tm(c,n,X[0]+18,X[1]+18,{s:19}); });
   D.force(c,Tp[0],Tp[1],Tp[0],Tp[1]+120,'#dc2626',6,'T (connue)',{ox:60});
   const I=[Tp[0],S[1]+(Tp[0]-S[0])*(Cc[1]-S[1])/(Cc[0]-S[0])];
@@ -84,7 +84,7 @@ E_POUTRE = r'''{W:960,H:560,phases:[
  {t:"σ = Mf / (πd³/32), d = 24 mm : ≈ 332 MPa (fig. 18 : 335 MPa) < Re = 850 MPa. s ≈ 2,5.",d:6}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fdf2f8');
   const x0=140,x1=820, Xy=y=>x0+(x1-x0)*y/108, yb=170; const V=Xy(0), O=Xy(80), W=Xy(108);
-  c.fillStyle='#cbd5e1'; c.strokeStyle='#475569'; c.lineWidth=2; D.boite(c,V-10,yb-14,W-V+20,28,8); c.fill(); c.stroke();
+  c.fillStyle=SUP.metal(c,0,yb-14,0,yb+14,'#94a3b8'); c.strokeStyle='#475569'; c.lineWidth=2; D.boite(c,V-10,yb-14,W-V+20,28,8); c.fill(); c.stroke();
   [[V,'V'],[O,'O'],[W,'W']].forEach(([x,n])=>{ D.tm(c,n,x,yb-40,{s:19}); });
   c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2; c.beginPath(); c.moveTo(V,yb+14); c.lineTo(V-18,yb+44); c.lineTo(V+18,yb+44); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(W,yb+14); c.lineTo(W-18,yb+44); c.lineTo(W+18,yb+44); c.closePath(); c.fill(); c.stroke();
   D.force(c,O,yb-110,O,yb-16,'#dc2626',6,'F_lev',{ox:44}); D.moment(c,O,yb,46,-2.6,-.5,'#7c3aed',3,'L_lev');
@@ -150,13 +150,13 @@ COURS = {
 }
 
 MISSIONS = [
- {'id': 'E1', 'q': 'Q44', 'titre': 'Action de l’excentrique mené sur la lame', 'pts': .5,
+ {'id': 'E1', 'fig': (E_2F, 0, 'Excentrique mené isolé'), 'q': 'Q44', 'titre': 'Action de l’excentrique mené sur la lame', 'pts': .5,
   'enonce': 'Montrer que l’action de l’excentrique mené sur l’ensemble lame supérieure est une force de droite d’action (N, z<sub>5</sub>).',
   'qcm': {'q': 'Justification :', 'c': [('L’excentrique mené est soumis à deux forces (P et N) : elles ont la même droite d’action (PN) = (N, z<sub>5</sub>)', True), ('La lame est soumise à deux forces', False), ('La force est verticale car l’effort de coupe est vertical', False), ('Par symétrie de la lame', False)]},
   'mini_titre': 'solide à deux forces', 'mini': '<div id="mE1"></div>',
   'reso': etapes(['On isole l’excentrique mené ; pesanteur et frottements négligés.', 'Actions : pivot plan en P (force passant par P), pivot plan en N (force passant par N).', 'Deux forces à l’équilibre : directement opposées, portées par (PN) ; or PN = −j·z<sub>5</sub>.']),
   'copie': 'On isole l’excentrique mené : 2 forces (en P et en N) ⇒ même support (PN). PN⃗ = −j·z⃗<sub>5</sub> ⇒ <span class="encadre">droite d’action (N, z⃗<sub>5</sub>)</span>'},
- {'id': 'E2', 'q': 'Q45', 'titre': 'Expression et valeur de Fx', 'pts': 2,
+ {'id': 'E2', 'fig': (E_LAME, 1, 'Lame et porte-lame supérieurs isolés'), 'q': 'Q45', 'titre': 'Expression et valeur de Fx', 'pts': 2,
   'enonce': 'Déterminer F<sub>x</sub> en fonction de F<sub>coupe</sub> et des dimensions (Annexe H), puis calculer sa valeur.',
   'donnees': ['F_coupe = 12 000 N', 'q = 50 mm', 's = 5 mm', 'k = 92 mm', 'm = 45 mm', 'γ = −38°'],
   'qcm': {'q': 'F<sub>x</sub> = ?', 'c': [('F<sub>coupe</sub>·(q − s)·tan γ / (k + m·tan γ)', True), ('F<sub>coupe</sub>·(q + s)·tan γ / (k − m·tan γ)', False), ('F<sub>coupe</sub>·k / (q − s)', False), ('F<sub>coupe</sub>·sin γ', False)]},
@@ -164,70 +164,70 @@ MISSIONS = [
   'mini_titre': 'choisir le point de moment', 'mini': '<div id="mE2"></div>',
   'reso': etapes(['On isole {lame + porte-lame}. TRS sur x<sub>1</sub> : F<sub>x</sub> + F<sub>mené</sub>·sin γ = 0 ⇒ F<sub>mené</sub> = −F<sub>x</sub>/sin γ.', 'TMS en M sur y<sub>1</sub> avec MF = (q − s)x<sub>1</sub> − u z<sub>1</sub> et MN = k x<sub>1</sub> − m z<sub>1</sub> : (s − q)F<sub>coupe</sub> + (−k cos γ − m sin γ)F<sub>mené</sub> = 0.', 'D’où (s − q)F<sub>coupe</sub> + (k/tan γ + m)F<sub>x</sub> = 0 ⇒ F<sub>x</sub> = F<sub>coupe</sub>(q − s)tan γ/(k + m tan γ).', 'A.N. : 12 000 × 45 × (−0,781)/(92 − 35,2) ≈ −7 420 N.']),
   'copie': 'TRS·x⃗<sub>1</sub> : F<sub>x</sub> + F<sub>mené</sub> sin γ = 0 ; TMS en M ·y⃗<sub>1</sub> : (s−q)F<sub>coupe</sub> + (k/tan γ + m)F<sub>x</sub> = 0<br><span class="encadre">F<sub>x</sub> = F<sub>coupe</sub>(q − s)tan γ/(k + m tan γ) ≈ −7,4·10³ N</span>'},
- {'id': 'E3', 'q': 'Q46', 'titre': 'Couple au pivot L', 'pts': 1,
+ {'id': 'E3', 'fig': (E_LAME, 2, 'Action de l’excentrique menant en M'), 'q': 'Q46', 'titre': 'Couple au pivot L', 'pts': 1,
   'enonce': 'Exprimer puis calculer le couple C<sub>L</sub> au niveau de la liaison pivot bâti / excentrique menant (LM = j·z<sub>1</sub>, j = 1 mm).',
   'champs': [('C_L', 7.39, 'N·m', .015)],
   'reso': etapes(['F<sub>x</sub> s’applique en M, à la distance j de L selon z<sub>1</sub>.', 'C<sub>L</sub> = j·|F<sub>x</sub>| = 1·10⁻³ × 7 420 ≈ 7,4 N·m (le rapport donne 7,36 N·m).']),
   'copie': 'C<sub>L</sub> = j·F<sub>coupe</sub>·|(q − s)tan γ/(k + m tan γ)| = 10⁻³ × 12 000 × 0,618 ≈ <span class="encadre">7,4 N·m</span>'},
- {'id': 'E4', 'q': 'Q47', 'titre': 'Effort à fournir par le vérin', 'pts': .5,
+ {'id': 'E4', 'fig': (E_LAME, 2, 'Le couple au pivot L vient de Fx'), 'q': 'Q47', 'titre': 'Effort à fournir par le vérin', 'pts': .5,
   'enonce': 'Bras de levier du vérin mesuré sur le DR6 : environ 36 mm. Calculer l’effort que le vérin doit fournir.',
   'champs': [('E_vérin nécessaire', 205, 'N', .03)],
   'reso': etapes(['Équilibre du levier excentrique autour de L : E × 0,036 = C<sub>L</sub>.', 'E = 7,4/0,036 ≈ 205 N.']),
   'copie': 'E<sub>vérin</sub> = C<sub>L</sub>/bras = 7,36/36·10⁻³ ≈ <span class="encadre">205 N</span>'},
- {'id': 'E5', 'q': 'Q48', 'titre': 'Capacité du vérin ADN-25-40', 'pts': 1,
+ {'id': 'E5', 'fig': (E_VERIN, 1, 'Vérin ADN-25-40 en rentrée de tige'), 'q': 'Q48', 'titre': 'Capacité du vérin ADN-25-40', 'pts': 1,
   'enonce': 'Avec l’Annexe I (piston Ø25, tige Ø10), une alimentation à 6 bar et un taux de charge de 0,8, conclure sur le vérin (besoin maximal simulé ≈ 200 N).',
   'champs': [('effort possible en rentrée', 198, 'N', .02)],
   'qcm': {'q': 'Conclusion :', 'c': [('198 N ≈ 200 N : le vérin est à la limite', True), ('236 N &gt; 200 N : le vérin convient largement', False), ('393 N : on peut doubler l’effort de coupe', False)]},
   'mini_titre': 'surface annulaire', 'mini': '<div id="mE5"></div>',
   'reso': etapes(['Rentrée de tige : S = π(25² − 10²)/4 ≈ 412 mm².', 'E = 0,8 × 0,6 MPa × 412 mm² ≈ 198 N.', 'Besoin maximal ≈ 200 N : capacité à la limite pour l’évolution du cahier des charges.']),
   'copie': 'E<sub>possible</sub> = 0,8·p·π(D² − d²)/4 = 0,8 × 0,6 × π(25² − 10²)/4 ≈ <span class="encadre">198 N ≈ 200 N : limite</span>'},
- {'id': 'E6', 'q': 'Q49, Q50', 'titre': 'Résolution graphique sur le DR7', 'pts': 2,
+ {'id': 'E6', 'fig': (E_3F, 0, 'DR7 : levier inférieur'), 'q': 'Q49, Q50', 'titre': 'Résolution graphique sur le DR7', 'pts': 2,
   'enonce': 'Représenter la direction de l’action de l’arbre à cames en S, puis déterminer graphiquement ‖F<sub>axe→levier</sub>‖ (échelle 1 cm pour 2 000 N).',
   'qcm': {'q': 'Étapes justes (plusieurs) :', 'multi': True, 'c': [('En S : direction normale au contact, passant par le centre de la came', True), ('Trois forces non parallèles : concourantes en un point I', True), ('La force en O est portée par (OI)', True), ('Le dynamique (triangle des forces) se ferme', True), ('La force en O est verticale car l’axe est horizontal', False)]},
   'champs': [('‖F_axe→levier‖', 18000, 'N', .05)],
   'mini_titre': 'trois forces concourantes', 'mini': '<div id="mE6"></div>',
   'reso': etapes(['Contact galet / came sans frottement : force selon la normale commune, par le centre de la came.', 'Intersection I des droites d’action en T (verticale) et en S.', 'Force en O selon (OI) ; on trace le dynamique à partir de T connue.', 'Lecture : environ 9 cm, soit 18 000 N.']),
   'copie': 'Levier isolé, 3 forces non parallèles ⇒ concourantes en I ; F⃗<sub>O</sub> portée par (OI) ; dynamique fermé ⇒ <span class="encadre">‖F⃗<sub>axe→levier</sub>‖ ≈ 18 000 N</span>'},
- {'id': 'E7', 'q': 'Q51', 'titre': 'Pourquoi le modèle plan est discutable', 'pts': .5,
+ {'id': 'E7', 'fig': (E_3F, 1, 'Levier inférieur et effort de coupe'), 'q': 'Q51', 'titre': 'Pourquoi le modèle plan est discutable', 'pts': .5,
   'enonce': 'Expliquer pourquoi l’hypothèse d’un problème mécaniquement plan est discutable.',
   'qcm': {'q': 'Raison :', 'c': [('L’effort de coupe n’est pas dans le plan (O, x<sub>1</sub>, z<sub>1</sub>) : il crée un moment selon x<sub>1</sub>', True), ('La pesanteur est négligée', False), ('Le levier est en acier', False), ('Les forces sont trop grandes', False)]},
   'reso': etapes(['Le contact lame / bande est décalé selon y<sub>1</sub> par rapport au plan de symétrie du levier.', 'Moment selon x<sub>1</sub> ⇒ problème spatial (on le retrouve dans L<sub>lev</sub>).']),
   'copie': 'L’effort de coupe n’est pas contenu dans le plan (O, x⃗<sub>1</sub>, z⃗<sub>1</sub>) : il génère un moment porté par x⃗<sub>1</sub>, incompatible avec un problème plan.'},
- {'id': 'E8', 'q': 'Q52', 'titre': 'Hypothèses de la théorie des poutres', 'pts': 1,
+ {'id': 'E8', 'fig': (E_POUTRE, 0, 'Axe du levier inférieur'), 'q': 'Q52', 'titre': 'Hypothèses de la théorie des poutres', 'pts': 1,
   'enonce': 'Les hypothèses de la théorie des poutres sur la forme et le matériau de l’axe du levier inférieur sont-elles vérifiées ?',
   'qcm': {'q': 'Énoncés justes (plusieurs) :', 'multi': True, 'c': [('Matériau homogène et isotrope : vérifié', True), ('Ligne moyenne rectiligne : vérifiée', True), ('Une dimension prépondérante : limite (L/d ≈ 4)', True), ('Section constante ou lentement variable : non vérifiée', True), ('Toutes les hypothèses sont parfaitement vérifiées', False)]},
   'reso': etapes(['40NiCrMo7 : homogène, isotrope.', 'Axe rectiligne.', 'Longueur environ 4 fois le diamètre : élancement limite.', 'Épaulements : section non constante.']),
   'copie': 'Homogène isotrope : OK ; ligne moyenne rectiligne : OK ; élancement : limite (≈ 4) ; section constante : NON (épaulements).'},
- {'id': 'E9', 'q': 'Q53', 'titre': 'Torseurs des liaisons en V et W', 'pts': 1,
+ {'id': 'E9', 'fig': (E_POUTRE, 0, 'Liaisons en V et W'), 'q': 'Q53', 'titre': 'Torseurs des liaisons en V et W', 'pts': 1,
   'enonce': 'Exprimer la forme des torseurs transmissibles par les liaisons en V (sphère-cylindre de direction y<sub>1</sub>) et en W (sphérique), dans la base (x<sub>1</sub>*, y<sub>1</sub>, z<sub>1</sub>*).',
   'qcm': {'q': 'Formes correctes (plusieurs) :', 'multi': True, 'c': [('En V : {X<sub>V</sub> 0 ; 0 0 ; Z<sub>V</sub> 0}', True), ('En W : {X<sub>W</sub> 0 ; Y<sub>W</sub> 0 ; Z<sub>W</sub> 0}', True), ('En V : Y<sub>V</sub> ≠ 0', False), ('En W : un moment L<sub>W</sub> transmissible', False)]},
   'reso': etapes(['Sphère-cylindre de direction y<sub>1</sub> : pas d’effort selon y<sub>1</sub>, aucun moment au centre.', 'Sphérique : trois composantes de résultante, aucun moment.']),
   'copie': '{T<sub>bâti→axe</sub>}<sub>V</sub> = {X<sub>V</sub> 0 ; 0 0 ; Z<sub>V</sub> 0} ; {T’<sub>bâti→axe</sub>}<sub>W</sub> = {X<sub>W</sub> 0 ; Y<sub>W</sub> 0 ; Z<sub>W</sub> 0}'},
- {'id': 'E10', 'q': 'Q54', 'titre': 'Actions en V et W', 'pts': 1.5,
+ {'id': 'E10', 'fig': (E_POUTRE, 0, 'Charges sur l’axe'), 'q': 'Q54', 'titre': 'Actions en V et W', 'pts': 1.5,
   'enonce': 'Déterminer Z<sub>V</sub> et Z<sub>W</sub> en fonction de F<sub>lev</sub>, L<sub>lev</sub>, v et w, puis les calculer.',
   'donnees': ['F_lev = 18 000 N', 'L_lev = 300 N·m', 'v = 80 mm', 'w = 108 mm'],
   'champs': [('Z_V', 1889, 'N', .02), ('Z_W', 16111, 'N', .02)],
   'mini_titre': 'PFS sur l’axe', 'mini': '<div id="mE10"></div>',
   'reso': etapes(['TMS en W sur x<sub>1</sub>* : −w·Z<sub>V</sub> − L<sub>lev</sub> − F<sub>lev</sub>(v − w) = 0 ⇒ Z<sub>V</sub> = (−F<sub>lev</sub>(v − w) − L<sub>lev</sub>)/w.', 'TRS sur z<sub>1</sub>* : Z<sub>V</sub> + Z<sub>W</sub> = F<sub>lev</sub> ⇒ Z<sub>W</sub> = (F<sub>lev</sub>·v + L<sub>lev</sub>)/w.', 'A.N. : Z<sub>V</sub> = (504 000 − 300 000)/108 ≈ 1 890 N ; Z<sub>W</sub> = 1 740 000/108 ≈ 16 110 N.', 'X<sub>V</sub> = X<sub>W</sub> = Y<sub>W</sub> = 0.']),
   'copie': '<span class="encadre">Z<sub>V</sub> = (−F<sub>lev</sub>(v − w) − L<sub>lev</sub>)/w ≈ 1 890 N</span> ; <span class="encadre">Z<sub>W</sub> = (F<sub>lev</sub>v + L<sub>lev</sub>)/w ≈ 16 110 N</span>'},
- {'id': 'E11', 'q': 'Q55', 'titre': 'Moment de flexion maximal', 'pts': 1,
+ {'id': 'E11', 'fig': (E_POUTRE, 1, 'Actions aux appuis'), 'q': 'Q55', 'titre': 'Moment de flexion maximal', 'pts': 1,
   'enonce': 'Exprimer le torseur de cohésion sur (VO) et (OW). Calculer le moment de flexion juste à gauche et juste à droite de O.',
   'champs': [('Mf en O côté V', 151, 'N·m', .03), ('Mf en O côté W', 451, 'N·m', .03)],
   'mini_titre': 'diagramme du moment', 'mini': '<div id="mE11"></div>',
   'reso': etapes(['Tronçon VO (VG = y·y<sub>1</sub>) : effort tranchant Z<sub>V</sub>, moment Z<sub>V</sub>·y.', 'Tronçon OW : effort tranchant Z<sub>W</sub>, moment Z<sub>W</sub>·(w − y).', 'En O : 1 889 × 0,080 ≈ 151 N·m côté V ; 16 111 × 0,028 ≈ 451 N·m côté W. Le saut vaut L<sub>lev</sub> = 300 N·m.']),
   'copie': 'VO : T = Z<sub>V</sub>, M<sub>f</sub> = Z<sub>V</sub>·y ; OW : T = Z<sub>W</sub>, M<sub>f</sub> = Z<sub>W</sub>(w − y). <span class="encadre">M<sub>f max</sub> = Z<sub>W</sub>(w − v) ≈ 451 N·m</span>'},
- {'id': 'E12', 'q': 'Q56', 'titre': 'Nature de la sollicitation', 'pts': .5,
+ {'id': 'E12', 'fig': (E_POUTRE, 1, 'Chargement de l’axe'), 'q': 'Q56', 'titre': 'Nature de la sollicitation', 'pts': .5,
   'enonce': 'Pour chaque tronçon, donner la nature de la ou des sollicitations.',
   'qcm': {'q': 'Sollicitation :', 'c': [('Flexion plane simple sur les deux tronçons', True), ('Torsion pure', False), ('Traction et flexion', False), ('Flexion pure sur (VO), torsion sur (OW)', False)]},
   'reso': etapes(['Effort tranchant + moment de flexion d’axe constant : flexion plane simple.']),
   'copie': 'Sur (VO) et (OW) : <span class="encadre">flexion plane simple</span> (effort tranchant + moment fléchissant).'},
- {'id': 'E13', 'q': 'Q57', 'titre': 'Conclure sur la résistance de l’axe', 'pts': 1,
+ {'id': 'E13', 'fig': (E_POUTRE, 3, 'Moment de flexion le long de l’axe'), 'q': 'Q57', 'titre': 'Conclure sur la résistance de l’axe', 'pts': 1,
   'enonce': 'Contrainte normale maximale (fig. 18) : 335 MPa. Limite élastique du 40NiCrMo7 : 850 MPa. Conclure et donner le coefficient de sécurité.',
   'champs': [('coefficient de sécurité', 2.54, '', .03)],
   'qcm': {'q': 'Conclusion :', 'c': [('335 MPa &lt; 850 MPa : l’axe résiste (s ≈ 2,5)', True), ('335 MPa &gt; 250 MPa : l’axe casse', False), ('Il faut un acier plus résistant', False)]},
   'reso': etapes(['Contrôle : σ = 451·10³ / (π × 24³/32) ≈ 332 MPa, cohérent avec 335 MPa.', 's = 850/335 ≈ 2,5 (entre 2 et 3).', 'L’axe résiste en statique à l’évolution du cahier des charges.']),
   'copie': 'σ<sub>max</sub> = 335 MPa &lt; R<sub>e</sub> = 850 MPa ⇒ <span class="encadre">l’axe résiste, s = 850/335 ≈ 2,5</span>'},
- {'id': 'E14', 'q': 'Q58', 'titre': 'Synthèse et propositions', 'pts': 1.5,
+ {'id': 'E14', 'fig': (E_SYNTH, 0, 'Tableau de synthèse'), 'q': 'Q58', 'titre': 'Synthèse et propositions', 'pts': 1.5,
   'enonce': 'Faire la synthèse, sous forme de tableau, de la validation de chaque exigence (existant et évolution), puis proposer des dispositions.',
   'qcm': {'q': 'Exigences validées sur l’existant (plusieurs) :', 'multi': True, 'c': [('1.1.1 inclinaison', True), ('1.1.2 déplacement latéral', True), ('1.5.1 cadence', True), ('1.6.1 amplitude', True), ('1.4.1 effort de coupe à 12 000 N', False)]},
   'qcms': [{'q': 'Propositions (plusieurs) :', 'multi': True, 'c': [('Choisir un vérin de plus grande capacité', True), ('Vérifier la tenue en fatigue de l’axe du levier', True), ('Changer le servomoteur', False), ('Supprimer les ressorts de rappel', False)]}],

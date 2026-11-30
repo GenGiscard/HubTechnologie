@@ -12,7 +12,7 @@ B_FERM = r'''{W:960,H:540,phases:[
   const Dp=[560,150]; // pivot du levier
   // point B : contact sur le cercle de centre C, direction vers D décalée
   const ang=Math.atan2(Dp[1]-C[1],Dp[0]-C[0])-.35; const B=[C[0]+R*Math.cos(ang),C[1]+R*Math.sin(ang)];
-  c.fillStyle='rgba(37,99,235,.14)'; c.strokeStyle='#2563eb'; c.lineWidth=2.5; c.beginPath(); c.arc(C[0],C[1],R,0,7); c.fill(); c.stroke();
+  { const gr=c.createRadialGradient(C[0]-30,C[1]-30,4,C[0],C[1],R*1.1); gr.addColorStop(0,'#eff6ff'); gr.addColorStop(1,'#bfdbfe'); c.fillStyle=gr; } c.strokeStyle='#2563eb'; c.lineWidth=2.5; c.beginPath(); c.arc(C[0],C[1],R,0,7); c.fill(); c.stroke();
   D.t(c,'S2 (came)',C[0]-20,C[1]+R+22,{s:14,c:'#1d4ed8',w:800});
   c.strokeStyle='#d97706'; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(B[0],B[1]); c.lineTo(Dp[0],Dp[1]); c.lineTo(Dp[0]+110,Dp[1]+40); c.stroke(); c.lineCap='butt'; D.t(c,'S3 (levier)',Dp[0]+70,Dp[1]+70,{s:14,c:'#b45309',w:800});
   D.bati(c,A[0]-30,A[1]+22,60); D.bati(c,Dp[0]-30,Dp[1]+22,60);
@@ -65,7 +65,7 @@ B_LAMBDA = r'''{W:960,H:540,phases:[
   const rot=(v,t)=>[v[0]*Math.cos(t)-v[1]*Math.sin(t),v[0]*Math.sin(t)+v[1]*Math.cos(t)];
   const DE=rot([260,60],be); const E=[Dp[0]+DE[0],Dp[1]+DE[1]];
   c.strokeStyle='#d97706'; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(Dp[0]-60,Dp[1]+70); c.lineTo(Dp[0],Dp[1]); c.lineTo(E[0],E[1]); c.stroke(); c.lineCap='butt';
-  const F=[E[0]+30,E[1]+80]; c.fillStyle='rgba(13,148,136,.25)'; c.strokeStyle='#0d9488'; c.lineWidth=2; D.boite(c,F[0]-80,E[1]+8,170,90,10); c.fill(); c.stroke(); D.t(c,'S4 (porte-lame)',F[0],E[1]+110,{s:14,c:'#0f766e',w:800});
+  const F=[E[0]+30,E[1]+80]; c.fillStyle=SUP.lin(c,0,E[1]+8,0,E[1]+98,[[0,'#99f6e4'],[1,'#14b8a6']]); c.strokeStyle='#0d9488'; c.lineWidth=2; D.boite(c,F[0]-80,E[1]+8,170,90,10); c.fill(); c.stroke(); D.t(c,'S4 (porte-lame)',F[0],E[1]+110,{s:14,c:'#0f766e',w:800});
   c.fillStyle='#94a3b8'; c.fillRect(F[0]+100,120,10,380);
   D.bati(c,A[0]-30,A[1]+16,60); D.bati(c,Dp[0]-30,Dp[1]+22,60);
   [[A,'A'],[Dp,'D'],[E,'E'],[F,'F']].forEach(([P,n])=>{ c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2.4; c.beginPath(); c.arc(P[0],P[1],7,0,7); c.fill(); c.stroke(); D.tm(c,n,P[0]-18,P[1]-18,{s:19}); });
@@ -128,41 +128,41 @@ COURS = {
 }
 
 MISSIONS = [
- {'id': 'B1', 'q': 'Q5', 'titre': 'Fermeture géométrique de (S1)-(S2)-(S3)-(S1)', 'pts': .5,
+ {'id': 'B1', 'fig': (B_FERM, 0, 'Annexes E et F : bâti, came, levier'), 'q': 'Q5', 'titre': 'Fermeture géométrique de (S1)-(S2)-(S3)-(S1)', 'pts': .5,
   'enonce': 'Exprimer la relation vectorielle entre les vecteurs AC, CB, BD et DA.',
   'qcm': {'q': 'Relation correcte :', 'c': [('AC + CB + BD + DA = 0⃗', True), ('AC + CB + BD + DA = 0', False), ('AC + BC + BD + DA = 0⃗', False), ('AC + CB = BD + DA', False)]},
   'mini_titre': 'faire le tour de la boucle', 'mini': '<div id="mB1"></div>',
   'reso': etapes(['On part de A (sur S1 et S2), on va à C (dans S2), puis B (contact S2/S3), puis D (pivot S3/S1), et on revient en A (dans S1).', 'Boucle fermée : la somme est le vecteur nul.']),
   'copie': '<span class="encadre">AC⃗ + CB⃗ + BD⃗ + DA⃗ = 0⃗</span>'},
- {'id': 'B2', 'q': 'Q6', 'titre': 'x₂, z₂, x₃, z₃ dans la base b₁', 'pts': 1,
+ {'id': 'B2', 'fig': (B_BASE, 0, 'Base b1, y1 entrant dans la figure'), 'q': 'Q6', 'titre': 'x₂, z₂, x₃, z₃ dans la base b₁', 'pts': 1,
   'enonce': 'À partir des figures planes de l’Annexe E, exprimer x<sub>2</sub>, x<sub>3</sub>, z<sub>2</sub> et z<sub>3</sub> dans b<sub>1</sub>. Vérification numérique : pour α = 30°, donne les composantes de x<sub>2</sub>.',
   'qcm': {'q': 'Expressions correctes (plusieurs réponses) :', 'multi': True, 'c': [('x<sub>2</sub> = cos α·x<sub>1</sub> − sin α·z<sub>1</sub>', True), ('z<sub>2</sub> = sin α·x<sub>1</sub> + cos α·z<sub>1</sub>', True), ('x<sub>3</sub> = cos β·x<sub>1</sub> − sin β·z<sub>1</sub>', True), ('z<sub>3</sub> = −sin β·x<sub>1</sub> + cos β·z<sub>1</sub>', False), ('x<sub>2</sub> = cos α·x<sub>1</sub> + sin α·y<sub>1</sub>', False)]},
   'champs': [('composante de x₂ sur x₁', 0.866, '', .01), ('composante de x₂ sur z₁', -0.5, '', .01)],
   'mini_titre': 'figure plane de rotation autour de y', 'mini': '<div id="mB2"></div>',
   'reso': etapes(['Trièdre direct (x<sub>1</sub>, y<sub>1</sub>, z<sub>1</sub>) avec x<sub>1</sub> à droite et z<sub>1</sub> en haut : y<sub>1</sub> entre dans la figure.', 'Rotation α positive autour de y<sub>1</sub> : x<sub>2</sub> descend vers −z<sub>1</sub>.', 'x<sub>2</sub> = cos α·x<sub>1</sub> − sin α·z<sub>1</sub> ; z<sub>2</sub> = sin α·x<sub>1</sub> + cos α·z<sub>1</sub> ; idem avec β.', 'α = 30° : x<sub>2</sub> = 0,866·x<sub>1</sub> − 0,5·z<sub>1</sub>.']),
   'copie': 'x⃗<sub>2</sub> = cos α·x⃗<sub>1</sub> − sin α·z⃗<sub>1</sub> ; z⃗<sub>2</sub> = sin α·x⃗<sub>1</sub> + cos α·z⃗<sub>1</sub><br>x⃗<sub>3</sub> = cos β·x⃗<sub>1</sub> − sin β·z⃗<sub>1</sub> ; z⃗<sub>3</sub> = sin β·x⃗<sub>1</sub> + cos β·z⃗<sub>1</sub>'},
- {'id': 'B3', 'q': 'Q7', 'titre': 'Système scalaire : identifier A et B', 'pts': 1.5,
+ {'id': 'B3', 'fig': (B_BASE, 1, 'Rotation d’angle α autour de y1'), 'q': 'Q7', 'titre': 'Système scalaire : identifier A et B', 'pts': 1.5,
   'enonce': 'Projeter la relation de Q5 sur x<sub>1</sub> et z<sub>1</sub> pour obtenir A·cos β + B·sin β = L<sub>1</sub> − e cos α et −A·sin β + B·cos β = L<sub>2</sub> + e sin α. Exprimer A et B.',
   'donnees': ['AC = e·x₂', 'BC = R·x₃', 'BD = a·x₃ + b·z₃', 'AD = L₁·x₁ + L₂·z₁'],
   'qcm': {'q': 'A et B valent :', 'c': [('A = a − R ; B = b', True), ('A = a + R ; B = b', False), ('A = a ; B = b − R', False), ('A = R − a ; B = −b', False)]},
   'mini_titre': 'projeter terme à terme', 'mini': '<div id="mB3"></div>',
   'reso': etapes(['CB = −BC = −R·x<sub>3</sub> (piège du sens).', 'Sur x<sub>1</sub> : e cos α − R cos β + a cos β + b sin β − L<sub>1</sub> = 0.', 'Sur z<sub>1</sub> : −e sin α + R sin β − a sin β + b cos β − L<sub>2</sub> = 0.', 'Par identification : A = a − R, B = b.']),
   'copie': 'e·x⃗<sub>2</sub> − R·x⃗<sub>3</sub> + a·x⃗<sub>3</sub> + b·z⃗<sub>3</sub> − L<sub>1</sub>·x⃗<sub>1</sub> − L<sub>2</sub>·z⃗<sub>1</sub> = 0⃗<br>·x⃗<sub>1</sub> : (a−R)cos β + b sin β = L<sub>1</sub> − e cos α<br>·z⃗<sub>1</sub> : −(a−R)sin β + b cos β = L<sub>2</sub> + e sin α<br><span class="encadre">A = a − R ; B = b</span>'},
- {'id': 'B4', 'q': 'Q8', 'titre': 'Écartement λ en fonction de β', 'pts': 1,
+ {'id': 'B4', 'fig': (B_LAMBDA, 0, 'Chaîne (S1)-(S3)-(S4)-(S1)'), 'q': 'Q8', 'titre': 'Écartement λ en fonction de β', 'pts': 1,
   'enonce': 'Par la fermeture géométrique (S1)-(S3)-(S4)-(S1), exprimer λ en fonction de β et de L<sub>2</sub>, c, d, f.',
   'donnees': ['DE = c·x₃ − d·z₃', 'EF = μ·x₁ − f·z₁', 'AF = L₃·x₁ + λ·z₁'],
   'qcm': {'q': 'λ = ?', 'c': [('L<sub>2</sub> − c·sin β − d·cos β − f', True), ('L<sub>2</sub> + c·sin β − d·cos β − f', False), ('L<sub>2</sub> − c·cos β − d·sin β − f', False), ('L<sub>1</sub> + c·cos β − d·sin β + μ', False)]},
   'mini_titre': 'deuxième boucle', 'mini': '<div id="mB4"></div>',
   'reso': etapes(['AD + DE + EF + FA = 0⃗.', 'Sur z<sub>1</sub> : L<sub>2</sub> + c(x<sub>3</sub>·z<sub>1</sub>) − d(z<sub>3</sub>·z<sub>1</sub>) − f − λ = 0.', 'x<sub>3</sub>·z<sub>1</sub> = −sin β ; z<sub>3</sub>·z<sub>1</sub> = cos β ⇒ λ = L<sub>2</sub> − c sin β − d cos β − f.']),
   'copie': 'AD⃗ + DE⃗ + EF⃗ + FA⃗ = 0⃗ ; projection sur z⃗<sub>1</sub> : L<sub>2</sub> − c sin β − d cos β − f − λ = 0<br><span class="encadre">λ = L<sub>2</sub> − c·sin β − d·cos β − f</span>'},
- {'id': 'B5', 'q': 'Q9', 'titre': 'Course rapide C_R (DR3)', 'pts': .5,
+ {'id': 'B5', 'fig': (B_COURSE, 0, 'DR3 : écartement λ(α)'), 'q': 'Q9', 'titre': 'Course rapide C_R (DR3)', 'pts': .5,
   'enonce': 'À partir du DR3, déterminer la course C<sub>R</sub> de la lame supérieure pendant la phase de déplacement rapide (35° → 180°).',
   'donnees': ['λ(35°) lu ≈ 24,3 mm', 'λ(180°) lu ≈ 5,8 mm'],
   'champs': [('C_R', 18, 'mm', .05)],
   'mini_titre': 'lecture graphique', 'mini': '<div id="mB5"></div>',
   'reso': etapes(['Lire λ en α = 35° : environ 24,3 mm.', 'Lire λ en α = 180° : environ 5,8 mm.', 'C<sub>R</sub> = 24,3 − 5,8 ≈ 18 mm (corrigé : 18 mm).']),
   'copie': 'Sur le DR3, tracer les deux lectures en pointillés. C<sub>R</sub> = λ(35°) − λ(180°) ≈ 24,3 − 5,8 ⇒ <span class="encadre">C<sub>R</sub> ≈ 18 mm</span>'},
- {'id': 'B6', 'q': 'Q10', 'titre': 'Course totale et exigence Id 1.6.1', 'pts': 1,
+ {'id': 'B6', 'fig': (B_COURSE, 2, 'Course pendant la phase rapide'), 'q': 'Q10', 'titre': 'Course totale et exigence Id 1.6.1', 'pts': 1,
   'enonce': 'Avec C<sub>L</sub> = 3,5 mm (phase lente) et une lame inférieure de même course, calculer C<sub>T</sub> puis l’amplitude d’ouverture et conclure (Id 1.6.1 : 42 mm minimum).',
   'champs': [('C_T', 21.5, 'mm', .02), ('amplitude d’ouverture 2·C_T', 43, 'mm', .02)],
   'qcm': {'q': 'Conclusion :', 'c': [('43 mm ≥ 42 mm : exigence satisfaite', True), ('21,5 mm &lt; 42 mm : exigence non satisfaite', False), ('18 mm &lt; 42 mm : exigence non satisfaite', False)]},
