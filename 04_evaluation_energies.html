@@ -328,9 +328,30 @@ function el(tag,attrs={},parent=null,texte=''){
  if(parent) parent.appendChild(e);
  return e;
 }
+/* ===== HABILLAGE_SVG : décor et matières des schémas (même style que le cours) ===== */
+const EV_DEFS='<linearGradient id="evCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#f6fbff"/></linearGradient>'+
+ '<linearGradient id="evPile" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7e5e4"/><stop offset=".5" stop-color="#fafaf9"/><stop offset="1" stop-color="#a8a29e"/></linearGradient>'+
+ '<linearGradient id="evMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>'+
+ '<linearGradient id="evBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b27a"/><stop offset="1" stop-color="#a86b32"/></linearGradient>'+
+ '<linearGradient id="evSol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf7a"/><stop offset=".14" stop-color="#7cbf66"/><stop offset=".15" stop-color="#a0794f"/><stop offset="1" stop-color="#7a5a3a"/></linearGradient>'+
+ '<linearGradient id="evEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ee"/><stop offset="1" stop-color="#2a7fbf"/></linearGradient>';
+function evDecor(svg,W,H){
+ const NS='http://www.w3.org/2000/svg', d=document.createElementNS(NS,'defs'); d.innerHTML=EV_DEFS; svg.appendChild(d);
+ if(W<500) return;
+ const g=document.createElementNS(NS,'g'); g.setAttribute('pointer-events','none');
+ g.innerHTML='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="14" fill="url(#evCiel)"/>'+
+  [[W*.1,34,1],[W*.5,24,.8],[W*.84,40,1.1]].map(([x,y,s])=>'<g fill="#fff" opacity=".9">'+[[0,0,16],[18,-8,19],[37,0,15],[19,6,16]].map(([dx,dy,r])=>'<circle cx="'+(x+dx*s)+'" cy="'+(y+dy*s)+'" r="'+(r*s)+'"/>').join('')+'</g>').join('');
+ svg.appendChild(g);
+}
 function svgEl(tag,attrs={},parent=null,texte=''){
  const e=document.createElementNS(SVGNS,tag);
- Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ const a=Object.assign({},attrs);
+ if(tag==='polygon'&&a.fill==='#94a3b8') a.fill='url(#evPile)';
+ if(tag==='rect'&&a.fill==='#64748b') a.fill='url(#evMetal)';
+ if(tag==='rect'&&a.fill==='#92610e'){ a.fill='url(#evBois)'; a.stroke='#7c4a1e'; a['stroke-width']='1.5'; a.opacity=1; }
+ if(tag==='rect'&&(a.fill==='#a3b18a'||a.fill==='#e7e5e4')&&+a.x===0&&+a.height>=40) a.fill='url(#evSol)';
+ Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));
+ if(tag==='svg'&&a.viewBox){ const v=String(a.viewBox).split(/\s+/).map(Number); evDecor(e,v[2],v[3]); e.style.borderRadius='14px'; }
  if(texte) e.textContent=texte;
  if(parent) parent.appendChild(e);
  return e;
@@ -522,22 +543,25 @@ const ACTIVITES=[
  svgEl('rect',{x:0,y:220,width:660,height:80,fill:'#a3b18a'},svg);
  svgEl('circle',{cx:600,cy:50,r:26,fill:'#fde047'},svg);
  const ELEMS=[
- {n:' éolienne',renou:true,x:80,y:150},
- {n:' centrale à charbon',renou:false,x:190,y:170},
- {n:' champ solaire',renou:true,x:305,y:180},
- {n:' pompe à pétrole',renou:false,x:420,y:165},
- {n:' barrage',renou:true,x:530,y:155},
- {n:' centrale nucléaire',renou:false,x:620,y:175},
+ {n:' éolienne',renou:true,x:66,y:150,img:'source-vent'},
+ {n:' centrale à charbon',renou:false,x:174,y:170,img:'source-gaz-charbon'},
+ {n:' champ solaire',renou:true,x:282,y:178,img:'source-soleil'},
+ {n:' pompe à pétrole',renou:false,x:390,y:162,img:'source-petrole'},
+ {n:' barrage',renou:true,x:498,y:152,img:'source-eau'},
+ {n:' centrale nucléaire',renou:false,x:600,y:172,img:'source-uranium'},
  ];
  const etats=ELEMS.map(()=>false), groupes=[];
  ELEMS.forEach((e,i)=>{
  const g=svgEl('g',{class:'cliquable'},svg);
- const cercle=svgEl('circle',{cx:e.x,cy:e.y,r:36,fill:'#fff',stroke:'#cbd5e1','stroke-width':'3'},g);
- svgEl('text',{x:e.x,y:e.y+10,'text-anchor':'middle','font-size':'28'},g,e.n.split(' ')[0]);
- svgEl('text',{x:e.x,y:e.y+62,'text-anchor':'middle','font-size':'11.5','font-weight':'bold',fill:'#1e3a5f','font-family':'Segoe UI'},g,e.n.slice(e.n.indexOf(' ')+1));
+ const cp=svgEl('clipPath',{id:'clipE'+i},g); svgEl('circle',{cx:e.x,cy:e.y,r:36},cp);
+ svgEl('circle',{cx:e.x,cy:e.y+3,r:38,fill:'rgba(15,23,42,.18)'},g);
+ svgEl('image',{href:'img/cours/'+e.img+'.webp',x:e.x-58,y:e.y-36,width:116,height:72,preserveAspectRatio:'xMidYMid slice','clip-path':'url(#clipE'+i+')'},g);
+ const cercle=svgEl('circle',{cx:e.x,cy:e.y,r:36,fill:'none',stroke:'#ffffff','stroke-width':'3'},g);
+ const lb=e.n.trim(); svgEl('rect',{x:e.x-lb.length*3.3-8,y:e.y+46,width:lb.length*6.6+16,height:20,rx:10,fill:'#fff',stroke:'#cbd5e1'},g);
+ svgEl('text',{x:e.x,y:e.y+60,'text-anchor':'middle','font-size':'11.5','font-weight':'bold',fill:'#1e3a5f','font-family':'Segoe UI'},g,lb);
  g.addEventListener('click',()=>{
  etats[i]=!etats[i];
- cercle.setAttribute('stroke', etats[i]?'#ea580c':'#cbd5e1');
+ cercle.setAttribute('stroke', etats[i]?'#ea580c':'#ffffff');
  cercle.setAttribute('stroke-width', etats[i]?'6':'3');
  valider.disabled=false;
  });
@@ -703,13 +727,14 @@ const ACTIVITES=[
  render(zone,done){
  const rang=el('div',{class:'choix-cartes'},zone);
  const options=[
- {t:' Le champ de panneaux solaires', ok:false, expl:'sans Soleil, production = 0.'},
- {t:' Le barrage hydroélectrique', ok:true, expl:''},
- {t:' Le parc d\u2019éoliennes', ok:false, expl:'sans vent, les pales sont à l\u2019arrêt.'},
+ {t:' Le champ de panneaux solaires', ok:false, expl:'sans Soleil, production = 0.', img:'source-soleil'},
+ {t:' Le barrage hydroélectrique', ok:true, expl:'', img:'source-eau'},
+ {t:' Le parc d\u2019éoliennes', ok:false, expl:'sans vent, les pales sont à l\u2019arrêt.', img:'source-vent'},
  ];
  let repondu=false;
  options.forEach(o=>{
  const c=el('div',{class:'cc'},rang,o.t);
+ const im=el('img',{src:'img/cours/'+o.img+'.webp',alt:'',style:'display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:8px;filter:brightness(.55) saturate(.7)'}); c.prepend(im);
  c.onclick=()=>{
  if(repondu)return; repondu=true;
  /* correction différée : la bonne réponse n'est pas montrée ici */

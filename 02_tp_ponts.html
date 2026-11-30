@@ -46,6 +46,7 @@ header.tp p{color:var(--gris);margin-top:6px;font-size:15.5px}
 .question{margin:14px 0;padding:14px;background:#f8fafc;border-radius:12px}
 .question .q{font-weight:700;margin-bottom:10px;font-size:15px}
 .question svg{display:block;margin:6px 0 12px;background:#fff;border-radius:8px;border:1px solid #eef2f7}
+.q1cv{display:block;width:300px;max-width:100%;height:auto;margin:8px 0 12px;border-radius:12px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
 .rep{display:flex;flex-wrap:wrap;gap:8px}
 .rep button{border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px 16px;font-size:14.5px;cursor:pointer;font-weight:600;color:var(--ink);transition:.15s}
 .rep button:hover{border-color:var(--cyan)}
@@ -676,26 +677,125 @@ function reussir(n, pts, message){
  if(n<11) setTimeout(()=>document.getElementById('a'+(n+1)).scrollIntoView({behavior:'smooth'}), 900);
 }
 
+/* ===== GI : bibliothèque d’illustration (même style que le cours) ===== */
+const POLICE_GI='Nunito, Segoe UI, sans-serif';
+const GI={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; GI.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE_GI}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; GI.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE_GI}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; GI.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; GI.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; GI.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; GI.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; GI.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE_GI}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+/* compléments d'illustration pour les TP */
+Object.assign(GI,{
+ voiture(c,x,y,s=1,coul='#ef4444'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,24,3,0,0,7); c.fill();
+  c.fillStyle=coul; GI.boite(c,-24,-16,48,11,5); c.fill(); GI.boite(c,-14,-26,26,12,6); c.fill();
+  c.fillStyle='#dbeafe'; GI.boite(c,-10,-23,9,8,2); c.fill(); GI.boite(c,1,-23,8,8,2); c.fill();
+  [-13,13].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,5.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,2,0,7); c.fill(); });
+  c.restore(); },
+ pile(c,x,y0,y1,w=22){ const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#d6d3d1'); g.addColorStop(.5,'#f5f5f4'); g.addColorStop(1,'#a8a29e');
+  c.fillStyle=g; c.fillRect(x-w/2,y0,w,y1-y0); c.strokeStyle='#78716c'; c.lineWidth=1.5; c.strokeRect(x-w/2,y0,w,y1-y0);
+  c.fillStyle='#e7e5e4'; c.fillRect(x-w/2-5,y0-5,w+10,6); },
+ poutre(c,x0,x1,y,sag,ep,mat){ /* poutre pleine qui fléchit : sag = flèche au milieu */
+  const C={bois:['#e3b27a','#a86b32','#7c4a1e'],beton:['#e7e5e4','#a8a29e','#78716c'],acier:['#cbd5e1','#64748b','#334155'],rouge:['#fca5a5','#dc2626','#991b1b']}[mat]||['#e7e5e4','#a8a29e','#78716c'];
+  const N=40, yy=u=>y+4*sag*u*(1-u); const g=c.createLinearGradient(0,y-ep/2,0,y+ep/2+sag); g.addColorStop(0,C[0]); g.addColorStop(1,C[1]);
+  c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2); } for(let k=N;k>=0;k--){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)+ep/2); } c.closePath();
+  c.fillStyle=g; c.fill(); c.strokeStyle=C[2]; c.lineWidth=1.8; c.stroke();
+  if(mat==='bois'){ c.strokeStyle='rgba(124,74,30,.35)'; c.lineWidth=1; for(let j=1;j<3;j++){ c.beginPath(); for(let k=0;k<=N;k++){ const u=k/N; c.lineTo(x0+(x1-x0)*u,yy(u)-ep/2+ep*j/3); } c.stroke(); } }
+  return yy; },
+ gorge(c,W,H,y,xg,xd,t=0){ GI.ciel(c,W,H); GI.nuages(c,W,t,34);
+  const roche=(pts)=>{ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#c8b59a'); g.addColorStop(1,'#8a7458'); c.fillStyle=g; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill(); c.save(); c.clip();
+   c.strokeStyle='rgba(90,70,50,.28)'; c.lineWidth=2; for(let k=1;k<5;k++){ const yy=y+(H-y)*k/5; c.beginPath(); c.moveTo(0,yy); c.lineTo(W,yy); c.stroke(); } c.restore(); };
+  GI.eau(c,0,W,H-26,H,t);
+  roche([[0,y],[xg,y],[xg+60,H],[0,H]]); roche([[W,y],[xd,y],[xd-60,H],[W,H]]);
+  c.fillStyle='#7cbf66'; c.fillRect(0,y-6,xg,7); c.fillRect(xd,y-6,W-xd,7); },
+ vent(c,x,y,L,t,a=1){ c.save(); c.globalAlpha=a; c.strokeStyle='#0ea5e9'; c.lineWidth=3.2; c.lineCap='round';
+  for(let k=0;k<3;k++){ const yy=y+k*46, ph=t*6+k; c.beginPath(); for(let i=0;i<=L;i+=4) c.lineTo(x+i,yy+Math.sin(i/14+ph)*4); c.stroke(); GI.fleche(c,x+L-6,yy,x+L+16,yy,'#0ea5e9',3.2); }
+  c.restore(); },
+ enfant(c,x,y,coul='#3b82f6',dir=1){ c.save(); c.translate(x,y); c.scale(dir,1);
+  c.fillStyle='#fcd9b6'; c.beginPath(); c.arc(0,-34,7,0,7); c.fill(); c.fillStyle='#7c4a1e'; c.beginPath(); c.arc(0,-37,7,Math.PI,0); c.fill();
+  c.strokeStyle=coul; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(0,-26); c.lineTo(-2,-12); c.stroke();
+  c.strokeStyle='#334155'; c.lineWidth=4; c.beginPath(); c.moveTo(-2,-12); c.lineTo(-8,0); c.moveTo(-2,-12); c.lineTo(5,0); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=4; c.beginPath(); c.moveTo(0,-24); c.lineTo(10,-18); c.stroke(); c.restore(); }
+});
+
 /* ================= A1 : QUIZ EFFORTS ================= */
 const Q1 = [
- { q:"Le câble qui retient le tablier d'un pont suspendu :", svg:
- `<svg width="300" height="90" viewBox="0 0 300 90"><rect x="20" y="66" width="260" height="10" fill="#94a3b8"/><rect x="60" y="10" width="8" height="66" fill="#64748b"/><line x1="64" y1="14" x2="200" y2="66" stroke="#dc2626" stroke-width="4"/><text x="150" y="34" font-size="12" fill="#dc2626" font-family="Segoe UI">câble</text></svg>`,
- reps:["Compression","Traction","Flexion"], bon:1 },
- { q:"La pile (le pilier) qui porte un pont poutre :", svg:
- `<svg width="300" height="90" viewBox="0 0 300 90"><rect x="20" y="14" width="260" height="12" fill="#64748b"/><rect x="140" y="26" width="20" height="54" fill="#dc2626"/><path d="M120 6 L150 16 L180 6" fill="none" stroke="#1d4ed8" stroke-width="3"/></svg>`,
- reps:["Compression","Traction","Flexion"], bon:0 },
- { q:"La planche du plongeoir quand on saute au bout :", svg:
- `<svg width="300" height="90" viewBox="0 0 300 90"><rect x="20" y="30" width="40" height="50" fill="#64748b"/><path d="M60 36 Q180 36 265 70" stroke="#dc2626" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="262" cy="50" r="9" fill="#1e3a5f"/></svg>`,
- reps:["Compression","Traction","Flexion"], bon:2 },
- { q:"La corde pendant un tir à la corde :", svg:
- `<svg width="300" height="90" viewBox="0 0 300 90"><line x1="40" y1="45" x2="260" y2="45" stroke="#dc2626" stroke-width="6"/><path d="M60 45 l-25 -12 M60 45 l-25 12" stroke="#1e3a5f" stroke-width="4" fill="none"/><path d="M240 45 l25 -12 M240 45 l25 12" stroke="#1e3a5f" stroke-width="4" fill="none"/></svg>`,
- reps:["Compression","Traction","Flexion"], bon:1 },
+ { q:"Le câble qui retient le tablier d'un pont suspendu :", reps:["Compression","Traction","Flexion"], bon:1 },
+ { q:"La pile (le pilier) qui porte un pont poutre :", reps:["Compression","Traction","Flexion"], bon:0 },
+ { q:"La planche du plongeoir quand on saute au bout :", reps:["Compression","Traction","Flexion"], bon:2 },
+ { q:"La corde pendant un tir à la corde :", reps:["Compression","Traction","Flexion"], bon:1 },
 ];
+function sceneQ1(cv,k){ const c=cv.getContext('2d'), W=300, H=120, R='#dc2626'; c.clearRect(0,0,W,H); GI.ciel(c,W,H); GI.nuage(c,40,24,.6,.8); GI.nuage(c,230,30,.5,.8);
+ if(k===0){ GI.eau(c,0,W,96,H,0); GI.pile(c,70,22,96,12); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; for(let i=1;i<5;i++){ c.beginPath(); c.moveTo(70,26); c.lineTo(70+i*44,78); c.stroke(); }
+  c.strokeStyle=R; c.lineWidth=4.5; c.beginPath(); c.moveTo(70,26); c.lineTo(246,78); c.stroke(); c.fillStyle='#64748b'; c.fillRect(0,78,W,8); GI.voiture(c,190,78,.7,'#f59e0b'); }
+ else if(k===1){ GI.eau(c,0,W,96,H,0); c.fillStyle='#64748b'; GI.boite(c,10,40,280,12,3); c.fill(); const g=c.createLinearGradient(138,0,162,0); g.addColorStop(0,'#f87171'); g.addColorStop(1,'#b91c1c'); c.fillStyle=g; c.fillRect(138,52,24,62); GI.camion(c,110,40,.6); }
+ else if(k===2){ const g=c.createLinearGradient(0,92,0,H); g.addColorStop(0,'#7dd3fc'); g.addColorStop(1,'#0284c7'); c.fillStyle=g; c.fillRect(110,92,190,28); c.fillStyle='#cbd5e1'; c.fillRect(0,92,110,28); c.fillStyle='#94a3b8'; c.fillRect(30,52,40,40);
+  c.strokeStyle=R; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(40,52); c.quadraticCurveTo(150,52,226,70); c.stroke(); GI.enfant(c,222,66,'#2563eb'); }
+ else { c.fillStyle='#86c46f'; c.fillRect(0,96,W,24); c.strokeStyle=R; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.moveTo(60,72); c.lineTo(240,72); c.stroke();
+  GI.enfant(c,52,98,'#2563eb',-1); GI.enfant(c,30,98,'#0ea5e9',-1); GI.enfant(c,248,98,'#f59e0b',1); GI.enfant(c,270,98,'#ef4444',1); c.fillStyle='#fff'; c.fillRect(148,64,4,16); }
+}
 (function initQ1(){
  const zone=document.getElementById('quiz1');
  Q1.forEach((item,i)=>{
  const d=document.createElement('div'); d.className='question';
- d.innerHTML = `<div class="q">${i+1}. ${item.q}</div>${item.svg}<div class="rep"></div>`;
+ d.innerHTML = `<div class="q">${i+1}. ${item.q}</div><canvas class="q1cv" width="300" height="120"></canvas><div class="rep"></div>`; sceneQ1(d.querySelector('canvas'),i);
  const rep=d.querySelector('.rep');
  let premier=true;
  item.reps.forEach((r,k)=>{
@@ -731,41 +831,21 @@ function params2(){ return { L:+s2L.value, E:+s2M.value, h:+s2H.value }; }
 function fleche2(p){ return 0.0001 * Math.pow(p.L,3) / (p.E * Math.pow(p.h,3)); } // en m
 function limite2(p){ return p.L/200; }
 function dessiner2(fl=0, cx=-1, casse=false){
- const W=cv2.width,H=cv2.height,p=params2();
- c2.clearRect(0,0,W,H);
- const y=190, marge=70, xg=marge, xd=W-marge;
- // appuis
- c2.fillStyle='#94a3b8';
- [[xg,y+12],[xd,y+12]].forEach(([x,yy])=>{ c2.beginPath(); c2.moveTo(x,yy); c2.lineTo(x-16,yy+26); c2.lineTo(x+16,yy+26); c2.closePath(); c2.fill(); });
- // poutre (épaisseur ∝ h)
- const ep=8+p.h*14;
- const amp = Math.min(90, fl*260); // amplification visuelle
- c2.strokeStyle = casse ? '#dc2626' : '#475569'; c2.lineWidth=ep; c2.lineCap='round';
- if(casse){
- c2.beginPath(); c2.moveTo(xg,y); c2.quadraticCurveTo(W/2-30, y+amp+40, W/2-10, y+amp+70); c2.stroke();
- c2.beginPath(); c2.moveTo(xd,y); c2.quadraticCurveTo(W/2+30, y+amp+40, W/2+10, y+amp+70); c2.stroke();
- c2.font='bold 22px Segoe UI'; c2.fillStyle='#dc2626'; c2.textAlign='center'; c2.fillText('RUPTURE !', W/2, 70);
- } else {
- c2.beginPath(); c2.moveTo(xg,y);
- c2.quadraticCurveTo(W/2, y+amp*2, xd, y); c2.stroke();
- }
- // camion
- if(cx>=0 && !casse){
- const t=cx, px=xg+(xd-xg)*t;
- const py = y + 2*amp*t*(1-t) - ep/2 - 4;
- c2.fillStyle='#f59e0b'; c2.fillRect(px-26,py-24,40,20);
- c2.fillStyle='#1e3a5f'; c2.fillRect(px+12,py-18,18,14);
- c2.fillStyle='#334155'; c2.beginPath(); c2.arc(px-14,py-2,6,0,7); c2.arc(px+18,py-2,6,0,7); c2.fill();
- }
- // infos
- c2.font='bold 15px Segoe UI'; c2.fillStyle='#1e40af'; c2.textAlign='left';
- c2.fillText(`Portée : ${p.L} m`, 16, 26);
- c2.fillText(`Flèche : ${(fl*100).toFixed(0)} cm`, 16, 48);
- c2.fillStyle = fl<=limite2(p) ? '#16a34a' : '#dc2626';
- c2.fillText(`Limite : ${(limite2(p)*100).toFixed(0)} cm`, 16, 70);
- // cotation
- c2.strokeStyle='#94a3b8'; c2.lineWidth=1.5; c2.beginPath(); c2.moveTo(xg,y+70); c2.lineTo(xd,y+70); c2.stroke();
- c2.font='13px Segoe UI'; c2.fillStyle='#64748b'; c2.textAlign='center'; c2.fillText(p.L+' m', W/2, y+88);
+ const W=cv2.width,H=cv2.height,p=params2(), c=c2;
+ c.clearRect(0,0,W,H); GI.ciel(c,W,H); GI.nuages(c,W,0,30); GI.collines(c,W,236);
+ const y=176, xg=86, xd=W-86, mat={1:'bois',10:'beton',20:'acier'}[p.E]||'beton';
+ GI.eau(c,xg-10,xd+10,236,H,0); GI.sol(c,0,xg+4,236,H); GI.sol(c,xd-4,W,236,H);
+ GI.pile(c,xg,y+14,236,26); GI.pile(c,xd,y+14,236,26);
+ const ep=8+p.h*14, amp=Math.min(70, fl*200);
+ if(casse){ c.save(); c.translate(xg,y); c.rotate(.42); GI.poutre(c,0,(xd-xg)/2-6,0,0,ep,'rouge'); c.restore(); c.save(); c.translate(xd,y); c.rotate(-.42); GI.poutre(c,-(xd-xg)/2+6,0,0,0,ep,'rouge'); c.restore();
+  GI.pastille(c,'RUPTURE !',W/2,60,'#dc2626',18); }
+ else { const yy=GI.poutre(c,xg-14,xd+14,y,amp,ep,mat);
+  if(cx>=0){ const u=cx, px=xg+(xd-xg)*u, uu=(px-(xg-14))/((xd+14)-(xg-14)); GI.camion(c,px,yy(uu)-ep/2,1); } }
+ GI.pastille(c,'Portée : '+p.L+' m',78,24,'#1e40af',13);
+ GI.pastille(c,'Flèche : '+(fl*100).toFixed(0)+' cm',86,56,fl<=limite2(p)?'#16a34a':'#dc2626',13);
+ GI.pastille(c,'Limite : '+(limite2(p)*100).toFixed(0)+' cm',W-82,24,'#64748b',13);
+ c.strokeStyle='#475569'; c.lineWidth=1.5; c.beginPath(); c.moveTo(xg,H-20); c.lineTo(xd,H-20); c.stroke();
+ GI.fleche(c,W/2-30,H-20,xg,H-20,'#475569',2); GI.fleche(c,W/2+30,H-20,xd,H-20,'#475569',2); GI.texte(c,p.L+' m',W/2,H-15,'#1e293b',13);
 }
 function majUI2(){
  document.getElementById('v2L').textContent=s2L.value+' m';
@@ -811,37 +891,27 @@ const cv3=document.getElementById('cv3'), c3=cv3.getContext('2d');
 let a3fait=false;
 function geo3(){ const W=cv3.width; return { x:W/2-70, larg:140, haut:90, y0:320 }; }
 function dessiner3(skews=[0,0,0], vent=0){
- const W=cv3.width,H=cv3.height,g=geo3();
- c3.clearRect(0,0,W,H);
- // sol
- c3.fillStyle='#e7e5e4'; c3.fillRect(0,g.y0,W,H-g.y0);
- // vent
- if(vent>0){ c3.strokeStyle='#0ea5e9'; c3.lineWidth=3;
- for(let k=0;k<3;k++){ const yy=90+k*70;
- c3.beginPath(); c3.moveTo(30,yy); c3.lineTo(30+50*vent,yy); c3.stroke();
- c3.beginPath(); c3.moveTo(30+50*vent,yy); c3.lineTo(30+50*vent-10,yy-6); c3.moveTo(30+50*vent,yy); c3.lineTo(30+50*vent-10,yy+6); c3.stroke(); }
- c3.font='bold 15px Segoe UI'; c3.fillStyle='#0ea5e9'; c3.fillText('VENT',26,64);
- }
- // 3 caissons empilés, décalage cumulé
- let dxBas=0;
+ const W=cv3.width,H=cv3.height,g=geo3(), c=c3, t=performance.now()/1000;
+ c.clearRect(0,0,W,H); GI.ciel(c,W,H); GI.nuages(c,W,t*3,34); GI.collines(c,W,g.y0);
+ GI.sol(c,0,W,g.y0,H);
+ if(vent>0) GI.vent(c,24,96,90*vent,t,Math.min(1,vent*1.5));
+ let dxBas=0, top=null;
  for(let i=0;i<3;i++){
- const yb=g.y0-i*g.haut, yh=yb-g.haut;
- const dxHaut=dxBas+skews[i];
- const pts=[[g.x+dxHaut,yh],[g.x+g.larg+dxHaut,yh],[g.x+g.larg+dxBas,yb],[g.x+dxBas,yb]];
- c3.strokeStyle = skews[i]!==0 ? '#dc2626' : '#475569';
- c3.lineWidth=9; c3.lineJoin='round';
- c3.beginPath(); c3.moveTo(...pts[0]); pts.slice(1).forEach(pt=>c3.lineTo(...pt)); c3.closePath(); c3.stroke();
- if(etat.diag[i]){
- c3.strokeStyle='#16a34a'; c3.beginPath(); c3.moveTo(...pts[3]); c3.lineTo(...pts[1]); c3.stroke();
+  const yb=g.y0-i*g.haut, yh=yb-g.haut, dxHaut=dxBas+skews[i];
+  const P=[[g.x+dxHaut,yh],[g.x+g.larg+dxHaut,yh],[g.x+g.larg+dxBas,yb],[g.x+dxBas,yb]];
+  const col=skews[i]!==0?'#ef4444':'#f59e0b';
+  [[0,1],[1,2],[2,3],[3,0]].forEach(([a,b])=>GI.barre(c,P[a][0],P[a][1],P[b][0],P[b][1],col,10));
+  if(etat.diag[i]) GI.barre(c,P[3][0],P[3][1],P[1][0],P[1][1],'#16a34a',10);
+  P.forEach(q=>GI.boulon(c,q[0],q[1],7));
+  dxBas=dxHaut; top=P;
  }
- c3.fillStyle='#1e3a5f'; pts.forEach(pt=>{c3.beginPath();c3.arc(pt[0],pt[1],6,0,7);c3.fill();});
- dxBas=dxHaut;
- }
- // flèche de grue
- c3.strokeStyle='#f59e0b'; c3.lineWidth=8;
- c3.beginPath(); c3.moveTo(g.x+dxBas+g.larg/2, g.y0-3*g.haut); c3.lineTo(g.x+dxBas+g.larg/2+130, g.y0-3*g.haut-24); c3.stroke();
- c3.font='13px Segoe UI'; c3.fillStyle='#64748b'; c3.textAlign='center';
- c3.fillText('clique sur un caisson pour ajouter une diagonale', W/2, H-8);
+ // flèche de grue en treillis, contrepoids et crochet
+ const bx=top[0][0]+g.larg/2, by=top[0][1];
+ GI.barre(c,bx-70,by-6,bx+180,by-6,'#f59e0b',8); GI.barre(c,bx-70,by-26,bx+120,by-26,'#f59e0b',5);
+ for(let k=0;k<6;k++){ const x=bx-70+k*40; GI.barre(c,x,by-6,x+20,by-26,'#f59e0b',4); }
+ c.fillStyle='#57534e'; GI.boite(c,bx-96,by-20,30,26,4); c.fill();
+ c.strokeStyle='#334155'; c.lineWidth=2; c.beginPath(); c.moveTo(bx+160,by-6); c.lineTo(bx+160,by+50); c.stroke(); GI.caisse(c,bx+160,by+78,36,28);
+ GI.texte(c,'clique sur un caisson pour ajouter une diagonale',W/2,H-10,'#ffffff',13);
 }
 cv3.addEventListener('click',e=>{
  const r=cv3.getBoundingClientRect(), g=geo3();
@@ -910,46 +980,22 @@ function analyse4(){
  return {ok:true, msg:'Le tablier pend aux câbles d\u2019acier tendus en traction : parfait pour les grandes portées !'};
 }
 function dessiner4(camT, casse=false){
- const W=cv4.width,H=cv4.height, type=s4T.value, piles=+s4P.value;
- c4.clearRect(0,0,W,H);
- // gorge
- c4.fillStyle='#e7e5e4';
- c4.beginPath(); c4.moveTo(0,150); c4.lineTo(90,150); c4.lineTo(150,H); c4.lineTo(0,H); c4.closePath(); c4.fill();
- c4.beginPath(); c4.moveTo(W,150); c4.lineTo(W-90,150); c4.lineTo(W-150,H); c4.lineTo(W,H); c4.closePath(); c4.fill();
- c4.font='12px Segoe UI'; c4.fillStyle='#64748b'; c4.textAlign='center'; c4.fillText('⬅ 120 m', W/2, H-12);
- const y=150, xg=90, xd=W-90;
- // piles
- c4.fillStyle='#64748b';
- for(let k=1;k<=piles;k++){ const px=xg+(xd-xg)*k/(piles+1); c4.fillRect(px-9,y,18,H-y); }
- // tablier + structure
- c4.strokeStyle= casse ? '#dc2626' : '#475569'; c4.lineWidth=11; c4.lineCap='round';
- if(casse){
- c4.beginPath(); c4.moveTo(xg,y); c4.quadraticCurveTo(W/2-40,y+70,W/2-15,y+110); c4.stroke();
- c4.beginPath(); c4.moveTo(xd,y); c4.quadraticCurveTo(W/2+40,y+70,W/2+15,y+110); c4.stroke();
- c4.font='bold 22px Segoe UI'; c4.fillStyle='#dc2626'; c4.fillText('ÉCHEC !', W/2, 60);
- } else {
- c4.beginPath(); c4.moveTo(xg,y); c4.lineTo(xd,y); c4.stroke();
- if(type==='arc'){ c4.strokeStyle='#78716c'; c4.lineWidth=12;
- c4.beginPath(); c4.moveTo(xg+10,H-40); c4.quadraticCurveTo(W/2,y-70,xd-10,H-40); c4.stroke(); }
- if(type==='suspendu'){
- const t1=W*0.32,t2=W*0.68,ht=44;
- c4.fillStyle='#64748b'; [t1,t2].forEach(px=>c4.fillRect(px-8,ht,16,y-ht+6));
- c4.strokeStyle='#1d4ed8'; c4.lineWidth=4;
- c4.beginPath(); c4.moveTo(xg,y-5);
- c4.quadraticCurveTo((xg+t1)/2,ht+6,t1,ht);
- c4.quadraticCurveTo(W/2,y-22,t2,ht);
- c4.quadraticCurveTo((t2+xd)/2,ht+6,xd,y-5); c4.stroke();
- c4.lineWidth=2;
- for(let k=1;k<7;k++){ const sx=t1+(t2-t1)*k/7, sy=y-22-(y-22-ht)*Math.pow(Math.abs(k/7-0.5)*2,2);
- c4.beginPath(); c4.moveTo(sx,sy); c4.lineTo(sx,y-6); c4.stroke(); }
+ const W=cv4.width,H=cv4.height, type=s4T.value, piles=+s4P.value, mat=s4M.value, c=c4;
+ const y=150, xg=90, xd=W-90; c.clearRect(0,0,W,H); GI.gorge(c,W,H,y,xg,xd,0);
+ const matP={bois:'bois',ba:'beton',acier:'acier'}[mat];
+ for(let k=1;k<=piles;k++){ const px=xg+(xd-xg)*k/(piles+1); GI.pile(c,px,y+8,H-20,22); }
+ if(casse){ c.save(); c.translate(xg,y); c.rotate(.55); GI.poutre(c,0,(xd-xg)/2-8,0,0,12,'rouge'); c.restore(); c.save(); c.translate(xd,y); c.rotate(-.55); GI.poutre(c,-(xd-xg)/2+8,0,0,0,12,'rouge'); c.restore(); GI.pastille(c,'ÉCHEC !',W/2,58,'#dc2626',18); }
+ else {
+  if(type==='arc'){ c.strokeStyle=mat==='acier'?'#64748b':mat==='bois'?'#a86b32':'#a8a29e'; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(xg+24,H-46); c.quadraticCurveTo(W/2,y-60,xd-24,H-46); c.stroke();
+   c.lineWidth=3; for(let k=1;k<8;k++){ const u=k/8, x=xg+24+(xd-xg-48)*u, ya=(1-u)*(1-u)*(H-46)+2*u*(1-u)*(y-60)+u*u*(H-46); if(ya<y+6) continue; c.beginPath(); c.moveTo(x,y+6); c.lineTo(x,ya); c.stroke(); } }
+  if(type==='suspendu'){ const t1=W*0.3,t2=W*0.7,ht=40; GI.pile(c,t1,ht,H-20,16); GI.pile(c,t2,ht,H-20,16);
+   c.strokeStyle='#1d4ed8'; c.lineWidth=3.5; c.beginPath(); c.moveTo(4,y-4); c.quadraticCurveTo((t1)/2,ht+30,t1,ht); c.quadraticCurveTo(W/2,y+18,t2,ht); c.quadraticCurveTo((t2+W)/2,ht+30,W-4,y-4); c.stroke();
+   c.lineWidth=1.6; for(let k=1;k<12;k++){ const u=k/12, sx=t1+(t2-t1)*u, sy=(1-u)*(1-u)*ht+2*u*(1-u)*(y+18)+u*u*ht; c.beginPath(); c.moveTo(sx,sy); c.lineTo(sx,y-2); c.stroke(); } }
+  GI.poutre(c,xg-6,xd+6,y,0,12,matP);
+  c.strokeStyle='rgba(255,255,255,.7)'; c.setLineDash([10,9]); c.lineWidth=1.5; c.beginPath(); c.moveTo(xg,y); c.lineTo(xd,y); c.stroke(); c.setLineDash([]);
+  if(camT>=0) GI.camion(c,xg+(xd-xg)*camT,y-6,.9);
  }
- }
- if(camT>=0 && !casse){
- const px=xg+(xd-xg)*camT;
- c4.fillStyle='#f59e0b'; c4.fillRect(px-24,y-28,38,19);
- c4.fillStyle='#1e3a5f'; c4.fillRect(px+12,y-22,16,13);
- c4.fillStyle='#334155'; c4.beginPath(); c4.arc(px-12,y-6,6,0,7); c4.arc(px+18,y-6,6,0,7); c4.fill();
- }
+ c.strokeStyle='#fff'; c.lineWidth=1.5; c.beginPath(); c.moveTo(xg,H-38); c.lineTo(xd,H-38); c.stroke(); GI.pastille(c,'120 m',W/2,H-38,'#475569',12);
 }
 [s4T,s4M,s4P].forEach(el=>el.addEventListener('input',majUI4));
 document.getElementById('btn4').onclick=()=>{
@@ -985,26 +1031,22 @@ majUI4();
  const poses={}; let sel=null, t=0, err5=0;   /* err5 etait utilisee sans etre declaree :
     l'appel reussir(5,…) levait une ReferenceError et la mission 6 ne se debloquait jamais. */
  function dessiner(){
- t+=0.02;
- ctx.clearRect(0,0,860,330);
- ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.moveTo(0,284); ctx.lineTo(860,284); ctx.stroke();
- ctx.fillStyle='#dbeafe'; ctx.fillRect(130,286,600,40);
- ctx.fillStyle='#e2e8f0'; ctx.strokeStyle='#64748b'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(58,222,54,62); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#fff'; ctx.strokeStyle='#334155'; ctx.lineWidth=3;
- ctx.beginPath(); ctx.rect(58,206,760,14); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='#b45309'; ctx.lineWidth=7;
- ctx.beginPath(); ctx.moveTo(418,206); ctx.lineTo(430,42); ctx.moveTo(442,206); ctx.lineTo(430,42); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(418,284); ctx.lineTo(418,206); ctx.moveTo(442,284); ctx.lineTo(442,206); ctx.stroke();
- ctx.strokeStyle='#64748b'; ctx.lineWidth=1.6;
- [530,600,670,740].forEach(px=>{ ctx.beginPath(); ctx.moveTo(430,50); ctx.lineTo(px,206); ctx.stroke(); });
- [330,260,190,120].forEach(px=>{ ctx.beginPath(); ctx.moveTo(430,50); ctx.lineTo(px,206); ctx.stroke(); });
- const vx=80+((t*46)%700);
- ctx.font='22px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#000';
- SCHEMA(ctx,'voiture',vx,(202)-8,24);
- ctx.font='bold 12.5px Segoe UI'; ctx.textAlign='center';
- ZONES.forEach(z=>{ if(poses[z.id]){ ctx.fillStyle='#16a34a'; ctx.fillText('\u2713 '+z.lbl, z.tx, z.ty); } });
+ t+=0.02; const c=ctx;
+ c.clearRect(0,0,860,330); GI.ciel(c,860,330); GI.nuages(c,860,t*6,40);
+ GI.eau(c,118,860,286,330,t*6); GI.sol(c,0,124,284,330);
+ // culée
+ const gc=c.createLinearGradient(58,0,112,0); gc.addColorStop(0,'#d6d3d1'); gc.addColorStop(1,'#a8a29e'); c.fillStyle=gc; c.fillRect(58,220,54,66); c.strokeStyle='#78716c'; c.lineWidth=2; c.strokeRect(58,220,54,66);
+ // pylône en béton (pieds dans l’eau)
+ const gp=c.createLinearGradient(410,0,450,0); gp.addColorStop(0,'#d6d3d1'); gp.addColorStop(.5,'#fafaf9'); gp.addColorStop(1,'#a8a29e');
+ c.fillStyle=gp; c.beginPath(); c.moveTo(412,300); c.lineTo(424,40); c.lineTo(436,40); c.lineTo(448,300); c.closePath(); c.fill(); c.strokeStyle='#78716c'; c.lineWidth=1.6; c.stroke();
+ // haubans
+ c.strokeStyle='#475569'; c.lineWidth=1.6;
+ [530,600,670,740,330,260,190,120].forEach(px=>{ c.beginPath(); c.moveTo(430,50); c.lineTo(px,206); c.stroke(); });
+ // tablier avec chaussée
+ c.fillStyle='#64748b'; c.fillRect(58,206,770,14); c.fillStyle='#334155'; c.fillRect(58,206,770,4);
+ c.strokeStyle='#fde68a'; c.setLineDash([14,12]); c.lineWidth=2; c.beginPath(); c.moveTo(60,214); c.lineTo(826,214); c.stroke(); c.setLineDash([]);
+ GI.voiture(c,80+((t*46)%700),206,1,'#ef4444');
+ ZONES.forEach(z=>{ if(poses[z.id]) GI.pastille(c,'✓ '+z.lbl,z.tx,z.ty,'#16a34a',12); });
  requestAnimationFrame(dessiner);
  }
  dessiner();
@@ -1083,35 +1125,20 @@ majUI4();
  ];
  let etape=0, t=0, valide=false;
  function dessiner(){
- t+=0.03;
- ctx.clearRect(0,0,860,280);
- const v=+slider.value;
- const sc=SCEN[Math.min(etape,SCEN.length-1)];
- const sag=Math.min(70, 900000/(v*v*v));
- const ep=6+v/120*30;
- ctx.fillStyle='#e2e8f0'; ctx.strokeStyle='#64748b'; ctx.lineWidth=2.5;
- ctx.beginPath(); ctx.rect(90,170,50,80); ctx.fill(); ctx.stroke();
- ctx.beginPath(); ctx.rect(560,170,50,80); ctx.fill(); ctx.stroke();
- ctx.strokeStyle= sag>10 ? '#dc2626' : '#334155'; ctx.lineWidth=ep; ctx.lineCap='butt';
- ctx.beginPath(); ctx.moveTo(115,170);
- ctx.quadraticCurveTo(350,170+sag*2,585,170); ctx.stroke();
- ctx.strokeStyle='#f59e0b'; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
- ctx.beginPath(); ctx.moveTo(115,182); ctx.lineTo(585,182); ctx.stroke(); ctx.setLineDash([]);
- ctx.font='11px Segoe UI'; ctx.textAlign='left'; ctx.fillStyle='#f59e0b';
- ctx.fillText('limite de flèche', 592, 186);
- ctx.font='26px Segoe UI'; ctx.textAlign='center'; ctx.fillStyle='#000';
- SCHEMA(ctx,'voiture',350,(158+sag)-8,24);
- ctx.font='bold 12px Segoe UI'; ctx.fillStyle='#64748b';
- ctx.fillText('portée : 20 m', 350, 268);
- ctx.font='bold 13px Segoe UI'; ctx.fillStyle='#334155';
- ctx.fillText('FLÈCHE', 720, 60);
- ctx.fillStyle='#e2e8f0'; ctx.fillRect(680,70,80,14);
- ctx.fillStyle= sag>10 ? '#dc2626' : '#16a34a';
- ctx.fillRect(680,70,Math.min(80,sag/70*80),14);
- ctx.fillStyle='#334155'; ctx.fillText('COÛT / MATIÈRE', 720, 120);
- ctx.fillStyle='#e2e8f0'; ctx.fillRect(680,130,80,14);
- ctx.fillStyle= v>80 ? '#dc2626' : '#16a34a';
- ctx.fillRect(680,130,v/120*80,14);
+ t+=0.03; const c=ctx;
+ c.clearRect(0,0,860,280); GI.ciel(c,860,280); GI.nuages(c,640,t*5,34); GI.collines(c,640,250);
+ const v=+slider.value, sag=Math.min(70,900000/(v*v*v)), ep=6+v/120*30;
+ GI.eau(c,140,560,250,280,t*5); GI.sol(c,0,140,250,280); GI.sol(c,560,640,250,280);
+ GI.pile(c,115,170,250,48); GI.pile(c,585,170,250,48);
+ const yy=GI.poutre(c,100,600,170,sag,ep,sag>10?'rouge':'beton');
+ c.strokeStyle='#f59e0b'; c.lineWidth=1.8; c.setLineDash([6,5]); c.beginPath(); c.moveTo(115,182); c.lineTo(585,182); c.stroke(); c.setLineDash([]);
+ GI.pastille(c,'limite de flèche',600,196,'#d97706',11);
+ GI.camion(c,350,yy(.5)-ep/2,1);
+ GI.texte(c,'portée : 20 m',350,272,'#ffffff',12);
+ // jauges
+ c.save(); c.shadowColor='rgba(15,23,42,.15)'; c.shadowBlur=12; c.fillStyle='#fff'; GI.boite(c,660,34,180,150,14); c.fill(); c.restore();
+ const jauge=(lbl,y,val,col)=>{ GI.texte(c,lbl,750,y,'#334155',13); c.fillStyle='#e2e8f0'; GI.boite(c,684,y+10,132,14,7); c.fill(); c.fillStyle=col; GI.boite(c,684,y+10,Math.max(8,132*val),14,7); c.fill(); };
+ jauge('FLÈCHE',66,Math.min(1,sag/70),sag>10?'#dc2626':'#16a34a'); jauge('COÛT / MATIÈRE',128,v/120,v>80?'#dc2626':'#16a34a');
  requestAnimationFrame(dessiner);
  }
  dessiner();
