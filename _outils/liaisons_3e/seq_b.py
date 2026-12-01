@@ -113,7 +113,7 @@ def noms(bon, autres):
     l = [bon] + autres
     return {'q': 'Nom de la liaison :', 'cols': 2, 'c': [(NOM[k], k == bon) for k in l]}
 MV6 = ['Tx', 'Ty', 'Tz', 'Rx', 'Ry', 'Rz']
-def multi(bons): return {'q': 'Mouvements possibles (plusieurs réponses) :', 'multi': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
+def multi(bons): return {'q': 'Mouvements possibles (plusieurs réponses) :', 'multi': True, 'fixe': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
 def nb(n): return [('degrés de liberté', n, '', .001)]
 
 MISSIONS = [
@@ -126,9 +126,9 @@ MISSIONS = [
   'qcm': noms('glis', ['piv', 'ap', 'pg']), 'qcms': [multi(['Tx'])],
   'reso': etapes(['Le coulisseau avance et recule : Tx.', 'La queue d’aronde l’empêche de tourner ou de sortir : glissière, 1 degré de liberté.'])},
  {'id': 'B3', 'fig': F(3, 'Vis de serre-joint et écrou'), 'q': 'Objet réel', 'titre': 'Le serre-joint',
-  'enonce': 'Quand on tourne l’écrou orange, il avance le long de la vis bleue.',
+  'enonce': 'Quand on tourne la vis orange, elle avance dans l’écrou bleu, fixé au bâti.',
   'qcm': noms('hel', ['pg', 'piv', 'glis']), 'champs': nb(1),
-  'reso': etapes(['L’écrou tourne et avance en même temps.', 'Les deux mouvements sont liés par le filetage : hélicoïdale, 1 degré de liberté.'])},
+  'reso': etapes(['La vis tourne et avance en même temps.', 'Les deux mouvements sont liés par le filetage : hélicoïdale, 1 degré de liberté.'])},
  {'id': 'B4', 'fig': F(4, 'Tige de vérin'), 'q': 'Objet réel', 'titre': 'La tige de vérin',
   'enonce': 'La tige orange coulisse dans le corps bleu. Elle peut aussi tourner, sans être obligée d’avancer.',
   'qcm': noms('pg', ['hel', 'piv', 'glis']), 'champs': nb(2),

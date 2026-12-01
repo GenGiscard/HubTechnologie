@@ -126,7 +126,7 @@ def mission_html(m, prefixe=''):
     schema = m.get('schema') or (f'<div id="fig_{prefixe}{m["id"]}"></div>' if m.get('fig') else '')
     verif = '<button class="btn p verif">Vérifier</button>' if (champs or qcm) else ''
     mini = f'<details class="dep mini"><summary><span class="ic">{svg("mini", 16)}</span>Mini-cours : {m["mini_titre"]}</summary><div>{m["mini"]}</div></details>' if m.get('mini') else ''
-    reso = f'<details class="dep reso"><summary><span class="ic">{svg("reso", 16)}</span>Résolution détaillée</summary><div>{m["reso"]}</div></details>'
+    reso = f'<details class="dep reso"><summary><span class="ic">{svg("reso", 16)}</span>Correction détaillée</summary><div>{m["reso"]}</div></details>'
     cop = f'<details class="dep copie"><summary><span class="ic">{svg("copie", 16)}</span>Sur ton cahier : la réponse attendue</summary><div><div class="copie-modele">{m["copie"]}</div></div></details>' if m.get('copie') else ''
     return f'''<article class="mission" id="{prefixe}{m["id"]}"{f' data-aide="{html.escape(m["aide"])}"' if m.get("aide") else ""}><div class="mt"><span class="q">{m["q"]}</span><h3>{sub(m["titre"])}</h3><span class="etat">{svg("check", 16, 3)}</span></div>
 <div class="mc"><div class="enonce">{m["enonce"]}</div>{f'<div class="donnees">{don}</div>' if don else ''}{schema}{qcm}{f'<div class="rep">{champs}{verif}</div>' if champs else (f'<div class="rep">{verif}</div>' if verif else '')}<div class="retour"></div>{mini}{reso}{cop}</div></article>'''

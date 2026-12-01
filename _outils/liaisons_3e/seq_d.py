@@ -20,7 +20,7 @@ D_ENC = tech_anim([
  ('colle', 'Collage : une couche de colle relie les deux surfaces.', 'non démontable', ROUGE, 'collage'),
  ('rivet', 'Rivet : on écrase le bout de la tige pour former une deuxième tête.', 'non démontable', ROUGE, 'rivetage')], 100)
 D_PIV = tech_anim([
- ('direct', 'Contact direct : l’arbre frotte dans l’alésage. Usure et chaleur.', 'à éviter', ROUGE, 'pour des petites vitesses'),
+ ('direct', 'Contact direct : l’arbre frotte dans l’alésage. Usure et chaleur.', 'à éviter', ROUGE, 'sauf à petite vitesse'),
  ('coussinet', 'Coussinet : une bague en bronze ou en plastique qui glisse bien.', 'coussinet', BLEU, 'simple et pas cher'),
  ('roulement', 'Roulements : des billes roulent entre deux bagues. Très peu de frottement.', 'roulements', VERT, 'vitesses élevées'),
  ('roulface', 'Un roulement vu de face : la bague intérieure tourne avec l’arbre.', 'roulement à billes', VERT, 'vue de face'),

@@ -133,7 +133,7 @@ MISSIONS = [
  {'id': 'E7', 'fig': F(4, 'Pignon et crémaillère'), 'q': 'Calcul', 'titre': 'Avance de la crémaillère', 'enonce': 'Le pignon a un diamètre de 20 mm. Il fait 1 tour. Prends π = 3,14.',
   'donnees': ['D = 20 mm', 'n = 1 tour', 'π = 3,14'], 'champs': [('d', 62.8, 'mm', .2)],
   'reso': etapes(['d = n × π × D', 'd = 1 × 3,14 × 20 = 62,8 mm'])},
- {'id': 'E8', 'fig': F(4, 'Portail coulissant'), 'q': 'Calcul', 'titre': 'Le portail coulissant', 'enonce': 'Le moteur du portail fait tourner un pignon de 50 mm de diamètre, pendant 20 tours. π = 3,14.',
+ {'id': 'E8', 'fig': F(4, 'Pignon et crémaillère du portail'), 'q': 'Calcul', 'titre': 'Le portail coulissant', 'enonce': 'Le moteur du portail fait tourner un pignon de 50 mm de diamètre, pendant 20 tours. π = 3,14.',
   'donnees': ['D = 50 mm', 'n = 20 tours'], 'champs': [('d', 3140, 'mm', 2)],
   'reso': etapes(['d = 20 × 3,14 × 50 = 3140 mm', 'Soit 3,14 m : le portail est ouvert.'])},
  {'id': 'E9', 'fig': F(5, 'Vis et écrou'), 'q': 'Calcul', 'titre': 'Le cric de voiture', 'enonce': 'La vis du cric a un pas de 3 mm. On fait 40 tours de manivelle.',
@@ -151,7 +151,7 @@ MISSIONS = [
  {'id': 'E13', 'q': 'Choix', 'titre': 'Choisir un mécanisme', 'enonce': 'Pour ouvrir un portail coulissant avec un moteur qui tourne, on choisit :',
   'qcm': {'q': 'Réponse :', 'cols': 2, 'c': [('un pignon et une crémaillère', True), ('deux engrenages', False), ('deux poulies', False), ('une came', False)]},
   'reso': etapes(['Il faut transformer une rotation en translation sur une grande distance.', 'Pignon-crémaillère.'])},
- {'id': 'E14', 'fig': F(0, 'Engrenage Z1 = 12, Z2 = 24'), 'q': 'Calcul', 'titre': 'Trouver le nombre de dents', 'enonce': 'n1 = 1000 tr/min, Z1 = 15. On veut n2 = 250 tr/min.',
+ {'id': 'E14', 'q': 'Calcul', 'titre': 'Trouver le nombre de dents', 'enonce': 'n1 = 1000 tr/min, Z1 = 15. On veut n2 = 250 tr/min.',
   'donnees': ['n1 = 1000 tr/min', 'Z1 = 15', 'n2 = 250 tr/min'], 'champs': [('Z2', 60, 'dents', .5)],
   'reso': etapes(['Z2 = Z1 × n1 ÷ n2', 'Z2 = 15 × 1000 ÷ 250 = 60 dents'])},
 ]

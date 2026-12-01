@@ -140,8 +140,8 @@ K.tp=(cle)=>{
   bt.onclick=()=>{ let tout=true;
    m.querySelectorAll('.champ[data-rep]').forEach(ch=>{ const inp=ch.querySelector('input'); const ok=K.ok(inp.value,ch.dataset.rep,ch.dataset.tol?+ch.dataset.tol:.03); ch.classList.toggle('bon',ok); ch.classList.toggle('faux',!ok); if(!ok) tout=false; });
    m.querySelectorAll('.qcm').forEach(q=>{ q.querySelectorAll('button').forEach(b=>{ const bon=b.dataset.ok==='1', ch=b.classList.contains('choisi'); b.classList.toggle('bon',bon&&ch); b.classList.toggle('faux',!bon&&ch); if(bon!==ch) tout=false; }); });
-   if(tout){ etat[m.id]=1; m.classList.add('ok'); ret.className='retour ok'; ret.textContent=m.dataset.bravo||'Juste. Compare avec la rédaction modèle avant de passer à la suite.'; }
-   else { ret.className='retour ko'; ret.textContent=m.dataset.aide||'Pas encore : ouvre le mini-cours, puis la résolution détaillée.'; m.querySelector('.mc').classList.remove('shake'); void m.offsetWidth; m.querySelector('.mc').classList.add('shake'); }
+   if(tout){ etat[m.id]=1; m.classList.add('ok'); ret.className='retour ok'; ret.textContent=m.dataset.bravo||'Juste ! Relis la correction, puis passe à la mission suivante.'; }
+   else { ret.className='retour ko'; ret.textContent=m.dataset.aide||'Pas encore : observe bien la figure, ouvre le mini-cours, puis réessaie.'; m.querySelector('.mc').classList.remove('shake'); void m.offsetWidth; m.querySelector('.mc').classList.add('shake'); }
    prog(); };
  });
  const raz=document.getElementById('razTP'); if(raz) raz.onclick=()=>{ Object.keys(etat).forEach(k=>delete etat[k]); missions.forEach(m=>m.classList.remove('ok')); prog(); };
@@ -167,7 +167,7 @@ K.eval=(hote,Q,cle,opt={})=>{
  function juste(x,v){ return x.type==='num'?K.ok(v,x.r,x.tol??.03):(+v===x.r); }
  function fin(){ if(chrono) clearInterval(chrono); let pts=0, tot=0; Q.forEach((x,k)=>{ const w=x.pts||1; tot+=w; if(rep[k]!==undefined&&juste(x,rep[k])) pts+=w; });
   const note=Math.round(20*pts/tot*10)/10; const best=Math.max(note,K.get(cle,0)||0); K.set(cle,best);
-  const mention=note>=18?'Copie de très haut niveau':note>=14?'Solide : vise les détails':note>=10?'Bases en place, à consolider':'Reprends le cours et le TP';
+  const mention=note>=18?'Excellent travail':note>=14?'Très bien, encore quelques détails':note>=10?'Bases en place, à consolider':'Reprends le cours et le TP';
   el.innerHTML=`<div class="ecran"><span class="pill">Résultat</span><div class="big" style="margin:12px 0">${note} / 20</div><h2 style="font-size:22px">${mention}</h2><p>Meilleur score enregistré : ${best} / 20</p><div class="suite" style="justify-content:center"><button class="btn p" id="re">Recommencer</button><a class="btn s" href="${opt.tp||'#'}">Revoir le TP</a></div>
   <div class="revue">${Q.map((x,k)=>{ const ok=rep[k]!==undefined&&juste(x,rep[k]); const bonne=x.type==='num'?`${x.rs||x.r} ${x.u||''}`:x.c[x.r]; return `<div class="it ${ok?'ok':'ko'}"><b>${k+1}. ${x.q}</b><br>${ok?'Juste':'Ta réponse : '+(rep[k]===undefined?'—':(x.type==='num'?rep[k]+' '+(x.u||''):x.c[rep[k]]))+' · Attendu : <b>'+bonne+'</b>'}${x.ex?`<div style="margin-top:6px;color:#475569">${x.ex}</div>`:''}</div>`; }).join('')}</div></div>`;
   el.querySelector('#re').onclick=accueil; }

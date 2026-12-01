@@ -18,8 +18,9 @@ A_6MV = r'''{W:960,H:540,phases:[
   if(ph>=1){ c.globalAlpha=ph===1?e:1; LIA.repere(c,P,1.9); c.globalAlpha=1; }
   LIA.cube(c,P,0,0,0,.9,{t,r,col:'#f59e0b'});
   const n=['x','y','z'], ax=[[1,0,0],[0,1,0],[0,0,1]];
-  if(ph>=2&&ph<=4){ const i=ph-2; LIA.trans(c,P,[0,0,0].map((v,j)=>ax[i][j]*.9),ax[i].map(v=>v*.8),LIA.COL[n[i]],'T'+n[i]); }
-  if(ph>=5&&ph<=7){ const i=ph-5; LIA.rotA(c,P,[0,0,0].map((v,j)=>ax[i][j]*1.25),n[i],.55,LIA.COL[n[i]],'R'+n[i]); }
+  const TA=[[[.2,0,.95],[1.2,0,0]],[[0,.2,.95],[0,1.2,0]],[[.8,-.8,-.35],[0,0,1.2]]];
+  if(ph>=2&&ph<=4){ const i=ph-2; LIA.trans(c,P,TA[i][0],TA[i][1],LIA.COL[n[i]],'T'+n[i],{double:true,lx:22,ly:-12}); }
+  if(ph>=5&&ph<=7){ const i=ph-5; LIA.rotA(c,P,[0,0,0].map((v,j)=>ax[i][j]*(i<2?1.45:1.2)),n[i],.42,LIA.COL[n[i]],'R'+n[i]); }
   const vu=ph===8?[1,1,1,1,1,1]:[0,1,2,3,4,5].map(i=>ph-2>=i&&ph>=2?1:null); LIA.tableau(c,620,170,vu,{w:50});
   D.t(c,'mouvements possibles',770,150,{s:15,c:'#475569',w:800});
   if(ph===8){ D.carte(c,620,280,300,90,'#16a34a',{f:'#f0fdf4',actif:true}); D.t(c,'6 degrés de liberté',770,326,{s:22,c:'#166534',w:900}); }
@@ -38,9 +39,9 @@ A_POSE = r'''{W:960,H:540,phases:[
   const t=[0,0,0], r=[0,0,0]; const s=Math.sin(T*2);
   if(ph===1) t[2]=-.05*Math.max(0,s); if(ph===2) r[0]=.06*s; if(ph===3){ t[0]=.5*Math.sin(T*1.2); t[1]=.4*Math.cos(T*1.0); r[2]=T*.8; }
   LIA.cube(c,P,0,0,0,.9,{t,r,col:'#f59e0b'});
-  if(ph===1){ LIA.trans(c,P,[0,0,1.1],[0,0,-.5],'#dc2626','Tz bloqué'); }
-  if(ph===2){ const a=P(0,0,1.0); D.pastille(c,'Rx, Ry bloqués',a[0]+60,a[1]-30,'#dc2626',{s:13}); }
-  if(ph>=3){ LIA.trans(c,P,[.9,0,0],[.7,0,0],LIA.COL.x,'Tx'); LIA.trans(c,P,[0,.9,0],[0,.7,0],LIA.COL.y,'Ty'); LIA.rotA(c,P,[0,0,.95],'z',.5,LIA.COL.z,'Rz'); }
+  if(ph===1){ LIA.trans(c,P,[.85,-.85,1.0],[0,0,-1.25],'#dc2626','',{}); const q=P(.85,-.85,-.25); c.strokeStyle='#dc2626'; c.lineWidth=4; c.beginPath(); c.moveTo(q[0]-12,q[1]-12); c.lineTo(q[0]+12,q[1]+12); c.moveTo(q[0]+12,q[1]-12); c.lineTo(q[0]-12,q[1]+12); c.stroke(); D.pastille(c,'Tz : impossible',q[0]+30,q[1]-90,'#dc2626',{s:13}); }
+  if(ph===2){ c.save(); c.globalAlpha=.28; LIA.cube(c,P,0,0,.12,.9,{r:[.45,0,0],col:'#dc2626'}); c.restore(); LIA.rotA(c,P,[1.4,0,0],'x',.4,'#dc2626',''); const a=P(0,0,1.0); D.pastille(c,'basculer : Rx, Ry impossibles',a[0]+40,a[1]-50,'#dc2626',{s:13}); }
+  if(ph>=3){ LIA.trans(c,P,[.4,-1.1,-.45],[1.2,0,0],LIA.COL.x,'Tx',{double:true}); LIA.trans(c,P,[-1.1,.4,-.45],[0,1.2,0],LIA.COL.y,'Ty',{double:true,lx:-26}); LIA.rotA(c,P,[0,0,.95],'z',.5,LIA.COL.z,'Rz'); }
   const m=[ph>=3?1:null,ph>=3?1:null,ph>=1?0:null,ph>=2?0:null,ph>=2?0:null,ph>=3?1:null]; LIA.tableau(c,620,150,m,{w:50}); D.t(c,'cube posé sur la table',770,130,{s:15,c:'#475569',w:800});
   if(ph>=3){ D.carte(c,620,260,300,70,'#0f4c81',{f:'#eff6ff'}); D.t(c,'3 degrés de liberté',770,295,{s:20,c:'#0f4c81',w:900}); }
   if(ph===4){ D.carte(c,600,360,340,110,'#16a34a',{f:'#f0fdf4',actif:true}); D.t(c,'liaison = contact',770,395,{s:19,c:'#166534',w:900}); D.t(c,'qui supprime des mouvements',770,430,{s:16,c:'#166534',w:800}); }
@@ -61,7 +62,7 @@ A_TIROIR = r'''{W:960,H:540,phases:[
   const k=P(1.9+x,0,0); c.fillStyle='#334155'; c.beginPath(); c.arc(k[0],k[1],7,0,7); c.fill();
   fill([[-2,1.5,-1.2],[2,1.5,-1.2],[2,1.5,1.2],[-2,1.5,1.2]],'rgba(180,83,9,.35)');
   LIA.repere(c,LIA.iso(110,470,40),1.3);
-  if(ph>=1){ const a=P(3.3+x,0,-.2), b=P(4.3+x,0,-.2); D.fl(c,a[0],a[1],b[0],b[1],LIA.COL.x,4,14); D.pastille(c,'Tx',b[0]+20,b[1],LIA.COL.x,{s:13}); }
+  if(ph>=1){ const a=P(2.05+x,0,-.25), b=P(3.05+x,0,-.25); D.fl(c,a[0],a[1],b[0],b[1],LIA.COL.x,4,14); D.pastille(c,'Tx',b[0]+20,b[1],LIA.COL.x,{s:13}); }
   const m=[ph>=1?1:null,ph>=2?0:null,ph>=2?0:null,ph>=2?0:null,ph>=2?0:null,ph>=2?0:null]; LIA.tableau(c,620,150,m,{w:50}); D.t(c,'tiroir / meuble',770,130,{s:15,c:'#475569',w:800});
   if(ph===3){ D.carte(c,620,270,300,80,'#16a34a',{f:'#f0fdf4',actif:true}); D.t(c,'1 degré de liberté',770,310,{s:21,c:'#166534',w:900}); }
  }}'''
@@ -74,7 +75,7 @@ A_EX = r'''{W:960,H:540,phases:[
  {t:"Plus il y a de contacts, moins il reste de mouvements.",d:4}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff'); const cx=300, cy=290, s=Math.sin(T*1.8);
   if(ph===0){ LIA.piece(c,[[140,250],[300,250],[300,330],[140,330]],'#2563eb'); LIA.piece(c,[[300,220],[460,220],[460,330],[300,330]],'#ea580c'); c.strokeStyle='#0f172a'; c.lineWidth=5; c.setLineDash([4,4]); c.beginPath(); c.moveTo(300,222); c.lineTo(300,330); c.stroke(); c.setLineDash([]); D.pastille(c,'colle',300,200,'#334155',{s:13}); }
-  if(ph===1){ c.fillStyle='#cbd5e1'; c.fillRect(150,140,22,300); const a=.6+.5*s, w=240; c.save(); c.translate(172,150); c.transform(Math.cos(a),Math.sin(a)*.45,0,1,0,0); c.fillStyle=LIA.lin(c,0,0,w,0,[[0,'#fde68a'],[1,'#d97706']]); c.fillRect(0,0,w,280); c.strokeStyle='#92400e'; c.lineWidth=2; c.strokeRect(0,0,w,280); c.fillStyle='#334155'; c.beginPath(); c.arc(w-26,150,8,0,7); c.fill(); c.restore(); [170,410].forEach(y=>LIA.axe(c,166,y,8)); D.moment(c,162,110,40,-2.6,-.4,'#2563eb',4,'R'); }
+  if(ph===1){ c.fillStyle='#cbd5e1'; c.fillRect(150,140,22,300); const a=.6+.5*s, w=240; c.save(); c.translate(172,150); c.transform(Math.cos(a),Math.sin(a)*.45,0,1,0,0); c.fillStyle=LIA.lin(c,0,0,w,0,[[0,'#fde68a'],[1,'#d97706']]); c.fillRect(0,0,w,280); c.strokeStyle='#92400e'; c.lineWidth=2; c.strokeRect(0,0,w,280); c.fillStyle='#334155'; c.beginPath(); c.arc(w-26,150,8,0,7); c.fill(); c.restore(); [170,410].forEach(y=>LIA.axe(c,166,y,8)); c.strokeStyle='#2563eb'; c.lineWidth=4; c.beginPath(); c.ellipse(161,112,60,18,0,Math.PI*.15,Math.PI*1.75); c.stroke(); { const e0=[161+60*Math.cos(Math.PI*1.6),112+18*Math.sin(Math.PI*1.6)], e1=[161+60*Math.cos(Math.PI*1.78),112+18*Math.sin(Math.PI*1.78)]; D.fl(c,e0[0],e0[1],e1[0],e1[1],'#2563eb',4,14); } c.setLineDash([6,5]); c.lineWidth=2; c.beginPath(); c.moveTo(161,80); c.lineTo(161,450); c.stroke(); c.setLineDash([]); D.pastille(c,'Rz',250,92,'#2563eb',{s:13}); }
   if(ph===2){ c.fillStyle=LIA.lin(c,0,330,0,400,[[0,'#475569'],[1,'#1e293b']]); D.boite(c,180,330,240,70,16); c.fill(); const ax=.35*Math.sin(T*1.6), ay=.35*Math.cos(T*1.3); c.save(); c.translate(300,320); c.rotate(ax); c.fillStyle='#94a3b8'; c.fillRect(-7,-150*Math.cos(ay),14,150*Math.cos(ay)); c.fillStyle='#dc2626'; c.beginPath(); c.arc(0,-150*Math.cos(ay),24,0,7); c.fill(); c.restore(); c.fillStyle='#334155'; c.beginPath(); c.arc(300,322,22,PI,0); c.fill(); }
   if(ph===3){ c.fillStyle=LIA.lin(c,0,360,0,390,[[0,'#d6d3d1'],[1,'#a8a29e']]); c.fillRect(100,360,420,30); const x=310+140*Math.sin(T*.9); const g=c.createRadialGradient(x-12,320-12,4,x,330,40); g.addColorStop(0,'#e0f2fe'); g.addColorStop(1,'#0284c7'); c.fillStyle=g; c.beginPath(); c.arc(x,330,30,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=3; c.beginPath(); c.arc(x,330,18,T*3,T*3+2); c.stroke(); }
   const ddl=[0,1,3,5,null][ph]; const noms=['pièces collées','porte / mur','joystick / socle','bille / table','résumé'][ph];
@@ -89,7 +90,7 @@ A_REL = r'''{W:960,H:540,phases:[
  {t:"La pédale tourne par rapport à la manivelle : une autre rotation.",d:4.5},
  {t:"On écrit « pédale / manivelle » : la pédale par rapport à la manivelle.",d:4.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff'); const O=[330,280], a=T*1.4, R=130;
-  LIA.piece(c,[[150,120],[200,110],[350,270],[330,300]],'#64748b'); LIA.piece(c,[[330,300],[350,270],[560,180],[570,215]],'#64748b'); D.t(c,'cadre',240,140,{s:15,c:'#334155',w:800});
+  LIA.piece(c,[[150,120],[200,110],[350,270],[330,300]],'#64748b'); LIA.piece(c,[[330,300],[350,270],[560,180],[570,215]],'#64748b'); D.pastille(c,'cadre',150,96,'#334155',{s:13});
   c.fillStyle=LIA.lin(c,O[0]-70,O[1]-70,O[0]+70,O[1]+70,[[0,'#f1f5f9'],[1,'#64748b']]); c.beginPath(); c.arc(O[0],O[1],60,0,7); c.fill(); c.strokeStyle='#334155'; c.lineWidth=2; c.stroke();
   for(let i=0;i<32;i++){ const b=a+i*Math.PI/16; c.fillStyle='#475569'; c.beginPath(); c.arc(O[0]+64*Math.cos(b),O[1]+64*Math.sin(b),3,0,7); c.fill(); }
   const Pm=[O[0]+R*Math.cos(a),O[1]+R*Math.sin(a)];
@@ -105,14 +106,14 @@ A_REL = r'''{W:960,H:540,phases:[
 # ---------- figures des missions ----------
 A_FIG = r'''{W:960,H:480,phases:[{t:"1"},{t:"2"},{t:"3"},{t:"4"},{t:"5"},{t:"6"},{t:"7"},{t:"8"},{t:"9"},{t:"10"}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f8fafc'); const s=Math.sin(T*2);
-  if(ph===0||ph===1){ const P=LIA.iso(400,260,95); LIA.repere(c,P,1.9); const t=[0,ph===0?.6*s:0,0], r=[0,0,ph===1?T*1.4:0]; LIA.cube(c,P,0,0,0,.9,{t,r}); if(ph===0) LIA.trans(c,P,[0,.9,0],[0,.8,0],LIA.COL.y,'?'); else LIA.rotA(c,P,[0,0,1.25],'z',.55,LIA.COL.z,'?'); }
+  if(ph===0||ph===1){ const P=LIA.iso(400,260,95); LIA.repere(c,P,1.9); const t=[0,ph===0?.6*s:0,0], r=[0,0,ph===1?T*1.4:0]; LIA.cube(c,P,0,0,0,.9,{t,r}); if(ph===0) LIA.trans(c,P,[0,.2,.95],[0,1.2,0],LIA.COL.y,'?',{double:true,lx:22,ly:-12}); else LIA.rotA(c,P,[0,0,1.2],'z',.5,LIA.COL.z,'?'); }
   if(ph===2){ c.fillStyle=LIA.lin(c,0,330,0,370,[[0,'#334155'],[1,'#0f172a']]); D.boite(c,180,320,560,60,14); c.fill(); D.t(c,'tapis de souris',460,350,{s:14,c:'#cbd5e1',w:800}); const x=440+60*Math.sin(T*1.1), y=0; c.save(); c.translate(x,290); c.rotate(.25*Math.sin(T*.8)); c.fillStyle=LIA.lin(c,-60,-40,60,40,[[0,'#f8fafc'],[1,'#94a3b8']]); c.beginPath(); c.ellipse(0,0,64,34,0,0,7); c.fill(); c.strokeStyle='#475569'; c.lineWidth=2; c.stroke(); c.beginPath(); c.moveTo(-10,-30); c.lineTo(-10,0); c.stroke(); c.restore(); LIA.repere(c,LIA.iso(110,440,36),1.3); }
   if(ph===3){ c.fillStyle='#cbd5e1'; c.fillRect(250,90,22,320); const a=.5+.45*s; c.save(); c.translate(272,100); c.transform(Math.cos(a),Math.sin(a)*.45,0,1,0,0); c.fillStyle=LIA.lin(c,0,0,260,0,[[0,'#fde68a'],[1,'#d97706']]); c.fillRect(0,0,260,300); c.strokeStyle='#92400e'; c.lineWidth=2; c.strokeRect(0,0,260,300); c.restore(); [120,380].forEach(y=>LIA.axe(c,266,y,8)); D.t(c,'axe des gonds : z',150,250,{s:15,c:LIA.COL.z,w:800}); D.fl(c,200,420,200,70,LIA.COL.z,3,13); }
   if(ph===4){ c.fillStyle='#b45309'; c.fillRect(220,140,420,240); c.fillStyle='#fde68a'; const x=40+50*Math.sin(T*1.5); c.fillRect(250+x,180,380,160); c.strokeStyle='#92400e'; c.lineWidth=2; c.strokeRect(250+x,180,380,160); c.fillStyle='#334155'; c.beginPath(); c.arc(630+x,260,8,0,7); c.fill(); D.t(c,'tiroir de bureau, vu de dessus',430,420,{s:14,c:'#475569',w:800}); D.fl(c,700,120,800,120,LIA.COL.x,3,13); D.tm(c,'x',820,120,{s:18,c:LIA.COL.x}); }
   if(ph===5){ c.fillStyle=LIA.lin(c,0,330,0,400,[[0,'#475569'],[1,'#1e293b']]); D.boite(c,330,330,300,70,16); c.fill(); const ax=.35*Math.sin(T*1.6), ay=.3*Math.cos(T*1.3); c.save(); c.translate(480,320); c.rotate(ax); c.fillStyle='#94a3b8'; c.fillRect(-7,-160*Math.cos(ay),14,160*Math.cos(ay)); c.fillStyle='#dc2626'; c.beginPath(); c.arc(0,-160*Math.cos(ay),26,0,7); c.fill(); c.restore(); c.fillStyle='#334155'; c.beginPath(); c.arc(480,322,24,Math.PI,0); c.fill(); D.t(c,'manette de jeu : la boule du manche tourne dans le socle',480,440,{s:14,c:'#475569',w:800}); }
   if(ph===6){ c.fillStyle=LIA.lin(c,0,350,0,380,[[0,'#d6d3d1'],[1,'#a8a29e']]); c.fillRect(160,350,640,30); const x=480+200*Math.sin(T*.8); const g=c.createRadialGradient(x-12,310-12,4,x,320,40); g.addColorStop(0,'#e0f2fe'); g.addColorStop(1,'#0284c7'); c.fillStyle=g; c.beginPath(); c.arc(x,320,30,0,7); c.fill(); D.t(c,'bille posée sur une table',480,420,{s:14,c:'#475569',w:800}); }
   if(ph===7){ const a=T*2; c.fillStyle=LIA.lin(c,0,200,0,300,[[0,'#cbd5e1'],[1,'#64748b']]); c.fillRect(150,215,560,50); for(let x=150;x<710;x+=18){ const xx=x+((a*8)%18); c.strokeStyle='#475569'; c.lineWidth=2; c.beginPath(); c.moveTo(xx,215); c.lineTo(xx+10,265); c.stroke(); } const ex=430+60*Math.sin(T*.6); c.fillStyle=LIA.lin(c,0,180,0,300,[[0,'#fde68a'],[1,'#b45309']]); c.beginPath(); for(let i=0;i<6;i++){ const b=i*Math.PI/3; c.lineTo(ex+60*Math.cos(b)*.5,240+60*Math.sin(b)); } c.closePath(); c.fill(); c.strokeStyle='#78350f'; c.stroke(); D.t(c,'écrou',ex,330,{s:14,c:'#92400e',w:800}); D.t(c,'vis',180,190,{s:14,c:'#334155',w:800}); }
-  if(ph===8){ LIA.piece(c,[[200,200],[480,200],[480,300],[200,300]],'#2563eb'); LIA.piece(c,[[480,180],[740,180],[740,300],[480,300]],'#ea580c'); [[300,250],[620,240]].forEach(([x,y])=>{}); c.fillStyle='#94a3b8'; for(const x of [380,580]){ c.fillRect(x-8,150,16,170); c.beginPath(); c.arc(x,150,16,Math.PI,0); c.fill(); } D.t(c,'deux plaques assemblées par deux vis serrées',470,370,{s:14,c:'#475569',w:800}); }
+  if(ph===8){ LIA.piece(c,[[220,250],[740,250],[740,320],[220,320]],'#2563eb'); LIA.piece(c,[[320,190],[640,190],[640,250],[320,250]],'#ea580c'); for(const x of [400,560]){ c.fillStyle=LIA.lin(c,x-8,0,x+8,0,[[0,'#f8fafc'],[1,'#64748b']]); c.fillRect(x-7,180,14,130); c.fillRect(x-20,168,40,14); c.strokeStyle='#334155'; c.lineWidth=1.4; c.strokeRect(x-7,180,14,130); c.strokeRect(x-20,168,40,14); } D.t(c,'deux plaques serrées l’une sur l’autre par deux vis',480,370,{s:14,c:'#475569',w:800}); }
   if(ph===9){ c.fillStyle=LIA.lin(c,0,250,0,320,[[0,'#e2e8f0'],[1,'#94a3b8']]); c.fillRect(150,250,500,60); c.fillStyle=LIA.lin(c,0,140,0,250,[[0,'#cbd5e1'],[1,'#64748b']]); c.fillRect(440,150,50,100); const a=Math.max(0,Math.sin(T*1.2))*Math.PI/2; c.strokeStyle='rgba(15,23,42,.25)'; c.setLineDash([5,5]); c.lineWidth=2; c.beginPath(); c.ellipse(465,150,150,60,0,0,Math.PI/2); c.stroke(); c.setLineDash([]); c.strokeStyle='#dc2626'; c.lineWidth=22; c.lineCap='round'; c.beginPath(); c.moveTo(465,150); c.lineTo(465+150*Math.cos(a),150+60*Math.sin(a)); c.stroke(); LIA.axe(c,465,150,9); D.fl(c,465,140,465,60,'#2563eb',3,12); D.tm(c,'z',480,62,{s:16,c:'#2563eb'}); D.t(c,'robinet quart de tour : la poignée tourne autour d’un axe vertical',450,380,{s:14,c:'#475569',w:800}); }
  }}'''
 
@@ -152,16 +153,16 @@ COURS = {
 
 def F(n, leg): return (A_FIG, n, leg)
 MV6 = ['Tx', 'Ty', 'Tz', 'Rx', 'Ry', 'Rz']
-def multi(q, bons): return {'q': q, 'multi': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
+def multi(q, bons): return {'q': q, 'multi': True, 'fixe': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
 
 MISSIONS = [
  {'id': 'A1', 'fig': F(0, 'Le cube suit la flèche'), 'q': 'Mouvement', 'titre': 'Quel est ce mouvement ?',
   'enonce': 'Le cube bouge dans le sens de la flèche. Nomme le mouvement.',
-  'qcm': {'q': 'Mouvement :', 'cols': 6, 'c': [(m, m == 'Ty') for m in MV6]},
+  'qcm': {'q': 'Mouvement :', 'fixe': True, 'cols': 6, 'c': [(m, m == 'Ty') for m in MV6]},
   'reso': etapes(['La flèche est droite : c’est une translation.', 'Elle suit l’axe vert, l’axe y : Ty.'])},
  {'id': 'A2', 'fig': F(1, 'Le cube tourne'), 'q': 'Mouvement', 'titre': 'Et celui-ci ?',
   'enonce': 'Le cube tourne sur lui-même. Nomme le mouvement.',
-  'qcm': {'q': 'Mouvement :', 'cols': 6, 'c': [(m, m == 'Rz') for m in MV6]},
+  'qcm': {'q': 'Mouvement :', 'fixe': True, 'cols': 6, 'c': [(m, m == 'Rz') for m in MV6]},
   'reso': etapes(['La flèche est courbe : c’est une rotation.', 'Elle tourne autour de l’axe bleu, l’axe z : Rz.'])},
  {'id': 'A3', 'fig': F(2, 'Souris sur le tapis'), 'q': 'Degrés de liberté', 'titre': 'La souris sur le tapis',
   'enonce': 'Quels mouvements la souris peut-elle faire par rapport au tapis, sans décoller ?',
@@ -188,7 +189,7 @@ MISSIONS = [
   'reso': etapes(['Seul Tz est bloqué : elle ne peut pas traverser la table.', 'Elle glisse (Tx, Ty) et roule ou tourne dans tous les sens (Rx, Ry, Rz).', '5 degrés de liberté.'])},
  {'id': 'A8', 'fig': F(7, 'Écrou sur une vis'), 'q': 'Mouvements liés', 'titre': 'L’écrou sur la vis',
   'enonce': 'Quand on tourne l’écrou, il avance le long de la vis. Que peut-on dire de ses mouvements ?',
-  'qcm': {'q': 'Réponse juste :', 'c': [('Rotation et translation suivant x, mais liées : 1 seul degré de liberté', True), ('Rotation et translation indépendantes : 2 degrés de liberté', False), ('Seulement une translation', False), ('Aucun mouvement', False)]},
+  'qcm': {'q': 'Réponse juste :', 'c': [('Rotation et translation suivant l’axe de la vis, mais liées : 1 seul degré de liberté', True), ('Rotation et translation indépendantes : 2 degrés de liberté', False), ('Seulement une translation', False), ('Aucun mouvement', False)]},
   'reso': etapes(['L’écrou tourne (Rx) et avance (Tx) en même temps.', 'On ne peut pas faire l’un sans l’autre : un seul mouvement indépendant, donc 1 degré de liberté.'])},
  {'id': 'A9', 'fig': F(8, 'Plaques vissées'), 'q': 'Degrés de liberté', 'titre': 'Les plaques vissées',
   'enonce': 'Les deux vis sont serrées. Combien de degrés de liberté entre les deux plaques ?',

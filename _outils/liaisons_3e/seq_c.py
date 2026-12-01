@@ -64,10 +64,10 @@ C_METH = r'''{W:960,H:540,phases:[
  {t:"4. dessiner le schéma avec les symboles, aux bonnes couleurs.",d:4.5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff'); const x=[30,265,500,735];
   ['Colorier','Graphe','Liaisons','Schéma'].forEach((n,i)=>{ const on=i<=ph; D.carte(c,x[i],60,200,380,on?'#0f4c81':'#cbd5e1',{f:on?'#fff':'#f8fafc',actif:i===ph}); D.t(c,(i+1)+'. '+n,x[i]+100,92,{s:17,c:on?'#0f4c81':'#94a3b8',w:900}); });
-  if(ph>=0) LIA.lampe(c,T,95,400,.5);
-  if(ph>=1) LIA.graphe(c,[{x:365,y:190,t:'pied',col:LIA.COL.A,s:12},{x:365,y:270,t:'bras 1',col:LIA.COL.B,s:12},{x:365,y:350,t:'bras 2',col:LIA.CC,s:12},{x:365,y:420,t:'tête',col:LIA.CD,s:12}],[],{r:28});
-  if(ph>=2){ LIA.graphe(c,[{x:600,y:150,t:'pied',col:LIA.COL.A,s:12},{x:600,y:250,t:'bras 1',col:LIA.COL.B,s:12},{x:600,y:340,t:'bras 2',col:LIA.CC,s:12},{x:600,y:420,t:'tête',col:LIA.CD,s:12}],[[0,1,'pivot'],[1,2,'pivot'],[2,3,'pivot']],{r:28,dx:52}); }
-  if(ph>=3) LIA.lampe(c,T,800,400,.5);
+  if(ph>=0) LIA.lampe(c,T,85,400,.48);
+  if(ph>=1) LIA.graphe(c,[{x:365,y:170,t:'pied',col:LIA.COL.A,s:12},{x:365,y:245,t:'bras 1',col:LIA.COL.B,s:12},{x:365,y:320,t:'bras 2',col:LIA.CC,s:12},{x:365,y:395,t:'tête',col:LIA.CD,s:12}],[],{r:28});
+  if(ph>=2){ LIA.graphe(c,[{x:600,y:150,t:'pied',col:LIA.COL.A,s:12},{x:600,y:232,t:'bras 1',col:LIA.COL.B,s:12},{x:600,y:314,t:'bras 2',col:LIA.CC,s:12},{x:600,y:396,t:'tête',col:LIA.CD,s:12}],[[0,1,'pivot'],[1,2,'pivot'],[2,3,'pivot']],{r:28,dx:52}); }
+  if(ph>=3) LIA.lampe(c,T,790,400,.48);
  }}'''
 
 COURS = {

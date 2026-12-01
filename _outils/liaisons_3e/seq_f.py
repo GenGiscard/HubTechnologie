@@ -112,7 +112,7 @@ MISSIONS = [
  {'id': 'F10', 'fig': F(2, 'Plateau 44 dents, pignon 11 dents'), 'q': 'Calcul', 'titre': 'La distance parcourue', 'enonce': 'Avec ce braquet (4 tours de roue par tour de pédale), la roue mesure 0,7 m de diamètre. π = 3,14.',
   'donnees': ['4 tours de roue', 'D = 0,7 m'], 'champs': [('distance par tour de pédale', 8.79, 'm', .03)],
   'reso': etapes(['Un tour de roue : 3,14 × 0,7 = 2,198 m.', '4 tours : 4 × 2,198 ≈ 8,79 m.'])},
- {'id': 'F11', 'fig': F(3, 'Moteur à piston'), 'q': 'Moteur', 'titre': 'La course', 'enonce': 'Le maneton est à R = 42 mm de l’axe du vilebrequin.',
+ {'id': 'F11', 'fig': F(3, 'Moteur à piston'), 'q': 'Moteur', 'titre': 'La course', 'enonce': 'La manivelle (le vilebrequin) mesure R = 42 mm entre ses deux axes.',
   'donnees': ['R = 42 mm'], 'champs': [('course', 84, 'mm', .2)], 'reso': etapes(['course = 2 × R = 2 × 42 = 84 mm'])},
  {'id': 'F12', 'fig': F(3, 'Moteur à piston'), 'q': 'Moteur', 'titre': 'Allers-retours', 'enonce': 'Le moteur tourne à 2500 tr/min. Combien d’allers-retours du piston par minute ?',
   'champs': [('allers-retours', 2500, '/min', .5)], 'reso': etapes(['Un tour = un aller-retour.', '2500 allers-retours par minute.'])},
