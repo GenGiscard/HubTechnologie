@@ -1637,7 +1637,7 @@ const CAD = {
       case 'sk-ok': this.sketchDone(); break;
       case 'sk-cancel': this.closeSketch(); break;
       case 'fd-op': this.pending.op = b.dataset.v; if (this.editIdx < 0) this.pending.dir = this.defaultDir(this.pending); this.syncDlg(); this.rebuild(); break;
-      case 'fd-dir': this.pending.dir = +b.dataset.v; this.syncDlg(); this.rebuild(); break;
+      case 'fd-dir': this.pending.dir = +b.dataset.v; this.fixCutDir(true); this.syncDlg(); this.rebuild(); break;
       case 'fd-ok': this.featDone(); break;
       case 'fd-cancel': this.pending = null; $('#featDlg').classList.add('hidden'); this.editIdx = -1; this.rebuild(true); break;
       case 'save-file': this.saveFile(); break;
@@ -1732,6 +1732,16 @@ const CAD = {
     if (this.pending.op === 'cut') this.pending.thru = true;
     this.openFeatDlg(); this.rebuild();
   },
+  fixCutDir(msg) {
+    const f = this.pending; if (!f || f.op !== 'cut' || f.thru || !f.dir || f.rev || !f.sketch.ents.length) return;
+    const C = G.compile({ features: this.model.features.filter((g, j) => this.editIdx < 0 || j < this.editIdx) }); if (!C.length) return;
+    const pl = f.sketch.plane, fr = G.frame(pl.n), b = G.entBounds(f.sketch.ents[0]);
+    const s = (b[0] + b[2]) / 2, t = (b[1] + b[3]) / 2, P = w => [0, 1, 2].map(i => fr.u[i] * s + fr.v[i] * t + pl.n[i] * w);
+    const dessous = G.inside(C, ...P(pl.off - 0.05)), dessus = G.inside(C, ...P(pl.off + 0.05));
+    if ((f.dir === -1 && dessus && !dessous) || (f.dir === 1 && dessous && !dessus)) {
+      f.dir = -f.dir; if (msg) toast('Sens corrigé : l’enlèvement doit partir dans la matière, sinon il ne creuse rien.', 'warn');
+    }
+  },
   materialBelow(f) {
     const pl = f.sketch.plane, fr = G.frame(pl.n), b = G.entBounds(f.sketch.ents[0]);
     const s = (b[0] + b[2]) / 2, t = (b[1] + b[3]) / 2;
@@ -1775,9 +1785,10 @@ const CAD = {
     if (!this.pending) return;
     const v = parseFloat($('#fdDepth').value.replace(',', '.'));
     if (isFinite(v) && v > 0) this.pending.depth = v;
-    this.pending.thru = $('#fdThru').checked; this.syncDlg(); this.rebuild();
+    this.pending.thru = $('#fdThru').checked; this.fixCutDir(true); this.syncDlg(); this.rebuild();
   },
   featDone() {
+    this.fixCutDir(true);
     const p = this.pending; if (!p) return;
     this.commit();
     if (this.editIdx >= 0) this.model.features[this.editIdx] = p; else this.model.features.push(p);
