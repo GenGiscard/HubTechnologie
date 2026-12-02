@@ -616,6 +616,18 @@ const G = (() => {
   const F = v => { const s = (+v).toFixed(4); return s; };
   const V3 = a => 'vec3(' + a.map(F).join(',') + ')';
   let PC = 0;
+  /* boîte d'une fonction dans son repère (s, t, w) : centre et demi-tailles, ou null */
+  function featBox(f) {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (const e of f.ents) {
+      const bb = e.k === 'r' ? [e.cx - e.hx, e.cy - e.hy, e.cx + e.hx, e.cy + e.hy] : e.k === 'c' ? [e.cx - e.r, e.cy - e.r, e.cx + e.r, e.cy + e.r] :
+        e.k === 's' ? [Math.min(e.ax, e.bx) - e.r, Math.min(e.ay, e.by) - e.r, Math.max(e.ax, e.bx) + e.r, Math.max(e.ay, e.by) + e.r] :
+          e.pts ? e.pts.reduce((q, p) => [Math.min(q[0], p[0]), Math.min(q[1], p[1]), Math.max(q[2], p[0]), Math.max(q[3], p[1])], [1e9, 1e9, -1e9, -1e9]) : null;
+      if (!bb) return null; a = Math.min(a, bb[0]); b = Math.min(b, bb[1]); c = Math.max(c, bb[2]); d = Math.max(d, bb[3]);
+    }
+    if (!(c > a) || !(d > b) || !isFinite(f.w0) || !isFinite(f.w1)) return null;
+    const m = 0.01; return [[(a + c) / 2, (b + d) / 2, (f.w0 + f.w1) / 2], [(c - a) / 2 + m, (d - b) / 2 + m, Math.abs(f.w1 - f.w0) / 2 + m]];
+  }
   function glslPart(C, nm) {
     let fns = '', body = 'float d=1e9;\n'; const pc0 = PC;
     C.forEach((f, idx) => {
@@ -636,7 +648,10 @@ const G = (() => {
       }
       code += ` float d2=(c%2==1)?-m:m; return ext(d2,w,${F(f.w0)},${F(f.w1)}); }\n`;
       fns += code;
-      body += f.op === 'boss' ? `d=min(d,${nm}_f${idx}(p));\n` : `d=max(d,-${nm}_f${idx}(p));\n`;
+      const fb = !f.rev && featBox(f);
+      if (!fb || idx === 0) body += f.op === 'boss' ? `d=min(d,${nm}_f${idx}(p));\n` : `d=max(d,-${nm}_f${idx}(p));\n`;
+      else { const bx = `sdBox3(vec3(dot(p,${V3(f.U)}),dot(p,${V3(f.V)}),dot(p,${V3(f.N)}))-${V3(fb[0])},${V3(fb[1])})`;
+        body += f.op === 'boss' ? `if(${bx}<d) d=min(d,${nm}_f${idx}(p));\n` : `if(${bx}<-d) d=max(d,-${nm}_f${idx}(p));\n`; }
     });
     return fns + `float ${nm}(vec3 p){\n` + body + 'return d;}\n';
   }
@@ -671,7 +686,8 @@ const FS_HEAD = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform vec2 uRes; uniform vec3 uPos,uF,uR,uU; uniform float uFocal,uOrtho,uOS,uFar,uGrid,uGridStep;
-uniform mat4 uM[12]; uniform vec3 uPal[12]; uniform highp sampler3D uFld; uniform float uFOn,uFH; uniform vec3 uFO,uFS,uFN;
+uniform mat4 uM[12]; uniform vec3 uPal[12]; uniform highp sampler3D uFld; uniform float uFOn,uFH; uniform vec3 uFO,uFS,uFN; uniform float uBOn; uniform vec3 uB0,uB1;
+float sdBox3(vec3 p, vec3 b){ vec3 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.); }
 vec3 cmap(float t){ return clamp(vec3(1.5-abs(4.*t-3.),1.5-abs(4.*t-2.),1.5-abs(4.*t-1.)),0.,1.); }
 float sdBox2(vec2 p, vec2 b){ vec2 d=abs(p)-b; return length(max(d,0.))+min(max(d.x,d.y),0.); }
 float sdSeg2(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h); }
@@ -684,13 +700,16 @@ void main(){
   vec3 ro, rd; float pxk;
   if(uOrtho>.5){ ro=uPos+uR*uv.x*uOS+uU*uv.y*uOS; rd=uF; pxk=uOS/uRes.y; }
   else { ro=uPos; rd=normalize(uF*uFocal+uR*uv.x+uU*uv.y); pxk=1./(uRes.y*uFocal); }
-  float t=0.; bool hit=false; float mr=1e9;
+  float t=0., tE=uFar; bool hit=false, skip=false; float mr=1e9;
+  if(uBOn>.5){ vec3 rr=vec3(abs(rd.x)<1e-7?1e-7:rd.x,abs(rd.y)<1e-7?1e-7:rd.y,abs(rd.z)<1e-7?1e-7:rd.z), i0=(uB0-ro)/rr, i1=(uB1-ro)/rr, a0=min(i0,i1), a1=max(i0,i1);
+    float tn=max(max(a0.x,a0.y),a0.z), tf=min(min(a1.x,a1.y),a1.z); if(tf<max(tn,0.)) skip=true; t=max(tn,0.); tE=min(tf,uFar); }
   for(int i=0;i<220;i++){
+    if(skip) break;
     vec3 p=ro+rd*t; float d=map(p);
     float pw = uOrtho>.5 ? pxk : pxk*max(t,1.);
     if(d<pw*.35){ if(map(p+rd*pw*2.)<pw*.35){ hit=true; break; } t+=pw*2.; continue; }
     mr=min(mr,d/pw);
-    t+=d*.92; if(t>uFar) break;
+    t+=d*.92; if(t>tE) break;
   }
   vec3 bg=mix(vec3(.93,.95,.98),vec3(.80,.86,.93),clamp(uv.y+.5,0.,1.));
   vec3 col=bg;
@@ -769,19 +788,22 @@ class Viewer {
     if (this.fieldTex) { this.gl.deleteTexture(this.fieldTex); this.fieldTex = null; }
     this.field = f; if (f) this.fieldTex = this.tex3d(f.grid, f.dimsN); this.req();
   }
-  setModel(C) { this.C = C; this.asm = false; this.build(G.glsl(C)); }
-  setAssembly(list) { this.C = []; this.asm = true; this.build(G.glslAsm(list)); }
+  setModel(C) { this.C = C; this.asm = false;
+    let bx = null; try { const rb = C.length ? G.roughBox(C) : null; if (rb) { const b = rb.box, pad = 1 + 0.04 * Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]); bx = [b[0] - pad, b[1] - pad, b[2] - pad, b[3] + pad, b[4] + pad, b[5] + pad]; } } catch (e) { bx = null; }
+    this.box = bx; this.build(G.glsl(C)); }
+  setAssembly(list) { this.C = []; this.asm = true; this.box = null; this.build(G.glslAsm(list)); }
   setPoses(mats) { this.mats.set(mats); this.req(); }
   build(code) {
     if (!this.ok) return;
     const gl = this.gl;
+    if (this.pr && code === this.code) { this.req(); return; }
     const src = FS_HEAD + code + FS_MAIN;
     const vs = this.sh(gl.VERTEX_SHADER, VS), fs = this.sh(gl.FRAGMENT_SHADER, src);
     const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return; }
     if (this.pr) gl.deleteProgram(this.pr);
-    this.pr = pr; this.U = {};
-    ['uRes', 'uPos', 'uF', 'uR', 'uU', 'uFocal', 'uOrtho', 'uOS', 'uFar', 'uGrid', 'uGridStep', 'uM', 'uPal', 'uFld', 'uFOn', 'uFH', 'uFO', 'uFS', 'uFN'].forEach(n => this.U[n] = gl.getUniformLocation(pr, n));
+    this.pr = pr; this.code = code; this.U = {};
+    ['uRes', 'uPos', 'uF', 'uR', 'uU', 'uFocal', 'uOrtho', 'uOS', 'uFar', 'uGrid', 'uGridStep', 'uM', 'uPal', 'uFld', 'uFOn', 'uFH', 'uFO', 'uFS', 'uFN', 'uBOn', 'uB0', 'uB1'].forEach(n => this.U[n] = gl.getUniformLocation(pr, n));
     this.req();
   }
   sh(type, src) {
@@ -792,7 +814,7 @@ class Viewer {
   resize() {
     const r = this.cv.parentElement.getBoundingClientRect();
     this.w = Math.max(10, r.width); this.h = Math.max(10, r.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     this.dpr = dpr;
     this.ov.width = this.w * dpr; this.ov.height = this.h * dpr;
     this.ov.style.width = this.w + 'px'; this.ov.style.height = this.h + 'px';
@@ -839,7 +861,10 @@ class Viewer {
   req() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
   draw() {
     if (!this.ok || !this.pr) return;
-    const gl = this.gl, sc = this.lowres ? 0.5 : this.dpr;
+    const gl = this.gl, now = performance.now();
+    if (!this.iq) this.iq = Math.min(0.6, this.dpr);
+    if (this.lowres) { const dt = this.lastLow ? now - this.lastLow : 0; if (dt > 0 && dt < 300) { if (dt > 42) this.iq = Math.max(0.22, this.iq * 0.86); else if (dt < 22) this.iq = Math.min(this.dpr, this.iq * 1.05); } this.lastLow = now; } else this.lastLow = 0;
+    const sc = this.lowres ? this.iq : this.dpr;
     const W = Math.round(this.w * sc), H = Math.round(this.h * sc);
     if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
     gl.viewport(0, 0, W, H);
@@ -850,6 +875,7 @@ class Viewer {
     const fl = this.field; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, fl ? this.fieldTex : this.dummy); gl.uniform1i(U.uFld, 0);
     gl.uniform1f(U.uFOn, fl ? 1 : 0);
     if (fl) { gl.uniform1f(U.uFH, fl.h); gl.uniform3fv(U.uFO, fl.origin); gl.uniform3fv(U.uFS, fl.size); gl.uniform3fv(U.uFN, fl.dimsN); }
+    const bx = this.box; gl.uniform1f(U.uBOn, bx ? 1 : 0); if (bx) { gl.uniform3f(U.uB0, bx[0], bx[1], bx[2]); gl.uniform3f(U.uB1, bx[3], bx[4], bx[5]); }
     gl.uniform1f(U.uFocal, b.focal); gl.uniform1f(U.uOrtho, this.cam.ortho ? 1 : 0);
     gl.uniform1f(U.uOS, b.os); gl.uniform1f(U.uFar, this.cam.dist * 6); gl.uniform1f(U.uGrid, this.grid ? 1 : 0);
     const gs = this.cam.dist > 600 ? 10 : this.cam.dist > 60 ? 5 : 1;
@@ -887,7 +913,7 @@ class Viewer {
     const t0 = performance.now();
     const step = () => {
       const k = Math.min(1, (performance.now() - t0) / 350), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      c.yaw = y0 + dy * e; c.pitch = p0 + (pitch - p0) * e; this.draw();
+      c.yaw = y0 + dy * e; c.pitch = p0 + (pitch - p0) * e; this.lowres = k < 1; this.draw();
       if (k < 1) requestAnimationFrame(step);
     };
     step();
