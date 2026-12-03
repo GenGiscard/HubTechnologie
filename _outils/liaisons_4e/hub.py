@@ -1,5 +1,5 @@
 # Hub de la séquence 4e « Les liaisons mécaniques »
-import os, html
+import sys, os, html
 
 LETTRE = {'a': '1', 'b': '2', 'c': '3', 'd': '4', 'e': '5', 'f': '6'}
 NOMP = {'a': 'Partie 1', 'b': 'Partie 2', 'c': 'Partie 3', 'd': 'Partie 4', 'e': 'Partie 5', 'f': 'Partie 6'}
@@ -84,6 +84,8 @@ PROG_JS = r'''
 
 
 def construire(mods, OUT, g):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'commun'))
+    import minihub
     svg, CSS, JS, HUB, fichiers, HERO_LOOP = g['svg'], g['CSS'], g['JS'], g['HUB'], g['fichiers'], g['HERO_LOOP']
     def page(titre, couleurs, navh, hero, corps, scripts):
         c, cf, cs = couleurs
@@ -95,6 +97,7 @@ def construire(mods, OUT, g):
 <title>{html.escape(titre)}</title>
 <style>{CSS}
 {HUB_CSS}
+{minihub.MINI_CSS}
 :root{{--c:{c};--cf:{cf};--cs:{cs}}}</style>
 </head>
 <body>
@@ -126,13 +129,24 @@ def construire(mods, OUT, g):
         ('TP', 'Résous les missions. Chaque réponse se vérifie tout de suite.'),
         ('Jeu', 'Entraîne-toi en t’amusant : vise ton record.'),
         ('Évaluation', 'Teste-toi. Vise au moins 16 / 20 avant de passer à la suite.')]))
+    groupes = []
+    for k in 'abcdef':
+        if k not in mods: continue
+        S = mods[k]; f = fichiers(k); col = S['couleurs'][0]; t = S['titre'].split(' — ', 1)[-1]; n = 'abcdef'.index(k) + 1
+        cs = [minihub.carte(f['cours'], 'Cours', f'Cours {n} — {t}', S['sous'], col),
+              minihub.carte(f['tp'], 'TP', f'TP {n} — {S["tp"]["titre"].replace("TP — ", "")}', S['tp']['sous'], col),
+              minihub.carte(f['jeu'], 'Jeu', f'Jeu {n} — {S["jeu"]["titre"]}', S['jeu']['sous'], col),
+              minihub.carte(f['eval'], 'Évaluation', f'Évaluation {n} — {t}', S['eval']['sous'] + ' ' + S['eval']['texte'], col)]
+        groupes.append((f'Partie {n} — {t}', col, cs))
+    mini = minihub.section(groupes)
     nbm = sum(len(mods[k]['tp']['missions']) for k in mods)
     navh = lien('hub', HUB, 'Séquence', True) + lien('cours', fichiers('a')['cours'], 'Commencer') + '<a href="index.html">' + svg('hub', 16) + '<span>Portail</span></a>'
     hero = f"""<section class="hero"><div class="in"><div><div class="fil">Technologie 4e · Séquence longue</div><h1>Les liaisons mécaniques</h1><p class="sous">Comment deux pièces peuvent-elles bouger l’une par rapport à l’autre ? Des mouvements possibles jusqu’au schéma cinématique d’un vrai mécanisme, en six parties.</p><div class="chips"><span class="chip">6 parties</span><span class="chip">{nbm} missions de TP</span><span class="chip">6 jeux</span><span class="chip">6 évaluations</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>"""
     corps = f"""<div class="stats"><div class="s"><small>Parties</small><b>6</b></div><div class="s"><small>Liaisons étudiées</small><b>10</b></div><div class="s"><small>Missions de TP</small><b>{nbm}</b></div><div class="s"><small>Durée conseillée</small><b>10 à 12 séances</b></div><div class="s"><small>Niveau</small><b>4e</b></div></div>
 <div class="titre-z"><h2>Comment avancer</h2><p>Une partie à la fois, dans l’ordre.</p></div><div class="parc">{parcours}</div>
 <div class="titre-z"><h2>Les six parties</h2><p>Chaque partie a son cours, son TP, son jeu et son évaluation.</p></div><div class="seqs">{''.join(cartes)}</div>
-<div class="titre-z"><h2>Ta progression</h2><p>Enregistrée sur cet ordinateur.</p></div><div class="objectif" style="grid-template-columns:repeat(6,minmax(0,1fr))">{objectif}</div>"""
+<div class="titre-z"><h2>Ta progression</h2><p>Enregistrée sur cet ordinateur.</p></div><div class="objectif" style="grid-template-columns:repeat(6,minmax(0,1fr))">{objectif}</div>
+{mini}"""
     import seq_a
     scripts = (HERO_LOOP % seq_a.HERO) + PROG_JS
     open(os.path.join(OUT, HUB), 'w', encoding='utf-8').write(page('Les liaisons mécaniques — Technologie 4e', ('#0f4c81', '#0b3558', '#dbeafe'), navh, hero, corps, scripts))

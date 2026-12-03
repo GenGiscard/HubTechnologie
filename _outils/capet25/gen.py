@@ -179,7 +179,7 @@ def page_tp(S):
 <div class="suite"><a class="btn s" href="{f["cours"]}">Revoir le cours</a><a class="btn p" href="{f["jeu"]}">Passer au jeu {svg("jeu", 16)}</a></div>'''
     anims = ''.join(f'K.anim("{aid}",{code});\n' for aid, code in T.get('anims', {}).items())
     anims += figs_js(T['missions'], '')
-    scripts = anims + f'K.tp("tp-{S["k"]}");'
+    scripts = anims + f'K.tp("tp-{S["k"]}");' + '\n' + open(os.path.join(ICI, '..', 'commun', 'calc_sci.js'), encoding='utf-8').read()
     h = hero(S, f'CAPET SII 2025 · {S["court"]} · TP', T['titre'], T['sous'], [f'<b>{len(T["missions"])}</b> questions du sujet', 'Mini-cours intégrés', 'Résolutions détaillées', 'Rédaction modèle'])
     return shell(S, 'tp', f'TP — {S["titre"]}', h, corps, scripts)
 

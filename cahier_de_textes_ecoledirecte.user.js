@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hub techno → cahier de textes École Directe
 // @namespace    estic-agostini
-// @version      1.8
+// @version      1.9
 // @description  Dans les hubs de séquence, un bouton par ressource remplit le contenu de la séance en cours dans le cahier de textes École Directe, avec le lien de la ressource.
 // @updateURL    https://gengiscard.github.io/HubTechnologie/cahier_de_textes_ecoledirecte.user.js
 // @downloadURL  https://gengiscard.github.io/HubTechnologie/cahier_de_textes_ecoledirecte.user.js
@@ -75,7 +75,7 @@
     if (/\.user\.js$/i.test(location.pathname)) return;
     const accueil = !!document.querySelector('.ressources');
     if (!cartes.length && !accueil) return;
-    const sequence = (document.querySelector('header h1') || {}).textContent || document.title;
+    const sequence = (document.querySelector('header h1, .hero h1') || {}).textContent || document.title;
     const css = document.createElement('style');
     css.textContent = 'a.card{position:relative}.cdt-btn{position:absolute;top:10px;right:10px;z-index:5;border:2px solid #0e7490;' +
       'background:#fff;color:#0e7490;border-radius:9px;padding:4px 9px;font:700 12px Segoe UI,sans-serif;cursor:pointer;opacity:.85}' +
@@ -130,7 +130,7 @@
       b.title = 'Ajouter cette ressource au cahier de textes de la séance en cours';
       b.addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
-        const titre = ((carte.querySelector('h2') || {}).textContent || carte.textContent).trim().replace(/\s+/g, ' ');
+        const titre = ((carte.querySelector('h2, h3') || {}).textContent || carte.textContent).trim().replace(/\s+/g, ' ');
         const url = new URL(carte.getAttribute('href'), location.href).href;
         GM_setValue(CLE, JSON.stringify({ titre: titre, desc: resume(carte), sequence: sequence.trim(), url: url, t: Date.now() }));
         GM_openInTab('https://www.ecoledirecte.com/CahierDeTexte', { active: true, insert: true });
