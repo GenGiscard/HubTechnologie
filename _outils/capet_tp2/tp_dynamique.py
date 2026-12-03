@@ -48,7 +48,7 @@ MISSIONS = [
     'Le câble ne glisse pas : ω̇<sub>p</sub> = a / R = 0,5 / 0,30 = <b>1,667 rad/s²</b>.',
     'Moments sur l’axe, sens de la montée positif : C<sub>p</sub> + T<sub>2</sub>R − T<sub>1</sub>R = J<sub>p</sub> ω̇<sub>p</sub>.',
     'C<sub>p</sub> = (T<sub>1</sub> − T<sub>2</sub>)R + J<sub>p</sub>ω̇<sub>p</sub> = 2 762 × 0,30 + 4 × 1,667 = 828,6 + 6,7 = <b>835,3 N·m</b>.',
-    'L’inertie propre de la poulie ne pèse que 1 % : ce sont les masses qui coûtent cher.']) + figc('fcD4'),
+    'L’inertie propre de la poulie ne pèse que 1 % : ce sont les masses qui coûtent cher.']) + figc('fcD4') + note('piege', 'ne note pas a l’accélération angulaire. a est l’accélération linéaire du câble (m/s²). L’accélération angulaire s’écrit ω̇ = dω/dt, ou α (rad/s²). Le lien : a = R ω̇.', 'Notation'),
   'copie': copie('Poulie isolée, TMD sur son axe : C<sub>p</sub> − (T<sub>1</sub> − T<sub>2</sub>)R = J<sub>p</sub> a/R',
                  '⇒ C<sub>p</sub> = 2 762 × 0,30 + 4 × 1,667 = 835 N·m.')},
 
@@ -56,8 +56,10 @@ MISSIONS = [
   'enonce': 'Ramène la vitesse et le couple sur l’arbre moteur, en tenant compte du rendement et de l’inertie du moteur.',
   'donnees': ['réducteur 1/40 ; η = 0,85', 'J_m = 0,02 kg·m²', 'v = 1 m/s ; R = 0,30 m'],
   'champs': [('N_m en régime établi', 1273, 'tr/min', .005), ('C_m au démarrage', 25.9, 'N·m', .006)],
+  'mini_titre': 'radians, tours et vitesses', 'mini': '<div id="mD5"></div>',
   'reso': etapes([
-    'ω<sub>p</sub> = v / R = 3,33 rad/s ; ω<sub>m</sub> = 40 × 3,33 = 133,3 rad/s, soit N<sub>m</sub> = 133,3 × 60 / 2π = <b>1 273 tr/min</b>.',
+    'ω<sub>p</sub> = v / R = 3,33 rad/s ; ω<sub>m</sub> = 40 × 3,33 = 133,3 rad/s.',
+    'Un tour = 2π rad : N<sub>m</sub> = 133,3 / 2π = 21,2 tr/s, soit × 60 = <b>1 273 tr/min</b>.',
     'Couple que le réducteur doit fournir à la poulie, ramené au moteur : C<sub>p</sub> / (40 × η) = 835,3 / 34 = 24,57 N·m.',
     'Le rotor doit aussi s’accélérer lui-même : J<sub>m</sub> × ω̇<sub>m</sub> = 0,02 × (40 × 1,667) = 1,33 N·m.',
     'C<sub>m</sub> = 24,57 + 1,33 = <b>25,9 N·m</b>.']) + figc('fcD5') + note('astuce', 'le rendement divise le couple demandé côté charge. Le multiplier est l’erreur la plus fréquente relevée par le jury.', 'Ce que le correcteur attend'),
@@ -122,7 +124,8 @@ MISSIONS = [
 
 ANIMS = {
  'mD2': anim_cfg('dynamique', [(2, 'On isole la cabine : tension du câble et poids.', 4), (2, 'Axe orienté vers le haut, dans le sens de l’accélération.', 4), (3, 'Même méthode pour le contrepoids, axe vers le bas.', 4)]),
- 'mD4': anim_cfg('dynamique', [(4, 'Poulie isolée : deux tensions et le couple du réducteur.', 4), (4, 'Somme des moments = J × accélération angulaire.', 4), (5, 'Le couple remonte au moteur, divisé par le rapport et le rendement.', 4)]),
+ 'mD5': anim_cfg('radian', [(1, 'Un tour = 2π rad : le périmètre contient 2π rayons.', 5), (2, 'ω (rad/s) = 2π × N (tr/min) / 60.', 4), (3, 'Câble sans glissement : v = R ω et a = R ω̇.', 5)]),
+ 'mD4': anim_cfg('dynamique', [(4, 'Poulie isolée : deux tensions et le couple du réducteur.', 4), (4, 'Somme des moments = J × ω̇, accélération angulaire en rad/s².', 4), (5, 'Le couple remonte au moteur, divisé par le rapport et le rendement.', 4)]),
 }
 FIGC = [('fcD1', 1, 'Aire sous la courbe = distance'), ('fcD4', 4, 'Moments sur l’axe de la poulie'), ('fcD5', 5, 'Couple ramené au moteur'),
         ('fcD8', 6, 'Inertie équivalente'), ('fcD9', 7, 'Freinage en descente')]

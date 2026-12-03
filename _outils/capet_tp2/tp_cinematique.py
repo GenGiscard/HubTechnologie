@@ -19,9 +19,10 @@ MISSIONS = [
   'enonce': 'Le vilebrequin tourne à 900 tr/min. Calcule ω, puis la vitesse du point A.',
   'champs': [('ω', 94.25, 'rad/s', .004), ('V_A', 2.827, 'm/s', .005)],
   'qcms': [QA('Le vecteur V_A est :', ['perpendiculaire à OA'], ['porté par OA', 'porté par AB', 'horizontal en permanence'])],
-  'mini_titre': 'solide en rotation autour d’un axe fixe', 'mini': fbloc('ω = ' + fr('2π N', '60') + '&emsp;V<sub>A</sub> = R ω&emsp;V<sub>A</sub> ⊥ OA', 'Point d’un solide en rotation'),
+  'mini_titre': 'pourquoi un tour vaut 2π rad', 'mini': '<div id="mC2"></div>' + fbloc('ω = ' + fr('2π N', '60') + '&emsp;V<sub>A</sub> = R ω&emsp;V<sub>A</sub> ⊥ OA', 'Point d’un solide en rotation'),
   'reso': etapes([
-    'ω = 2π × 900 / 60 = <b>94,25 rad/s</b>.',
+    'Un tour = 2π rad : le périmètre 2πR contient 2π fois le rayon, et un angle en radians vaut arc ÷ rayon.',
+    'N = 900 tr/min = 15 tr/s, donc ω = 2π × 900 / 60 = <b>94,25 rad/s</b>.',
     'A décrit un cercle de centre O : V<sub>A</sub> = R ω = 0,030 × 94,25 = <b>2,83 m/s</b>.',
     'Le vecteur est tangent au cercle, donc perpendiculaire à OA.']),
   'copie': copie('ω = 2πN/60 = 94,2 rad/s. A ∈ 1 en rotation d’axe (O, z) : V<sub>A,1/0</sub> = R ω = 2,83 m/s, ⊥ OA.')},
@@ -113,6 +114,7 @@ MISSIONS = [
 ]
 
 ANIMS = {
+ 'mC2': anim_cfg('radian', [(0, 'Un arc aussi long que le rayon correspond à un angle de 1 radian.', 4), (1, 'Le périmètre vaut 2πR : on y place 2π rayons. Un tour = 2π rad.', 5), (2, 'ω (rad/s) = 2π × N (tr/min) / 60.', 4)]),
  'mC4': anim_cfg('cinematique', [(0, 'La manivelle tourne, la bielle transmet, le piston va et vient.', 5), (1, 'Points morts : B à R + L puis à L − R. La course vaut 2R.', 4), (2, 'À mi-tour, B a déjà parcouru plus que R.', 4)]),
  'mC7': anim_cfg('cinematique', [(5, 'A et B appartiennent à la bielle : même projection sur AB.', 5), (6, 'Autre méthode : le CIR, à l’intersection des normales aux vitesses.', 5), (3, 'Cas limite : normales parallèles, translation instantanée.', 4)]),
 }
