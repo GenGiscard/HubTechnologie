@@ -73,7 +73,7 @@ MISSIONS = [
     'Droite de P : verticale x = 0,90. Droite (CD) : y = tan α (x − 0,40) = 1,667 (x − 0,40).',
     'En x = 0,90 : y<sub>I</sub> = 1,667 × 0,50 = <b>0,833 m</b>. La droite d’action de R<sub>O</sub> est donc (OI).',
     'Dynamique : on trace P (120 mm), puis une parallèle à (OI) et une parallèle à (CD). Le triangle se ferme.',
-    'Lecture : F<sub>CD</sub> ≈ 315 mm ≈ <b>15 744 N</b> ; R<sub>O</sub> ≈ 221 mm ≈ <b>11 039 N</b>.']) + figc('fcS5') + note('jury', 'le dynamique doit être <b>fermé</b> et les flèches doivent se suivre. Un triangle « ouvert » ou des flèches qui se rencontrent coûte tous les points de la question.'),
+    'Lecture : F<sub>CD</sub> ≈ 315 mm ≈ <b>15 744 N</b> ; R<sub>O</sub> ≈ 221 mm ≈ <b>11 039 N</b>.']) + figc('fcS5') + note('astuce', 'le dynamique doit être <b>fermé</b> et les flèches doivent se suivre. Un triangle « ouvert » ou des flèches qui se rencontrent coûte tous les points de la question.', 'Ce que le correcteur attend'),
   'copie': copie('Plateau soumis à 3 actions non parallèles : supports concourants en I (0,90 ; 0,833).',
                  'Support de R<sub>O</sub> : (OI). Dynamique fermé à l’échelle 1 mm ↔ 50 N :',
                  'F<sub>CD</sub> ≈ 1,57·10⁴ N, R<sub>O</sub> ≈ 1,10·10⁴ N.')},
@@ -119,7 +119,7 @@ MISSIONS = [
   'copie': copie('En x = 1,40 m : F<sub>CD</sub> = 2,59·10⁴ N, p = 206 bar > 160 bar : le vérin cale.',
                  'F<sub>max</sub> = p<sub>max</sub> S = 20,1 kN ⇒ P<sub>max</sub> = 4,58 kN en bout de plateau.')},
 
- {'id': 'S9', 'fig': 2, 'leg': 'Le vérin isolé', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique',
+ {'id': 'S9', 'fig': 2, 'leg': 'Le vérin isolé', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique', 'prof': True,
   'enonce': 'Tu prépares une séance de STI2D sur le solide soumis à deux actions, à partir de ce hayon.',
   'qcm': QA('Quelle activité d’entrée est la plus pertinente ?', ['faire isoler le vérin et constater que les deux actions sont portées par CD'], ['faire calculer directement la contrainte dans l’axe O', 'donner la formule de la pression à apprendre', 'commencer par la résolution graphique complète']),
   'qcms': [QA('Quel prérequis faut-il vérifier avant ?', ['le modèle des liaisons (rotule, pivot) et le bilan des actions'], ['le calcul intégral', 'la loi d’Ohm', 'la cotation fonctionnelle'])],
@@ -127,7 +127,7 @@ MISSIONS = [
     'On part d’une situation simple et observable : le vérin, deux rotules, deux actions.',
     'L’élève isole, fait le bilan, puis découvre la règle : actions opposées, portées par CD.',
     'Ce résultat débloque ensuite l’étude du plateau : c’est la progression naturelle du sujet.',
-    'Prérequis : savoir modéliser les liaisons et faire un bilan des actions extérieures.']) + note('jury', 'une proposition pédagogique doit citer une compétence du programme, une activité concrète de l’élève et un moyen d’évaluer.'),
+    'Prérequis : savoir modéliser les liaisons et faire un bilan des actions extérieures.']) + note('astuce', 'une proposition pédagogique doit citer une compétence du programme, une activité concrète de l’élève et un moyen d’évaluer.', 'Ce que le correcteur attend'),
   'copie': copie('Séance « solide soumis à deux actions » (CO6.1) : les élèves isolent le vérin du hayon, recensent les actions en C et D,',
                  'constatent qu’elles sont opposées et portées par CD. Évaluation : isolement d’un second vérin sur une autre machine.')},
 ]
@@ -141,9 +141,9 @@ ANIMS = {
 FIGC = [('fcS1', 2, 'Le vérin : deux actions opposées portées par CD'), ('fcS3', 8, 'Moments en O'), ('fcS4', 3, 'Résultats sur le plateau'),
         ('fcS5', 4, 'Point de concours et dynamique fermé'), ('fcS6', 5, 'p = F / S'), ('fcS7', 6, 'Deux sections cisaillées'), ('fcS8', 7, 'Pression hors limite en bout de plateau')]
 
-S = {'k': 'statique', 'fichier': '02b_tp_capet_statique.html', 'court': 'Statique', 'couleurs': ('#1e40af', '#1e3a8a', '#dbeafe'),
+S = {'k': 'statique', 'fichier': '02b_tp_meca_statique.html', 'court': 'Statique', 'couleurs': ('#1e40af', '#1e3a8a', '#dbeafe'),
      'titre': 'TP 2 — Le hayon élévateur de camion',
      'sous': 'Un sujet complet sur un seul support : solide à deux actions, PFS analytique, résolution graphique, pression du vérin, cisaillement de l’axe et limite de charge.',
-     'liens': {'cours': '01_cours_capet_statique.html', 'tp1': '02_tp_capet_statique.html', 'sujet': '05_capet_sii_statique.html'},
+     'liens': {'cours': '01_cours_meca_statique.html', 'tp1': '02_tp_meca_statique.html', 'sujet': '05_sujet_meca_statique.html'},
      'intro': note('info', 'pose chaque étape sur ta copie avant de saisir le résultat. Les corrigés détaillés et les rédactions modèles sont ouverts : utilise-les pour te corriger, pas pour démarrer.', 'Mode d’emploi'),
      'fig': FIG, 'figq': FIGQ, 'missions': MISSIONS, 'anims': ANIMS, 'figc': FIGC}

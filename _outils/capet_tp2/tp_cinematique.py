@@ -89,7 +89,7 @@ MISSIONS = [
     'y<sub>I</sub> = 116,73 × tan 60° = 202,19 mm, donc OI = √(116,73² + 202,19²) = 233,47 mm.',
     'I est sur (OA), au-delà de A : IA = OI − R = 233,47 − 30 = <b>203,5 mm</b>.',
     'ω<sub>bielle</sub> = V<sub>A</sub> / IA = 2,827 / 0,2035 = <b>13,9 rad/s</b>.',
-    'V<sub>B</sub> = ω × IB = 13,9 × 0,2022 = <b>2,81 m/s</b> : même résultat qu’avec l’équiprojectivité.']) + figc('fcC8') + note('jury', 'deux méthodes graphiques qui concordent : c’est la meilleure validation à écrire sur la copie.'),
+    'V<sub>B</sub> = ω × IB = 13,9 × 0,2022 = <b>2,81 m/s</b> : même résultat qu’avec l’équiprojectivité.']) + figc('fcC8') + note('astuce', 'deux méthodes graphiques qui concordent : c’est la meilleure validation à écrire sur la copie.', 'Ce que le correcteur attend'),
   'copie': copie('I<sub>2/0</sub> = (OA) ∩ (normale à V<sub>B</sub> en B). IA = 203,5 mm ; ω<sub>2/0</sub> = V<sub>A</sub>/IA = 13,9 rad/s ; V<sub>B</sub> = ω IB = 2,81 m/s.')},
 
  {'id': 'C9', 'fig': 7, 'leg': 'V_B sur un tour', 'q': 'Analyse', 'titre': 'Vitesse moyenne et vitesse maximale',
@@ -102,13 +102,13 @@ MISSIONS = [
     'Rapport : 2,94 / 1,8 = <b>1,63</b>. Le maximum précède 90° à cause de l’obliquité de la bielle.']) + figc('fcC9'),
   'copie': copie('V<sub>moy</sub> = 2 × course × N/60 = 1,8 m/s ; V<sub>max</sub> ≈ 2,94 m/s à θ ≈ 75° ; rapport 1,63.')},
 
- {'id': 'C10', 'fig': 7, 'leg': 'Courbe simulée', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique',
+ {'id': 'C10', 'fig': 7, 'leg': 'Courbe simulée', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique', 'prof': True,
   'enonce': 'En SI, tu fais comparer la courbe simulée à une mesure faite sur une maquette de pompe.',
   'qcm': QA('Quelle compétence travailles-tu en priorité ?', ['valider un modèle par l’écart entre simulation et mesure'], ['dessiner une pièce en CAO', 'choisir un matériau', 'rédiger un cahier des charges']),
   'qcms': [QA('Une source d’écart crédible entre le modèle et la mesure est :', ['les jeux dans les liaisons et la vitesse non constante du moteur'], ['la couleur de la bielle', 'la longueur du câble du capteur'])],
   'reso': etapes([
     'Le référentiel demande de valider un modèle : on compare, on quantifie l’écart, on l’explique.',
-    'Sources d’écart réalistes : jeux dans les liaisons, déformations, fréquence de rotation qui fluctue.']) + note('jury', 'une exploitation pédagogique cite la compétence visée, l’activité de l’élève et le critère de réussite.'),
+    'Sources d’écart réalistes : jeux dans les liaisons, déformations, fréquence de rotation qui fluctue.']) + note('astuce', 'une exploitation pédagogique cite la compétence visée, l’activité de l’élève et le critère de réussite.', 'Ce que le correcteur attend'),
   'copie': copie('Activité : relever V<sub>B</sub>(θ) sur la maquette, superposer à la simulation, calculer l’écart et l’expliquer (jeux, fluctuation de N).')},
 ]
 
@@ -119,9 +119,9 @@ ANIMS = {
 FIGC = [('fcC1', 1, 'Course = 2R'), ('fcC4', 2, 'x_B à θ = 90°'), ('fcC5', 3, 'CIR à l’infini'), ('fcC7', 5, 'Construction de V_B'),
         ('fcC8', 6, 'Construction du CIR'), ('fcC9', 7, 'Vitesse du piston sur un tour')]
 
-S = {'k': 'cinematique', 'fichier': '02b_tp_capet_cinematique.html', 'court': 'Cinématique', 'couleurs': ('#0e7490', '#155e75', '#cffafe'),
+S = {'k': 'cinematique', 'fichier': '02b_tp_meca_cinematique.html', 'court': 'Cinématique', 'couleurs': ('#0e7490', '#155e75', '#cffafe'),
      'titre': 'TP 2 — La pompe à piston',
      'sous': 'Un sujet complet sur un seul support : course et cylindrée, débit, loi entrée-sortie, translation instantanée, équiprojectivité, CIR et vitesse maximale du piston.',
-     'liens': {'cours': '01_cours_capet_cinematique.html', 'tp1': '02_tp_capet_cinematique.html', 'sujet': '05_capet_sii_cinematique.html'},
+     'liens': {'cours': '01_cours_meca_cinematique.html', 'tp1': '02_tp_meca_cinematique.html', 'sujet': '05_sujet_meca_cinematique.html'},
      'intro': note('info', 'prépare une feuille de tracé : les constructions graphiques se font à la règle et au rapporteur, la calculatrice sert à vérifier. Corrigés et rédactions modèles sont ouverts.', 'Mode d’emploi'),
      'fig': FIG, 'figq': FIGQ, 'missions': MISSIONS, 'anims': ANIMS, 'figc': FIGC}

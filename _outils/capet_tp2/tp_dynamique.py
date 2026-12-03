@@ -60,7 +60,7 @@ MISSIONS = [
     'ω<sub>p</sub> = v / R = 3,33 rad/s ; ω<sub>m</sub> = 40 × 3,33 = 133,3 rad/s, soit N<sub>m</sub> = 133,3 × 60 / 2π = <b>1 273 tr/min</b>.',
     'Couple que le réducteur doit fournir à la poulie, ramené au moteur : C<sub>p</sub> / (40 × η) = 835,3 / 34 = 24,57 N·m.',
     'Le rotor doit aussi s’accélérer lui-même : J<sub>m</sub> × ω̇<sub>m</sub> = 0,02 × (40 × 1,667) = 1,33 N·m.',
-    'C<sub>m</sub> = 24,57 + 1,33 = <b>25,9 N·m</b>.']) + figc('fcD5') + note('jury', 'le rendement divise le couple demandé côté charge. Le multiplier est l’erreur la plus fréquente relevée par le jury.'),
+    'C<sub>m</sub> = 24,57 + 1,33 = <b>25,9 N·m</b>.']) + figc('fcD5') + note('astuce', 'le rendement divise le couple demandé côté charge. Le multiplier est l’erreur la plus fréquente relevée par le jury.', 'Ce que le correcteur attend'),
   'copie': copie('ω<sub>m</sub> = 40 v/R = 133 rad/s (1 273 tr/min).',
                  'C<sub>m</sub> = C<sub>p</sub>/(k⁻¹ η) + J<sub>m</sub> ω̇<sub>m</sub> = 835,3/34 + 0,02 × 66,7 = 25,9 N·m.')},
 
@@ -108,14 +108,14 @@ MISSIONS = [
     'C’est la tension la plus forte du cycle : c’est elle qui dimensionne le câble.']) + figc('fcD9'),
   'copie': copie('d = v²/(2a) = 0,25 m. Accélération vers le haut pendant le freinage : T<sub>1</sub> = m<sub>1</sub>(g + 2) = 10,6 kN, cas dimensionnant du câble.')},
 
- {'id': 'D10', 'fig': 0, 'leg': 'Chaîne de puissance', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique',
+ {'id': 'D10', 'fig': 0, 'leg': 'Chaîne de puissance', 'q': 'Pédagogie', 'titre': 'Exploitation pédagogique', 'prof': True,
   'enonce': 'Tu construis une séance de terminale STI2D sur le choix d’une motorisation à partir de cet ascenseur.',
   'qcm': QA('Quelle démarche proposer aux élèves ?', ['comparer le couple calculé avec et sans contrepoids, puis choisir un moteur au catalogue'], ['apprendre par cœur la formule de l’inertie équivalente', 'mesurer la masse de la cabine', 'calculer seulement la vitesse de la cabine']),
   'qcms': [QA('Quel critère d’évaluation est observable ?', ['le moteur choisi fournit le couple de démarrage avec une marge justifiée'], ['l’élève a bien participé', 'le compte rendu est long'])],
   'reso': etapes([
     'La comparaison avec et sans contrepoids donne du sens au calcul : elle justifie un choix de conception.',
     'Le choix au catalogue mobilise le couple de démarrage, la vitesse et la puissance.',
-    'Un critère observable : le moteur retenu couvre le couple maximal avec une marge argumentée.']) + note('jury', 'précise toujours ce que fait l’élève, ce qu’il produit et comment tu évalues.'),
+    'Un critère observable : le moteur retenu couvre le couple maximal avec une marge argumentée.']) + note('astuce', 'précise toujours ce que fait l’élève, ce qu’il produit et comment tu évalues.', 'Ce que le correcteur attend'),
   'copie': copie('Activité : à partir du dossier de l’ascenseur, les élèves calculent C<sub>m</sub> avec et sans contrepoids, puis choisissent un moteur.',
                  'Critère : couple de démarrage couvert avec une marge justifiée.')},
 ]
@@ -127,9 +127,9 @@ ANIMS = {
 FIGC = [('fcD1', 1, 'Aire sous la courbe = distance'), ('fcD4', 4, 'Moments sur l’axe de la poulie'), ('fcD5', 5, 'Couple ramené au moteur'),
         ('fcD8', 6, 'Inertie équivalente'), ('fcD9', 7, 'Freinage en descente')]
 
-S = {'k': 'dynamique', 'fichier': '02b_tp_capet_dynamique.html', 'court': 'Dynamique', 'couleurs': ('#b45309', '#7c2d12', '#ffedd5'),
+S = {'k': 'dynamique', 'fichier': '02b_tp_meca_dynamique.html', 'court': 'Dynamique', 'couleurs': ('#b45309', '#7c2d12', '#ffedd5'),
      'titre': 'TP 2 — L’ascenseur à contrepoids',
      'sous': 'Un sujet complet sur un seul support : loi de mouvement, PFD sur chaque solide, couple de démarrage, rendement, régime établi, inertie équivalente et arrêt d’urgence.',
-     'liens': {'cours': '01_cours_capet_dynamique.html', 'tp1': '02_tp_capet_dynamique.html', 'sujet': '05_capet_sii_dynamique.html'},
+     'liens': {'cours': '01_cours_meca_dynamique.html', 'tp1': '02_tp_meca_dynamique.html', 'sujet': '05_sujet_meca_dynamique.html'},
      'intro': note('info', 'isole un solide à la fois et oriente ton axe dans le sens du mouvement. Les corrigés et rédactions modèles sont ouverts : utilise-les pour te corriger.', 'Mode d’emploi'),
      'fig': FIG, 'figq': FIGQ, 'missions': MISSIONS, 'anims': ANIMS, 'figc': FIGC}

@@ -1,0 +1,1928 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sujet type — Arbre de réducteur · ESTIC</title><style>
+:root{--acc:#1d4ed8;--accf:#1e3a8a;--fond:#f8fafc;--encre:#1e293b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--fond);color:var(--encre);display:flex;flex-direction:column;align-items:center}
+
+.estic-bar{width:100%;display:flex;align-items:center;gap:14px;background:#1e293b;border-bottom:3px solid var(--neon);padding:8px 20px}
+
+.estic-bar img{height:36px}
+
+.estic-bar .id b{color:var(--neon);font-size:14px}
+
+.estic-bar .id span{display:block;font-size:11px;color:#94a3b8}
+
+.estic-bar .copy{margin-left:auto;font-size:11px;color:#94a3b8}
+main{width:min(900px,100%);padding:14px 14px 50px}
+.entete{background:#fff;border:2px solid var(--acc);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.entete h1{font-size:20px;color:var(--accf);margin-bottom:4px}
+.entete .info{font-size:13.5px;color:#64748b;line-height:1.7}
+.consignes{background:#eff6ff;border-left:5px solid var(--acc);border-radius:10px;padding:11px 15px;font-size:14px;line-height:1.75;margin-bottom:16px}
+.doc{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.doc h3{font-size:14px;color:var(--accf);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.doc canvas{width:100%;display:block;border-radius:8px;background:#fdfdfe;border:1px solid #e2e8f0}
+.doc table{width:100%;border-collapse:collapse;font-size:14px}
+.doc th,.doc td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}
+.doc th{background:#f1f5f9}
+.q{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.q .num{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.q .num b{font-size:16px;color:var(--accf)}
+.q .num span{font-size:13px;font-weight:800;color:#64748b}
+.q p{font-size:15px;line-height:1.7}
+.q .aide{font-size:13px;color:#64748b;margin-top:5px;font-style:italic}
+.q input,.q textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px;font-size:15px;font-family:inherit;margin-top:9px}
+.q textarea{min-height:74px;resize:vertical}
+.q .court{width:150px;text-align:center;font-weight:700}
+.btn{border:none;border-radius:11px;background:var(--acc);color:#fff;font-size:16px;font-weight:900;padding:13px 28px;cursor:pointer;font-family:inherit}
+.btn.sec{background:#e2e8f0;color:var(--encre)}
+.centre{text-align:center;margin:18px 0}
+#resultat{display:none;background:#fff;border:2px solid var(--acc);border-radius:14px;padding:18px;margin-top:16px}
+#resultat h2{color:var(--accf);font-size:20px;text-align:center}
+.note{text-align:center;font-size:44px;font-weight:900;color:var(--acc);margin:6px 0}
+.corr{border-left:4px solid #16a34a;background:#f0fdf4;border-radius:8px;padding:10px 14px;margin:9px 0;font-size:14.5px;line-height:1.7}
+.corr b{color:#15803d}
+.pts{float:right;font-weight:900;color:#64748b;font-size:13px}
+.q .mc{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74;border-radius:8px;
+ padding:4px 11px;font:700 12px 'Segoe UI',sans-serif;cursor:pointer;margin-left:10px}
+.q .mc:hover{background:#ffedd5}
+@media print{.q .mc{display:none}}
+</style><script>/* SCFOND : fond commun des schémas CAPET (dégradé doux + quadrillage léger) */
+window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbfdff');g.addColorStop(1,'#eef3f8');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(148,163,184,.12)';c.lineWidth=1;for(var x=20;x<W;x+=20){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke();}for(var y=20;y<H;y+=20){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}};</script>
+</head><body>
+<div class="estic-bar">
+  <img alt="Logo ESTIC" src="logo_estic.png">
+  <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
+  <div class="copy">© ESTIC — Tous droits réservés</div>
+</div>
+<main>
+<div class="entete">
+  <h1>Sujet type — Épreuve de sciences</h1>
+  <div class="info"><b>Épreuve d’analyse et d’exploitation · option ingénierie mécanique</b> · durée conseillée : 5 h · noté sur 100 points<br>
+  Support : l’arbre de sortie d’un réducteur — épaulement et rainure de clavette</div>
+</div>
+<div class="consignes">Vous disposez de cinq documents. Le sujet comporte cinq documents, cinq parties et douze questions : certaines demandent une
+<b>phrase rédigée</b>, d’autres un <b>calcul</b> dont tu poses les étapes <b>sur ton cahier</b> avant d’écrire le résultat ici.
+Aucune correction ne s’affiche avant la fin. La calculatrice est autorisée.</div>
+
+<div class="doc"><h2>Document 1 — Architecture de l’arbre</h2>
+<canvas id="d0" width="860" height="300"></canvas>
+<p class="leg">L’arbre repose sur deux roulements en A et B. La roue dentée, calée sur
+une rainure de clavette, reçoit un effort tangentiel vertical. Un épaulement
+positionne le roulement de gauche.</p>
+
+<h2>Document 2 — Diagramme du moment fléchissant</h2>
+<canvas id="d1" width="860" height="280"></canvas>
+<p class="leg">Le moment fléchissant est nul aux appuis et maximal sous la roue. Les
+deux sections à vérifier y sont repérées.</p>
+
+<h2>Document 3 — Données de l’étude</h2>
+<table>
+ <tr><th>Distance entre appuis A et B</th><td>300 mm</td></tr>
+ <tr><th>Position de la roue depuis A</th><td>100 mm</td></tr>
+ <tr><th>Position de l’épaulement depuis A</th><td>60 mm</td></tr>
+ <tr><th>Effort tangentiel sur la roue</th><td>F<sub>t</sub> = 4 000 N, vertical</td></tr>
+ <tr><th>Diamètre primitif de la roue</th><td>150 mm</td></tr>
+ <tr><th>Diamètre de l’arbre à l’épaulement</th><td>40 mm</td></tr>
+ <tr><th>Diamètre de l’arbre sous la roue</th><td>45 mm</td></tr>
+ <tr><th>Matière</th><td>42CrMo4 · R<sub>e</sub> = 650 MPa</td></tr>
+ <tr><th>Coefficient de sécurité</th><td>4</td></tr>
+</table>
+
+<h2>Document 4 — Coefficients de concentration de contraintes</h2>
+<table>
+ <tr><th>Accident de forme</th><th>K<sub>t</sub> en flexion</th><th>K<sub>t</sub> en torsion</th></tr>
+ <tr><td>Épaulement, congé r/d = 0,05</td><td>1,8</td><td>1,5</td></tr>
+ <tr><td>Rainure de clavette, fond arrondi</td><td>2,1</td><td>1,7</td></tr>
+</table>
+<p class="leg">Le coefficient s’applique à la contrainte NOMINALE de la sollicitation
+concernée, séparément en flexion et en torsion.</p>
+
+<h2>Document 5 — Extrait du programme de STI2D, enseignement spécifique ITEC</h2>
+<table>
+ <tr><th>Compétence</th><th>Connaissance associée</th></tr>
+ <tr><td>CO6.2 — Simuler le comportement d’un mécanisme</td><td>Sollicitations simples et composées</td></tr>
+ <tr><td>CO7.3 — Valider un choix de composant</td><td>Contrainte admissible, coefficient de sécurité</td></tr>
+ <tr><td>CO7.4 — Proposer une modification argumentée</td><td>Concentration de contraintes, tracé des formes</td></tr>
+</table>
+<div id="questions"></div>
+<div id="resultat" style="display:none"></div>
+<div class="centre"><button class="btn" id="rendre">Rendre ma copie</button></div>
+<div id="resultat"></div>
+</main>
+<script>
+'use strict';
+function norm(v){return (v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function nb(v){return parseFloat(String(v||'').replace(',','.'));}
+const Q=[
+ {n:'A1',cours:'poutre2appuis',pts:7,t:'PARTIE A — ACTIONS ET MOMENTS. Déterminez les réactions aux deux appuis.',
+  aide:'écrivez les moments en A pour obtenir RB, puis la somme verticale',
+  champs:[{id:'a1a',l:'Réaction en B (arrondir à l’unité), en N :',rep:1333,tol:20},
+          {id:'a1b',l:'Réaction en A (arrondir à l’unité), en N :',rep:2667,tol:20}],
+  corr:'Moments en A : R<sub>B</sub> × 300 = 4 000 × 100, d’où R<sub>B</sub> ≈ <b>1 333 N</b>. Somme verticale : R<sub>A</sub> = 4 000 − 1 333 ≈ <b>2 667 N</b>. L’appui le plus proche de la roue reprend deux fois plus d’effort.'},
+ {n:'A2',cours:'momentforce',pts:6,t:'Calculez le moment de torsion transmis par l’arbre.',
+  aide:'le couple s’obtient avec le RAYON primitif de la roue',
+  champs:[{id:'a2a',l:'Moment de torsion (arrondir à l’unité), en N·m :',rep:300,tol:6}],
+  corr:'M<sub>t</sub> = F<sub>t</sub> × R = 4 000 × 0,075 = <b>300 N·m</b>. Utiliser le diamètre au lieu du rayon doublerait le résultat, et toutes les contraintes de torsion avec lui.'},
+ {n:'A3',cours:'momentflechissant',pts:7,t:'À l’aide du document 2, donnez le moment fléchissant dans les deux sections à vérifier.',
+  champs:[{id:'a3a',l:'Moment fléchissant à l’épaulement (arrondir à l’unité), en N·m :',rep:160,tol:4},
+          {id:'a3b',l:'Moment fléchissant sous la roue (arrondir au dixième), en N·m :',rep:266.7,tol:4}],
+  corr:'À l’épaulement : M<sub>f</sub> = R<sub>A</sub> × 0,060 = <b>160 N·m</b>. Sous la roue : M<sub>f</sub> = R<sub>A</sub> × 0,100 ≈ <b>266,7 N·m</b>. Le moment est plus fort sous la roue, mais l’arbre y est aussi plus gros : rien ne permet encore de désigner la section critique.'},
+ {n:'B1',cours:'moduleflexion',pts:9,t:'PARTIE B — SECTION DE L’ÉPAULEMENT. Calculez les contraintes nominales de flexion et de torsion, pour un arbre de 40 mm.',
+  aide:'I/v = π d³ ÷ 32 et I₀/ρ = π d³ ÷ 16 — convertissez les moments en N·mm',
+  champs:[{id:'b1a',l:'Module de flexion I/v (arrondir à l’unité), en mm³ :',rep:6283,tol:80},
+          {id:'b1b',l:'Contrainte nominale de flexion (arrondir au dixième), en MPa :',rep:25.5,tol:0.8},
+          {id:'b1c',l:'Contrainte nominale de torsion (arrondir au dixième), en MPa :',rep:23.9,tol:0.8}],
+  corr:'I/v = π × 40³ ÷ 32 ≈ <b>6 283 mm³</b>, donc σ = 160 000 ÷ 6 283 ≈ <b>25,5 MPa</b>. Le module de torsion vaut le double, 12 566 mm³, d’où τ = 300 000 ÷ 12 566 ≈ <b>23,9 MPa</b>.'},
+ {n:'B2',cours:'concentration',pts:9,t:'Appliquez les coefficients du document 4, puis calculez la contrainte équivalente dans cette section.',
+  aide:'chaque Kt s’applique à SA sollicitation, avant la combinaison',
+  champs:[{id:'b2a',l:'Contrainte de flexion majorée (arrondir au dixième), en MPa :',rep:45.8,tol:1.2},
+          {id:'b2b',l:'Contrainte de torsion majorée (arrondir au dixième), en MPa :',rep:35.8,tol:1.2},
+          {id:'b2c',l:'Contrainte équivalente (arrondir au dixième), en MPa :',rep:85.0,tol:2}],
+  corr:'σ = 25,5 × 1,8 ≈ <b>45,8 MPa</b> et τ = 23,9 × 1,5 ≈ <b>35,8 MPa</b>. Puis σ<sub>éq</sub> = √(45,8² + 4 × 35,8²) ≈ <b>85,0 MPa</b>. Appliquer un coefficient unique à la contrainte équivalente serait une approximation : les deux accidents ne majorent pas de la même façon.'},
+ {n:'C1',cours:'moduleflexion',pts:9,t:'PARTIE C — SECTION DE LA CLAVETTE. Reprenez le calcul sous la roue, pour un arbre de 45 mm.',
+  champs:[{id:'c1a',l:'Contrainte nominale de flexion (arrondir au dixième), en MPa :',rep:29.8,tol:1},
+          {id:'c1b',l:'Contrainte nominale de torsion (arrondir au dixième), en MPa :',rep:16.8,tol:0.8}],
+  corr:'I/v = π × 45³ ÷ 32 ≈ 8 946 mm³, donc σ = 266 700 ÷ 8 946 ≈ <b>29,8 MPa</b>. I₀/ρ ≈ 17 892 mm³, donc τ = 300 000 ÷ 17 892 ≈ <b>16,8 MPa</b>. Le diamètre plus grand fait chuter la torsion, malgré un moment fléchissant plus fort.'},
+ {n:'C2',cours:'concentration',pts:9,t:'Appliquez les coefficients de la rainure de clavette et concluez pour cette section.',
+  champs:[{id:'c2a',l:'Contrainte de flexion majorée (arrondir au dixième), en MPa :',rep:62.6,tol:1.5},
+          {id:'c2b',l:'Contrainte de torsion majorée (arrondir au dixième), en MPa :',rep:28.5,tol:1.2},
+          {id:'c2c',l:'Contrainte équivalente (arrondir au dixième), en MPa :',rep:84.7,tol:2}],
+  corr:'σ = 29,8 × 2,1 ≈ <b>62,6 MPa</b>, τ = 16,8 × 1,7 ≈ <b>28,5 MPa</b>, d’où σ<sub>éq</sub> ≈ <b>84,7 MPa</b>.'},
+ {n:'C3',cours:'equivalente',pts:9,t:'Comparez les deux sections et concluez vis-à-vis de la résistance pratique.',
+  champs:[{id:'c3a',l:'Résistance pratique à l’extension (arrondir au dixième), en MPa :',rep:162.5,tol:2}],
+  redac:{id:'r7',cles:['egales','proche','identique','0,4','aucune','deux','verifier','conforme','marge','162','inferieur','tient']},
+  corr:'R<sub>pe</sub> = 650 ÷ 4 ≈ <b>162,5 MPa</b>. Les deux sections donnent 85,0 et 84,7 MPa : elles sont <b>pratiquement équivalentes</b>, à 0,4 % près. <b>Aucune ne domine</b> — il fallait donc les vérifier toutes les deux. Le diamètre plus grand sous la roue compense exactement le coefficient de concentration plus sévère de la clavette. L’arbre est conforme, avec plus de 90 % de marge.'},
+ {n:'D1',cours:'concentration',pts:9,t:'PARTIE D — PORTÉE DE L’HYPOTHÈSE. Calculez ce qu’aurait donné la section de la clavette SANS les coefficients de concentration, et commentez.',
+  champs:[{id:'d1a',l:'Contrainte équivalente sans les Kt (arrondir au dixième), en MPa :',rep:44.9,tol:1.5}],
+  redac:{id:'r8',cles:['moitie','deux fois','sous-estime','minor','presque','89','erreur','dangereux','faux','securite']},
+  corr:'Sans coefficients : σ<sub>éq</sub> = √(29,8² + 4 × 16,8²) ≈ <b>44,9 MPa</b>, contre 84,7 en réalité. Le calcul <b>sous-estime de 89 %</b> — presque un facteur deux. Sur une pièce plus sollicitée, cet écart transforme une conclusion de conformité en rupture au premier congé.'},
+ {n:'D2',cours:'concentration',pts:8,t:'Proposez une modification permettant de réduire la contrainte dans la section de la clavette, et indiquez son inconvénient.',
+  redac:{id:'r9',cles:['rayon','conge','augmente','fond','arrondi','kt','diminue','diametre','grossir','masse','encombr','usinage','cout','clavette','cannel']},
+  corr:'Plusieurs réponses recevables. <b>Augmenter le rayon en fond de rainure</b> abaisse directement K<sub>t</sub>, pour un coût d’usinage à peine supérieur — c’est la modification la plus rentable. <b>Augmenter le diamètre</b> agit en 1/d³ mais alourdit l’arbre et impose des roulements plus gros. <b>Remplacer la clavette par des cannelures</b> répartit la transmission et réduit fortement la concentration, au prix d’un usinage nettement plus cher.'},
+ {n:'E1',pts:10,t:'PARTIE E — EXPLOITATION PÉDAGOGIQUE. À l’aide du document 5, proposez une séance de 2 h en terminale STI2D ITEC sur ce support. Précisez la compétence visée, l’activité des élèves et la production attendue.',
+  redac:{id:'r10',cles:['co6','co7','simuler','activite','ilot','tableur','modeleur','simulation','comparer','calcul','conge','varier','production','compte rendu']},
+  corr:'Réponse articulant trois éléments. <b>Compétence</b> : CO6.2 puis CO7.4 — simuler, puis proposer une modification argumentée. <b>Activité</b> : en îlots, calculer la contrainte dans les deux sections sur tableur, puis faire varier le rayon de congé dans une simulation par éléments finis et relever la contrainte maximale ; comparer au calcul analytique majoré par K<sub>t</sub>. <b>Production</b> : un compte rendu comportant le tableau des contraintes, la courbe contrainte en fonction du rayon de congé, et une proposition de modification chiffrée. L’évaluation porte sur l’argumentation de la modification, pas sur le seul résultat numérique.'},
+ {n:'E2',pts:8,t:'Un élève affirme : « la section critique est forcément celle où le moment fléchissant est le plus grand ». Analysez et proposez une remédiation.',
+  redac:{id:'r11',cles:['faux','diametre','kt','section','compens','85','84','egal','torsion','combin','tableau','comparer','calculer','montrer']},
+  corr:'L’affirmation est <b>fausse</b>, et ce sujet en fournit le contre-exemple parfait : le moment est 67 % plus fort sous la roue, et pourtant les deux sections aboutissent à la même contrainte. Le diamètre, le coefficient de concentration et la torsion interviennent tous. <b>Remédiation</b> : faire compléter un tableau à quatre colonnes — moment, diamètre, K<sub>t</sub>, contrainte équivalente — pour les deux sections. L’élève constate lui-même que la dernière colonne ne suit pas la première, et construit le bon réflexe : vérifier TOUTES les sections singulières.'},
+];
+const z=document.getElementById('questions');
+Q.forEach(q=>{
+ const d=document.createElement('div'); d.className='q';
+ let html='<div class="num"><b>Question '+q.n+'</b>'+
+  (q.cours? '<button type="button" class="mc" data-mc="'+q.cours+'">Mini-cours</button>':'')+
+  '<span>'+q.pts+' points</span></div><p>'+q.t+'</p>';
+ if(q.aide) html+='<div class="aide">'+q.aide+'</div>';
+ (q.champs||[]).forEach(c=>{ html+='<div style="margin-top:8px;font-size:14.5px">'+c.l+
+   ' <input class="court" id="'+c.id+'" autocomplete="off"></div>'; });
+ if(q.redac) html+='<textarea id="'+q.redac.id+'" placeholder="rédige ta réponse en une ou deux phrases"></textarea>';
+ d.innerHTML=html; z.appendChild(d);
+});
+document.getElementById('rendre').addEventListener('click',()=>{
+ let total=0, max=0, det='';
+ Q.forEach(q=>{
+  max+=q.pts;
+  let obtenu=0, parts=0, ok=0;
+  (q.champs||[]).forEach(c=>{
+   parts++;
+   const v=document.getElementById(c.id).value;
+   const bon = typeof c.rep==='number'
+     ? (isFinite(nb(v)) && Math.abs(nb(v)-c.rep)<=c.tol)
+     : c.rep.some(r=>norm(v)===norm(r)||norm(v).includes(norm(r)));
+   if(bon)ok++;
+  });
+  if(q.redac){ parts++;
+   const v=norm(document.getElementById(q.redac.id).value);
+   if(v.length>14 && q.redac.cles.some(k=>v.includes(k))) ok++;
+  }
+  obtenu = Math.round(q.pts*ok/parts*2)/2;
+  total+=obtenu;
+  det+='<div class="corr"><span class="pts">'+obtenu+' / '+q.pts+'</span><b>Question '+q.n+'</b><br>'+q.corr+'</div>';
+ });
+ const r=document.getElementById('resultat');
+ r.innerHTML='<h2>Copie rendue</h2><div class="note">'+total+' / '+max+'</div>'+
+  '<p style="text-align:center;font-size:14px;color:#64748b;margin-bottom:12px">Corrigé détaillé — compare avec ce que tu as écrit sur ton cahier</p>'+det;
+ r.style.display='block';
+ document.getElementById('rendre').disabled=true;
+ r.scrollIntoView({behavior:'smooth'});
+});
+/* ═══ Documents 1 et 2 ═══ */
+function T2(c,s,x,y,t,co,al){c.font='bold '+(t||14)+'px Segoe UI';c.fillStyle=co||'#3f3a34';
+ c.textAlign=al||'center';c.fillText(s,x,y);}
+function FL2(c,x0,y0,x1,y1,ep,coul){
+ const L=Math.max(12,ep*2.6), W=Math.max(10,ep*2.2);
+ const dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy)||1, tx=dx/d, ty=dy/d;
+ const nx=-ty, ny=tx, bx=x1-tx*L, by=y1-ty*L;
+ c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=ep; c.lineCap='butt';
+ c.beginPath(); c.moveTo(x0,y0); c.lineTo(bx,by); c.stroke();
+ c.beginPath(); c.moveTo(x1,y1);
+ c.lineTo(bx+nx*W/2,by+ny*W/2); c.lineTo(bx-nx*W/2,by-ny*W/2);
+ c.closePath(); c.fill();
+}
+/* Documents 1 et 2 */
+function T2(c,s,x,y,t,co,al){c.font='bold '+(t||14)+'px Segoe UI';c.fillStyle=co||'#3f3a34';
+ c.textAlign=al||'center';c.fillText(s,x,y);}
+function FL2(c,x0,y0,x1,y1,ep,coul){
+ const L=Math.max(12,ep*2.6), W=Math.max(10,ep*2.2);
+ const dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy)||1, tx=dx/d, ty=dy/d;
+ const nx=-ty, ny=tx, bx=x1-tx*L, by=y1-ty*L;
+ c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=ep; c.lineCap='butt';
+ c.beginPath(); c.moveTo(x0,y0); c.lineTo(bx,by); c.stroke();
+ c.beginPath(); c.moveTo(x1,y1);
+ c.lineTo(bx+nx*W/2,by+ny*W/2); c.lineTo(bx-nx*W/2,by-ny*W/2);
+ c.closePath(); c.fill();
+}
+/* 1 mm = 1,9 px, origine de l'arbre à gauche */
+const EX=1.9, X0=140;
+function PX(mm){ return X0+mm*EX; }
+(function(){
+ const c=document.getElementById('d0').getContext('2d');
+ (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(c,860,300);
+ T2(c,'ARBRE DE SORTIE DU RÉDUCTEUR',430,26,14,'#155e75');
+ const y=150, A=PX(0), B=PX(300), R=PX(100), E=PX(60);
+ /* arbre : deux diamètres */
+ c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2.4;
+ c.beginPath(); c.rect(A-20,y-26,E-A+20,52); c.fill(); c.stroke();
+ c.beginPath(); c.rect(E,y-32,B-E+24,64); c.fill(); c.stroke();
+ /* épaulement repéré */
+ c.strokeStyle='#dc2626'; c.lineWidth=2.6;
+ c.beginPath(); c.moveTo(E,y-32); c.lineTo(E,y+32); c.stroke();
+ c.fillStyle='#dc2626'; c.beginPath(); c.arc(E,y-32,5,0,6.284); c.fill();
+ /* roue dentée */
+ c.fillStyle='#ede9fe'; c.strokeStyle='#7c3aed'; c.lineWidth=2.6;
+ c.beginPath(); c.rect(R-24,y-72,48,144); c.fill(); c.stroke();
+ /* rainure de clavette */
+ c.fillStyle='#fff'; c.strokeStyle='#ea580c'; c.lineWidth=2.4;
+ c.beginPath(); c.rect(R-16,y-38,32,10); c.fill(); c.stroke();
+ /* roulements */
+ [A,B].forEach(function(x){
+  c.fillStyle='#fff'; c.strokeStyle='#475569'; c.lineWidth=2.4;
+  c.beginPath(); c.rect(x-12,y-44,24,18); c.fill(); c.stroke();
+  c.beginPath(); c.rect(x-12,y+26,24,18); c.fill(); c.stroke();
+ });
+ T2(c,'A',A,y+72,13,'#475569'); T2(c,'B',B,y+72,13,'#475569');
+ /* effort */
+ FL2(c,R,y-124,R,y-78,3.6,'#16a34a');
+ T2(c,'Ft = 4 000 N',R+14,y-104,12.5,'#16a34a','left');
+ /* cotations */
+ c.strokeStyle='#64748b'; c.lineWidth=1.2;
+ c.beginPath(); c.moveTo(A,y+96); c.lineTo(B,y+96); c.stroke();
+ [A,B].forEach(function(x){ c.beginPath(); c.moveTo(x,y+90); c.lineTo(x,y+102); c.stroke(); });
+ T2(c,'300 mm',(A+B)/2,y+114,12,'#64748b');
+ c.beginPath(); c.moveTo(A,y+76); c.lineTo(R,y+76); c.stroke();
+ T2(c,'100 mm',(A+R)/2,y+70,11.5,'#7c3aed');
+ /* légendes */
+ T2(c,'épaulement',E-8,y-52,11.5,'#dc2626','right');
+ T2(c,'rainure de clavette',R+34,y-52,11.5,'#ea580c','left');
+ T2(c,'roue dentée',R,y+88,11.5,'#7c3aed');
+ T2(c,'\u00d8 40',(A+E)/2,y+6,12,'#0284c7');
+ T2(c,'\u00d8 45',(R+B)/2,y+6,12,'#0284c7');
+})();
+(function(){
+ const c=document.getElementById('d1').getContext('2d');
+ (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(c,860,280);
+ T2(c,'MOMENT FLÉCHISSANT LE LONG DE L’ARBRE',430,26,14,'#155e75');
+ const A=PX(0), B=PX(300), R=PX(100), E=PX(60), y0=210, H=130;
+ const Mmax=266.7;
+ const Y=function(M){ return y0-M/Mmax*H; };
+ /* axes */
+ c.strokeStyle='#475569'; c.lineWidth=2;
+ c.beginPath(); c.moveTo(A-30,y0); c.lineTo(B+40,y0); c.stroke();
+ c.beginPath(); c.moveTo(A,y0); c.lineTo(A,y0-H-18); c.stroke();
+ /* diagramme triangulaire */
+ c.fillStyle='rgba(14,116,144,0.14)'; c.strokeStyle='#0e7490'; c.lineWidth=2.8;
+ c.beginPath(); c.moveTo(A,y0); c.lineTo(R,Y(Mmax)); c.lineTo(B,y0); c.closePath();
+ c.fill(); c.stroke();
+ /* sections repérées */
+ [[E,160,'#dc2626','épaulement'],[R,266.7,'#ea580c','clavette']].forEach(function(q){
+  c.strokeStyle=q[2]; c.lineWidth=1.8; c.setLineDash([5,4]);
+  c.beginPath(); c.moveTo(q[0],y0); c.lineTo(q[0],Y(q[1])); c.stroke(); c.setLineDash([]);
+  c.fillStyle=q[2]; c.beginPath(); c.arc(q[0],Y(q[1]),6,0,6.284); c.fill();
+  T2(c,q[3],q[0],Y(q[1])-14,12,q[2]);
+  T2(c,q[1].toFixed(1).replace('.',',')+' N·m',q[0],Y(q[1])-30,12,q[2]);
+ });
+ T2(c,'A',A,y0+20,12.5,'#475569'); T2(c,'B',B,y0+20,12.5,'#475569');
+ T2(c,'Mf',A-24,y0-H-12,12.5,'#0e7490');
+ T2(c,'le moment est plus fort sous la roue — mais l’arbre y est aussi plus gros',430,262,12.5,'#5b544a');
+})();
+
+/* MINICOURS_INTEGRE — un bouton par question, une notion par mini-cours */
+document.addEventListener('click',function(e){
+ const b=e.target.closest && e.target.closest('.mc');
+ if(b && window.MINICOURS) window.MINICOURS.ouvrir(b.dataset.mc);
+});
+</script>
+<script>
+/* MINICOURS_INTEGRE — bibliothèque intégrée, le fichier reste autonome hors ligne */
+/* ===== MINICOURS — bibliothèque de rappels animés =====
+   Une notion, un mini-cours. Plusieurs questions d'un même sujet pointent vers la
+   même entrée : on évite ainsi de réécrire vingt fois la même explication.
+   Chaque entrée fournit un titre, une ou deux formules, trois lignes d'explication
+   et un dessin ANIMÉ (paramètre t, en secondes).
+   Le canvas est redessiné tant que le panneau est ouvert, et l'animation est
+   arrêtée à la fermeture : aucune boucle ne tourne en arrière-plan. */
+(function(){
+'use strict';
+if (window.MINICOURS) return;
+
+function T(c,s,x,y,t,co,al){c.font='bold '+(t||13)+'px Segoe UI';c.fillStyle=co||'#3f3a34';
+ c.textAlign=al||'center';c.fillText(s,x,y);}
+function FL(c,x0,y0,x1,y1,ep,coul){
+ const L=Math.max(10,ep*2.6), W=Math.max(8,ep*2.2);
+ const dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy)||1, tx=dx/d, ty=dy/d;
+ const nx=-ty, ny=tx, bx=x1-tx*L, by=y1-ty*L;
+ c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=ep; c.lineCap='butt';
+ c.beginPath(); c.moveTo(x0,y0); c.lineTo(bx,by); c.stroke();
+ c.beginPath(); c.moveTo(x1,y1);
+ c.lineTo(bx+nx*W/2,by+ny*W/2); c.lineTo(bx-nx*W/2,by-ny*W/2);
+ c.closePath(); c.fill();
+}
+function roue(c,x,y,r,n,ang,coul){
+ c.strokeStyle=coul; c.lineWidth=1.8; c.fillStyle='#fff';
+ c.beginPath();
+ for(let k=0;k<n;k++){
+  const a0=ang+2*Math.PI*k/n, da=2*Math.PI/n;
+  [[r*0.84,a0],[r,a0+da*0.18],[r,a0+da*0.42],[r*0.84,a0+da*0.6]].forEach(function(q,i){
+   const px=x+q[0]*Math.cos(q[1]), py=y+q[0]*Math.sin(q[1]);
+   if(k===0&&i===0) c.moveTo(px,py); else c.lineTo(px,py);
+  });
+ }
+ c.closePath(); c.fill(); c.stroke();
+ c.strokeStyle=coul; c.lineWidth=2;
+ c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*0.7*Math.cos(ang),y+r*0.7*Math.sin(ang)); c.stroke();
+}
+const osc=function(t,p){ return 0.5-0.5*Math.cos(2*Math.PI*t/p); };   /* 0 → 1 → 0 */
+
+const N = {
+
+
+/* ---------- notions des sujets DNB, Bac SI et BTS ---------- */
+chaineenergie:{
+ titre:'La chaîne d’énergie',
+ formules:['ALIMENTER → DISTRIBUER → CONVERTIR → TRANSMETTRE → AGIR'],
+ texte:['CONVERTIR change la FORME de l’énergie : c’est le moteur, la lampe, le vérin.',
+        'TRANSMETTRE la déplace sans la changer de forme : réducteur, courroie, arbre.',
+        'Confondre les deux est l’erreur la plus fréquente : le réducteur ne convertit rien.'],
+ dessin:function(c,t){
+  const B=[['ALIMENTER','la source','#0e7490'],['DISTRIBUER','l’interrupteur','#0e7490'],
+           ['CONVERTIR','le moteur','#ea580c'],['TRANSMETTRE','le réducteur','#7c3aed'],
+           ['AGIR','la roue tourne','#16a34a']];
+  const w=118, m=22, esp=(700-2*m-5*w)/4, y=100;
+  const actif=Math.floor(t*1.2)%5;
+  B.forEach(function(b,i){
+   const x=m+i*(w+esp), on=(i===actif);
+   c.fillStyle= on? '#fff7ed':'#fff';
+   c.strokeStyle=b[2]; c.lineWidth= on? 3.4:2;
+   c.beginPath(); c.roundRect(x,y,w,64,10); c.fill(); c.stroke();
+   T(c,b[0],x+w/2,y+26,11,b[2]);
+   T(c,b[1],x+w/2,y+46,10.5,'#5b544a');
+   if(i<4) FL(c,x+w+3,y+32,x+w+esp-3,y+32,2.6, i<actif? '#ea580c':'#cbd5e1');
+  });
+  T(c,B[actif][0]+' : '+B[actif][1],350,214,15,B[actif][2]);
+  T(c,actif===2? 'ici l’énergie CHANGE de forme' : (actif===3? 'ici elle est seulement DÉPLACÉE':'suis le parcours de l’énergie'),
+    350,246,12.5, actif===2? '#ea580c':(actif===3?'#7c3aed':'#5b544a'));
+ }},
+
+puissance:{
+ titre:'Puissance et énergie',
+ formules:['P = U × I    ·    P = F × v    ·    P = C × ω',
+           'E = P × t     (watt × heure = wattheure)'],
+ texte:['La puissance est un DÉBIT d’énergie : elle ne se stocke pas, elle se consomme.',
+        'L’énergie, elle, se compte : c’est la puissance multipliée par la durée.',
+        'Piège classique : 20 minutes valent 1/3 d’heure, pas 20 heures.'],
+ dessin:function(c,t){
+  const h=(t*0.6)%4;
+  const P=250, E=P*h;
+  c.strokeStyle='#0e7490'; c.lineWidth=2.4; c.fillStyle='#fff';
+  c.beginPath(); c.roundRect(90,90,170,80,12); c.fill(); c.stroke();
+  T(c,'PUISSANCE',175,120,12.5,'#0e7490'); T(c,P+' W',175,150,20,'#0e7490');
+  FL(c,272,130,338,130,3,'#ea580c');
+  T(c,'× '+h.toFixed(1).replace('.',',')+' h',305,112,12,'#ea580c');
+  c.strokeStyle='#16a34a'; c.fillStyle='#fff'; c.lineWidth=2.4;
+  c.beginPath(); c.roundRect(350,90,200,80,12); c.fill(); c.stroke();
+  T(c,'ÉNERGIE',450,120,12.5,'#16a34a');
+  T(c,Math.round(E)+' Wh',450,150,20,'#16a34a');
+  /* réservoir qui se remplit */
+  c.strokeStyle='#16a34a'; c.lineWidth=2;
+  c.strokeRect(590,90,60,120);
+  c.fillStyle='rgba(22,163,74,0.35)';
+  c.fillRect(590,210-120*h/4,60,120*h/4);
+  T(c,'la puissance REMPLIT le réservoir d’énergie',350,250,12.5,'#5b544a');
+ }},
+
+vitesse:{
+ titre:'Vitesse, distance, durée',
+ formules:['v = d / t     ·     d = v × t     ·     t = d / v',
+           'km/h → m/s : diviser par 3,6'],
+ texte:['Toujours vérifier que les unités se correspondent avant de diviser.',
+        'Un trajet à 25 km/h fait 5 km en 12 minutes, pas en 12 heures.',
+        'Pour une roue : v = π × D × N / 60, avec N en tours par minute.'],
+ dessin:function(c,t){
+  const x=(t*70)%520;
+  c.strokeStyle='#94a3b8'; c.lineWidth=3;
+  c.beginPath(); c.moveTo(90,180); c.lineTo(610,180); c.stroke();
+  c.fillStyle='#0e7490';
+  c.beginPath(); c.roundRect(90+x-26,150,52,26,5); c.fill();
+  c.fillStyle='#334155';
+  c.beginPath(); c.arc(90+x-14,178,7,0,6.284); c.fill();
+  c.beginPath(); c.arc(90+x+14,178,7,0,6.284); c.fill();
+  FL(c,90+x+34,163,90+x+84,163,2.8,'#ea580c');
+  T(c,'v',90+x+96,168,13,'#ea580c');
+  c.strokeStyle='#7c3aed'; c.lineWidth=1.4; c.setLineDash([4,3]);
+  c.beginPath(); c.moveTo(90,208); c.lineTo(90+x,208); c.stroke(); c.setLineDash([]);
+  T(c,'distance parcourue = v × t',350,232,13,'#7c3aed');
+  T(c,'25 km/h ÷ 3,6 = 6,9 m/s',350,262,12.5,'#5b544a');
+ }},
+
+codeur:{
+ titre:'Résolution d’une mesure',
+ formules:['résolution = grandeur pleine échelle / nombre de pas',
+           'codeur en quadrature : impulsions = points × 4'],
+ texte:['La résolution est le plus petit écart que la chaîne peut distinguer.',
+        'Afficher plus de chiffres que la résolution n’a aucun sens.',
+        'Une mesure prise en amont d’un jeu ou d’une déformation ne les voit pas : elle est INDIRECTE.'],
+ dessin:function(c,t){
+  const n=Math.pow(2,2+Math.floor((t*0.5)%4));
+  const y=150, L=420, x0=150;
+  c.strokeStyle='#475569'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+L,y); c.stroke();
+  for(let k=0;k<=n;k++){
+   const x=x0+k*L/n;
+   c.strokeStyle='#0e7490'; c.lineWidth=1.6;
+   c.beginPath(); c.moveTo(x,y-14); c.lineTo(x,y+14); c.stroke();
+  }
+  T(c,n+' pas de mesure',350,y-42,15,'#0e7490');
+  T(c,'résolution = plage / '+n,350,y+52,14,'#7c3aed');
+  T(c,'plus de pas, plus fine est la lecture — mais la précision dépend aussi du reste de la chaîne',350,250,12,'#5b544a');
+ }},
+
+chainecotes:{
+ titre:'Chaîne de cotes',
+ formules:['J = A − B − C',
+           'J<sub>maxi</sub> = A<sub>maxi</sub> − B<sub>mini</sub> − C<sub>mini</sub>'],
+ texte:['La cote condition est un JEU : il n’est jamais coté sur un dessin de définition.',
+        'Le jeu est maximal quand la cote qui CONTIENT est au maxi et les cotes opposées au mini.',
+        'L’intervalle de tolérance de la condition est la SOMME des intervalles des cotes.'],
+ dessin:function(c,t){
+  const k=osc(t,6);
+  const A=440, B=150+30*k, C=120+20*k;
+  const y=140, x0=120;
+  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2;
+  c.beginPath(); c.rect(x0,y-30,B,60); c.fill(); c.stroke();
+  c.fillStyle='#fef3c7'; c.strokeStyle='#b45309';
+  c.beginPath(); c.rect(x0+B,y-30,C,60); c.fill(); c.stroke();
+  const J=A-B-C;
+  c.fillStyle='rgba(220,38,38,0.2)'; c.strokeStyle='#dc2626';
+  c.beginPath(); c.rect(x0+B+C,y-30,J,60); c.fill(); c.stroke();
+  c.strokeStyle='#475569'; c.lineWidth=3;
+  c.beginPath(); c.moveTo(x0-16,y-42); c.lineTo(x0-16,y+42); c.stroke();
+  c.beginPath(); c.moveTo(x0+A+16,y-42); c.lineTo(x0+A+16,y+42); c.stroke();
+  FL(c,x0-16,y+62,x0+A+16,y+62,2,'#475569');
+  T(c,'A',x0+A/2,y+80,13,'#475569');
+  T(c,'B',x0+B/2,y,13,'#0284c7'); T(c,'C',x0+B+C/2,y,13,'#b45309');
+  T(c,'J = '+Math.round(J),x0+B+C+J/2,y,13,'#dc2626');
+  T(c,'le jeu est ce qui RESTE : J = A − B − C',350,250,13,'#5b544a');
+ }},
+
+roulement:{
+ titre:'Durée de vie d’un roulement',
+ formules:['L₁₀ = (C / P)³   en millions de tours',
+           'L₁₀h = L₁₀ × 10⁶ / (60 × N)'],
+ texte:['C est la capacité dynamique du roulement, P la charge réellement appliquée.',
+        'L’exposant 3 rend la durée de vie très sensible à la charge : doubler P la divise par 8.',
+        'L₁₀ signifie que 90 % des roulements atteignent cette durée : ce n’est pas une garantie.'],
+ dessin:function(c,t){
+  const P=200+600*osc(t,8), C=6550;
+  const L10=Math.pow(C/P,3);
+  const cx=200, cy=150, a=t*1.2;
+  c.strokeStyle='#475569'; c.lineWidth=2.4;
+  c.beginPath(); c.arc(cx,cy,74,0,6.284); c.stroke();
+  c.beginPath(); c.arc(cx,cy,38,0,6.284); c.stroke();
+  for(let k=0;k<9;k++){
+   const b=a+k*2*Math.PI/9;
+   c.fillStyle='#0e7490';
+   c.beginPath(); c.arc(cx+56*Math.cos(b),cy+56*Math.sin(b),11,0,6.284); c.fill();
+  }
+  FL(c,cx,cy-118,cx,cy-86,3.2,'#ea580c');
+  T(c,'P = '+Math.round(P)+' N',cx,cy-130,13,'#ea580c');
+  T(c,'L10 = '+(L10>9999? Math.round(L10/1000)+' 000':Math.round(L10))+' Mtr',500,130,17,'#7c3aed');
+  T(c,'doubler la charge divise la durée de vie par 8',350,252,12.5,'#5b544a');
+ }},
+
+liaisons:{
+ titre:'Liaisons et degrés de liberté',
+ formules:['mobilités + inconnues statiques = 6 dans l’espace, 3 dans le plan'],
+ texte:['Une liaison pivot laisse 1 rotation : elle introduit donc 5 inconnues dans l’espace, 2 dans le plan.',
+        'Deux guidages en parallèle rendent le montage HYPERSTATIQUE : plus rigide, mais exigeant en usinage.',
+        'Compter les inconnues avant de compter les équations évite de se lancer dans un calcul insoluble.'],
+ dessin:function(c,t){
+  const L=[['pivot','1 rotation','2 inconnues','#0e7490'],
+           ['glissière','1 translation','2 inconnues','#7c3aed'],
+           ['appui plan','2 transl. + 1 rot.','1 inconnue','#ea580c'],
+           ['encastrement','aucune','3 inconnues','#dc2626']];
+  const i=Math.floor((t*0.5)%4);
+  const w=150, m=20, esp=(700-2*m-4*w)/3, y=96;
+  L.forEach(function(q,k){
+   const x=m+k*(w+esp), on=(k===i);
+   c.fillStyle= on? '#f8fafc':'#fff'; c.strokeStyle=q[3]; c.lineWidth= on? 3.2:1.8;
+   c.beginPath(); c.roundRect(x,y,w,86,10); c.fill(); c.stroke();
+   T(c,q[0],x+w/2,y+26,12.5,q[3]);
+   T(c,q[1],x+w/2,y+48,11,'#5b544a');
+   T(c,q[2],x+w/2,y+70,11.5, on? q[3]:'#94a3b8');
+  });
+  T(c,'dans le PLAN : mobilités + inconnues = 3',350,226,14,'#155e75');
+  T(c,'c’est la vérification qui évite les oublis',350,254,12.5,'#5b544a');
+ }},
+
+
+debit:{
+ titre:'Débit, volume et durée',
+ formules:['V = Q × t     ·     t = V / Q',
+           '1 L = 1 dm³   ·   1 m³ = 1 000 L'],
+ texte:['Un débit est un volume PAR unité de temps : litres par minute, mètres cubes par heure.',
+        'Même structure que la vitesse : ce qui s’écoule remplace ce qui se parcourt.',
+        'Vérifier les unités avant de diviser : des litres et des m³ ne se mélangent pas.'],
+ dessin:function(c,t){
+  const r=(t*0.35)%1;
+  c.strokeStyle='#0284c7'; c.lineWidth=2.6;
+  c.strokeRect(250,80,200,150);
+  c.fillStyle='rgba(2,132,199,0.3)';
+  c.fillRect(250,230-150*r,200,150*r);
+  c.strokeStyle='#0e7490'; c.lineWidth=8; c.lineCap='butt';
+  c.beginPath(); c.moveTo(150,70); c.lineTo(290,70); c.stroke();
+  for(let k=0;k<4;k++){
+   const y=78+((t*90+k*22)%(150*r+2));
+   if(y<230){ c.fillStyle='#0284c7'; c.beginPath(); c.arc(290,y,4,0,6.284); c.fill(); }
+  }
+  T(c,'débit Q',180,56,13,'#0e7490');
+  T(c,'volume rempli : '+Math.round(r*100)+' %',350,258,13.5,'#0284c7');
+  T(c,'V = Q × t',560,150,18,'#7c3aed');
+ }},
+
+proportion:{
+ titre:'Pourcentage et proportion',
+ formules:['part = valeur / total × 100',
+           'écart = (valeur annoncée − valeur mesurée) / valeur annoncée × 100'],
+ texte:['Un pourcentage se calcule toujours PAR RAPPORT à une référence : dire laquelle.',
+        'Un écart de −60 % signifie qu’il ne reste que 40 % de la valeur annoncée.',
+        'Augmenter de 20 % puis diminuer de 20 % ne ramène PAS à la valeur de départ.'],
+ dessin:function(c,t){
+  const p=0.15+0.7*osc(t,7);
+  const bx=140, w=420, y=120;
+  c.fillStyle='#e2e8f0'; c.fillRect(bx,y,w,34);
+  c.fillStyle='#0e7490'; c.fillRect(bx,y,w*p,34);
+  T(c,'total = 100 %',bx+w/2,y-16,12.5,'#64748b');
+  T(c,Math.round(p*100)+' %',bx+w*p/2,y+24,15,'#fff');
+  c.fillStyle='#dc2626';
+  T(c,'reste '+Math.round((1-p)*100)+' %',bx+w*p+(w*(1-p))/2,y+24,13,'#dc2626');
+  T(c,'part = valeur ÷ total × 100',350,214,15,'#7c3aed');
+  T(c,'toujours préciser la référence du pourcentage',350,248,12.5,'#5b544a');
+ }},
+
+combinaisons:{
+ titre:'Compter les combinaisons',
+ formules:['n positions, p valeurs chacune  →  p<sup>n</sup> combinaisons'],
+ texte:['Chaque position multiplie le nombre de possibilités, elle ne l’additionne pas.',
+        'Cinq goupilles à six hauteurs donnent 6⁵ = 7 776 clés, pas 30.',
+        'Ajouter une position multiplie le total : c’est plus efficace qu’ajouter une valeur.'],
+ dessin:function(c,t){
+  const n=2+Math.floor((t*0.5)%4), p=6;
+  const total=Math.pow(p,n);
+  const w=64, m=(700-n*w-(n-1)*20)/2;
+  for(let i=0;i<n;i++){
+   const x=m+i*(w+20);
+   c.fillStyle='#fff'; c.strokeStyle='#0e7490'; c.lineWidth=2.4;
+   c.beginPath(); c.roundRect(x,100,w,80,9); c.fill(); c.stroke();
+   T(c,p+'',x+w/2,148,22,'#0e7490');
+   if(i<n-1) T(c,'×',x+w+10,148,18,'#94a3b8');
+  }
+  T(c,n+' positions à '+p+' valeurs',350,76,13,'#64748b');
+  T(c,p+' puissance '+n+'  =  '+total.toLocaleString('fr-FR')+' combinaisons',350,226,16,'#7c3aed');
+  T(c,'une position de plus MULTIPLIE le total',350,258,12.5,'#5b544a');
+ }},
+
+
+/* ---------- spécification géométrique et réglage ---------- */
+zonetolerance:{
+ titre:'Zone de tolérance de position',
+ formules:['zone Ø t  →  l’axe réel peut s’écarter de t / 2',
+           'écart radial = √(x² + y²)'],
+ texte:['La valeur Ø t désigne le DIAMÈTRE d’un cylindre, pas un écart admissible.',
+        'L’axe doit rester dans ce cylindre : c’est sa distance au centre qui décide.',
+        'Deux décalages chacun sous la limite peuvent, combinés, faire sortir l’axe de la zone.'],
+ dessin:function(c,t){
+  const cx=230, cy=150, R=90;
+  const a=t*0.9, r=R*(0.45+0.65*osc(t,6));
+  const ax=cx+r*Math.cos(a), ay=cy+r*Math.sin(a);
+  const ok=r<=R;
+  c.fillStyle= ok? 'rgba(22,163,74,0.14)':'rgba(220,38,38,0.12)';
+  c.beginPath(); c.arc(cx,cy,R,0,6.284); c.fill();
+  c.strokeStyle= ok? '#16a34a':'#dc2626'; c.lineWidth=2; c.setLineDash([5,4]);
+  c.beginPath(); c.arc(cx,cy,R,0,6.284); c.stroke(); c.setLineDash([]);
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.2;
+  c.beginPath(); c.moveTo(cx-120,cy); c.lineTo(cx+120,cy); c.stroke();
+  c.beginPath(); c.moveTo(cx,cy-120); c.lineTo(cx,cy+120); c.stroke();
+  c.strokeStyle='#7c3aed'; c.lineWidth=1.4; c.setLineDash([3,3]);
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(ax,ay); c.stroke(); c.setLineDash([]);
+  c.fillStyle='#dc2626'; c.beginPath(); c.arc(ax,ay,6,0,6.284); c.fill();
+  T(c,'écart radial',500,110,12.5,'#64748b');
+  T(c,(r/R*0.10).toFixed(3).replace('.',',')+' mm',500,138,18,'#7c3aed');
+  T(c,'zone : Ø 0,20 → écart maxi 0,10',500,176,12.5,'#16a34a');
+  T(c, ok? 'axe DANS la zone : conforme':'axe HORS zone : refusé',500,210,14, ok? '#16a34a':'#dc2626');
+ }},
+
+maximummatiere:{
+ titre:'Exigence du maximum de matière',
+ formules:['zone accordée = tolérance + (diamètre réel − diamètre au maximum de matière)',
+           'diamètre virtuel = diamètre au maximum de matière − tolérance'],
+ texte:['Pour un trou, le maximum de matière est le PLUS PETIT diamètre autorisé.',
+        'Un trou plus grand laisse plus de place à la vis : on tolère une position moins précise.',
+        'À réserver aux fonctions de montage. Sur un centrage, un bonus dégraderait l’alignement.'],
+ dessin:function(c,t){
+  /* trou et zone dessinés SÉPARÉMENT : superposés, leurs deux cercles se
+     confondaient et l'animation devenait illisible */
+  const k=osc(t,7);
+  const d=9.00+0.20*k, bonus=d-9.00, zone=0.20+bonus;
+  c.fillStyle='#fff7ed'; c.strokeStyle='#ea580c'; c.lineWidth=2.4;
+  c.beginPath(); c.arc(140,150,46+110*bonus,0,6.284); c.fill(); c.stroke();
+  T(c,'le trou',140,262,12.5,'#ea580c');
+  c.fillStyle='rgba(22,163,74,0.18)';
+  c.beginPath(); c.arc(340,150,zone*220,0,6.284); c.fill();
+  c.strokeStyle='#16a34a'; c.lineWidth=1.8; c.setLineDash([4,3]);
+  c.beginPath(); c.arc(340,150,zone*220,0,6.284); c.stroke(); c.setLineDash([]);
+  c.fillStyle='#16a34a'; c.beginPath(); c.arc(340,150,3,0,6.284); c.fill();
+  T(c,'zone de l’axe (agrandie)',340,262,12.5,'#16a34a');
+  T(c,'diamètre du trou : '+d.toFixed(2).replace('.',',')+' mm',580,96,13,'#ea580c');
+  T(c,'bonus : '+bonus.toFixed(2).replace('.',',')+' mm',580,126,13,'#7c3aed');
+  T(c,'zone : Ø '+zone.toFixed(2).replace('.',','),580,162,17,'#16a34a');
+  T(c,'le trou grandit,',580,200,12.5,'#5b544a');
+  T(c,'la zone grandit avec lui',580,220,12.5,'#5b544a');
+ }},
+
+references:{
+ titre:'Le système de références',
+ formules:['primaire : 3 points  ·  secondaire : 2 points  ·  tertiaire : 1 point'],
+ texte:['3 + 2 + 1 = 6 : le système de références reproduit une mise en position isostatique.',
+        'La référence primaire est la surface d’appui FONCTIONNELLE, la plus étendue.',
+        'Prendre une surface commode à mesurer au lieu de la surface fonctionnelle fausse tout le contrôle.'],
+ dessin:function(c,t){
+  const n=Math.floor(t*0.9)%7;
+  const P=[[250,200,'#0e7490'],[430,200,'#0e7490'],[340,236,'#0e7490'],
+           [300,120,'#7c3aed'],[440,120,'#7c3aed'],[196,150,'#ea580c']];
+  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(200,250); c.lineTo(470,250); c.lineTo(520,190); c.lineTo(250,190);
+  c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#dbeafe';
+  c.beginPath(); c.moveTo(250,190); c.lineTo(250,90); c.lineTo(520,90); c.lineTo(520,190);
+  c.closePath(); c.fill(); c.stroke();
+  for(let i=0;i<Math.min(n,6);i++){
+   c.fillStyle=P[i][2]; c.beginPath(); c.arc(P[i][0],P[i][1],7,0,6.284); c.fill();
+  }
+  const lib = n<=3? 'A — primaire : '+Math.min(n,3)+' / 3' : (n<=5? 'B — secondaire : '+(n-3)+' / 2' : 'C — tertiaire : 1 / 1');
+  T(c,lib,600,140,14, n<=3? '#0e7490' : (n<=5? '#7c3aed':'#ea580c'));
+  T(c,'degrés supprimés : '+Math.min(n,6)+' / 6',600,172,13,'#155e75');
+ }},
+
+cotereglage:{
+ titre:'La cote de réglage',
+ formules:['J = X − e     ·     e choisie après mesure de X'],
+ texte:['Quand la chaîne disperse trop, on ne resserre pas toutes les cotes : on en ajoute une réglable.',
+        'La cale, choisie au montage, absorbe à elle seule la dispersion de toutes les autres cotes.',
+        'Contrepartie : une mesure au montage, un stock d’épaisseurs, un risque d’erreur à maîtriser.'],
+ dessin:function(c,t){
+  const X=3.80+0.40*osc(t,7);
+  const e=Math.round((X-0.10)/0.05)*0.05;
+  const J=X-e;
+  const x0=110, w=480, y=140, k=w/4.4;
+  c.fillStyle='#fff'; c.strokeStyle='#475569'; c.lineWidth=2;
+  c.beginPath(); c.rect(x0,y-40,X*k,80); c.stroke();
+  c.fillStyle='#fecaca'; c.strokeStyle='#dc2626';
+  c.beginPath(); c.rect(x0,y-40,e*k,80); c.fill(); c.stroke();
+  c.fillStyle='rgba(22,163,74,0.3)';
+  c.fillRect(x0+e*k,y-40,J*k,80);
+  T(c,'cale e = '+e.toFixed(2).replace('.',','),x0+e*k/2,y+5,14,'#dc2626');
+  T(c,'espace mesuré X = '+X.toFixed(2).replace('.',','),x0+X*k/2,y-56,13,'#475569');
+  T(c,'jeu J = '+J.toFixed(2).replace('.',','),350,y+76,16,'#16a34a');
+  T(c,'X varie d’une pompe à l’autre, J reste dans la condition',350,y+108,12.5,'#5b544a');
+ }},
+
+/* ---------- statique ---------- */
+poutre2appuis:{
+ titre:'Poutre sur deux appuis — trouver les réactions',
+ formules:['ΣM<sub>/A</sub> = 0  →  R<sub>B</sub> × L = F × a',
+           'ΣF<sub>y</sub> = 0  →  R<sub>A</sub> = F − R<sub>B</sub>'],
+ texte:['Écrire les moments EN A annule les deux inconnues de l’appui A : il ne reste que R<sub>B</sub>.',
+        'La somme verticale donne ensuite R<sub>A</sub> sans calcul supplémentaire.',
+        'Déplace la charge : l’appui le plus PROCHE reprend toujours le plus d’effort.'],
+ dessin:function(c,t){
+  const A=110,B=590,y=120,L=B-A;
+  const a=0.15+0.7*osc(t,6), F=100;
+  const RB=F*a, RA=F-RB;
+  c.strokeStyle='#0e7490'; c.lineWidth=8; c.lineCap='butt';
+  c.beginPath(); c.moveTo(A,y); c.lineTo(B,y); c.stroke();
+  [[A,RA,'A'],[B,RB,'B']].forEach(function(q){
+   c.strokeStyle='#64748b'; c.fillStyle='#fff'; c.lineWidth=2;
+   c.beginPath(); c.moveTo(q[0],y+6); c.lineTo(q[0]-10,y+22); c.lineTo(q[0]+10,y+22);
+   c.closePath(); c.fill(); c.stroke();
+   FL(c,q[0],y+66,q[0],y+28,2.8,'#16a34a');
+   T(c,Math.round(q[1])+' %',q[0],y+84,12,'#16a34a');
+   T(c,q[2],q[0],y+104,12,'#64748b');
+  });
+  const x=A+a*L;
+  FL(c,x,y-64,x,y-10,3.2,'#ea580c');
+  T(c,'F',x+12,y-38,13,'#ea580c','left');
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.2; c.setLineDash([4,3]);
+  c.beginPath(); c.moveTo(A,y+44); c.lineTo(x,y+44); c.stroke(); c.setDash&&c.setDash();
+  c.setLineDash([]);
+  T(c,'a',(A+x)/2,y+40,11.5,'#94a3b8');
+  T(c,'les réactions sont exprimées en % de F',350,26,12.5,'#5b544a');
+ }},
+
+momentforce:{
+ titre:'Moment d’une force — le bras de levier',
+ formules:['M<sub>/A</sub> = F × d',
+           'd = distance PERPENDICULAIRE entre A et la droite d’action'],
+ texte:['Ce n’est pas la distance au point d’application qui compte, mais la distance à la DROITE d’action.',
+        'Une force dirigée vers le point A a un moment nul, quelle que soit son intensité.',
+        'Regarde le bras varier : le moment s’annule quand la force pointe vers A.'],
+ dessin:function(c,t){
+  const A=200,y=150,R=150;
+  const ang=Math.PI*(0.15+0.7*osc(t,7));
+  const P=[A+R,y];
+  const dir=[Math.cos(ang),-Math.sin(ang)];
+  c.strokeStyle='#334155'; c.lineWidth=7;
+  c.beginPath(); c.moveTo(A,y); c.lineTo(P[0],P[1]); c.stroke();
+  c.fillStyle='#dc2626'; c.beginPath(); c.arc(A,y,7,0,6.284); c.fill();
+  T(c,'A',A-18,y+6,13,'#dc2626');
+  FL(c,P[0],P[1],P[0]+dir[0]*90,P[1]+dir[1]*90,3.2,'#ea580c');
+  T(c,'F',P[0]+dir[0]*104,P[1]+dir[1]*104,13,'#ea580c');
+  /* bras de levier : distance de A à la droite d'action */
+  const bras=Math.abs(R*Math.sin(ang));
+  const px=P[0]-dir[0]*(R*Math.cos(ang)), py=P[1]-dir[1]*(R*Math.cos(ang));
+  c.strokeStyle='#7c3aed'; c.lineWidth=2; c.setLineDash([5,4]);
+  c.beginPath(); c.moveTo(P[0]-dir[0]*200,P[1]-dir[1]*200);
+  c.lineTo(P[0]+dir[0]*200,P[1]+dir[1]*200); c.stroke();
+  c.beginPath(); c.moveTo(A,y); c.lineTo(px,py); c.stroke(); c.setLineDash([]);
+  T(c,'d = '+Math.round(bras),(A+px)/2-14,(y+py)/2,12,'#7c3aed');
+  T(c,'moment ∝ '+Math.round(bras),430,60,15,'#7c3aed');
+  T(c,'le bras est la distance PERPENDICULAIRE à la droite d’action',430,250,12.5,'#5b544a');
+ }},
+
+deuxforces:{
+ titre:'Solide soumis à deux forces',
+ formules:['les deux forces sont ÉGALES, OPPOSÉES et portées par la droite AB'],
+ texte:['Un solide en équilibre sous DEUX forces seulement : leur direction est imposée par la géométrie.',
+        'C’est le cas d’un vérin ou d’une bielle montés sur rotule aux deux bouts, poids négligé.',
+        'Conséquence d’épreuve : la direction est connue AVANT tout calcul, seule l’intensité reste à trouver.'],
+ dessin:function(c,t){
+  const A=200,B=560,y=150;
+  const k=0.6+0.4*osc(t,4);
+  c.strokeStyle='#7c3aed'; c.lineWidth=14; c.lineCap='butt';
+  c.beginPath(); c.moveTo(A,y); c.lineTo(B,y); c.stroke();
+  [[A,-1],[B,1]].forEach(function(q){
+   c.fillStyle='#fff'; c.strokeStyle='#334155'; c.lineWidth=2.4;
+   c.beginPath(); c.arc(q[0],y,11,0,6.284); c.fill(); c.stroke();
+   FL(c,q[0]+q[1]*20,y,q[0]+q[1]*(20+80*k),y,3.4,'#ea580c');
+  });
+  T(c,'A',A,y+36,13,'#334155'); T(c,'B',B,y+36,13,'#334155');
+  c.strokeStyle='#94a3b8'; c.lineWidth=1.4; c.setLineDash([6,4]);
+  c.beginPath(); c.moveTo(A-140,y); c.lineTo(B+140,y); c.stroke(); c.setLineDash([]);
+  T(c,'droite AB : la direction des deux forces',380,y+76,12.5,'#5b544a');
+  T(c,'même intensité, sens opposés',380,60,13,'#ea580c');
+ }},
+
+troisforces:{
+ titre:'Solide soumis à trois forces',
+ formules:['les trois SUPPORTS sont concourants en un point I',
+           'le dynamique est un triangle FERMÉ'],
+ texte:['Trois forces non parallèles en équilibre : leurs droites d’action se coupent en un même point.',
+        'On en déduit une direction inconnue sans écrire la moindre équation.',
+        'Sert surtout à VÉRIFIER un résultat algébrique : les deux méthodes doivent coïncider.'],
+ dessin:function(c,t){
+  const I=[330,90];
+  const P=[[210,210,'#0e7490'],[440,215,'#16a34a'],[360,240,'#ea580c']];
+  c.fillStyle='#f1f5f9'; c.strokeStyle='#475569'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(200,215); c.lineTo(450,215); c.lineTo(370,140); c.closePath();
+  c.fill(); c.stroke();
+  P.forEach(function(q){
+   c.strokeStyle=q[2]; c.lineWidth=1.6; c.setLineDash([5,4]);
+   c.beginPath(); c.moveTo(q[0],q[1]); c.lineTo(I[0],I[1]); c.stroke(); c.setLineDash([]);
+  });
+  c.fillStyle='#dc2626'; c.beginPath(); c.arc(I[0],I[1],7,0,6.284); c.fill();
+  T(c,'I',I[0]+16,I[1]+4,14,'#dc2626');
+  /* dynamique qui se ferme */
+  const n=Math.min(3,Math.floor(t%5));
+  const O=[560,110], V=[[90,40],[-20,80],[-70,-120]];
+  let x=O[0],y=O[1];
+  for(let i=0;i<n;i++){ FL(c,x,y,x+V[i][0],y+V[i][1],3,P[i][2]); x+=V[i][0]; y+=V[i][1]; }
+  T(c,n<3? 'le dynamique se construit…':'dynamique FERMÉ',620,240,12.5, n<3? '#94a3b8':'#16a34a');
+ }},
+
+/* ---------- RDM ---------- */
+momentflechissant:{
+ titre:'Diagramme du moment fléchissant',
+ formules:['charge centrale sur deux appuis :  M<sub>f max</sub> = F × L / 4',
+           'poutre encastrée, charge au bout :  M<sub>f max</sub> = F × L'],
+ texte:['Le moment est nul aux appuis simples et maximal sous la charge.',
+        'À force et longueur égales, un encastrement subit QUATRE fois le moment de deux appuis.',
+        'Repérer le cas de charge avant tout calcul de section : le mode de liaison pèse autant que la force.'],
+ dessin:function(c,t){
+  const A=110,B=590,y=110,L=B-A;
+  const a=0.15+0.7*osc(t,6);
+  const x=A+a*L, Mmax=a*(1-a);
+  c.strokeStyle='#0e7490'; c.lineWidth=7;
+  c.beginPath(); c.moveTo(A,y); c.lineTo(B,y); c.stroke();
+  FL(c,x,y-58,x,y-8,3.2,'#ea580c');
+  /* diagramme */
+  const y0=250, H=100;
+  c.strokeStyle='#475569'; c.lineWidth=1.8;
+  c.beginPath(); c.moveTo(A,y0); c.lineTo(B,y0); c.stroke();
+  c.fillStyle='rgba(124,58,237,0.16)'; c.strokeStyle='#7c3aed'; c.lineWidth=2.4;
+  c.beginPath(); c.moveTo(A,y0); c.lineTo(x,y0-Mmax/0.25*H); c.lineTo(B,y0); c.closePath();
+  c.fill(); c.stroke();
+  T(c,'Mf',A-22,y0-H,12,'#7c3aed');
+  T(c,'maximum SOUS la charge, nul aux appuis',350,y0+26,12.5,'#5b544a');
+  T(c,'le maximum est le plus grand quand la charge est au MILIEU',350,28,12.5,'#155e75');
+ }},
+
+moduleflexion:{
+ titre:'Module de flexion et de torsion',
+ formules:['flexion :  I/v = π d³ / 32     torsion :  I₀/ρ = π d³ / 16',
+           'σ = M<sub>f</sub> / (I/v)        τ = M<sub>t</sub> / (I₀/ρ)'],
+ texte:['Le module de TORSION vaut exactement le DOUBLE du module de flexion.',
+        'La contrainte varie en 1/d³ : augmenter le diamètre de 20 % la divise par 1,73.',
+        'Piège d’unités : un moment en N·mm divisé par un module en mm³ donne des MPa.'],
+ dessin:function(c,t){
+  const d=18+16*osc(t,7);
+  const IsV=Math.PI*Math.pow(d,3)/32, sig=200000/IsV;
+  const cx=200, cy=150;
+  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2.4;
+  c.beginPath(); c.arc(cx,cy,d*2.6,0,6.284); c.fill(); c.stroke();
+  c.strokeStyle='#64748b'; c.lineWidth=1.4;
+  c.beginPath(); c.moveTo(cx-d*2.6,cy); c.lineTo(cx+d*2.6,cy); c.stroke();
+  T(c,'d = '+d.toFixed(0)+' mm',cx,cy+d*2.6+26,13,'#0284c7');
+  /* barre de contrainte */
+  const bx=420, by=104, w=300;
+  T(c,'contrainte pour Mf = 200 N·m',bx+w/2,by-16,12.5,'#64748b');
+  c.fillStyle='#e2e8f0'; c.fillRect(bx,by,w,22);
+  c.fillStyle= sig<=112? '#16a34a':'#dc2626';
+  c.fillRect(bx,by,Math.min(w,w*sig/300),22);
+  T(c,sig.toFixed(1).replace('.',',')+' MPa',bx+w/2,by+52,18, sig<=112? '#16a34a':'#dc2626');
+  T(c,'I/v = '+Math.round(IsV)+' mm³',bx+w/2,by+80,13,'#7c3aed');
+  T(c,'la contrainte s’effondre en 1 / d³',bx+w/2,by+114,12.5,'#5b544a');
+ }},
+
+concentration:{
+ titre:'Concentration de contraintes',
+ formules:['σ<sub>max</sub> = K<sub>t</sub> × σ<sub>nominale</sub>'],
+ texte:['Partout où la matière change de section, la contrainte s’élève localement.',
+        'K<sub>t</sub> se lit dans un abaque selon le rapport r/d : plus le congé est vif, plus il est grand.',
+        'Le coefficient s’applique à la CONTRAINTE, jamais à la limite du matériau.'],
+ dessin:function(c,t){
+  const r=0.05+0.45*osc(t,7);              /* rayon de congé relatif */
+  const Kt=1.2+1.9*(1-r);
+  const y=200;
+  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2.2;
+  c.beginPath(); c.rect(100,y-38,230,76); c.fill(); c.stroke();
+  c.beginPath(); c.rect(330,y-22,280,44); c.fill(); c.stroke();
+  c.strokeStyle='#dc2626'; c.lineWidth=2.6;
+  const rr=6+26*r;
+  c.beginPath(); c.arc(330+rr,y-38+rr,rr,Math.PI,Math.PI*1.5); c.stroke();
+  c.beginPath(); c.arc(330+rr,y+38-rr,rr,Math.PI*0.5,Math.PI); c.stroke();
+  /* courbe de contrainte */
+  c.strokeStyle='#7c3aed'; c.lineWidth=2.6;
+  c.beginPath();
+  for(let x=100;x<=610;x+=2){
+   const pic=(Kt-1)*70*Math.exp(-Math.pow((x-332)/(16+30*r),2));
+   const v=118-(x<330?0:8)-pic*0.5;
+   if(x===100) c.moveTo(x,v); else c.lineTo(x,v);
+  }
+  c.stroke();
+  /* rentrés : à x=660 les libellés dépassaient la largeur du canvas */
+  T(c,'Kt = '+Kt.toFixed(2).replace('.',','),598,92,20, Kt>2.4? '#dc2626':'#7c3aed');
+  T(c,'rayon de congé',598,122,12,'#64748b');
+  T(c,r<0.2? 'congé VIF':'congé généreux',598,142,12.5, r<0.2? '#dc2626':'#16a34a');
+  T(c,'un congé généreux fait chuter Kt — c’est la modification la moins chère',350,272,12.5,'#5b544a');
+ }},
+
+equivalente:{
+ titre:'Contrainte équivalente',
+ formules:['σ<sub>éq</sub> = √(σ² + 4τ²)'],
+ texte:['Flexion et torsion n’agissent pas sur les mêmes facettes : elles ne s’additionnent pas.',
+        'La somme naïve σ + τ SURESTIME toujours le résultat, parfois de plus de 10 %.',
+        'Appliquer les coefficients de concentration AVANT de combiner, chacun à sa sollicitation.'],
+ dessin:function(c,t){
+  const s=130, tau=10+40*osc(t,7);
+  const eq=Math.sqrt(s*s+4*tau*tau), naif=s+tau;
+  const bx=180, w=420;
+  [['σ = 130 MPa',s,'#0e7490',80],['τ variable',tau,'#ea580c',124],
+   ['σéq = √(σ² + 4τ²)',eq,'#16a34a',188],['somme naïve σ + τ',naif,'#dc2626',232]].forEach(function(q){
+   T(c,q[0],bx-14,q[3]+15,12.5,q[2],'right');
+   c.fillStyle='#e2e8f0'; c.fillRect(bx,q[3],w,20);
+   c.fillStyle=q[2]; c.fillRect(bx,q[3],w*Math.min(q[1],220)/220,20);
+   T(c,q[1].toFixed(1).replace('.',',')+' MPa',bx+w+50,q[3]+15,12.5,q[2]);
+  });
+  T(c,'écart : '+((naif/eq-1)*100).toFixed(0)+' % de surestimation',400,272,13,'#dc2626');
+ }},
+
+/* ---------- trains ---------- */
+trainordinaire:{
+ titre:'Train ordinaire — rapport et sens',
+ formules:['r = (produit des Z menants) / (produit des Z menés)',
+           'signe = (−1)ⁿ, n = nombre de contacts EXTÉRIEURS'],
+ texte:['Le rapport se lit de proche en proche, parce que tous les axes sont FIXES.',
+        'Une roue folle inverse le sens mais disparaît du rapport : elle compte pour le signe seulement.',
+        'Compter les CONTACTS, jamais les roues.'],
+ dessin:function(c,t){
+  const a=t*1.1;
+  roue(c,200,150,50,16,a,'#0e7490');
+  roue(c,300,150,50,16,-a+0.2,'#7c3aed');
+  roue(c,400,150,50,16,a+0.4,'#ea580c');
+  [[200,'1','#0e7490'],[300,'2 (folle)','#7c3aed'],[400,'3','#ea580c']].forEach(function(q){
+   T(c,q[1],q[0],226,12.5,q[2]);
+  });
+  T(c,'sens : + − +',300,80,14,'#155e75');
+  T(c,'r = Z1 / Z3 — la roue 2 n’y figure pas',560,150,13,'#5b544a');
+  T(c,'deux contacts extérieurs : le sens revient au sens de départ',350,270,12.5,'#5b544a');
+ }},
+
+willis:{
+ titre:'Train épicycloïdal — la formule de Willis',
+ formules:['(ω<sub>planétaire</sub> − ω<sub>ps</sub>) / (ω<sub>couronne</sub> − ω<sub>ps</sub>) = λ',
+           'λ = − Z<sub>couronne</sub> / Z<sub>planétaire</sub>'],
+ texte:['Les satellites tournent sur un axe MOBILE : impossible de lire le rapport de proche en proche.',
+        'On se place dans le repère du porte-satellites : le train redevient ordinaire, de raison λ.',
+        'Écrire la relation ENTIÈRE avant de remplacer la vitesse nulle. Les satellites n’y figurent jamais.'],
+ dessin:function(c,t){
+  const cx=260, cy=150, a=t*0.8;
+  c.strokeStyle='#ea580c'; c.lineWidth=2.4;
+  c.beginPath(); c.arc(cx,cy,112,0,6.284); c.stroke();
+  c.beginPath(); c.arc(cx,cy,98,0,6.284); c.stroke();
+  roue(c,cx,cy,34,12,-3*a,'#0e7490');
+  for(let k=0;k<3;k++){
+   const b=a+k*2*Math.PI/3;
+   const sx=cx+64*Math.cos(b), sy=cy+64*Math.sin(b);
+   roue(c,sx,sy,30,10,-2*a,'#7c3aed');
+   c.strokeStyle='#16a34a'; c.lineWidth=4.4;
+   c.beginPath(); c.moveTo(cx,cy); c.lineTo(sx,sy); c.stroke();
+  }
+  c.fillStyle='#16a34a'; c.beginPath(); c.arc(cx,cy,7,0,6.284); c.fill();
+  T(c,'couronne FIXE',cx,cy+140,12.5,'#ea580c');
+  /* bloc de droite resserré : il mordait sur la couronne */
+  T(c,'le porte-satellites entraîne',540,102,12.5,'#16a34a');
+  T(c,'les satellites',540,122,12.5,'#16a34a');
+  T(c,'leur axe se DÉPLACE :',540,152,12.5,'#b91c1c');
+  T(c,'d’où le changement de repère',540,172,12.5,'#b91c1c');
+  T(c,'ωps / ωp = Zp / (Zp + Zc)',540,208,14,'#0e7490');
+ }},
+
+rendement:{
+ titre:'Couple, rapport et rendement',
+ formules:['C<sub>sortie</sub> = C<sub>entrée</sub> × (1 / r) × η',
+           'les rendements d’étages se MULTIPLIENT'],
+ texte:['Réduire la vitesse multiplie le couple — mais les pertes en retirent une part.',
+        'Deux étages à 0,97 donnent 0,94 ; trois étages, 0,91. Les pertes s’accumulent vite.',
+        'Oublier le rendement surestime le couple de sortie et peut valider à tort un composant.'],
+ dessin:function(c,t){
+  const n=1+Math.floor(t%3);
+  const eta=Math.pow(0.97,n);
+  const bx=110, w=130, y=110;
+  for(let i=0;i<3;i++){
+   const on=i<n;
+   c.fillStyle= on? '#fff':'#f8fafc';
+   c.strokeStyle= on? '#0e7490':'#e2e8f0'; c.lineWidth=2.4;
+   c.beginPath(); c.roundRect(bx+i*(w+26),y,w,62,10); c.fill(); c.stroke();
+   T(c,'étage '+(i+1),bx+i*(w+26)+w/2,y+26,12.5, on? '#0e7490':'#cbd5e1');
+   T(c,'η = 0,97',bx+i*(w+26)+w/2,y+46,12, on? '#5b544a':'#e2e8f0');
+   if(i<2) FL(c,bx+i*(w+26)+w+4,y+31,bx+(i+1)*(w+26)-4,y+31,2.8, i<n-1? '#94a3b8':'#e2e8f0');
+  }
+  T(c,n+' étage'+(n>1?'s':'')+'  →  rendement global '+eta.toFixed(3).replace('.',','),350,222,15,'#155e75');
+  T(c,'soit '+((1-eta)*100).toFixed(1).replace('.',',')+' % de pertes',350,252,13,'#dc2626');
+ }},
+
+/* ---------- axe linéaire ---------- */
+visbilles:{
+ titre:'Vis à billes — la loi entrée-sortie',
+ formules:['V = k × ω    avec    k = p / 2π'],
+ texte:['Un tour, soit 2π radians, fait avancer l’écrou d’un PAS.',
+        'La constante k est le pivot de toute l’étude : vitesse, inertie, couple, résolution.',
+        'Piège : écrire k = p sans diviser par 2π. L’erreur fausse l’inertie d’un facteur 40.'],
+ dessin:function(c,t){
+  const a=t*1.6, y=140;
+  c.strokeStyle='#0e7490'; c.lineWidth=2.2;
+  c.beginPath(); c.rect(120,y-20,420,40); c.stroke();
+  for(let x=126;x<534;x+=20){
+   const dx=(x+ (a*20/(2*Math.PI))*1) % 20;
+   c.beginPath(); c.moveTo(x+dx,y+20); c.lineTo(x+dx+13,y-20); c.stroke();
+  }
+  const ex=170+ (a/(2*Math.PI))*20 % 300;
+  c.fillStyle='#dcfce7'; c.strokeStyle='#16a34a'; c.lineWidth=2.6;
+  c.beginPath(); c.rect(ex-26,y-34,52,68); c.fill(); c.stroke();
+  FL(c,ex+34,y,ex+84,y,3,'#16a34a');
+  T(c,'V',ex+96,y+5,13,'#16a34a','left');
+  c.strokeStyle='#7c3aed'; c.lineWidth=2.6;
+  c.beginPath(); c.arc(120,y,34,a%6.283,a%6.283+2.2); c.stroke();
+  T(c,'ω',120,y-52,13,'#7c3aed');
+  T(c,'un tour = un pas p',330,240,13.5,'#155e75');
+  T(c,'k = p / 2π  s’exprime en mètres par radian',330,268,12.5,'#5b544a');
+ }},
+
+inertieequiv:{
+ titre:'Inertie équivalente',
+ formules:['½ J<sub>eq</sub> ω² = ½ M V²   →   J<sub>eq</sub> = M × k²'],
+ texte:['On ne peut pas additionner une masse et des inerties : il faut d’abord RAMENER la masse à l’arbre.',
+        'C’est le CARRÉ de k qui intervient : diviser le pas par deux divise l’inertie ramenée par quatre.',
+        'J<sub>tot</sub> = J<sub>moteur</sub> + J<sub>vis</sub> + J<sub>eq</sub>, puis C = J<sub>tot</sub> × dω/dt.'],
+ dessin:function(c,t){
+  const k=0.5+0.5*osc(t,7);
+  const Jeq=250*Math.pow(k*1.6e-3,2)*1e4;
+  c.strokeStyle='#0e7490'; c.lineWidth=2.4; c.fillStyle='#fff';
+  c.beginPath(); c.roundRect(90,90,240,110,12); c.fill(); c.stroke();
+  T(c,'SYSTÈME RÉEL',210,116,12.5,'#0e7490');
+  c.fillStyle='#bae6fd'; c.strokeStyle='#0284c7';
+  c.beginPath(); c.rect(150,140,120,38); c.fill(); c.stroke();
+  T(c,'M · V',210,164,13,'#0369a1');
+  c.strokeStyle='#7c3aed'; c.fillStyle='#fff'; c.lineWidth=2.4;
+  c.beginPath(); c.roundRect(420,90,240,110,12); c.fill(); c.stroke();
+  T(c,'MODÈLE ÉQUIVALENT',540,116,12.5,'#7c3aed');
+  c.fillStyle='#f3e8ff'; c.strokeStyle='#7c3aed';
+  c.beginPath(); c.arc(540,160,14+22*k,0,6.284); c.fill(); c.stroke();
+  T(c,'Jeq',540,165,12.5,'#6b21a8');
+  FL(c,342,145,408,145,3,'#ea580c');
+  T(c,'même énergie cinétique',375,128,11.5,'#ea580c');
+  T(c,'pas ×'+(k*2).toFixed(1).replace('.',',')+'  →  Jeq ×'+(k*2*k*2).toFixed(1).replace('.',','),375,240,14,'#155e75');
+  T(c,'l’inertie ramenée varie comme le CARRÉ du pas',375,268,12.5,'#5b544a');
+ }},
+
+trapeze:{
+ titre:'Profil de vitesse trapézoïdal',
+ formules:['t₁ = V / a     d₁ = V² / (2a)',
+           'durée totale = 2 t₁ + (course − 2 d₁) / V'],
+ texte:['Trois phases : accélération constante, palier, décélération symétrique.',
+        'La puissance maximale survient en FIN d’accélération : couple et vitesse y sont maximaux ensemble.',
+        'Vérifier que la course suffit : si 2 d₁ dépasse la course, le palier n’existe pas.'],
+ dessin:function(c,t){
+  const x0=110,y0=220,L=440,H=120;
+  const T1=0.25,T2=1.60,T3=1.85,TM=2.0;
+  c.strokeStyle='#475569'; c.lineWidth=1.8;
+  c.beginPath(); c.moveTo(x0,y0); c.lineTo(x0+L,y0); c.stroke();
+  c.beginPath(); c.moveTo(x0,y0); c.lineTo(x0,y0-H-14); c.stroke();
+  const X=function(q){ return x0+q/TM*L; }, Y=function(v){ return y0-v*H; };
+  c.strokeStyle='#0e7490'; c.lineWidth=3;
+  c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(T1),Y(1)); c.lineTo(X(T2),Y(1));
+  c.lineTo(X(T3),Y(0)); c.lineTo(X(TM),Y(0)); c.stroke();
+  /* point mobile */
+  const q=(t*0.5)%TM;
+  const v = q<T1? q/T1 : (q<T2? 1 : (q<T3? (T3-q)/(T3-T2) : 0));
+  c.fillStyle='#ea580c'; c.beginPath(); c.arc(X(q),Y(v),7,0,6.284); c.fill();
+  T(c,'V',x0-20,Y(1)+5,12.5,'#0e7490');
+  T(c,'accélération',X(T1/2),y0+22,11.5,'#ea580c');
+  T(c,'palier',X((T1+T2)/2),y0+22,11.5,'#0e7490');
+  T(c,'décélération',X((T2+T3)/2),y0+22,11.5,'#7c3aed');
+  T(c, q<T1? 'puissance croissante — maximale en FIN d’accélération'
+     : (q<T2? 'couple faible, vitesse maximale':'restitution d’énergie'),
+    400, 268, 12.5, q<T1? '#dc2626':'#5b544a');
+ }},
+
+pression:{
+ titre:'Vérin — pression et section',
+ formules:['p = F / S     avec  S = π D² / 4',
+           '1 bar = 10⁵ Pa = 0,1 MPa'],
+ texte:['La section croît comme le CARRÉ du diamètre : doubler D divise la pression par quatre.',
+        'Comparer toujours la pression obtenue à celle que la pompe peut délivrer.',
+        'Piège d’unités : une force en N sur une section en mm² donne des MPa, pas des bars.'],
+ dessin:function(c,t){
+  const D=30+30*osc(t,7);
+  const S=Math.PI*D*D/4, p=16460/S/0.1;
+  const y=150;
+  c.fillStyle='#ede9fe'; c.strokeStyle='#7c3aed'; c.lineWidth=2.6;
+  c.beginPath(); c.rect(140,y-D*1.5,180,D*3); c.fill(); c.stroke();
+  c.strokeStyle='#7c3aed'; c.lineWidth=10;
+  c.beginPath(); c.moveTo(320,y); c.lineTo(430,y); c.stroke();
+  T(c,'D = '+D.toFixed(0)+' mm',230,y+D*1.5+26,13,'#7c3aed');
+  T(c,'S = '+Math.round(S)+' mm²',560,120,14,'#0e7490');
+  T(c,'p = '+p.toFixed(0)+' bar',560,160,20, p>150? '#dc2626':'#16a34a');
+  T(c,p>150? 'au-delà des 150 bar de la pompe':'compatible avec la pompe',560,190,12.5, p>150? '#dc2626':'#16a34a');
+  T(c,'pour un effort de 16 460 N',350,268,12.5,'#5b544a');
+ }},
+
+cisaillement:{
+ titre:'Cisaillement simple et double',
+ formules:['simple :  τ = T / S      double :  τ = T / (2 S)',
+           'S = π d² / 4'],
+ texte:['En cisaillement DOUBLE, l’effort se répartit sur DEUX sections : la contrainte est divisée par deux.',
+        'Oublier le facteur 2 conduit à refuser une pièce qui convient parfaitement.',
+        'τ<sub>adm</sub> vaut couramment 0,5 × R<sub>e</sub> / s.'],
+ dessin:function(c,t){
+  const dbl=(Math.floor(t/3)%2)===1;
+  const y=150;
+  c.fillStyle='#e0f2fe'; c.strokeStyle='#0284c7'; c.lineWidth=2.4;
+  if(dbl){
+   c.beginPath(); c.rect(150,y-50,70,100); c.fill(); c.stroke();
+   c.beginPath(); c.rect(360,y-50,70,100); c.fill(); c.stroke();
+   c.fillStyle='#fef3c7'; c.strokeStyle='#b45309';
+   c.beginPath(); c.rect(220,y-34,140,68); c.fill(); c.stroke();
+  } else {
+   c.beginPath(); c.rect(150,y-50,130,100); c.fill(); c.stroke();
+   c.fillStyle='#fef3c7'; c.strokeStyle='#b45309';
+   c.beginPath(); c.rect(280,y-34,150,68); c.fill(); c.stroke();
+  }
+  c.strokeStyle='#334155'; c.lineWidth=16; c.lineCap='butt';
+  c.beginPath(); c.moveTo(130,y); c.lineTo(450,y); c.stroke();
+  /* sections cisaillées */
+  c.strokeStyle='#dc2626'; c.lineWidth=3;
+  (dbl? [220,360] : [280]).forEach(function(x){
+   c.beginPath(); c.moveTo(x,y-22); c.lineTo(x,y+22); c.stroke();
+  });
+  T(c, dbl? 'cisaillement DOUBLE — 2 sections' : 'cisaillement simple — 1 section',
+    290, y+82, 13.5, dbl? '#16a34a':'#dc2626');
+  T(c, dbl? 'τ = T / (2 S)' : 'τ = T / S', 620, 140, 18, dbl? '#16a34a':'#dc2626');
+  T(c, dbl? 'la contrainte est DIVISÉE PAR DEUX':'toute la charge sur une seule section',
+    620, 176, 12, '#5b544a');
+ }},
+
+/* ----- CAPET mécanique : cinématique, liaisons, roulements, frottement ----- */
+vitesseangulaire:{
+ titre:'Vitesse angulaire et vitesse d’un point',
+ formules:['ω = π N / 30   (N en tr/min, ω en rad/s)','V = ω × R   (R en mètres)'],
+ texte:['La vitesse d’un point d’un solide en rotation est perpendiculaire au rayon.',
+        'Plus le point est loin de l’axe, plus il va vite : V est proportionnelle à R.',
+        '1 500 tr/min donnent 157 rad/s : sur un rayon de 40 mm, V = 6,28 m/s.'],
+ dessin:function(c,t){
+  const cx=230, cy=150, a=t*1.4;
+  c.strokeStyle='#cbd5e1'; c.lineWidth=1.5; [50,95].forEach(function(r){ c.beginPath(); c.arc(cx,cy,r,0,6.284); c.stroke(); });
+  c.strokeStyle='#0e7490'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+95*Math.cos(a),cy+95*Math.sin(a)); c.stroke(); c.lineCap='butt';
+  [[50,'#7c3aed'],[95,'#ea580c']].forEach(function(q){
+   const x=cx+q[0]*Math.cos(a), y=cy+q[0]*Math.sin(a), k=q[0]*0.7;
+   FL(c,x,y,x-Math.sin(a)*k,y+Math.cos(a)*k,2.8,q[1]); c.fillStyle='#334155'; c.beginPath(); c.arc(x,y,5,0,6.284); c.fill(); });
+  T(c,'V perpendiculaire au rayon',520,120,15,'#ea580c'); T(c,'deux fois plus loin : deux fois plus vite',520,150,13,'#7c3aed');
+  T(c,'V = ω × R',520,200,20,'#155e75');
+ }},
+
+loientree:{
+ titre:'Loi entrée-sortie de la bielle-manivelle',
+ formules:['x = R cos θ + √(L² − R² sin² θ)','course = 2R   ·   x varie entre L − R et L + R'],
+ texte:['x se mesure depuis le centre O de la manivelle jusqu’à l’axe du piston.',
+        'Point mort haut : θ = 0, x = L + R. Point mort bas : θ = 180°, x = L − R.',
+        'La bielle rend le mouvement dissymétrique : à θ = 90°, le piston a dépassé la mi-course.'],
+ dessin:function(c,t){
+  const R=45, L=180, O={x:110,y:150}, th=t*1.2, ax=R*Math.cos(th), ay=R*Math.sin(th), xb=ax+Math.sqrt(L*L-ay*ay);
+  c.strokeStyle='#cbd5e1'; c.lineWidth=1.4; c.beginPath(); c.arc(O.x,O.y,R,0,6.284); c.stroke();
+  c.fillStyle='#f1f5f9'; c.fillRect(O.x+L-R-30,O.y-26,2*R+90,52);
+  c.strokeStyle='#0e7490'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.moveTo(O.x,O.y); c.lineTo(O.x+ax,O.y-ay); c.stroke();
+  c.strokeStyle='#7c3aed'; c.lineWidth=4; c.beginPath(); c.moveTo(O.x+ax,O.y-ay); c.lineTo(O.x+xb,O.y); c.stroke(); c.lineCap='butt';
+  c.fillStyle='#fed7aa'; c.strokeStyle='#ea580c'; c.lineWidth=2; c.fillRect(O.x+xb-6,O.y-22,44,44); c.strokeRect(O.x+xb-6,O.y-22,44,44);
+  FL(c,O.x,O.y+50,O.x+xb,O.y+50,1.6,'#ea580c'); T(c,'x = '+xb.toFixed(1).replace('.',',')+' mm',O.x+xb/2,O.y+72,13,'#ea580c');
+  T(c,'R = 45 · L = 180',560,90,14,'#334155'); T(c,'course = 90 mm',560,120,14,'#155e75');
+ }},
+
+equiprojectivite:{
+ titre:'Équiprojectivité',
+ formules:['V_A · AB = V_B · AB','V_A cos(V_A, AB) = V_B cos(V_B, AB)'],
+ texte:['Deux points d’un même solide restent à distance constante : leurs vitesses ont la même projection sur AB.',
+        'On projette V_A sur AB, on reporte la même longueur en B, puis on remonte jusqu’à la direction connue de V_B.',
+        'Il faut connaître au départ une vitesse complète et la direction de l’autre.'],
+ dessin:function(c,t){
+  const A={x:170,y:190}, B={x:520,y:120}, d=Math.hypot(B.x-A.x,B.y-A.y), ux=(B.x-A.x)/d, uy=(B.y-A.y)/d;
+  c.strokeStyle='#7c3aed'; c.lineWidth=5; c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(B.x,B.y); c.stroke();
+  const va={x:40,y:-110}, p=va.x*ux+va.y*uy, k=Math.min(1,(t%4)/2);
+  FL(c,A.x,A.y,A.x+va.x,A.y+va.y,3,'#dc2626'); T(c,'V_A',A.x+va.x-22,A.y+va.y,14,'#dc2626');
+  c.strokeStyle='#16a34a'; c.lineWidth=6; c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(A.x+ux*p,A.y+uy*p); c.stroke();
+  c.beginPath(); c.moveTo(B.x,B.y); c.lineTo(B.x+ux*p*k,B.y+uy*p*k); c.stroke();
+  if(k>=1){ const vb=p/ux; FL(c,B.x,B.y,B.x+vb,B.y,3,'#2563eb'); T(c,'V_B',B.x+vb+10,B.y+20,14,'#2563eb'); }
+  T(c,'même projection en A et en B',350,262,14,'#16a34a');
+ }},
+
+cir:{
+ titre:'Centre instantané de rotation',
+ formules:['I = intersection des perpendiculaires aux vitesses','V_M = ω × IM   ·   V_B / V_A = IB / IA'],
+ texte:['À un instant donné, un solide en mouvement plan tourne autour de son CIR.',
+        'Chaque vitesse est perpendiculaire au segment qui joint I au point.',
+        'Si les deux perpendiculaires sont parallèles, I est à l’infini : translation instantanée.'],
+ dessin:function(c,t){
+  const I={x:520,y:40}, A={x:170,y:140}, B={x:520,y:245};
+  c.save(); c.setLineDash([5,4]); c.strokeStyle='#7c3aed'; c.lineWidth=1.6;
+  c.beginPath(); c.moveTo(I.x,I.y); c.lineTo(A.x,A.y); c.moveTo(I.x,I.y); c.lineTo(B.x,B.y); c.stroke(); c.restore();
+  c.strokeStyle='#334155'; c.lineWidth=5; c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(B.x,B.y); c.stroke();
+  const s=0.6+0.4*osc(t,4), dA=Math.hypot(A.x-I.x,A.y-I.y), dB=B.y-I.y;
+  const vA={x:-(A.y-I.y)/dA*dA*0.28*s,y:(A.x-I.x)/dA*dA*0.28*s};
+  FL(c,A.x,A.y,A.x+vA.x,A.y+vA.y,3,'#dc2626'); FL(c,B.x,B.y,B.x-dB*0.28*s,B.y,3,'#2563eb');
+  c.fillStyle='#7c3aed'; c.beginPath(); c.arc(I.x,I.y,7,0,6.284); c.fill(); T(c,'I',I.x+16,I.y+5,16,'#7c3aed');
+  T(c,'V_A',A.x+vA.x-10,A.y+vA.y-8,14,'#dc2626'); T(c,'V_B',B.x-dB*0.28*s,B.y+24,14,'#2563eb');
+  T(c,'V proportionnelle à la distance au CIR',300,40,13,'#155e75');
+ }},
+
+hyperstatisme:{
+ titre:'Degré d’hyperstatisme',
+ formules:['h = m − N_c + 6γ   ·   γ = L − p + 1','inconnues statiques d’une liaison = 6 − mobilités'],
+ texte:['N_c additionne les mobilités de toutes les liaisons ; m compte les mobilités utiles et internes.',
+        'h = 0 : les défauts de fabrication se rattrapent sans effort parasite.',
+        'h > 0 : h conditions géométriques à tenir (coaxialité, parallélisme, distance).'],
+ dessin:function(c,t){
+  const d=10*osc(t,4), y=140;
+  const iso=Math.floor(t/4)%2===0;
+  c.strokeStyle=iso?'#16a34a':'#dc2626'; c.lineWidth=10; c.lineCap='round'; c.beginPath(); c.moveTo(90,y);
+  if(iso) c.lineTo(610,y-d*1.3); else c.bezierCurveTo(260,y-d*1.6,430,y+d*2,520,y-d); if(!iso) c.lineTo(610,y-d*1.2);
+  c.stroke(); c.lineCap='butt';
+  c.fillStyle='#fff'; c.strokeStyle='#0e7490'; c.lineWidth=2.5;
+  if(iso){ c.beginPath(); c.arc(180,y-d*0.25,16,0,6.284); c.fill(); c.stroke(); c.beginPath(); c.arc(520,y-d,16,0,6.284); c.fill(); c.stroke(); }
+  else { c.fillRect(162,y-20,36,40); c.strokeRect(162,y-20,36,40); c.fillRect(502,y-d-20,36,40); c.strokeRect(502,y-d-20,36,40); }
+  T(c,iso?'rotule + linéaire annulaire : h = 0':'pivot + pivot : h = 5',350,50,16,iso?'#16a34a':'#dc2626');
+  T(c,iso?'le défaut d’alignement est absorbé':'le défaut d’alignement force l’arbre',350,250,13,'#5b544a');
+ }},
+
+chargeequiv:{
+ titre:'Charge équivalente d’un roulement',
+ formules:['si F_a / F_r ≤ e :   P = F_r','si F_a / F_r > e :   P = X F_r + Y F_a'],
+ texte:['P est une charge radiale fictive qui use le roulement autant que F_r et F_a réunies.',
+        'e, X et Y se lisent dans le catalogue du fabricant.',
+        'Toujours tester le rapport F_a / F_r AVANT de choisir la formule.'],
+ dessin:function(c,t){
+  const cx=200, cy=150, fa=40+60*osc(t,6);
+  c.strokeStyle='#475569'; c.lineWidth=2.4; c.beginPath(); c.arc(cx,cy,74,0,6.284); c.stroke(); c.beginPath(); c.arc(cx,cy,36,0,6.284); c.stroke();
+  for(let k=0;k<9;k++){ const b=k*2*Math.PI/9+t*0.6; c.fillStyle='#0e7490'; c.beginPath(); c.arc(cx+55*Math.cos(b),cy+55*Math.sin(b),10,0,6.284); c.fill(); }
+  FL(c,cx,cy-140,cx,cy-84,3.4,'#dc2626'); T(c,'F_r = 100',cx+48,cy-118,13,'#dc2626');
+  FL(c,cx-170,cy,cx-170+fa,cy,3.4,'#2563eb'); T(c,'F_a = '+Math.round(fa),cx-150,cy-14,13,'#2563eb');
+  const r=fa/100, P=r<=0.3?100:0.56*100+1.5*fa;
+  T(c,'F_a / F_r = '+r.toFixed(2).replace('.',','),520,110,15,'#334155');
+  T(c,r<=0.3?'≤ e = 0,3 : P = F_r':'> e = 0,3 : P = X F_r + Y F_a',520,145,14,'#155e75');
+  T(c,'P = '+Math.round(P),520,185,20,'#7c3aed');
+ }},
+
+coulomb:{
+ titre:'Lois de Coulomb et cône de frottement',
+ formules:['adhérence : T ≤ f N   ·   glissement : T = f N','tan φ = f   ·   plan incliné : glissement si α > φ'],
+ texte:['N est la composante normale de l’action de contact, T sa composante tangentielle.',
+        'Tant que l’action reste dans le cône de demi-angle φ, rien ne glisse.',
+        'Sur un plan incliné, la masse se simplifie : seul l’angle compte.'],
+ dessin:function(c,t){
+  const a=(5+30*osc(t,8))*Math.PI/180, f=0.4, gl=Math.tan(a)>f, O={x:80,y:240};
+  c.strokeStyle='#78716c'; c.lineWidth=3; c.beginPath(); c.moveTo(O.x,O.y); c.lineTo(O.x+420*Math.cos(a),O.y-420*Math.sin(a)); c.stroke();
+  c.save(); c.translate(O.x+260*Math.cos(a),O.y-260*Math.sin(a)); c.rotate(-a); c.fillStyle=gl?'#fecaca':'#bbf7d0'; c.strokeStyle=gl?'#dc2626':'#16a34a'; c.lineWidth=2;
+  c.fillRect(-35,-46,70,46); c.strokeRect(-35,-46,70,46); c.restore();
+  T(c,'α = '+Math.round(a*180/Math.PI)+'°',560,90,16,'#334155'); T(c,'φ = 21,8° (f = 0,4)',560,120,14,'#0e7490');
+  T(c,gl?'GLISSEMENT':'ADHÉRENCE',560,170,20,gl?'#dc2626':'#16a34a');
+ }},
+
+embrayage:{
+ titre:'Couple d’un embrayage ou d’un frein',
+ formules:['C = n · f · F · R_moy','R_moy = (R + r) / 2   (usure uniforme)'],
+ texte:['n compte les SURFACES de frottement : un disque serré entre deux plateaux en a 2.',
+        'Le couple croît avec le rayon moyen : on frotte loin de l’axe.',
+        'Un frein à disque suit la même formule, une des pièces étant fixe.'],
+ dessin:function(c,t){
+  const cx=200, cy=150, a=t*2;
+  c.fillStyle='#fde68a'; c.beginPath(); c.arc(cx,cy,110,0,6.284); c.arc(cx,cy,60,0,6.284,true); c.fill();
+  c.strokeStyle='#b45309'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,110,0,6.284); c.stroke(); c.beginPath(); c.arc(cx,cy,60,0,6.284); c.stroke();
+  c.save(); c.setLineDash([6,4]); c.strokeStyle='#dc2626'; c.beginPath(); c.arc(cx,cy,85,0,6.284); c.stroke(); c.restore();
+  for(let k=0;k<6;k++){ const b=a+k*1.047; c.fillStyle='#b45309'; c.beginPath(); c.arc(cx+85*Math.cos(b),cy+85*Math.sin(b),5,0,6.284); c.fill(); }
+  T(c,'R_moy',cx,cy-90,13,'#dc2626');
+  T(c,'2 surfaces · f = 0,35',520,100,15,'#334155'); T(c,'F = 3 000 N · R_moy = 90 mm',520,130,14,'#334155');
+  T(c,'C = 189 N·m',520,180,20,'#155e75');
+ }},
+
+courroie:{
+ titre:'Transmission par courroie : relation d’Euler',
+ formules:['T₁ = T₂ · e^(f θ)   (θ en radians)','C = (T₁ − T₂) · R   ·   P = C · ω'],
+ texte:['T₁ est la tension du brin tendu, T₂ celle du brin mou.',
+        'Plus l’angle d’enroulement θ est grand, plus l’écart de tension transmissible augmente.',
+        'C’est la petite poulie, au plus faible enroulement, qui limite le couple.'],
+ dessin:function(c,t){
+  const cx=200, cy=150, r=70, th=(120+60*osc(t,6))*Math.PI/180, au=Math.PI+th/2, al=Math.PI-th/2;
+  c.fillStyle='#e2e8f0'; c.strokeStyle='#475569'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,r,0,6.284); c.fill(); c.stroke();
+  c.strokeStyle='#ea580c'; c.lineWidth=6; c.beginPath(); c.arc(cx,cy,r+3,al,au); c.stroke();
+  [au,al].forEach(function(a,i){ const x=cx+(r+3)*Math.cos(a), y=cy+(r+3)*Math.sin(a); let dx=-Math.sin(a), dy=Math.cos(a); if(dx<0){dx=-dx;dy=-dy;}
+   c.strokeStyle=i?'#2563eb':'#dc2626'; c.lineWidth=6; c.beginPath(); c.moveTo(x,y); c.lineTo(x+dx*200,y+dy*200); c.stroke(); });
+  const k=Math.exp(0.3*th);
+  T(c,'θ = '+Math.round(th*180/Math.PI)+'°',cx-20,cy+5,15,'#ea580c');
+  T(c,'f = 0,3   e^(fθ) = '+k.toFixed(2).replace('.',','),560,110,15,'#155e75');
+  T(c,'T₁ = '+k.toFixed(2).replace('.',',')+' × T₂',560,150,17,'#dc2626');
+ }},
+
+/* ----- CAPET mécanique, série 2 : dynamique, énergétique, hydraulique, matériaux ----- */
+pfd:{
+ titre:'Principe fondamental de la dynamique',
+ formules:['translation : ΣF = m a','rotation autour d’un axe fixe : ΣC = J dω/dt'],
+ texte:['On isole le solide, on choisit un sens positif, on fait le bilan COMPLET des actions, poids compris.',
+        'Levage en montée accélérée : T − m g = m a, donc T = m (g + a).',
+        'Accélération constante : v = a t, x = ½ a t², et de même ω = (dω/dt) t en rotation.'],
+ dessin:function(c,t){
+  const a=osc(t,6), x=80+a*360;
+  c.strokeStyle='#94a3b8'; c.lineWidth=3; c.beginPath(); c.moveTo(40,200); c.lineTo(660,200); c.stroke();
+  c.fillStyle='#bfdbfe'; c.strokeStyle='#2563eb'; c.lineWidth=2; c.fillRect(x,140,110,56); c.strokeRect(x,140,110,56);
+  T(c,'m',x+55,174,16,'#1e3a8a');
+  FL(c,x+110,160,x+190,160,3,'#16a34a'); T(c,'F',x+200,165,15,'#16a34a','left');
+  FL(c,x,180,x-50,180,3,'#dc2626'); T(c,'F_r',x-58,185,14,'#dc2626','right');
+  T(c,'a = (F − F_r) / m',350,60,20,'#155e75');
+  T(c,'l’effort NET fait accélérer',350,250,13,'#5b544a');
+ }},
+
+momentinertie:{
+ titre:'Moment d’inertie',
+ formules:['disque plein : J = ½ m R²   ·   anneau : J = m R²','barre autour d’une extrémité : J = ⅓ m L²'],
+ texte:['J mesure la résistance d’un solide à la mise en rotation, en kg·m².',
+        'La matière compte au CARRÉ de sa distance à l’axe : l’anneau vaut deux fois le disque de même masse.',
+        'Les inerties autour d’un même axe s’additionnent.'],
+ dessin:function(c,t){
+  const a=t*1.2;
+  [[200,'#0e7490','disque : ½ m R²',0],[480,'#ea580c','anneau : m R²',1]].forEach(function(q){
+   c.strokeStyle=q[1]; c.lineWidth=3;
+   if(q[3]){ c.lineWidth=12; c.beginPath(); c.arc(q[0],140,74,0,6.284); c.stroke(); c.lineWidth=3; }
+   else { c.fillStyle=q[1]; c.globalAlpha=0.3; c.beginPath(); c.arc(q[0],140,80,0,6.284); c.fill(); c.globalAlpha=1; c.beginPath(); c.arc(q[0],140,80,0,6.284); c.stroke(); }
+   c.beginPath(); c.moveTo(q[0],140); c.lineTo(q[0]+80*Math.cos(a*(q[3]?0.6:1)),140+80*Math.sin(a*(q[3]?0.6:1))); c.stroke();
+   T(c,q[2],q[0],254,14,q[1]);
+  });
+  T(c,'même couple : l’anneau démarre deux fois moins vite',350,30,13,'#5b544a');
+ }},
+
+energiecinetique:{
+ titre:'Énergie cinétique',
+ formules:['translation : E = ½ m V²','rotation : E = ½ J ω²'],
+ texte:['C’est l’énergie que le moteur doit fournir pour lancer, et que le frein doit dissiper pour arrêter.',
+        'La vitesse est au carré : rouler deux fois plus vite, c’est quatre fois plus d’énergie.',
+        'Convertir d’abord : km/h ÷ 3,6 donne des m/s ; tr/min × π / 30 donne des rad/s.'],
+ dessin:function(c,t){
+  const v=10+30*osc(t,6), E=0.5*1200*v*v/1000;
+  c.fillStyle='#bfdbfe'; c.strokeStyle='#2563eb'; c.lineWidth=2; c.beginPath(); c.roundRect(60,120,160,56,10); c.fill(); c.stroke();
+  c.fillStyle='#334155'; c.beginPath(); c.arc(95,182,12,0,6.284); c.arc(185,182,12,0,6.284); c.fill();
+  FL(c,230,148,230+v*4,148,3,'#16a34a'); T(c,v.toFixed(0)+' m/s',250+v*2,136,13,'#16a34a');
+  c.fillStyle='#f1f5f9'; c.fillRect(420,120,240,36); c.fillStyle='#ea580c'; c.fillRect(420,120,Math.min(240,E/1000*240),36);
+  T(c,'E = '+E.toFixed(0)+' kJ',540,100,18,'#155e75'); T(c,'1 200 kg',140,153,13,'#1e3a8a');
+ }},
+
+verindebit:{
+ titre:'Vérin : vitesse, débit et puissance',
+ formules:['V = Q / S   (Q en m³/s, S en m²)','P = p × Q   (Pa × m³/s = W)'],
+ texte:['En rentrée, la surface utile est la couronne S − s : la tige rentre plus vite qu’elle ne sort.',
+        '1 L/min = 1/60 000 m³/s. 100 bar = 10⁷ Pa.',
+        'La puissance du moteur de pompe vaut p Q / η.'],
+ dessin:function(c,t){
+  const x=osc(t,5)*180, y=140;
+  c.strokeStyle='#334155'; c.lineWidth=3; c.strokeRect(100,y-45,300,90);
+  c.fillStyle='#fca5a5'; c.fillRect(102,y-43,40+x,86); c.fillStyle='#475569'; c.fillRect(142+x,y-43,14,86);
+  c.fillStyle='#94a3b8'; c.fillRect(156+x,y-14,270,28);
+  FL(c,60,y,100,y,3,'#dc2626'); T(c,'Q',60,y-12,15,'#dc2626');
+  T(c,'V = Q / S',560,110,20,'#155e75'); T(c,'P = p × Q',560,150,20,'#7c3aed');
+ }},
+
+traction:{
+ titre:'Essai de traction',
+ formules:['σ = F / S₀   ·   ε = ΔL / L₀   ·   E = σ / ε','A % = 100 (L_u − L₀) / L₀'],
+ texte:['La droite du début est la zone élastique : sa pente est le module d’Young E.',
+        'R_e marque la fin du comportement élastique, R_m le maximum de la courbe.',
+        'On calcule toujours avec la section INITIALE S₀.'],
+ dessin:function(c,t){
+  const k=Math.min(1,(t%6)/5), gx=120,gy=30,gw=460,gh=220;
+  c.strokeStyle='#cbd5e1'; c.lineWidth=1; c.strokeRect(gx,gy,gw,gh);
+  c.strokeStyle='#ea580c'; c.lineWidth=3; c.beginPath(); c.moveTo(gx,gy+gh);
+  const pts=[[0.04,0.55],[0.12,0.57],[0.45,0.92],[0.7,0.96],[0.9,0.8]];
+  let last=[0,0]; pts.forEach(function(p){ if(p[0]<=k){ c.lineTo(gx+p[0]*gw,gy+gh-p[1]*gh); last=p; } }); c.stroke();
+  T(c,'R_e',gx-8,gy+gh-0.55*gh+4,13,'#2563eb','right'); T(c,'R_m',gx-8,gy+gh-0.96*gh+4,13,'#dc2626','right');
+  T(c,'pente E',gx+60,gy+gh-60,12,'#0e7490','left');
+ }},
+
+indiceperf:{
+ titre:'Indice de performance d’un matériau',
+ formules:['tirant résistant : ρ / R_e   ·   tirant rigide : ρ / E','poutre rigide : ρ / E^½   ·   poutre résistante : ρ / R_e^½'],
+ texte:['On écrit la masse de la pièce, puis on remplace la dimension libre grâce à la condition à respecter.',
+        'Ce qui ne dépend plus que du matériau est l’indice : le plus petit donne la pièce la plus légère.',
+        'On compare des indices, jamais une propriété isolée.'],
+ dessin:function(c,t){
+  const M=[['acier',26,'#475569'],['aluminium',10.8,'#0ea5e9'],['titane',5,'#a855f7']], i=Math.floor(t/2)%3;
+  M.forEach(function(m,k){ const y=70+k*60, w=m[1]*16, on=k===i;
+   c.fillStyle=m[2]; c.globalAlpha=on?0.9:0.4; c.fillRect(180,y,w,34); c.globalAlpha=1;
+   T(c,m[0],170,y+23,14,m[2],'right'); T(c,'ρ/R_e = '+String(m[1]).replace('.',','),190+w,y+23,13,'#334155','left'); });
+  T(c,'plus la barre est courte, plus le tirant est léger',350,270,13,'#5b544a');
+ }},
+
+flexionrect:{
+ titre:'Flexion d’une section rectangulaire',
+ formules:['σ = M / (I/v)   ·   rectangle b × h : I/v = b h² / 6','condition : σ ≤ R_e / s'],
+ texte:['M est le moment fléchissant maximal, souvent effort × bras de levier à l’encastrement.',
+        'La hauteur h compte au carré : on oriente la plus grande dimension dans le plan de flexion.',
+        'En isolant h, on obtient la hauteur minimale : h² = 6 M s / (b R_e).'],
+ dessin:function(c,t){
+  const f=8+12*osc(t,4);
+  c.fillStyle='#94a3b8'; c.fillRect(60,80,30,140);
+  c.strokeStyle='#0e7490'; c.lineWidth=22; c.beginPath(); c.moveTo(90,150); c.quadraticCurveTo(260,150,420,150+f); c.stroke();
+  FL(c,420,90+f,420,136+f,3,'#dc2626'); T(c,'F',434,100+f,15,'#dc2626','left');
+  T(c,'M = F × L',250,60,16,'#155e75');
+  c.strokeStyle='#334155'; c.lineWidth=2; c.strokeRect(540,110,30,70); T(c,'b',555,200,13,'#334155'); T(c,'h',585,150,13,'#334155','left');
+  T(c,'I/v = b h² / 6',560,240,15,'#7c3aed');
+ }}
+};
+
+/* ---------- panneau ---------- */
+let anim=null, dep=0;
+function fermer(){
+ if(anim){ cancelAnimationFrame(anim); anim=null; }
+ const p=document.getElementById('mcFond'); if(p) p.remove();
+}
+function ouvrir(cle){
+ const n=N[cle]; if(!n) return;
+ fermer();
+ const fond=document.createElement('div'); fond.id='mcFond';
+ fond.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;'+
+  'display:flex;align-items:center;justify-content:center;padding:18px';
+ const bo=document.createElement('div');
+ bo.style.cssText='background:#fff;border-radius:16px;max-width:780px;width:100%;'+
+  'max-height:92vh;overflow:auto;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.3)';
+ let h='<div style="display:flex;align-items:flex-start;gap:12px">'+
+  '<div style="flex:1"><div style="font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;'+
+  'color:#ea580c;font-weight:800">Mini-cours</div>'+
+  '<h3 style="font-size:21px;color:#155e75;margin:4px 0 0">'+n.titre+'</h3></div>'+
+  '<button id="mcX" style="background:#f1f5f9;border:none;border-radius:9px;padding:8px 13px;'+
+  'font:700 15px Segoe UI;cursor:pointer;color:#475569">Fermer</button></div>';
+ h+='<canvas id="mcCv" width="700" height="290" style="display:block;width:100%;height:auto;'+
+  'margin:14px 0;border:1px solid #e9e2d4;border-radius:12px;background:#fff"></canvas>';
+ n.formules.forEach(function(f){
+  h+='<div style="background:#f8fafc;border-left:5px solid #7c3aed;border-radius:9px;'+
+   'padding:10px 14px;margin:8px 0;font-size:16px;text-align:center;'+
+   'font-family:Cambria Math,Times New Roman,serif">'+f+'</div>';
+ });
+ h+='<ul style="margin:12px 0 0 20px;line-height:1.75;font-size:15px;color:#3f3a34">';
+ n.texte.forEach(function(l){ h+='<li style="margin:5px 0">'+l+'</li>'; });
+ h+='</ul>';
+ bo.innerHTML=h; fond.appendChild(bo); document.body.appendChild(fond);
+ document.getElementById('mcX').addEventListener('click',fermer);
+ fond.addEventListener('click',function(e){ if(e.target===fond) fermer(); });
+ const cv=document.getElementById('mcCv'), ctx=cv.getContext('2d');
+ dep=performance.now();
+ (function boucle(){
+  const t=(performance.now()-dep)/1000;
+  (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(ctx,cv.width,cv.height);
+  try{ n.dessin(ctx,t); }catch(e){}
+  anim=requestAnimationFrame(boucle);
+ })();
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') fermer(); });
+window.MINICOURS={ ouvrir:ouvrir, fermer:fermer, notions:N };
+})();
+
+</script>
+<!-- SCHEMAS_CAPET debut -->
+<style>canvas.schema-capet{display:block;width:100%;max-width:760px;height:auto;margin:10px auto;border:1px solid #e9e2d4;border-radius:12px;background:#fff}</style>
+<script>
+/* SCHEMAS_CAPET */
+(function(){
+/* ===== SCHEMAS_CAPET — bibliothèque de dessin commune (injectée dans chaque page) =====
+   Toutes les fonctions reçoivent le contexte c. Coordonnées en pixels du canvas
+   (largeur 760). Aucun clip(). Textes en Segoe UI gras par défaut. */
+var SC={
+ T:function(c,s,x,y,t,co,al,gras){c.font=(gras===false?'':'bold ')+(t||13)+'px Segoe UI';c.fillStyle=co||'#334155';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);},
+ FL:function(c,x0,y0,x1,y1,ep,co){var d=Math.hypot(x1-x0,y1-y0);if(d<1)return;var L=Math.max(9,ep*2.8),W=Math.max(7,ep*2.3),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx,bx=x1-tx*L,by=y1-ty*L;
+  c.strokeStyle=co;c.fillStyle=co;c.lineWidth=ep;c.lineCap='butt';c.beginPath();c.moveTo(x0,y0);c.lineTo(bx,by);c.stroke();c.beginPath();c.moveTo(x1,y1);c.lineTo(bx+nx*W/2,by+ny*W/2);c.lineTo(bx-nx*W/2,by-ny*W/2);c.closePath();c.fill();},
+ HACH:function(c,x,y,w,h,co){co=co||'#94a3b8';c.strokeStyle=co;c.lineWidth=1;for(var k=-h;k<w;k+=8){var t0=Math.max(0,-k),t1=Math.min(h,w-k);if(t1<=t0)continue;c.beginPath();c.moveTo(x+k+t0,y+t0);c.lineTo(x+k+t1,y+t1);c.stroke();}c.lineWidth=2;c.strokeRect(x,y,w,h);},
+ PT:function(c,x,y,r,co){c.fillStyle=co||'#334155';c.beginPath();c.arc(x,y,r||5,0,6.2832);c.fill();},
+ TIRETS:function(c,x0,y0,x1,y1,co,ep){c.save();c.setLineDash([6,5]);c.strokeStyle=co||'#94a3b8';c.lineWidth=ep||1.4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore();},
+ /* cote avec flèches aux deux bouts et texte centré (dy décale le texte) */
+ COTE:function(c,x0,y0,x1,y1,txt,co,dy){co=co||'#64748b';SC.FL(c,(x0+x1)/2,(y0+y1)/2,x0,y0,1.2,co);SC.FL(c,(x0+x1)/2,(y0+y1)/2,x1,y1,1.2,co);if(txt)SC.T(c,txt,(x0+x1)/2,(y0+y1)/2+(dy===undefined?-6:dy),12,co);},
+ RECT:function(c,x,y,w,h,fond,trait,ep){fond=fond||'#e2e8f0';var g=fond;if(/^#[0-9a-f]{6}$/i.test(fond)&&w>6&&h>6){g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,SC.MIX(fond,'#ffffff',.6));g.addColorStop(.45,SC.MIX(fond,'#ffffff',.15));g.addColorStop(1,SC.MIX(fond,'#334155',.12));}
+  c.save();if(w>14&&h>14){c.shadowColor='rgba(15,23,42,.16)';c.shadowBlur=7;c.shadowOffsetY=2;}c.fillStyle=g;SC.RR(c,x,y,w,h,Math.min(4,w/4,h/4));c.fill();c.restore();c.strokeStyle=trait||'#475569';c.lineWidth=ep||2;SC.RR(c,x,y,w,h,Math.min(4,w/4,h/4));c.stroke();},
+ RR:function(c,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();},
+ MIX:function(a,b,t){var A=[1,3,5].map(function(i){return parseInt(a.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';},
+ CERCLE:function(c,x,y,r,fond,trait,ep){c.beginPath();c.arc(x,y,r,0,6.2832);if(fond){var g=fond;if(/^#[0-9a-f]{6}$/i.test(fond)&&r>5){g=c.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);g.addColorStop(0,SC.MIX(fond,'#ffffff',.7));g.addColorStop(.6,fond);g.addColorStop(1,SC.MIX(fond,'#334155',.15));}
+  c.save();if(r>10){c.shadowColor='rgba(15,23,42,.16)';c.shadowBlur=7;c.shadowOffsetY=2;}c.fillStyle=g;c.fill();c.restore();}c.beginPath();c.arc(x,y,r,0,6.2832);c.strokeStyle=trait||'#475569';c.lineWidth=ep||2;c.stroke();},
+ SEG:function(c,x0,y0,x1,y1,co,ep){c.strokeStyle=co||'#334155';c.lineWidth=ep||2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();},
+ /* appui fixe (triangle + hachures) et appui à rouleaux, sommet en (x,y) */
+ APPUI:function(c,x,y,rouleaux){var g=c.createLinearGradient(0,y,0,y+22);g.addColorStop(0,'#e2e8f0');g.addColorStop(1,'#64748b');c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x-14,y+22);c.lineTo(x+14,y+22);c.closePath();c.fill();c.strokeStyle='#334155';c.lineWidth=1.6;c.stroke();if(rouleaux){SC.PT(c,x-8,y+27,4,'#475569');SC.PT(c,x+8,y+27,4,'#475569');SC.HACH(c,x-20,y+32,40,8);}else SC.HACH(c,x-20,y+22,40,8);c.fillStyle='#fff';c.beginPath();c.arc(x,y,3.6,0,6.2832);c.fill();c.strokeStyle='#334155';c.lineWidth=1.6;c.stroke();},
+ ENCASTR:function(c,x,y,h){var g=c.createLinearGradient(x-14,0,x,0);g.addColorStop(0,'#cbd5e1');g.addColorStop(1,'#f1f5f9');c.fillStyle=g;c.fillRect(x-14,y-h/2,14,h);SC.HACH(c,x-14,y-h/2,14,h,'#64748b');},
+ /* pivot normalisé (cercle) et glissière (rectangle) */
+ PIVOT:function(c,x,y,r){r=r||9;c.save();c.shadowColor='rgba(15,23,42,.22)';c.shadowBlur=5;c.shadowOffsetY=1;c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.restore();c.beginPath();c.arc(x,y,r,0,6.2832);c.strokeStyle='#334155';c.lineWidth=2;c.stroke();SC.PT(c,x,y,2,'#334155');},
+ RESSORT:function(c,x0,y0,x1,y1,n,a,co){var d=Math.hypot(x1-x0,y1-y0),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx;n=n||8;a=a||8;c.strokeStyle=co||'#475569';c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);for(var i=1;i<2*n;i++){var u=i/(2*n),s=(i%2?1:-1)*a;c.lineTo(x0+tx*d*u+nx*s,y0+ty*d*u+ny*s);}c.lineTo(x1,y1);c.stroke();},
+ /* roue dentée simple, centre (x,y), rayon primitif r, z dents */
+ ROUE:function(c,x,y,r,z,co,ang){co=co||'#0e7490';ang=ang||0;c.fillStyle='#fff';c.strokeStyle=co;c.lineWidth=2;c.beginPath();var h=Math.max(4,r*0.12);for(var k=0;k<z;k++){var a0=ang+2*Math.PI*k/z,da=2*Math.PI/z;[[r-h/2,a0],[r+h/2,a0+da*0.2],[r+h/2,a0+da*0.45],[r-h/2,a0+da*0.65]].forEach(function(q,i){var px=x+q[0]*Math.cos(q[1]),py=y+q[0]*Math.sin(q[1]);(k===0&&i===0)?c.moveTo(px,py):c.lineTo(px,py);});}c.closePath();c.fill();c.stroke();SC.PT(c,x,y,3,co);},
+ TITRE:function(c,s){c.font='800 14.5px Segoe UI';var w=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';SC.RR(c,380-w/2-14,6,w+28,24,12);c.fill();SC.T(c,s,380,23,14.5,'#155e75');}
+};
+
+function SCHEMAS(D){
+ document.querySelectorAll('#questions .q').forEach(function(q){
+  var b=q.querySelector('.num b'); if(!b) return; var k=b.textContent.replace('Question','').trim();
+  if(!D[k]) return; var p=q.querySelector('p'); var cv=document.createElement('canvas');
+  cv.width=760; cv.height=D[k].h||240; cv.className='schema-capet';
+  cv.setAttribute('aria-label',D[k].titre||'schéma');
+  p.parentNode.insertBefore(cv,p.nextSibling);
+  var c=cv.getContext('2d'); (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(c,760,cv.height);
+  try{ if(D[k].titre) SC.TITRE(c,D[k].titre); D[k].draw(c); }catch(e){ console.error('schéma '+k,e); }
+ });
+}
+/* Schémas du sujet CAPET — arbre de sortie de réducteur */
+function POUTRE(c,x0,x1,y,ep){ SC.RECT(c,x0,y-(ep||8),x1-x0,2*(ep||8),'#dbeafe','#1d4ed8',2); }
+function SECT(c,x,y,r,txt,co){ SC.CERCLE(c,x,y,r,'#dbeafe',co||'#1d4ed8',2); SC.COTE(c,x-r,y+r+16,x+r,y+r+16,txt,'#334155',16); }
+function MOM(c,x,y,r,co){ co=co||'#dc2626'; c.strokeStyle=co; c.lineWidth=3; c.beginPath(); c.arc(x,y,r,-2.3,2.3); c.stroke();
+ var a=2.3, px=x+r*Math.cos(a), py=y+r*Math.sin(a); SC.FL(c,px+10*Math.sin(a),py-10*Math.cos(a),px-2*Math.sin(a),py+2*Math.cos(a),3,co); }
+function TOR(c,x,y,ry,co){ co=co||'#7c3aed'; c.strokeStyle=co; c.lineWidth=3; c.beginPath(); c.ellipse(x,y,9,ry,0,-1.9,1.9); c.stroke();
+ var px=x+9*Math.cos(1.9), py=y+ry*Math.sin(1.9); SC.FL(c,px+6,py-4,px-4,py+3,3,co); }
+/* demi-profil d’arbre épaulé ou rainuré, vu de côté */
+function EPAUL(c,x,y){ c.fillStyle='#dbeafe'; c.strokeStyle='#1d4ed8'; c.lineWidth=2; c.beginPath();
+ c.moveTo(x-200,y-40); c.lineTo(x-10,y-40); c.quadraticCurveTo(x,y-40,x+2,y-52); c.lineTo(x+2,y-58); c.lineTo(x+200,y-58);
+ c.lineTo(x+200,y+58); c.lineTo(x+2,y+58); c.lineTo(x+2,y+52); c.quadraticCurveTo(x,y+40,x-10,y+40); c.lineTo(x-200,y+40); c.closePath(); c.fill(); c.stroke();
+ SC.TIRETS(c,x-220,y,x+220,y,'#94a3b8',1); }
+function RAINURE(c,x,y){ SC.RECT(c,x-200,y-45,400,90,'#dbeafe','#1d4ed8',2); c.fillStyle='#fff'; c.beginPath(); c.moveTo(x-70,y-45); c.lineTo(x-70,y-32);
+ c.arc(x-58,y-32,12,Math.PI,Math.PI/2,true); c.lineTo(x+58,y-20); c.arc(x+58,y-32,12,Math.PI/2,0,true); c.lineTo(x+70,y-45); c.closePath(); c.fill();
+ c.strokeStyle='#1d4ed8'; c.stroke(); SC.TIRETS(c,x-220,y,x+220,y,'#94a3b8',1); }
+
+SCHEMAS({
+ 'A1': {h:250, titre:'Arbre sur deux appuis, charge sous la roue', draw:function(c){
+   var xa=130, xb=630, y=120, xr=xa+100/300*500;
+   POUTRE(c,xa-20,xb+20,y); SC.APPUI(c,xa,y+8); SC.APPUI(c,xb,y+8,true);
+   SC.T(c,'A',xa-22,y-14,15); SC.T(c,'B',xb+22,y-14,15);
+   SC.FL(c,xr,y-80,xr,y-10,3.5,'#dc2626'); SC.T(c,'Ft = 4 000 N',xr+10,y-60,14,'#dc2626','left');
+   SC.FL(c,xa-40,y+70,xa-40,y+20,2.5,'#16a34a'); SC.T(c,'R_A = ?',xa-48,y+56,13,'#16a34a','right');
+   SC.FL(c,xb+40,y+70,xb+40,y+20,2.5,'#16a34a'); SC.T(c,'R_B = ?',xb+48,y+56,13,'#16a34a','left');
+   SC.COTE(c,xa,y+90,xr,y+90,'100',undefined,-6); SC.COTE(c,xa,y+116,xb,y+116,'300',undefined,-6);
+ }},
+ 'A2': {h:250, titre:'Effort tangentiel sur la roue', draw:function(c){
+   var O={x:250,y:130}; SC.ROUE(c,O.x,O.y,75,24,'#0e7490'); SC.CERCLE(c,O.x,O.y,20,'#dbeafe','#1d4ed8',2);
+   SC.FL(c,O.x+92,O.y-60,O.x+92,O.y,3.5,'#dc2626'); SC.T(c,'Ft = 4 000 N',O.x+104,O.y-36,14,'#dc2626','left');
+   SC.COTE(c,O.x-75,O.y+100,O.x+75,O.y+100,'Ø primitif 150',undefined,16);
+   SC.T(c,'moment de torsion transmis',570,110,14,'#7c3aed'); SC.T(c,'Mt = ?',570,142,17,'#7c3aed');
+ }},
+ 'A3': {h:260, titre:'Moment fléchissant aux deux sections', draw:function(c){
+   var x0=110, x1=650, y=190, X=function(d){return x0+d/300*(x1-x0);}, H=120;
+   SC.SEG(c,x0,y,x1,y,'#334155',2);
+   c.fillStyle='rgba(220,38,38,.12)'; c.beginPath(); c.moveTo(X(0),y); c.lineTo(X(100),y-H); c.lineTo(X(300),y); c.closePath(); c.fill();
+   c.strokeStyle='#dc2626'; c.lineWidth=2.5; c.beginPath(); c.moveTo(X(0),y); c.lineTo(X(100),y-H); c.lineTo(X(300),y); c.stroke();
+   SC.TIRETS(c,X(60),y,X(60),y-H*0.6,'#ea580c',1.6); SC.TIRETS(c,X(100),y,X(100),y-H,'#1d4ed8',1.6);
+   SC.T(c,'épaulement : M = ?',X(60)-8,y-H*0.6-10,13,'#ea580c','right'); SC.T(c,'roue : M = ?',X(100)+8,y-H-8,13,'#1d4ed8','left');
+   SC.T(c,'A',X(0),y+20,13); SC.T(c,'B',X(300),y+20,13); SC.T(c,'60',X(60),y+20,12,'#64748b'); SC.T(c,'100',X(100),y+20,12,'#64748b');
+   SC.T(c,'x (mm)',X(300)+30,y+5,12,'#64748b','left');
+ }},
+ 'B1': {h:250, titre:'Section de l’épaulement : Ø 40', draw:function(c){
+   SECT(c,190,120,70,'Ø 40');
+   SC.T(c,'flexion : Mf de la question A3',490,80,14,'#dc2626'); SC.T(c,'torsion : Mt de la question A2',490,110,14,'#7c3aed');
+   SC.T(c,'I/v = ?   σ nom = ?   τ nom = ?',490,170,15,'#155e75');
+ }},
+ 'B2': {h:260, titre:'Concentration de contraintes à l’épaulement', draw:function(c){
+   EPAUL(c,300,140); SC.FL(c,370,50,304,92,1.6,'#ea580c'); SC.T(c,'congé r/d = 0,05',376,48,13,'#ea580c','left');
+   SC.T(c,'Ø 40',150,145,13,'#334155'); SC.T(c,'Kt flexion = 1,8',640,110,14,'#dc2626'); SC.T(c,'Kt torsion = 1,5',640,140,14,'#7c3aed');
+   SC.T(c,'σ éq = ?',640,190,16,'#155e75');
+ }},
+ 'C1': {h:250, titre:'Section sous la roue : Ø 45 avec rainure', draw:function(c){
+   var O={x:190,y:120}; SC.CERCLE(c,O.x,O.y,76,'#dbeafe','#1d4ed8',2);
+   c.fillStyle='#fff'; c.fillRect(O.x-14,O.y-78,28,24); c.strokeStyle='#1d4ed8'; c.lineWidth=2; c.strokeRect(O.x-14,O.y-78,28,24);
+   SC.COTE(c,O.x-76,O.y+94,O.x+76,O.y+94,'Ø 45',undefined,16); SC.FL(c,O.x+80,O.y-84,O.x+16,O.y-68,1.4,'#1d4ed8'); SC.T(c,'rainure',O.x+86,O.y-80,12,'#1d4ed8','left');
+   SC.T(c,'flexion : Mf sous la roue (A3)',500,90,14,'#dc2626'); SC.T(c,'torsion : Mt (A2)',500,120,14,'#7c3aed');
+   SC.T(c,'σ nom = ?   τ nom = ?',500,175,15,'#155e75');
+ }},
+ 'C2': {h:250, titre:'Concentration de contraintes au fond de la rainure', draw:function(c){
+   RAINURE(c,300,140); SC.FL(c,400,60,354,104,1.6,'#ea580c'); SC.T(c,'fond arrondi',406,58,13,'#ea580c','left');
+   SC.T(c,'Kt flexion = 2,1',640,110,14,'#dc2626'); SC.T(c,'Kt torsion = 1,7',640,140,14,'#7c3aed'); SC.T(c,'σ éq = ?',640,190,16,'#155e75');
+ }},
+ 'C3': {h:240, titre:'Comparer à la résistance pratique', draw:function(c){
+   var y0=200, H=140;
+   [['épaulement',230,'#ea580c'],['rainure',400,'#1d4ed8']].forEach(function(b){ c.fillStyle=b[2]; c.globalAlpha=.3; c.fillRect(b[1]-40,y0-H*0.55,80,H*0.55); c.globalAlpha=1;
+     c.strokeStyle=b[2]; c.lineWidth=2; c.strokeRect(b[1]-40,y0-H*0.55,80,H*0.55); SC.T(c,b[0],b[1],y0+18,13,b[2]); SC.T(c,'σ éq',b[1],y0-H*0.55-8,12,b[2]); });
+   SC.SEG(c,140,y0,500,y0,'#334155',2); SC.TIRETS(c,140,y0-H,500,y0-H,'#16a34a',2); SC.T(c,'Rpe = Re / s = ?',510,y0-H+5,14,'#16a34a','left');
+   SC.T(c,'Re = 650 MPa · s = 4',600,110,13,'#334155');
+ }},
+ 'D1': {h:250, titre:'Avec et sans concentration de contraintes', draw:function(c){
+   var x0=120, x1=640, y=180, xr=380;
+   SC.SEG(c,x0,y,x1,y,'#334155',1.5);
+   SC.TIRETS(c,x0,y-50,x1,y-50,'#64748b',1.6); SC.T(c,'sans Kt : σ éq = ?',x0,y-58,13,'#64748b','left');
+   c.strokeStyle='#dc2626'; c.lineWidth=2.5; c.beginPath(); for(var x=x0;x<=x1;x+=4){ var p=Math.exp(-Math.pow((x-xr)/30,2)); var yy=y-50-p*60; x===x0?c.moveTo(x,yy):c.lineTo(x,yy);} c.stroke();
+   SC.T(c,'avec Kt : pic au fond de rainure',xr+40,y-110,13,'#dc2626','left');
+   SC.T(c,'position le long de l’arbre',x1,y+20,12,'#64748b','right'); SC.T(c,'rainure',xr,y+20,12,'#1d4ed8');
+ }}
+});
+
+})();
+</script>
+<!-- SCHEMAS_CAPET fin -->
+<!-- CORRIGES_DETAILLES debut -->
+<style>
+.detail-corr{margin-top:12px;border-top:2px dashed #bae6fd;padding-top:10px;text-align:left}
+.detail-corr .dc-tete{font:800 13px 'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;color:#0369a1;margin-bottom:4px}
+.detail-corr .dc-etapes{margin:4px 0 8px 22px;font-size:14.5px;line-height:1.65;color:#1e293b}
+.detail-corr .dc-etapes li{margin:5px 0;padding-left:2px}
+.detail-corr .dc-anim{margin:8px 0;text-align:center}
+.detail-corr canvas{display:block;width:100%;max-width:760px;height:auto;margin:0 auto 6px;border:1px solid #e9e2d4;border-radius:12px;background:#fff}
+.detail-corr .dc-btn{background:#fff;color:#0e7490;border:2px solid #0e7490;border-radius:9px;padding:6px 12px;font:700 13px 'Segoe UI',sans-serif;cursor:pointer;margin:4px 6px 4px 0}
+.detail-corr .dc-mc{color:#c2410c;border-color:#fdba74;background:#fff7ed}
+.detail-corr .dc-verif{background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:8px 11px;margin:8px 0;font-size:14px;line-height:1.55}
+.detail-corr .dc-piege{background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;padding:8px 11px;margin:8px 0;font-size:14px;line-height:1.55}
+@media print{.detail-corr .dc-btn{display:none}}
+</style>
+<script>
+/* CORRIGES_DETAILLES */
+(function(){
+/* ===== SCHEMAS_CAPET — bibliothèque de dessin commune (injectée dans chaque page) =====
+   Toutes les fonctions reçoivent le contexte c. Coordonnées en pixels du canvas
+   (largeur 760). Aucun clip(). Textes en Segoe UI gras par défaut. */
+var SC={
+ T:function(c,s,x,y,t,co,al,gras){c.font=(gras===false?'':'bold ')+(t||13)+'px Segoe UI';c.fillStyle=co||'#334155';c.textAlign=al||'center';c.textBaseline='alphabetic';c.fillText(s,x,y);},
+ FL:function(c,x0,y0,x1,y1,ep,co){var d=Math.hypot(x1-x0,y1-y0);if(d<1)return;var L=Math.max(9,ep*2.8),W=Math.max(7,ep*2.3),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx,bx=x1-tx*L,by=y1-ty*L;
+  c.strokeStyle=co;c.fillStyle=co;c.lineWidth=ep;c.lineCap='butt';c.beginPath();c.moveTo(x0,y0);c.lineTo(bx,by);c.stroke();c.beginPath();c.moveTo(x1,y1);c.lineTo(bx+nx*W/2,by+ny*W/2);c.lineTo(bx-nx*W/2,by-ny*W/2);c.closePath();c.fill();},
+ HACH:function(c,x,y,w,h,co){co=co||'#94a3b8';c.strokeStyle=co;c.lineWidth=1;for(var k=-h;k<w;k+=8){var t0=Math.max(0,-k),t1=Math.min(h,w-k);if(t1<=t0)continue;c.beginPath();c.moveTo(x+k+t0,y+t0);c.lineTo(x+k+t1,y+t1);c.stroke();}c.lineWidth=2;c.strokeRect(x,y,w,h);},
+ PT:function(c,x,y,r,co){c.fillStyle=co||'#334155';c.beginPath();c.arc(x,y,r||5,0,6.2832);c.fill();},
+ TIRETS:function(c,x0,y0,x1,y1,co,ep){c.save();c.setLineDash([6,5]);c.strokeStyle=co||'#94a3b8';c.lineWidth=ep||1.4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore();},
+ /* cote avec flèches aux deux bouts et texte centré (dy décale le texte) */
+ COTE:function(c,x0,y0,x1,y1,txt,co,dy){co=co||'#64748b';SC.FL(c,(x0+x1)/2,(y0+y1)/2,x0,y0,1.2,co);SC.FL(c,(x0+x1)/2,(y0+y1)/2,x1,y1,1.2,co);if(txt)SC.T(c,txt,(x0+x1)/2,(y0+y1)/2+(dy===undefined?-6:dy),12,co);},
+ RECT:function(c,x,y,w,h,fond,trait,ep){fond=fond||'#e2e8f0';var g=fond;if(/^#[0-9a-f]{6}$/i.test(fond)&&w>6&&h>6){g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,SC.MIX(fond,'#ffffff',.6));g.addColorStop(.45,SC.MIX(fond,'#ffffff',.15));g.addColorStop(1,SC.MIX(fond,'#334155',.12));}
+  c.save();if(w>14&&h>14){c.shadowColor='rgba(15,23,42,.16)';c.shadowBlur=7;c.shadowOffsetY=2;}c.fillStyle=g;SC.RR(c,x,y,w,h,Math.min(4,w/4,h/4));c.fill();c.restore();c.strokeStyle=trait||'#475569';c.lineWidth=ep||2;SC.RR(c,x,y,w,h,Math.min(4,w/4,h/4));c.stroke();},
+ RR:function(c,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();},
+ MIX:function(a,b,t){var A=[1,3,5].map(function(i){return parseInt(a.substr(i,2),16);}),B=[1,3,5].map(function(i){return parseInt(b.substr(i,2),16);});return 'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*t);}).join(',')+')';},
+ CERCLE:function(c,x,y,r,fond,trait,ep){c.beginPath();c.arc(x,y,r,0,6.2832);if(fond){var g=fond;if(/^#[0-9a-f]{6}$/i.test(fond)&&r>5){g=c.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);g.addColorStop(0,SC.MIX(fond,'#ffffff',.7));g.addColorStop(.6,fond);g.addColorStop(1,SC.MIX(fond,'#334155',.15));}
+  c.save();if(r>10){c.shadowColor='rgba(15,23,42,.16)';c.shadowBlur=7;c.shadowOffsetY=2;}c.fillStyle=g;c.fill();c.restore();}c.beginPath();c.arc(x,y,r,0,6.2832);c.strokeStyle=trait||'#475569';c.lineWidth=ep||2;c.stroke();},
+ SEG:function(c,x0,y0,x1,y1,co,ep){c.strokeStyle=co||'#334155';c.lineWidth=ep||2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();},
+ /* appui fixe (triangle + hachures) et appui à rouleaux, sommet en (x,y) */
+ APPUI:function(c,x,y,rouleaux){var g=c.createLinearGradient(0,y,0,y+22);g.addColorStop(0,'#e2e8f0');g.addColorStop(1,'#64748b');c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x-14,y+22);c.lineTo(x+14,y+22);c.closePath();c.fill();c.strokeStyle='#334155';c.lineWidth=1.6;c.stroke();if(rouleaux){SC.PT(c,x-8,y+27,4,'#475569');SC.PT(c,x+8,y+27,4,'#475569');SC.HACH(c,x-20,y+32,40,8);}else SC.HACH(c,x-20,y+22,40,8);c.fillStyle='#fff';c.beginPath();c.arc(x,y,3.6,0,6.2832);c.fill();c.strokeStyle='#334155';c.lineWidth=1.6;c.stroke();},
+ ENCASTR:function(c,x,y,h){var g=c.createLinearGradient(x-14,0,x,0);g.addColorStop(0,'#cbd5e1');g.addColorStop(1,'#f1f5f9');c.fillStyle=g;c.fillRect(x-14,y-h/2,14,h);SC.HACH(c,x-14,y-h/2,14,h,'#64748b');},
+ /* pivot normalisé (cercle) et glissière (rectangle) */
+ PIVOT:function(c,x,y,r){r=r||9;c.save();c.shadowColor='rgba(15,23,42,.22)';c.shadowBlur=5;c.shadowOffsetY=1;c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.restore();c.beginPath();c.arc(x,y,r,0,6.2832);c.strokeStyle='#334155';c.lineWidth=2;c.stroke();SC.PT(c,x,y,2,'#334155');},
+ RESSORT:function(c,x0,y0,x1,y1,n,a,co){var d=Math.hypot(x1-x0,y1-y0),tx=(x1-x0)/d,ty=(y1-y0)/d,nx=-ty,ny=tx;n=n||8;a=a||8;c.strokeStyle=co||'#475569';c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);for(var i=1;i<2*n;i++){var u=i/(2*n),s=(i%2?1:-1)*a;c.lineTo(x0+tx*d*u+nx*s,y0+ty*d*u+ny*s);}c.lineTo(x1,y1);c.stroke();},
+ /* roue dentée simple, centre (x,y), rayon primitif r, z dents */
+ ROUE:function(c,x,y,r,z,co,ang){co=co||'#0e7490';ang=ang||0;c.fillStyle='#fff';c.strokeStyle=co;c.lineWidth=2;c.beginPath();var h=Math.max(4,r*0.12);for(var k=0;k<z;k++){var a0=ang+2*Math.PI*k/z,da=2*Math.PI/z;[[r-h/2,a0],[r+h/2,a0+da*0.2],[r+h/2,a0+da*0.45],[r-h/2,a0+da*0.65]].forEach(function(q,i){var px=x+q[0]*Math.cos(q[1]),py=y+q[0]*Math.sin(q[1]);(k===0&&i===0)?c.moveTo(px,py):c.lineTo(px,py);});}c.closePath();c.fill();c.stroke();SC.PT(c,x,y,3,co);},
+ TITRE:function(c,s){c.font='800 14.5px Segoe UI';var w=c.measureText(s).width;c.fillStyle='rgba(14,116,144,.09)';SC.RR(c,380-w/2-14,6,w+28,24,12);c.fill();SC.T(c,s,380,23,14.5,'#155e75');}
+};
+
+/* ===== CORRIGES_DETAILLES — moteur commun =====
+   DETAILS(D, MINI) : D = { clé : { etapes:[html…], anim:{h, titre, duree, draw:function(c,t){…}},
+                                    mc:'notion', piege:'html', verif:'html' } }
+   Clés : '1'…'7' missions de TP, 'c1'…'c3' exercices sur copie, 'A1'… questions de sujet.
+   MINI : notions de mini-cours propres à la page, ajoutées à la bibliothèque MINICOURS.
+   L’animation ne tourne que lorsque le canvas est visible ; « Rejouer » la reprend à zéro. */
+function ANIM_CORR(cv,a){
+ var c=cv.getContext('2d'), raf=0, t0=performance.now(), vis=false;
+ function img(ts){ var t=(ts-t0)/1000; (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(c,cv.width,cv.height);
+  try{ if(a.titre) SC.TITRE(c,a.titre); a.draw(c,t); }catch(e){ console.error(e); cancelAnimationFrame(raf); raf=0; return; }
+  raf=requestAnimationFrame(img); }
+ function go(){ if(!raf){ raf=requestAnimationFrame(img);} }
+ function stop(){ cancelAnimationFrame(raf); raf=0; }
+ if('IntersectionObserver' in window) new IntersectionObserver(function(es){ es.forEach(function(e){ vis=e.isIntersecting; vis?go():stop(); }); }).observe(cv);
+ else go();
+ (window.SCFOND||function(c,W,H){c.fillStyle='#fff';c.fillRect(0,0,W,H);})(c,cv.width,cv.height);
+ return function(){ t0=performance.now(); go(); };
+}
+function ENRICHIR(hote,d){
+ if(!hote || hote.querySelector('.detail-corr')) return;
+ var z=document.createElement('div'); z.className='detail-corr';
+ var h='<div class="dc-tete">Corrigé pas à pas</div>';
+ if(d.etapes){ h+='<ol class="dc-etapes">'; d.etapes.forEach(function(e){ h+='<li>'+e+'</li>'; }); h+='</ol>'; }
+ z.innerHTML=h;
+ if(d.anim){
+  var f=document.createElement('div'); f.className='dc-anim';
+  var cv=document.createElement('canvas'); cv.width=760; cv.height=d.anim.h||260; f.appendChild(cv);
+  var b=document.createElement('button'); b.type='button'; b.className='dc-btn'; b.textContent='Rejouer l’animation'; f.appendChild(b);
+  z.appendChild(f); var rejouer=ANIM_CORR(cv,d.anim); b.addEventListener('click',rejouer);
+ }
+ if(d.verif){ var v=document.createElement('div'); v.className='dc-verif'; v.innerHTML='<b>Vérification</b> — '+d.verif; z.appendChild(v); }
+ if(d.piege){ var p=document.createElement('div'); p.className='dc-piege'; p.innerHTML='<b>Erreur fréquente</b> — '+d.piege; z.appendChild(p); }
+ if(d.mc && window.MINICOURS && window.MINICOURS.notions[d.mc]){
+  var m=document.createElement('button'); m.type='button'; m.className='dc-btn dc-mc';
+  m.textContent='Mini-cours : '+window.MINICOURS.notions[d.mc].titre;
+  m.addEventListener('click',function(){ window.MINICOURS.ouvrir(d.mc); }); z.appendChild(m);
+ }
+ hote.appendChild(z);
+}
+function DETAILS(D,MINI){
+ if(MINI && window.MINICOURS) Object.keys(MINI).forEach(function(k){ window.MINICOURS.notions[k]=MINI[k]; });
+ var sujet=!!document.getElementById('rendre');
+ if(!sujet){
+  Object.keys(D).forEach(function(k){
+   var hote=null;
+   if(/^c\d$/.test(k)){ var ex=document.querySelectorAll('.copie-ex')[+k.slice(1)-1]; hote=ex && ex.querySelector('.corrige-bloc'); }
+   else { var a=document.getElementById('a'+k); hote=a && a.querySelector('.boite > .corrige-bloc'); }
+   ENRICHIR(hote,D[k]);
+  });
+ } else {
+  document.getElementById('rendre').addEventListener('click',function(){
+   document.querySelectorAll('#resultat .corr').forEach(function(cr){
+    var b=cr.querySelector('b'); if(!b) return; var k=b.textContent.replace('Question','').trim();
+    if(D[k]) ENRICHIR(cr,D[k]);
+   });
+  });
+ }
+}
+
+/* Corrigés détaillés — sujet type arbre de réducteur (RDM) */
+function L_(c,x,y,t,L,dt,taille){ L.forEach(function(l,i){ if(t>i*(dt||1)) SC.T(c,l[0],x,y+i*26,taille||14,l[1]||'#334155','left'); }); }
+function BARRE(c,x,y,w,val,max,coul,lab){ c.fillStyle='#f1f5f9'; c.fillRect(x,y,w,24); c.fillStyle=coul; c.fillRect(x,y,w*val/max,24); SC.T(c,lab,x+w*val/max+8,y+17,13,coul,'left'); }
+/* poutre A(0)–B(300) avec effort en x = 100 ; échelle 1,6 px/mm */
+function POUTRE(c,x0,y,t){
+ var k=1.6; SC.SEG(c,x0,y,x0+300*k,y,'#334155',8); SC.APPUI(c,x0,y+4,false); SC.APPUI(c,x0+300*k,y+4,true);
+ SC.T(c,'A',x0-14,y-8,14); SC.T(c,'B',x0+300*k+14,y-8,14);
+ SC.FL(c,x0+100*k,y-80,x0+100*k,y-6,3.5,'#dc2626'); SC.T(c,'F_t = 4 000 N',x0+100*k+10,y-60,13,'#dc2626','left');
+ SC.COTE(c,x0,y+48,x0+100*k,y+48,'100','#64748b'); SC.COTE(c,x0+100*k,y+48,x0+300*k,y+48,'200','#64748b');
+ return k;
+}
+function TRIANGLE(c,t,x0,y0,s,d2,k,res){
+ var f=Math.min(1,t/1.2), g=Math.min(1,Math.max(0,(t-1.2)/1.2));
+ SC.FL(c,x0,y0,x0+s*k*f,y0,3,'#2563eb'); if(f>=1) SC.T(c,'σ = '+String(s).replace('.',','),x0+s*k/2,y0+20,13,'#2563eb');
+ if(t>1.2){ SC.FL(c,x0+s*k,y0,x0+s*k,y0-d2*k*g,3,'#7c3aed'); if(g>=1) SC.T(c,'2τ = '+(Math.round(d2*10)/10).toString().replace('.',','),x0+s*k+8,y0-d2*k/2,13,'#7c3aed','left'); }
+ if(t>2.6){ SC.SEG(c,x0,y0,x0+s*k,y0-d2*k,'#dc2626',3); SC.T(c,res,x0+s*k/2-14,y0-d2*k/2,14,'#dc2626','right'); }
+}
+DETAILS({
+ 'A1': {
+  etapes:[
+   '<b>Isoler l’arbre.</b> Trois actions verticales : F<sub>t</sub> = 4 000 N en x = 100 mm, R<sub>A</sub> en A, R<sub>B</sub> en B (x = 300 mm).',
+   '<b>Moments en A.</b> Le moment de R<sub>A</sub> est nul : R<sub>B</sub> × 300 − 4 000 × 100 = 0.',
+   '<b>Réaction en B.</b> R<sub>B</sub> = 400 000 / 300 = <b>1 333 N</b>.',
+   '<b>Somme des forces verticales.</b> R<sub>A</sub> + R<sub>B</sub> = 4 000 N.',
+   '<b>Réaction en A.</b> R<sub>A</sub> = 4 000 − 1 333 = <b>2 667 N</b>.',
+   '<b>Interpréter.</b> L’effort est 2 fois plus proche de A que de B : A reprend 2 fois plus.'],
+  anim:{h:270, titre:'Équilibre de l’arbre : moments en A, puis somme des forces', draw:function(c,t){
+   var x0=110, y=150, k=POUTRE(c,x0,y,t), f=Math.min(1,Math.max(0,(t-1)/1.2));
+   if(t>1){ SC.FL(c,x0+300*k,y+70,x0+300*k,y+70-50*f,3,'#16a34a'); }
+   if(t>2.4){ SC.FL(c,x0,y+70,x0,y+70-100*Math.min(1,(t-2.4)/1.2),3,'#16a34a'); }
+   if(t>2.2) SC.T(c,'R_B = 1 333 N',x0+300*k-6,y+95,13,'#16a34a','right');
+   if(t>3.6) SC.T(c,'R_A = 2 667 N',x0+6,y+95,13,'#16a34a','left');
+   L_(c,440,50,t,[['Σ M_A = 0 : R_B × 300 = 4 000 × 100']],1,13);
+  }},
+  verif:'moments en B : R<sub>A</sub> × 300 = 4 000 × 200, d’où R<sub>A</sub> = 2 667 N. Les deux méthodes concordent.',
+  piege:'prendre les distances depuis la roue au lieu des appuis, ou inverser R<sub>A</sub> et R<sub>B</sub>.',
+  mc:'poutre2appuis'
+ },
+ 'A2': {
+  etapes:[
+   '<b>Identifier le bras de levier.</b> F<sub>t</sub> est tangente au cercle primitif : bras = rayon primitif.',
+   '<b>Rayon primitif.</b> R = 150 / 2 = 75 mm = 0,075 m.',
+   '<b>Moment de torsion.</b> M<sub>t</sub> = F<sub>t</sub> × R = 4 000 × 0,075 = <b>300 N·m</b>.',
+   '<b>Domaine.</b> Ce moment est transmis entre la roue et l’organe de sortie : toute la portion d’arbre concernée est en torsion.'],
+  anim:{h:260, titre:'L’effort tangentiel crée le moment de torsion', draw:function(c,t){
+   var cx=200, cy=130, R=90;
+   SC.ROUE(c,cx,cy,R,40,'#0e7490',t*0.3); SC.PT(c,cx,cy,5);
+   if(t>0.8) SC.FL(c,cx+R,cy-50,cx+R,cy+40,3,'#dc2626');
+   if(t>0.8) SC.T(c,'F_t = 4 000 N',cx+R+10,cy+30,13,'#dc2626','left');
+   if(t>1.6) SC.COTE(c,cx,cy,cx+R,cy,'R = 75 mm','#334155',-8);
+   L_(c,450,90,t-2.4,[['M_t = F_t × R'],['M_t = 4 000 × 0,075'],['M_t = 300 N·m','#7c3aed']],0.8,15);
+  }},
+  verif:'unités : N × m = N·m. Un réducteur de puissance moyenne transmet couramment quelques centaines de N·m.',
+  piege:'multiplier par le diamètre : 600 N·m, toutes les contraintes de torsion doublées.',
+  mc:'momentforce'
+ },
+ 'A3': {
+  etapes:[
+   '<b>Coupure entre A et la roue.</b> À gauche de la coupure, seule R<sub>A</sub> agit : M<sub>f</sub>(x) = R<sub>A</sub> × x.',
+   '<b>Section de l’épaulement.</b> x = 60 mm : M<sub>f</sub> = 2 667 × 0,060 = <b>160 N·m</b>.',
+   '<b>Section sous la roue.</b> x = 100 mm : M<sub>f</sub> = 2 667 × 0,100 = <b>266,7 N·m</b>, maximum du diagramme.',
+   '<b>Au-delà de la roue.</b> M<sub>f</sub> décroît linéairement jusqu’à 0 en B.',
+   '<b>Ne pas conclure trop vite.</b> Le moment est plus fort sous la roue, mais le diamètre y est aussi plus grand.'],
+  anim:{h:280, titre:'Diagramme du moment fléchissant', draw:function(c,t){
+   var x0=110, y=92, k=1.6, f=Math.min(1,t/2.5);
+   SC.SEG(c,x0,y,x0+300*k,y,'#334155',6); SC.APPUI(c,x0,y+3,false); SC.APPUI(c,x0+300*k,y+3,true); SC.FL(c,x0+100*k,y-50,x0+100*k,y-4,3,'#dc2626');
+   var by=145, hk=0.42; SC.SEG(c,x0,by,x0+300*k,by,'#94a3b8',1.5);
+   c.fillStyle='rgba(124,58,237,.18)'; c.strokeStyle='#7c3aed'; c.lineWidth=2.5; c.beginPath(); c.moveTo(x0,by);
+   var xe=300*f; for(var x=0;x<=xe;x+=2){ var m=x<=100?2667*x/1000:2667*0.1*(300-x)/200; c.lineTo(x0+x*k,by+m*hk); } c.lineTo(x0+xe*k,by); c.closePath(); c.fill(); c.stroke();
+   if(t>2.6){ SC.TIRETS(c,x0+60*k,y,x0+60*k,by+160*hk,'#ea580c',1.5); SC.PT(c,x0+60*k,by+160*hk,5,'#ea580c'); SC.T(c,'épaulement : 160 N·m',x0+60*k-6,by+160*hk+22,13,'#ea580c','right'); }
+   if(t>3.4){ SC.PT(c,x0+100*k,by+266.7*hk,5,'#dc2626'); SC.T(c,'sous la roue : 266,7 N·m',x0+100*k+8,by+266.7*hk+4,13,'#dc2626','left'); }
+  }},
+  verif:'côté B : M<sub>f</sub> = R<sub>B</sub> × 200 = 1 333 × 0,2 = 266,7 N·m sous la roue. Même valeur.',
+  piege:'prendre M<sub>f</sub> = F<sub>t</sub> × 100 = 400 N·m : on oublie que la réaction R<sub>A</sub>, et non F<sub>t</sub>, est à gauche de la coupure.',
+  mc:'momentflechissant'
+ },
+ 'B1': {
+  etapes:[
+   '<b>Convertir.</b> M<sub>f</sub> = 160 000 N·mm ; M<sub>t</sub> = 300 000 N·mm.',
+   '<b>Module de flexion.</b> I/v = π × 40³ / 32 = <b>6 283 mm³</b>.',
+   '<b>Contrainte de flexion.</b> σ = 160 000 / 6 283 = <b>25,5 MPa</b>.',
+   '<b>Module de torsion.</b> I<sub>0</sub>/ρ = π × 40³ / 16 = 12 566 mm³, le double de I/v.',
+   '<b>Contrainte de torsion.</b> τ = 300 000 / 12 566 = <b>23,9 MPa</b>.',
+   '<b>Retenir.</b> Ce sont des contraintes NOMINALES : l’épaulement n’est pas encore pris en compte.'],
+  anim:{h:270, titre:'Section Ø 40 : flexion et torsion nominales', draw:function(c,t){
+   var cx=140, cy=140, r=80, k=Math.min(1,t/2);
+   SC.CERCLE(c,cx,cy,r,'#dbeafe','#2563eb',2.5); SC.TIRETS(c,cx-r-10,cy,cx+r+10,cy,'#64748b');
+   SC.T(c,'Ø 40',cx,cy+r+22,13,'#334155');
+   L_(c,300,70,t,[['I/v = π × 40³ / 32 = 6 283 mm³'],['σ = 160 000 / 6 283 = 25,5 MPa','#2563eb'],['I₀/ρ = 2 × I/v = 12 566 mm³'],['τ = 300 000 / 12 566 = 23,9 MPa','#7c3aed']],1.1,14);
+   if(t>4.6){ BARRE(c,300,200,300,25.5,40,'#2563eb','σ 25,5'); BARRE(c,300,232,300,23.9,40,'#7c3aed','τ 23,9'); }
+  }},
+  verif:'τ / σ = (300 / 160) / 2 = 0,94 : on retrouve 23,9 / 25,5.',
+  piege:'utiliser π d³ / 32 pour la torsion : τ = 47,7 MPa, doublée à tort.',
+  mc:'moduleflexion'
+ },
+ 'B2': {
+  etapes:[
+   '<b>Lire le document 4.</b> Épaulement : K<sub>t</sub> = 1,8 en flexion, 1,5 en torsion.',
+   '<b>Majorer la flexion.</b> σ = 1,8 × 25,5 = <b>45,8 MPa</b>.',
+   '<b>Majorer la torsion.</b> τ = 1,5 × 23,9 = <b>35,8 MPa</b>.',
+   '<b>Combiner.</b> σ<sub>éq</sub> = √(σ² + 4τ²) = √(45,8² + 4 × 35,8²) = √(2 098 + 5 127).',
+   '<b>Résultat.</b> σ<sub>éq</sub> = <b>85,0 MPa</b>.',
+   '<b>Ordre des opérations.</b> Chaque K<sub>t</sub> s’applique à SA contrainte, avant la combinaison.'],
+  anim:{h:280, titre:'Majorer chaque contrainte, puis combiner', draw:function(c,t){
+   if(t>0){ BARRE(c,40,60,240,25.5*Math.min(1,t/0.8),60,'#93c5fd','25,5'); }
+   if(t>0.9){ BARRE(c,40,60,240,45.8,60,'#2563eb','× 1,8 → 45,8'); }
+   if(t>0.3){ BARRE(c,40,100,240,23.9*Math.min(1,t/0.8),60,'#c4b5fd','23,9'); }
+   if(t>1.4){ BARRE(c,40,100,240,35.8,60,'#7c3aed','× 1,5 → 35,8'); }
+   TRIANGLE(c,Math.max(0,t-2),430,250,45.8,71.6,2.4,'σ éq = 85,0 MPa');
+  }},
+  verif:'σ<sub>éq</sub> est compris entre la plus grande des deux composantes (71,6 pour 2τ) et leur somme (117,4).',
+  piege:'appliquer un K<sub>t</sub> unique de 1,8 à la contrainte équivalente nominale (54,1 MPa) : on obtient 97,4 MPa, une surestimation de 15 %.',
+  mc:'concentration'
+ },
+ 'C1': {
+  etapes:[
+   '<b>Section sous la roue.</b> d = 45 mm, M<sub>f</sub> = 266 700 N·mm, M<sub>t</sub> = 300 000 N·mm.',
+   '<b>Module de flexion.</b> I/v = π × 45³ / 32 = 8 946 mm³.',
+   '<b>Contrainte de flexion.</b> σ = 266 700 / 8 946 = <b>29,8 MPa</b>.',
+   '<b>Module de torsion.</b> I<sub>0</sub>/ρ = 17 892 mm³.',
+   '<b>Contrainte de torsion.</b> τ = 300 000 / 17 892 = <b>16,8 MPa</b>.',
+   '<b>Comparer à B1.</b> Moment 67 % plus fort, mais diamètre 12,5 % plus grand : le module augmente de 42 %.'],
+  anim:{h:260, titre:'Ø 45 sous la roue, comparé à Ø 40 à l’épaulement', draw:function(c,t){
+   SC.CERCLE(c,100,130,64,'#dbeafe','#2563eb',2); SC.T(c,'Ø 40',100,218,13,'#334155');
+   if(t>0.6){ SC.CERCLE(c,250,130,72,'#dcfce7','#16a34a',2); SC.T(c,'Ø 45',250,226,13,'#334155'); }
+   if(t>1.4){ BARRE(c,370,70,260,25.5,40,'#2563eb','σ 25,5 (Ø 40)'); BARRE(c,370,100,260,29.8,40,'#16a34a','σ 29,8 (Ø 45)'); }
+   if(t>2.6){ BARRE(c,370,160,260,23.9,40,'#7c3aed','τ 23,9 (Ø 40)'); BARRE(c,370,190,260,16.8,40,'#16a34a','τ 16,8 (Ø 45)'); }
+  }},
+  verif:'(45 / 40)³ = 1,42 : les modules sont dans ce rapport, et τ baisse de 23,9 à 16,8, soit ÷ 1,42.',
+  piege:'reprendre le moment de l’épaulement (160 N·m) pour la section sous la roue.',
+  mc:'moduleflexion'
+ },
+ 'C2': {
+  etapes:[
+   '<b>Lire le document 4.</b> Rainure de clavette : K<sub>t</sub> = 2,1 en flexion, 1,7 en torsion.',
+   '<b>Majorer la flexion.</b> σ = 2,1 × 29,8 = <b>62,6 MPa</b>.',
+   '<b>Majorer la torsion.</b> τ = 1,7 × 16,8 = <b>28,5 MPa</b>.',
+   '<b>Combiner.</b> σ<sub>éq</sub> = √(62,6² + 4 × 28,5²) = √(3 919 + 3 249).',
+   '<b>Résultat.</b> σ<sub>éq</sub> = <b>84,7 MPa</b>.'],
+  anim:{h:280, titre:'Rainure de clavette : majorer, puis combiner', draw:function(c,t){
+   if(t>0){ BARRE(c,40,60,240,29.8*Math.min(1,t/0.8),70,'#86efac','29,8'); }
+   if(t>0.9){ BARRE(c,40,60,240,62.6,70,'#16a34a','× 2,1 → 62,6'); }
+   if(t>0.3){ BARRE(c,40,100,240,16.8*Math.min(1,t/0.8),70,'#c4b5fd','16,8'); }
+   if(t>1.4){ BARRE(c,40,100,240,28.5,70,'#7c3aed','× 1,7 → 28,5'); }
+   TRIANGLE(c,Math.max(0,t-2),430,250,62.6,57,2.4,'σ éq = 84,7 MPa');
+  }},
+  verif:'même méthode qu’en B2, mêmes unités : MPa partout.',
+  piege:'majorer la torsion avec le coefficient de flexion (2,1) : τ = 35,3 MPa et σ<sub>éq</sub> surestimée.',
+  mc:'concentration'
+ },
+ 'C3': {
+  etapes:[
+   '<b>Résistance pratique.</b> R<sub>pe</sub> = R<sub>e</sub> / s = 650 / 4 = <b>162,5 MPa</b>.',
+   '<b>Comparer les sections.</b> Épaulement 85,0 MPa ; clavette 84,7 MPa : écart de 0,4 %.',
+   '<b>Section critique.</b> Aucune ne domine : il fallait vérifier les deux.',
+   '<b>Expliquer.</b> Le diamètre plus grand compense exactement le K<sub>t</sub> plus sévère de la clavette.',
+   '<b>Conclure.</b> 85,0 ≤ 162,5 MPa : l’arbre est conforme, avec une marge de 91 %.'],
+  anim:{h:240, titre:'Deux sections, une même contrainte, bien sous R_pe', draw:function(c,t){
+   var f=Math.min(1,t/1.5), x=60, w=560;
+   BARRE(c,x,70,w,85.0*f,200,'#2563eb','épaulement 85,0 MPa'); BARRE(c,x,120,w,84.7*f,200,'#16a34a','clavette 84,7 MPa');
+   if(t>1.6){ SC.SEG(c,x+w*162.5/200,50,x+w*162.5/200,160,'#dc2626',3); SC.T(c,'R_pe = 162,5 MPa',x+w*162.5/200,180,13,'#dc2626'); }
+   if(t>2.6) SC.T(c,'marge : 162,5 / 85,0 = 1,91',380,220,14,'#155e75');
+  }},
+  verif:'R<sub>e</sub> / σ<sub>éq</sub> = 650 / 85 = 7,6 : supérieur au coefficient de sécurité 4 exigé.',
+  piege:'ne vérifier que la section sous la roue parce que le moment y est maximal.',
+  mc:'equivalente'
+ },
+ 'D1': {
+  etapes:[
+   '<b>Retirer les K<sub>t</sub>.</b> Contraintes nominales de la section clavette : σ = 29,8 MPa, τ = 16,8 MPa.',
+   '<b>Combiner.</b> σ<sub>éq</sub> = √(29,8² + 4 × 16,8²) = √(888 + 1 129) = <b>44,9 MPa</b>.',
+   '<b>Comparer.</b> 84,7 / 44,9 = 1,89 : le calcul nominal sous-estime de <b>89 %</b>.',
+   '<b>Commenter.</b> Ici la marge masque l’erreur, mais sur une pièce plus chargée elle change la conclusion.',
+   '<b>Retenir.</b> Toute variation de section impose sa majoration.'],
+  anim:{h:220, titre:'Oublier les K_t divise presque par deux la contrainte', draw:function(c,t){
+   var f=Math.min(1,t/1.2), g=Math.min(1,Math.max(0,(t-1.4)/1.2)), x=60, w=560;
+   BARRE(c,x,70,w,44.9*f,120,'#94a3b8','sans K_t : 44,9 MPa');
+   if(t>1.4) BARRE(c,x,120,w,84.7*g,120,'#dc2626','avec K_t : 84,7 MPa');
+   if(t>2.8) SC.T(c,'84,7 / 44,9 = 1,89 : + 89 %',380,190,15,'#dc2626');
+  }},
+  piege:'conclure que les K<sub>t</sub> sont négligeables parce que l’arbre reste conforme dans ce cas précis.',
+  mc:'concentration'
+ },
+ 'D2': {
+  etapes:[
+   '<b>Agir sur la cause.</b> La contrainte locale vaut K<sub>t</sub> × σ<sub>nom</sub> : réduire K<sub>t</sub> ou σ<sub>nom</sub>.',
+   '<b>Réduire K<sub>t</sub>.</b> Augmenter le rayon en fond de rainure : solution la moins chère.',
+   '<b>Réduire σ<sub>nom</sub>.</b> Augmenter le diamètre : σ varie en 1/d³, mais l’arbre et les roulements grossissent.',
+   '<b>Changer de solution.</b> Des cannelures répartissent l’effort et abaissent K<sub>t</sub>, pour un usinage plus coûteux.',
+   '<b>Argumenter.</b> Toute proposition doit citer son inconvénient : coût, masse, encombrement.'],
+  anim:{h:240, titre:'Plus le rayon de fond est grand, plus K_t diminue', draw:function(c,t){
+   var r=4+16*(0.5-0.5*Math.cos(t*1.2)), y=120;
+   c.fillStyle='#e2e8f0'; c.fillRect(60,y-60,300,120); c.fillStyle='#fff';
+   var yb=y-10; c.beginPath(); c.moveTo(170,y-61); c.lineTo(170,yb-r); c.arc(170+r,yb-r,r,Math.PI,Math.PI/2,true); c.lineTo(250-r,yb); c.arc(250-r,yb-r,r,Math.PI/2,0,true); c.lineTo(250,y-61); c.closePath(); c.fill();
+   c.strokeStyle='#475569'; c.lineWidth=2; c.stroke();
+   var Kt0=2.6-0.05*r, a=Math.min(1,(Kt0-1.6)/1);
+   c.fillStyle='rgba(220,38,38,'+(0.25+0.6*a)+')'; c.beginPath(); c.arc(170+r*0.3,yb-r*0.3,6+10*a,0,6.2832); c.arc(250-r*0.3,yb-r*0.3,6+10*a,0,6.2832); c.fill();
+   c.strokeStyle='#475569'; c.lineWidth=2; c.strokeRect(60,y-60,300,120);
+   SC.T(c,'rayon de fond r',210,y+90,13,'#334155');
+   var Kt=2.6-0.05*r; SC.T(c,'K_t ≈ '+Kt.toFixed(2).replace('.',','),540,100,20,Kt>2?'#dc2626':'#16a34a');
+   SC.T(c,'valeurs indicatives',540,130,12,'#64748b','center',false);
+  }},
+  piege:'proposer d’« utiliser un matériau plus résistant » sans voir que K<sub>t</sub> ne dépend que de la forme.',
+  mc:'concentration'
+ },
+ 'E1': {
+  etapes:[
+   '<b>Choisir les compétences.</b> CO6.2 pour simuler, CO7.4 pour proposer une modification argumentée.',
+   '<b>Lancer l’activité.</b> En îlots, calculer sur tableur la contrainte des deux sections.',
+   '<b>Simuler.</b> Faire varier le rayon de congé dans un logiciel d’éléments finis et relever σ<sub>max</sub>.',
+   '<b>Confronter.</b> Comparer simulation et calcul analytique majoré par K<sub>t</sub>.',
+   '<b>Production.</b> Compte rendu : tableau des contraintes, courbe σ(rayon), modification chiffrée.'],
+  piege:'évaluer seulement le résultat numérique : la compétence CO7.4 porte sur l’argumentation de la modification.'
+ },
+ 'E2': {
+  etapes:[
+   '<b>Statuer.</b> L’affirmation est fausse : la contrainte dépend aussi du diamètre, de K<sub>t</sub> et de la torsion.',
+   '<b>Contre-exemple.</b> Moment 67 % plus fort sous la roue, et pourtant 84,7 contre 85,0 MPa.',
+   '<b>Remédiation.</b> Tableau à quatre colonnes : moment, diamètre, K<sub>t</sub>, contrainte équivalente.',
+   '<b>Faire constater.</b> La dernière colonne ne suit pas la première.',
+   '<b>Ancrer le réflexe.</b> Vérifier TOUTES les sections singulières, pas seulement celle du moment maximal.'],
+  piege:'donner directement la règle sans faire remplir le tableau : l’élève l’oublie au prochain calcul.'
+ }
+});
+
+})();
+</script>
+<!-- CORRIGES_DETAILLES fin -->
+</body>
+</html>
