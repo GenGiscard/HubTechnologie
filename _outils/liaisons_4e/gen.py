@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Générateur de la séquence de technologie 3e : les liaisons mécaniques (6 parties + hub).
+"""Générateur de la séquence de technologie 4e : les liaisons mécaniques (6 parties + hub).
 Chaque page est un fichier HTML autonome (CSS + JS embarqués)."""
 import os, sys, json, html, importlib, re
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hubtechnologie'
 CSS = open(os.path.join(ICI, 'runtime.css'), encoding='utf-8').read()
-JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read()
+JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'arcade.js'), encoding='utf-8').read()
 
 # ---------- aides de mise en forme mathématique ----------
 def fr(n, d): return f'<span class="fr"><span>{n}</span><span>{d}</span></span>'
@@ -51,8 +51,8 @@ def etapes(liste):
 # ---------- squelette commun ----------
 SEQS = ['a', 'b', 'c', 'd', 'e', 'f']
 def fichiers(k):
-    return {'cours': f'01_cours_liaisons_3e_{k}.html', 'tp': f'02_tp_liaisons_3e_{k}.html', 'jeu': f'03_jeu_liaisons_3e_{k}.html', 'eval': f'04_evaluation_liaisons_3e_{k}.html'}
-HUB = '00_hub_liaisons_3e.html'
+    return {'cours': f'01_cours_liaisons_4e_{k}.html', 'tp': f'02_tp_liaisons_4e_{k}.html', 'jeu': f'03_jeu_liaisons_4e_{k}.html', 'eval': f'04_evaluation_liaisons_4e_{k}.html'}
+HUB = '00_hub_liaisons_4e.html'
 
 def nav(S, page):
     f = fichiers(S['k'])
@@ -72,12 +72,12 @@ def shell(S, page, titre, hero, corps, scripts=''):
 :root{{--c:{c};--cf:{cf};--cs:{cs}}}</style>
 </head>
 <body>
-<header class="top"><a class="logo" href="{HUB}"><i>3e</i><span>Liaisons mécaniques · {html.escape(S["court"])}</span></a><nav>{nav(S, page)}</nav></header>
+<header class="top"><a class="logo" href="{HUB}"><i>4e</i><span>Liaisons mécaniques · {html.escape(S["court"])}</span></a><nav>{nav(S, page)}</nav></header>
 {hero}
 <main class="page">
 {corps}
 </main>
-<footer class="pied">Technologie 3e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco</footer>
+<footer class="pied">Technologie 4e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco</footer>
 <script>{JS}</script>
 <script>{scripts}</script>
 </body>
@@ -112,7 +112,7 @@ def page_cours(S):
     corps = f'<div class="grille2"><aside class="sommaire"><h4>Au programme</h4>{som}<div class="barre"><i></i></div></aside><div>{blocs}</div></div>'
     anims = ''.join(f'K.anim("{aid}",{code});\n' for aid, code in C['anims'].items())
     scripts = anims + f'K.sommaire("cours-{S["k"]}");' + (HERO_LOOP % S['hero_anim'] if S.get('hero_anim') else '')
-    h = hero(S, f'Technologie 3e · {S["court"]} · Cours', S['titre'], S['sous'], S.get('chips', []), S.get('hero_anim'))
+    h = hero(S, f'Technologie 4e · {S["court"]} · Cours', S['titre'], S['sous'], S.get('chips', []), S.get('hero_anim'))
     return shell(S, 'cours', f'Cours — {S["titre"]}', h, corps, scripts)
 
 # ---------- page TP ----------
@@ -152,14 +152,14 @@ def page_tp(S):
     anims = ''.join(f'K.anim("{aid}",{code});\n' for aid, code in T.get('anims', {}).items())
     anims += figs_js(T['missions'], '')
     scripts = anims + f'K.tp("tp-{S["k"]}");'
-    h = hero(S, f'Technologie 3e · {S["court"]} · TP', T['titre'], T['sous'], [f'<b>{len(T["missions"])}</b> missions', 'Mini-cours intégrés', 'Corrections détaillées'])
+    h = hero(S, f'Technologie 4e · {S["court"]} · TP', T['titre'], T['sous'], [f'<b>{len(T["missions"])}</b> missions', 'Mini-cours intégrés', 'Corrections détaillées'])
     return shell(S, 'tp', f'TP — {S["titre"]}', h, corps, scripts)
 
 # ---------- page JEU ----------
 def page_jeu(S):
     J = S['jeu']; f = fichiers(S['k'])
     corps = f'<div class="scene" id="jeu"></div>{J.get("apres", "")}<div class="suite"><a class="btn s" href="{f["tp"]}">Revoir le TP</a><a class="btn p" href="{f["eval"]}">Passer à l’évaluation {svg("eval", 16)}</a></div>'
-    h = hero(S, f'Technologie 3e · {S["court"]} · Jeu', J['titre'], J['sous'], J.get('chips', []))
+    h = hero(S, f'Technologie 4e · {S["court"]} · Jeu', J['titre'], J['sous'], J.get('chips', []))
     return shell(S, 'jeu', f'Jeu — {J["titre"]}', h, corps, J['js'])
 
 # ---------- page ÉVALUATION ----------
@@ -167,7 +167,7 @@ def page_eval(S):
     E = S['eval']; f = fichiers(S['k'])
     corps = f'<div class="scene" id="ev"></div><div class="suite"><a class="btn s" href="{f["jeu"]}">Revoir le jeu</a><a class="btn p" href="{HUB}">Retour à la séquence {svg("hub", 16)}</a></div>'
     js = f'K.eval("ev",{E["Q"]},"eval-{S["k"]}",{{titre:{json.dumps(E["titre"])},texte:{json.dumps(E["texte"])},duree:{E.get("duree", 0)},tp:"{f["tp"]}"}});'
-    h = hero(S, f'Technologie 3e · {S["court"]} · Évaluation', E['titre'], E['sous'], E.get('chips', []))
+    h = hero(S, f'Technologie 4e · {S["court"]} · Évaluation', E['titre'], E['sous'], E.get('chips', []))
     return shell(S, 'eval', f'Évaluation — {S["titre"]}', h, corps, js)
 
 def construire():

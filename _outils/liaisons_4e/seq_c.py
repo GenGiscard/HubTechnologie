@@ -116,6 +116,14 @@ def F(n, leg): return (C_FIG, n, leg)
 LI = ['pivot', 'glissière', 'hélicoïdale', 'pivot glissant', 'appui plan', 'rotule']
 def nom(bon): return {'q': 'Liaison :', 'cols': 3, 'c': [(x, x == bon) for x in LI]}
 
+C_FIG2 = r'''{W:960,H:470,phases:[{t:"0"},{t:"1"},{t:"2"}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f8fafc'); c.fillStyle='#e2e8f0'; c.fillRect(478,30,3,410);
+  if(ph===0){ LIA.ciseaux(c,T,240,235,.8,'reel'); LIA.graphe(c,[{x:610,y:235,t:'lame 1',col:LIA.COL.A},{x:830,y:235,t:'lame 2',col:LIA.COL.B}],[[0,1,'?']],{r:46}); }
+  if(ph===1){ LIA.bm(c,T,110,235,.72,'reel'); LIA.graphe(c,[{x:600,y:110,t:'bâti',col:LIA.COL.A},{x:850,y:110,t:'manivelle',col:LIA.COL.B},{x:850,y:360,t:'bielle',col:LIA.CC},{x:600,y:360,t:'piston',col:LIA.CD}],[[0,1,'?'],[1,2,'?'],[2,3,'?'],[3,0,'?']],{r:44}); }
+  if(ph===2){ LIA.lampe(c,T,210,440,.92); LIA.graphe(c,[{x:600,y:110,t:'pied',col:LIA.COL.A},{x:850,y:110,t:'bras 1',col:LIA.COL.B},{x:850,y:360,t:'bras 2',col:LIA.CC},{x:600,y:360,t:'tête',col:LIA.CD}],[[0,1,'?'],[1,2,'?'],[2,3,'?']],{r:44}); }
+ }}'''
+def F2(n, leg): return (C_FIG2, n, leg)
+def li(bon, autres): return {'q': 'Nom de la liaison :', 'cols': 2, 'c': [(x, x == bon) for x in [bon] + autres]}
 MISSIONS = [
  {'id': 'C1', 'fig': F(0, 'Étau en fonctionnement'), 'q': 'Classes', 'titre': 'Combien de groupes ?',
   'enonce': 'Observe l’étau. Combien de groupes de pièces bougent différemment ?', 'champs': [('classes d’équivalence', 3, '', .001)],
@@ -164,6 +172,31 @@ MISSIONS = [
   'enonce': 'Dans un schéma cinématique, une couleur représente :',
   'qcm': {'q': 'Réponse :', 'c': [('une classe d’équivalence', True), ('une liaison', False), ('une matière', False), ('un mouvement', False)]},
   'reso': etapes(['Chaque couleur = un groupe de pièces qui bougent ensemble.', 'C’est une classe d’équivalence.'])},
+ {'id': 'C14', 'fig': F2(0, 'Ciseaux et leur graphe'), 'q': 'Graphe', 'titre': 'Le graphe des ciseaux',
+  'enonce': 'Le graphe des ciseaux a deux classes. Combien de liaisons ? Laquelle ?',
+  'champs': [('nombre de liaisons', 1, '', .001)], 'qcm': li('pivot', ['glissière', 'rotule', 'encastrement']),
+  'reso': etapes(['Deux classes reliées par un seul trait : 1 liaison.', 'Les lames tournent autour de la vis : pivot.'])},
+ {'id': 'C15', 'fig': F2(1, 'Bielle-manivelle et son graphe'), 'q': 'Graphe', 'titre': 'Compter les liaisons',
+  'enonce': 'Observe le graphe du système bielle-manivelle. Compte les liaisons, puis les pivots.',
+  'champs': [('nombre de liaisons', 4, '', .001), ('nombre de pivots', 3, '', .001)],
+  'reso': etapes(['4 traits dans le graphe : 4 liaisons.', 'Bâti/manivelle, manivelle/bielle, bielle/piston : 3 pivots.', 'Piston/bâti : la 4e est une glissière.'])},
+ {'id': 'C16', 'fig': F2(1, 'Bielle-manivelle et son graphe'), 'q': 'Liaison', 'titre': 'Bielle / piston',
+  'enonce': 'La bielle est reliée au piston par un axe. Quelle liaison ?',
+  'qcm': li('pivot', ['glissière', 'pivot glissant', 'encastrement']),
+  'reso': etapes(['L’axe permet à la bielle de basculer par rapport au piston.', 'Une seule rotation : pivot.'])},
+ {'id': 'C17', 'fig': F2(2, 'Lampe articulée et son graphe'), 'q': 'Graphe', 'titre': 'Le graphe de la lampe',
+  'enonce': 'Compte les classes et les liaisons de la lampe articulée.',
+  'champs': [('nombre de classes', 4, '', .001), ('nombre de liaisons', 3, '', .001)],
+  'qcm': li('pivot', ['glissière', 'rotule', 'appui plan']) | {'q': 'Toutes ces liaisons sont des :'},
+  'reso': etapes(['4 cercles : pied, bras 1, bras 2, tête.', '3 traits : 3 liaisons.', 'Chaque articulation tourne autour d’un axe : 3 pivots.'])},
+ {'id': 'C18', 'fig': F(4, 'Système bielle-manivelle'), 'q': 'Classes', 'titre': 'Le cylindre',
+  'enonce': 'Le cylindre est fixé au bâti par des vis. Dans quelle classe le ranger ?',
+  'qcm': {'q': 'Le cylindre est dans la classe :', 'c': [('du bâti', True), ('du piston', False), ('de la bielle', False), ('une classe à lui seul', False)]},
+  'reso': etapes(['Les vis empêchent tout mouvement entre cylindre et bâti.', 'Pas de mouvement entre eux : même classe que le bâti.'])},
+ {'id': 'C19', 'fig': F(5, 'Schéma bielle-manivelle'), 'q': 'Schéma', 'titre': 'Lire les symboles',
+  'enonce': 'Compte les couleurs du schéma, puis les symboles de glissière.',
+  'champs': [('nombre de classes', 4, '', .001), ('symboles de glissière', 1, '', .001)],
+  'reso': etapes(['Une couleur par classe : bâti, manivelle, bielle, piston, soit 4 classes.', 'Un seul symbole de glissière : entre le piston et le bâti.'])},
 ]
 
 TP = {'titre': 'TP — Classes, graphes et schémas', 'sous': 'Étau, ciseaux, moteur, lampe : colorie les classes, trace les graphes et lis les schémas.',
@@ -171,41 +204,41 @@ TP = {'titre': 'TP — Classes, graphes et schémas', 'sous': 'Étau, ciseaux, m
       'missions': MISSIONS, 'anims': {'mC1': C_CLASSES}}
 
 JEU_JS = r'''
-(function(){ const el=document.getElementById('jeu'); const cle='jeu-c';
- const MECA=[
-  {nom:'Étau',draw:(c,T)=>LIA.etau(c,T,40,70,.75,'couleur'),N:[['corps',LIA.COL.A],['mors',LIA.COL.B],['vis',LIA.CC]],E:[[0,1,'glissière'],[0,2,'hélicoïdale'],[1,2,'pivot']]},
-  {nom:'Bielle-manivelle',draw:(c,T)=>LIA.bm(c,T,160,170,.85,'reel'),N:[['bâti',LIA.COL.A],['manivelle',LIA.COL.B],['bielle',LIA.CC],['piston',LIA.CD]],E:[[0,1,'pivot'],[1,2,'pivot'],[2,3,'pivot'],[3,0,'glissière']]},
-  {nom:'Ciseaux',draw:(c,T)=>LIA.ciseaux(c,T,260,170,1,'reel'),N:[['lame 1',LIA.COL.A],['lame 2',LIA.COL.B]],E:[[0,1,'pivot']]},
-  {nom:'Lampe',draw:(c,T)=>LIA.lampe(c,T,250,300,.9),N:[['pied',LIA.COL.A],['bras 1',LIA.COL.B],['bras 2',LIA.CC],['tête',LIA.CD]],E:[[0,1,'pivot'],[1,2,'pivot'],[2,3,'pivot']]}];
- const CH=['pivot','glissière','hélicoïdale','pivot glissant','rotule','appui plan'];
- function accueil(){ el.innerHTML=`<div class="ecran"><span class="pill">Jeu de la partie 3</span><h2>Le graphe express</h2><p>Pour chaque mécanisme animé, choisis le nom de chaque liaison du graphe. Le moins d’erreurs possible.</p><p><b>Record : ${K.get(cle,'—')} erreur(s)</b></p><button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=()=>meca(0,0); }
- function meca(i,err){ if(i>=MECA.length) return fin(err); const M=MECA[i]; let j=0;
-  el.innerHTML=`<div class="hud"><div class="k"><small>Mécanisme</small>${i+1} / ${MECA.length} : ${M.nom}</div><div class="k"><small>Erreurs</small><span id="er">${err}</span></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px"><canvas id="cv" style="width:100%;border-radius:16px;border:1px solid var(--ligne)"></canvas><canvas id="gr" style="width:100%;border-radius:16px;border:1px solid var(--ligne)"></canvas></div><div class="qtitre" id="qq" style="font-weight:800;margin:12px 0 6px"></div><div class="qcm" style="grid-template-columns:repeat(3,minmax(0,1fr))">${CH.map(x=>`<button>${x}</button>`).join('')}</div><div class="retour"></div>`;
-  const c=K.canvas(el.querySelector('#cv'),520,340), g=K.canvas(el.querySelector('#gr'),520,340), t0=performance.now(); const pos=M.N.length===2?[[140,170],[380,170]]:M.N.length===3?[[260,70],[120,270],[400,270]]:[[130,80],[390,80],[390,270],[130,270]];
-  const N=M.N.map(([t,col],k)=>({x:pos[k][0],y:pos[k][1],t,col,s:13}));
-  const loop=()=>{ if(!document.body.contains(c.canvas)) return; const T=(performance.now()-t0)/1000; K.D.fond(c,'#fff','#eff6ff'); M.draw(c,T); K.D.fond(g,'#fff','#f8fafc'); LIA.graphe(g,N,M.E.map((e,k)=>[e[0],e[1],k<j?e[2]:(k===j?'?':'')]),{r:38}); requestAnimationFrame(loop); }; loop();
-  const pose=()=>{ const e=M.E[j]; el.querySelector('#qq').textContent=`Liaison ${M.N[e[0]][0]} / ${M.N[e[1]][0]} ?`; el.querySelectorAll('.qcm button').forEach(b=>{ b.disabled=false; b.className=''; }); };
-  el.querySelectorAll('.qcm button').forEach(b=>b.onclick=()=>{ const e=M.E[j], r=el.querySelector('.retour'); if(b.textContent===e[2]){ b.classList.add('bon'); r.className='retour ok'; r.textContent='Juste : '+e[2]+'.'; j++; el.querySelectorAll('.qcm button').forEach(z=>z.disabled=true); setTimeout(()=>{ if(j>=M.E.length) meca(i+1,err); else pose(); },800); } else { err++; el.querySelector('#er').textContent=err; b.classList.add('faux'); b.disabled=true; r.className='retour ko'; r.textContent='Non, observe le mouvement relatif des deux classes.'; } });
-  pose(); }
- function fin(err){ const b=K.get(cle,null); const nb=b===null?err:Math.min(b,err); K.set(cle,nb); el.innerHTML=`<div class="ecran"><span class="pill">Terminé</span><div class="big" style="margin:12px 0">${err} erreur${err>1?'s':''}</div><p>Record : ${nb}</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=()=>meca(0,0); }
- accueil(); })();
-K.jeu.duel('jeu2',{cle:'jeu-c2',titre:'Vrai ou faux express',sous:'Quiz chronométré',regle:'12 affirmations sur les classes, les graphes et les schémas. 3 vies.',temps:8,n:12,Q:[
- {q:'Une vis serrée fait partie de la classe des pièces qu’elle serre.',c:['vrai','faux'],r:0,ex:'Elle ne bouge pas par rapport à elles.'},
- {q:'Dans un graphe, un cercle représente une liaison.',c:['faux','vrai'],r:0,ex:'Un cercle = une classe ; un trait = une liaison.'},
- {q:'Dans un schéma, une couleur représente une classe d’équivalence.',c:['vrai','faux'],r:0,ex:'Une couleur par classe.'},
- {q:'L’étau a 3 classes d’équivalence.',c:['vrai','faux'],r:0,ex:'Corps, mors mobile, vis.'},
- {q:'Les ciseaux ont 3 classes d’équivalence.',c:['faux','vrai'],r:0,ex:'2 classes : la vis est serrée sur une lame.'},
- {q:'La liaison vis / corps de l’étau est une glissière.',c:['faux','vrai'],r:0,ex:'C’est une hélicoïdale.'},
- {q:'Le piston est en glissière avec le bâti.',c:['vrai','faux'],r:0,ex:'Il coulisse dans le cylindre.'},
- {q:'Un pivot vu suivant son axe se dessine par un cercle.',c:['vrai','faux'],r:0,ex:'Petit cercle = pivot vu de bout.'},
- {q:'Le schéma cinématique montre la forme exacte des pièces.',c:['faux','vrai'],r:0,ex:'Il montre le mouvement, pas la forme.'},
- {q:'Deux pièces soudées sont dans la même classe.',c:['vrai','faux'],r:0,ex:'Aucun mouvement entre elles.'},
- {q:'La lampe articulée a 3 liaisons pivot.',c:['vrai','faux'],r:0,ex:'Pied/bras 1, bras 1/bras 2, bras 2/tête.'},
- {q:'Le système bielle-manivelle a 4 classes.',c:['vrai','faux'],r:0,ex:'Bâti, manivelle, bielle, piston.'},
- {q:'Le graphe des liaisons indique le nom des liaisons.',c:['vrai','faux'],r:0,ex:'Le nom est écrit sur chaque trait.'}]});
+ARC.stack('jeu',{cle:'arc-c',titre:'La tour cinématique',sous:'Jeu de la partie 3',
+ regle:'Réponds juste pour garder un bloc entier, puis lâche-le pile sur la tour. Une erreur rétrécit le bloc. Monte le plus haut possible.',
+ Q:[{q:'Dans un graphe, un cercle représente :',c:['une classe','une liaison','un mouvement'],r:0,ex:'Cercle = classe.'},
+  {q:'Dans un graphe, un trait représente :',c:['une liaison','une classe','une pièce'],r:0,ex:'Trait = liaison.'},
+  {q:'Une classe d’équivalence regroupe :',c:['des pièces sans mouvement entre elles','des pièces de même matière','toutes les vis'],r:0,ex:'Elles bougent ensemble.'},
+  {q:'Une vis serrée appartient à :',c:['la classe des pièces serrées','une classe à part','aucune classe'],r:0,ex:'Elle ne bouge pas par rapport à elles.'},
+  {q:'Combien de classes dans l’étau ?',c:['3','2','4'],r:0,ex:'Corps, mors mobile, vis.'},
+  {q:'Combien de classes dans les ciseaux ?',c:['2','3','4'],r:0,ex:'La vis est serrée sur une lame.'},
+  {q:'Combien de classes dans la bielle-manivelle ?',c:['4','3','2'],r:0,ex:'Bâti, manivelle, bielle, piston.'},
+  {q:'Liaison mors mobile / corps de l’étau :',c:['glissière','pivot','hélicoïdale'],r:0,ex:'Le mors coulisse.'},
+  {q:'Liaison vis / corps de l’étau :',c:['hélicoïdale','glissière','pivot'],r:0,ex:'Elle tourne et avance.'},
+  {q:'Liaison piston / bâti :',c:['glissière','pivot','rotule'],r:0,ex:'Il coulisse dans le cylindre.'},
+  {q:'Liaison manivelle / bâti :',c:['pivot','glissière','encastrement'],r:0,ex:'Elle tourne autour de son axe.'},
+  {q:'Dans un schéma, une couleur =',c:['une classe','une liaison','un mouvement'],r:0,ex:'Une couleur par classe.'},
+  {q:'Le schéma cinématique montre :',c:['les mouvements possibles','la forme exacte','la matière'],r:0,ex:'Pas la forme réelle.'},
+  {q:'Un pivot vu de bout se dessine :',c:['par un petit cercle','par un carré','par une croix'],r:0,ex:'Cercle = pivot vu suivant son axe.'},
+  {q:'La lampe articulée a :',c:['3 pivots','2 pivots','4 pivots'],r:0,ex:'Pied/bras 1, bras 1/bras 2, bras 2/tête.'},
+  {q:'Deux pièces soudées sont :',c:['dans la même classe','dans deux classes','en liaison pivot'],r:0,ex:'Aucun mouvement entre elles.'},
+  {q:'Sur le graphe, on écrit sur chaque trait :',c:['le nom de la liaison','le nom de la pièce','la couleur'],r:0,ex:'Le nom de la liaison.'},
+  {q:'On fait d’abord :',c:['les classes','le schéma','les calculs'],r:0,ex:'Classes, puis graphe, puis schéma.'}]});
+ARC.flappy('jeu2',{cle:'arc-c2',titre:'Flappy Vis : vrai ou faux',sous:'Bonus',
+ regle:'Fais voler la vis et traverse l’ouverture qui porte la bonne réponse. 3 erreurs et c’est fini.',
+ Q:[{q:'Le cercle d’un graphe est une liaison.',bon:'faux',faux:'vrai'},
+  {q:'Une couleur = une classe d’équivalence.',bon:'vrai',faux:'faux'},
+  {q:'L’étau a 3 classes.',bon:'vrai',faux:'faux'},
+  {q:'Les ciseaux ont 3 classes.',bon:'faux',faux:'vrai'},
+  {q:'Vis / corps de l’étau : glissière.',bon:'faux',faux:'vrai'},
+  {q:'Le piston est en glissière avec le bâti.',bon:'vrai',faux:'faux'},
+  {q:'Le schéma montre la forme exacte.',bon:'faux',faux:'vrai'},
+  {q:'Deux pièces soudées : même classe.',bon:'vrai',faux:'faux'},
+  {q:'La lampe articulée a 3 pivots.',bon:'vrai',faux:'faux'},
+  {q:'La bielle-manivelle a 4 classes.',bon:'vrai',faux:'faux'}]});
 '''
-JEU = {'titre': 'Le graphe express', 'sous': 'Complète les graphes de quatre mécanismes animés, puis enchaîne un vrai ou faux chronométré.', 'chips': ['4 mécanismes', 'Vrai ou faux'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Vrai ou faux express</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
+JEU = {'titre': 'La tour cinématique', 'sous': 'Réponds juste pour empiler les blocs le plus haut possible, puis fais voler la vis dans le vrai ou faux.', 'chips': ['Tour à empiler', 'Flappy bonus', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : Flappy Vis</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation — Classes, graphes et schémas', 'sous': '12 questions, note sur 20.', 'texte': 'Classes d’équivalence, graphe des liaisons, schéma cinématique.', 'duree': 1200, 'chips': ['20 minutes', 'Note sur 20'],
  'Q': '''[
@@ -227,5 +260,5 @@ HERO = r'''(c,T)=>{ const D=K.D; const g=c.createLinearGradient(0,0,640,400); g.
 
 S = {'court': 'Partie 3 · Schéma cinématique', 'titre': 'Partie 3 — Classes, graphe et schéma cinématique', 'couleurs': ('#0e7490', '#155e75', '#cffafe'),
  'sous': 'Regrouper les pièces qui bougent ensemble, tracer le graphe des liaisons et dessiner le schéma cinématique d’un mécanisme réel.',
- 'chips': ['6 parties de cours', '4 mécanismes animés', '13 missions'], 'hero_anim': HERO,
+ 'chips': ['6 parties de cours', '4 mécanismes animés', '19 missions'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

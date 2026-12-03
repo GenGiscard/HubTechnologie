@@ -155,6 +155,18 @@ def F(n, leg): return (A_FIG, n, leg)
 MV6 = ['Tx', 'Ty', 'Tz', 'Rx', 'Ry', 'Rz']
 def multi(q, bons): return {'q': q, 'multi': True, 'fixe': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
 
+A_FIG2 = r'''{W:960,H:480,phases:[{t:"1"},{t:"2"},{t:"3"},{t:"4"},{t:"5"},{t:"6"},{t:"7"},{t:"8"}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f8fafc'); const s=Math.sin(T*2);
+  if(ph<=2){ const P=LIA.iso(430,280,95); LIA.repere(c,P,1.9); const t=ph===0?[0,0,.45*s]:ph===2?[.5*s,0,0]:[0,0,0], r=ph===1?[T*1.4,0,0]:ph===2?[T*3,0,0]:[0,0,0]; LIA.cube(c,P,0,0,0,.9,{t,r}); }
+  if(ph===3||ph===4||ph===7){ const m=ph===3?[1,1,0,0,0,1]:ph===4?[0,0,0,1,1,1]:[1,1,0,1,1,1]; D.t(c,'Tableau des mouvements d’un objet',480,110,{s:18,c:'#334155',w:800}); LIA.tableau(c,320,170,m,{w:54}); D.t(c,'vert : possible   ·   rouge : impossible',480,310,{s:14,c:'#64748b',w:700}); }
+  if(ph===5){ c.fillStyle='#e2e8f0'; c.fillRect(380,40,200,410); c.fillStyle='#94a3b8'; c.fillRect(380,40,14,410); c.fillRect(566,40,14,410); const y=150+110*Math.sin(T*.7);
+   c.fillStyle=LIA.lin(c,400,0,560,0,[[0,'#fde68a'],[1,'#d97706']]); c.fillRect(400,y,160,150); c.strokeStyle='#92400e'; c.lineWidth=2; c.strokeRect(400,y,160,150); c.fillStyle='#fef3c7'; c.fillRect(420,y+20,52,110); c.fillRect(488,y+20,52,110); c.strokeStyle='#334155'; c.lineWidth=2; c.beginPath(); c.moveTo(480,40); c.lineTo(480,y); c.stroke();
+   D.t(c,'cabine d’ascenseur dans sa cage',730,240,{s:15,c:'#475569',w:800}); LIA.repere(c,LIA.iso(130,420,40),1.4); }
+  if(ph===6){ c.fillStyle='#475569'; c.fillRect(140,80,680,14); c.fillStyle='#cbd5e1'; c.fillRect(140,400,680,8); c.fillStyle='#e2e8f0'; c.fillRect(200,100,260,300); c.strokeStyle='#94a3b8'; c.lineWidth=2; c.strokeRect(200,100,260,300); const x=200+150*(1+Math.sin(T*.8))/2;
+   c.fillStyle=LIA.lin(c,x,0,x+260,0,[[0,'#bae6fd'],[1,'#38bdf8']]); c.fillRect(x,100,260,300); c.strokeStyle='#0369a1'; c.lineWidth=3; c.strokeRect(x,100,260,300); [x+40,x+220].forEach(xx=>{ c.fillStyle='#334155'; c.beginPath(); c.arc(xx,92,10,0,7); c.fill(); }); c.fillStyle='#0f172a'; c.fillRect(x+20,230,8,50);
+   D.t(c,'porte coulissante sur son rail',480,445,{s:15,c:'#475569',w:800}); }
+ }}'''
+def F2(n, leg): return (A_FIG2, n, leg)
 MISSIONS = [
  {'id': 'A1', 'fig': F(0, 'Le cube suit la flèche'), 'q': 'Mouvement', 'titre': 'Quel est ce mouvement ?',
   'enonce': 'Le cube bouge dans le sens de la flèche. Nomme le mouvement.',
@@ -201,33 +213,79 @@ MISSIONS = [
   'qcm': {'q': 'On écrit :', 'c': [('poignée / corps du robinet : rotation', True), ('corps du robinet / poignée : translation', False), ('poignée / poignée : rotation', False)]},
   'champs': [('degrés de liberté poignée / corps', 1, '', .001)],
   'reso': etapes(['On décrit la pièce qui bouge par rapport à la pièce fixe : poignée / corps.', 'Une seule rotation : 1 degré de liberté.'])},
+ {'id': 'A11', 'fig': F2(0, 'Le cube monte et descend'), 'q': 'Mouvement', 'titre': 'Vers le haut',
+  'enonce': 'Le cube monte et descend. Nomme le mouvement.',
+  'qcm': {'q': 'Mouvement :', 'fixe': True, 'cols': 6, 'c': [(m, m == 'Tz') for m in MV6]},
+  'reso': etapes(['Il se déplace en ligne droite : translation.', 'Il suit l’axe bleu, l’axe z : Tz.'])},
+ {'id': 'A12', 'fig': F2(1, 'Le cube tourne'), 'q': 'Mouvement', 'titre': 'Une autre rotation',
+  'enonce': 'Observe autour de quel axe le cube tourne.',
+  'qcm': {'q': 'Mouvement :', 'fixe': True, 'cols': 6, 'c': [(m, m == 'Rx') for m in MV6]},
+  'reso': etapes(['Le cube tourne sur lui-même : rotation.', 'L’axe qui ne bouge pas est l’axe rouge, x : Rx.'])},
+ {'id': 'A13', 'fig': F2(2, 'Le cube avance en tournant'), 'q': 'Mouvement', 'titre': 'Deux mouvements à la fois',
+  'enonce': 'Le cube avance et tourne en même temps. Coche tous les mouvements vus.',
+  'qcm': multi('Mouvements vus (plusieurs réponses) :', ['Tx', 'Rx']),
+  'reso': etapes(['Il avance suivant l’axe rouge : Tx.', 'Il tourne autour du même axe : Rx.', 'Comme une vis : les deux mouvements sont sur le même axe.'])},
+ {'id': 'A14', 'fig': F2(3, 'Tableau à lire'), 'q': 'Tableau', 'titre': 'Lire un tableau',
+  'enonce': 'Lis le tableau des mouvements. Compte les mouvements possibles, puis trouve l’objet.',
+  'champs': [('degrés de liberté', 3, '', .001)],
+  'qcm': {'q': 'Cela peut être :', 'c': [('une souris sur son tapis', True), ('une porte sur ses gonds', False), ('un tiroir', False), ('deux plaques soudées', False)]},
+  'reso': etapes(['Cases vertes : Tx, Ty et Rz, donc 3 degrés de liberté.', 'Glisser dans deux directions et pivoter à plat : la souris.'])},
+ {'id': 'A15', 'fig': F2(4, 'Tableau à lire'), 'q': 'Tableau', 'titre': 'Que des rotations',
+  'enonce': 'Ce tableau n’a que des rotations possibles. Quel objet ?',
+  'champs': [('degrés de liberté', 3, '', .001)],
+  'qcm': {'q': 'Cela peut être :', 'c': [('le manche d’un joystick', True), ('une bille sur la table', False), ('un ascenseur', False), ('une vis serrée', False)]},
+  'reso': etapes(['Rx, Ry et Rz : 3 rotations, aucune translation.', 'La boule du joystick tourne sans se déplacer.'])},
+ {'id': 'A16', 'fig': F2(5, 'Ascenseur'), 'q': 'Degrés de liberté', 'titre': 'L’ascenseur',
+  'enonce': 'Les rails guident la cabine dans la cage. Que peut faire la cabine par rapport à la cage ?',
+  'qcm': multi('Mouvements possibles :', ['Tz']), 'champs': [('degrés de liberté', 1, '', .001)],
+  'reso': etapes(['La cabine monte et descend : Tz.', 'Les rails empêchent tout le reste : 1 degré de liberté.'])},
+ {'id': 'A17', 'fig': F2(6, 'Porte coulissante'), 'q': 'Degrés de liberté', 'titre': 'La porte coulissante',
+  'enonce': 'La porte roule sur son rail du haut. Quel type de mouvement fait-elle ?',
+  'qcm': {'q': 'La porte fait :', 'c': [('une seule translation', True), ('une seule rotation', False), ('une translation et une rotation', False), ('aucun mouvement', False)]},
+  'champs': [('degrés de liberté', 1, '', .001)],
+  'reso': etapes(['Elle glisse en ligne droite le long du rail : une translation.', 'Elle ne tourne pas : 1 degré de liberté. Comparer avec la porte à gonds : 1 rotation.'])},
+ {'id': 'A18', 'fig': F2(7, 'Tableau à lire'), 'q': 'Tableau', 'titre': 'Presque tout est possible',
+  'enonce': 'Un seul mouvement est impossible. Compte, puis trouve l’objet.',
+  'champs': [('degrés de liberté', 5, '', .001)],
+  'qcm': {'q': 'Cela peut être :', 'c': [('une bille posée sur une table', True), ('une souris sur son tapis', False), ('une porte coulissante', False), ('un objet libre dans l’espace', False)]},
+  'reso': etapes(['5 cases vertes : 5 degrés de liberté.', 'Seul Tz est bloqué : la bille ne traverse pas la table.', 'Un objet libre aurait 6 degrés de liberté.'])},
 ]
 
-TP = {'titre': 'TP — Mouvements et degrés de liberté', 'sous': 'Dix objets du quotidien : nomme les mouvements, remplis les tableaux et compte les degrés de liberté.',
+TP = {'titre': 'TP — Mouvements et degrés de liberté', 'sous': 'Dix-huit situations : nomme les mouvements, lis et remplis les tableaux, compte les degrés de liberté.',
       'intro': note('info', 'pour chaque objet, imagine que tu tiens la pièce fixe dans une main et que tu essaies de bouger l’autre dans les six directions.'),
       'missions': MISSIONS, 'anims': {'mA3': A_POSE, 'mA5': A_TIROIR}}
 
 JEU_JS = r'''
-(function(){ const el=document.getElementById('jeu'); const cle='jeu-a';
- const MV=['Tx','Ty','Tz','Rx','Ry','Rz'];
- function accueil(){ el.innerHTML=`<div class="ecran"><span class="pill">Jeu de la partie 1</span><h2>Mouvement express</h2><p>Le cube fait un mouvement : clique le bon bouton avant la fin du chrono. 12 mouvements, de plus en plus vite.</p><p><b>Record : ${K.get(cle,0)} pts</b></p><button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=()=>tour(0,0); }
- function tour(i,sc){ if(i>=12) return fin(sc); const k=Math.floor(Math.random()*6), duree=6000-i*300;
-  el.innerHTML=`<div class="hud"><div class="k"><small>Mouvement</small>${i+1} / 12</div><div class="k"><small>Score</small>${sc}</div><div class="k" style="flex:1;min-width:150px"><div style="height:10px;border-radius:10px;background:#e2e8f0;overflow:hidden"><i id="bt" style="display:block;height:100%;width:100%;background:var(--c)"></i></div></div></div>
-  <canvas id="cv" style="width:100%;max-width:560px;display:block;margin:6px auto;border-radius:16px;border:1px solid var(--ligne)"></canvas><div class="qcm" style="grid-template-columns:repeat(6,minmax(0,1fr))">${MV.map((m,j)=>`<button data-j="${j}">${m}</button>`).join('')}</div><div class="retour"></div>`;
-  const c=K.canvas(el.querySelector('#cv'),560,340), P=LIA.iso(260,190,70), t0=performance.now(); let fini=false; const bt=el.querySelector('#bt');
-  const loop=()=>{ if(fini) return; const T=(performance.now()-t0)/1000, r=1-T*1000/duree; bt.style.width=Math.max(0,r*100)+'%'; K.D.fond(c,'#fff','#eff6ff'); LIA.repere(c,P,1.9); const tt=[0,0,0], rr=[0,0,0]; if(k<3) tt[k]=.55*Math.sin(T*3.2); else rr[k-3]=T*2; LIA.cube(c,P,0,0,0,.9,{t:tt,r:rr}); if(r<=0){ rep(-1); return; } requestAnimationFrame(loop); }; loop();
-  function rep(j){ if(fini) return; fini=true; const ok=j===k; const g=ok?Math.round(50+50*Math.max(0,1-(performance.now()-t0)/duree)):0;
-   el.querySelectorAll('.qcm button').forEach(b=>{ b.disabled=true; if(+b.dataset.j===k) b.classList.add('bon'); else if(+b.dataset.j===j) b.classList.add('faux'); });
-   const r=el.querySelector('.retour'); r.className='retour '+(ok?'ok':'ko'); r.innerHTML=(ok?'Juste, +'+g:'Raté')+` : c’était <b>${MV[k]}</b>, ${k<3?'une translation':'une rotation'} ${k<3?'suivant':'autour de'} ${'xyz'[k%3]}.`; setTimeout(()=>tour(i+1,sc+g),ok?900:2200); }
-  el.querySelectorAll('.qcm button').forEach(b=>b.onclick=()=>rep(+b.dataset.j)); }
- function fin(sc){ const b=Math.max(sc,K.get(cle,0)); K.set(cle,b); el.innerHTML=`<div class="ecran"><span class="pill">Terminé</span><div class="big" style="margin:12px 0">${sc} pts</div><p>Record : ${b} pts (maximum 1200)</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=()=>tour(0,0); }
- accueil(); })();
-K.jeu.tri('jeu2',{cle:'jeu-a2',titre:'Combien de degrés de liberté ?',sous:'Tri rapide',regle:'Range chaque objet selon son nombre de degrés de liberté. +10 s par erreur.',manches:[
- {titre:'Objets du quotidien',bacs:['0','1','3','5'],items:[{t:'roue / axe du vélo',b:1},{t:'tiroir / meuble',b:1},{t:'étiquette collée / bouteille',b:0},{t:'souris / bureau',b:2},{t:'bille / table',b:3},{t:'joystick / socle',b:2},{t:'porte / mur',b:1},{t:'pièces soudées',b:0},{t:'fer à repasser / planche',b:2}]},
- {titre:'Translation ou rotation ?',bacs:['translation','rotation'],items:[{t:'Tx',b:0},{t:'Rz',b:1},{t:'tiroir qui s’ouvre',b:0},{t:'aiguille d’une horloge',b:1},{t:'ascenseur',b:0},{t:'roue de vélo',b:1},{t:'porte coulissante',b:0},{t:'poignée de porte',b:1}]}]});
+ARC.ninja('jeu',{cle:'arc-a',titre:'Liaison Ninja',sous:'Jeu de la partie 1',couleur:'#0f4c81',
+ regle:'Des cartes volent. Tranche seulement les objets qui ont le nombre de degrés de liberté demandé. La consigne change souvent. 3 erreurs et c’est fini.',
+ cibles:[0,1,3,5], formatCible:n=>'Tranche : '+n+' degré'+(n>1?'s':'')+' de liberté', formatValeur:n=>n+' ddl',
+ items:[['porte / mur',1],['tiroir / meuble',1],['roue / axe',1],['aiguille / horloge',1],['ascenseur / cage',1],['bouchon vissé',1],['poignée de porte',1],['porte coulissante',1],
+  ['étiquette collée',0],['pièces soudées',0],['vis serrée',0],['rivet posé',0],['clou planté',0],
+  ['souris / bureau',3],['fer / planche',3],['joystick / socle',3],['palet / glace',3],['livre / table',3],
+  ['bille / table',5],['ballon / sol',5],['balle / plan',5]]});
+ARC.runner('jeu2',{cle:'arc-a2',titre:'Mouvement Runner',sous:'Bonus',
+ regle:'Cours sur la piste et passe sous le panneau qui porte la bonne réponse. Ramasse les pièces. 3 erreurs et c’est fini.',
+ Q:[{q:'Tx veut dire :',c:['translation suivant x','rotation autour de x','translation suivant z'],r:0},
+  {q:'Rz veut dire :',c:['rotation autour de z','translation suivant z','rotation autour de x'],r:0},
+  {q:'Ty veut dire :',c:['translation suivant y','rotation autour de y','translation suivant x'],r:0},
+  {q:'Rx veut dire :',c:['rotation autour de x','translation suivant x','rotation autour de y'],r:0},
+  {q:'Un tiroir qui s’ouvre fait :',c:['une translation','une rotation','aucun mouvement'],r:0},
+  {q:'Une roue de vélo fait :',c:['une rotation','une translation','aucun mouvement'],r:0},
+  {q:'Un objet libre a combien de mouvements ?',c:['6','3','4'],r:0},
+  {q:'Combien de translations possibles ?',c:['3','6','2'],r:0},
+  {q:'Combien de rotations possibles ?',c:['3','6','1'],r:0},
+  {q:'Dans le tableau, 1 veut dire :',c:['mouvement possible','mouvement impossible','une rotation'],r:0},
+  {q:'Dans le tableau, 0 veut dire :',c:['mouvement impossible','mouvement possible','une translation'],r:0},
+  {q:'Degré de liberté = ',c:['mouvement possible','pièce fixe','vis serrée'],r:0},
+  {q:'Une porte par rapport au mur :',c:['1 ddl','0 ddl','3 ddl'],r:0},
+  {q:'Une étiquette collée :',c:['0 ddl','1 ddl','6 ddl'],r:0},
+  {q:'Une bille sur une table :',c:['5 ddl','3 ddl','6 ddl'],r:0},
+  {q:'Une souris sur le bureau :',c:['3 ddl','2 ddl','5 ddl'],r:0},
+  {q:'Une liaison sert à :',c:['supprimer des mouvements','ajouter des mouvements','peindre les pièces'],r:0},
+  {q:'L’ascenseur dans sa cage :',c:['translation','rotation','rotation et translation'],r:0}]});
 '''
-JEU = {'titre': 'Mouvement express', 'sous': 'Reconnais les six mouvements le plus vite possible, puis trie des objets selon leurs degrés de liberté.', 'chips': ['12 mouvements chronométrés', 'Tri bonus'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : combien de degrés de liberté ?</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
+JEU = {'titre': 'Liaison Ninja', 'sous': 'Tranche au vol les objets qui ont le bon nombre de degrés de liberté, puis cours dans le Mouvement Runner.', 'chips': ['Liaison Ninja', 'Runner bonus', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : Mouvement Runner</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation — Les mouvements possibles', 'sous': '12 questions, note sur 20.', 'texte': 'Mouvements, tableau des mouvements, degrés de liberté.', 'duree': 900, 'chips': ['15 minutes', 'Note sur 20'],
  'Q': '''[
@@ -246,5 +304,5 @@ EVAL = {'titre': 'Évaluation — Les mouvements possibles', 'sous': '12 questio
 
 S = {'court': 'Partie 1 · Mouvements', 'titre': 'Partie 1 — Les mouvements possibles', 'couleurs': ('#0f4c81', '#0b3558', '#dbeafe'),
  'sous': 'Translations, rotations, tableau des mouvements et degrés de liberté : le vocabulaire de base pour décrire comment deux pièces bougent l’une par rapport à l’autre.',
- 'chips': ['5 parties de cours', '5 animations', '10 missions'], 'hero_anim': HERO,
+ 'chips': ['5 parties de cours', '5 animations', '18 missions'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

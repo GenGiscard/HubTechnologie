@@ -116,6 +116,10 @@ MV6 = ['Tx', 'Ty', 'Tz', 'Rx', 'Ry', 'Rz']
 def multi(bons): return {'q': 'Mouvements possibles (plusieurs réponses) :', 'multi': True, 'fixe': True, 'cols': 6, 'c': [(m, m in bons) for m in MV6]}
 def nb(n): return [('degrés de liberté', n, '', .001)]
 
+B_FIG2 = r'''{W:960,H:460,phases:[{t:"0"},{t:"1"},{t:"2"}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f8fafc'); const m=[[1,1,0,1,1,1],[0,0,0,1,1,1],[1,1,0,0,0,1]][ph];
+  D.t(c,'Tableau des mouvements d’une liaison',480,100,{s:18,c:'#334155',w:800}); LIA.tableau(c,320,150,m,{w:54}); D.t(c,'vert : possible   ·   rouge : impossible',480,290,{s:14,c:'#64748b',w:700}); }}'''
+def T2(n, leg): return (B_FIG2, n, leg)
 MISSIONS = [
  {'id': 'B1', 'fig': F(1, 'Roue de brouette sur son axe'), 'q': 'Objet réel', 'titre': 'La roue de brouette',
   'enonce': 'La roue (orange) tourne sur son axe fixé à la brouette (bleu). Elle ne peut pas glisser le long de l’axe.',
@@ -182,37 +186,53 @@ MISSIONS = [
   'enonce': 'Voici le tableau des mouvements d’une liaison. Tx et Rx sont indépendants.',
   'qcm': noms('pg', ['hel', 'piv', 'sc']),
   'reso': etapes(['Deux mouvements indépendants : Tx et Rx.', 'Si ils étaient liés, ce serait une hélicoïdale. Ici : pivot glissant.'])},
+ {'id': 'B17', 'fig': T2(0, 'Tableau des mouvements'), 'q': 'Tableau', 'titre': 'Cinq cases vertes',
+  'enonce': 'Seul Tz est impossible. Quelle liaison ?', 'champs': [('degrés de liberté', 5, '', .001)],
+  'qcm': noms('sp', ['rot', 'ap', 'sc']),
+  'reso': etapes(['5 mouvements possibles, seul Tz bloqué.', 'Une sphère posée sur un plan : sphère-plan.'])},
+ {'id': 'B18', 'fig': T2(1, 'Tableau des mouvements'), 'q': 'Tableau', 'titre': 'Trois rotations',
+  'enonce': 'Aucune translation, trois rotations. Quelle liaison ?', 'champs': [('degrés de liberté', 3, '', .001)],
+  'qcm': noms('rot', ['ap', 'sp', 'piv']),
+  'reso': etapes(['Rx, Ry, Rz possibles, aucune translation.', 'Une boule dans une cavité : rotule.'])},
+ {'id': 'B19', 'fig': T2(2, 'Tableau des mouvements'), 'q': 'Tableau', 'titre': 'Glisser et pivoter à plat',
+  'enonce': 'Deux translations et une rotation. Quelle liaison ?', 'champs': [('degrés de liberté', 3, '', .001)],
+  'qcm': noms('ap', ['cp', 'rot', 'glis']),
+  'reso': etapes(['Tx, Ty et Rz : on glisse sur le plan et on pivote à plat.', 'C’est l’appui plan. Le cylindre-plan aurait en plus Rx.'])},
+ {'id': 'B20', 'fig': F(17, 'Symbole à identifier'), 'q': 'Symbole', 'titre': 'Une boule dans un tube',
+  'enonce': 'Nomme ce symbole, puis donne ses degrés de liberté.', 'champs': [('degrés de liberté', 4, '', .001)],
+  'qcm': noms('sc', ['sp', 'rot', 'cp']),
+  'reso': etapes(['Une boule entre deux traits parallèles : sphère-cylindre.', 'Elle glisse dans le tube et tourne dans tous les sens : 4 degrés de liberté.'])},
+ {'id': 'B21', 'fig': F(19, 'Symbole à identifier'), 'q': 'Symbole', 'titre': 'Une boule sur un trait',
+  'enonce': 'Nomme ce symbole, puis coche ses mouvements.', 'qcm': noms('sp', ['sc', 'rot', 'ap']),
+  'qcms': [multi(['Tx', 'Ty', 'Rx', 'Ry', 'Rz'])],
+  'reso': etapes(['Une boule posée sur un plan : sphère-plan.', 'Seul Tz est bloqué : Tx, Ty, Rx, Ry, Rz.'])},
+ {'id': 'B22', 'fig': F(15, 'Symbole à identifier'), 'q': 'Symbole', 'titre': 'La boule dans sa cavité',
+  'enonce': 'Nomme ce symbole, puis donne ses degrés de liberté.', 'champs': [('degrés de liberté', 3, '', .001)],
+  'qcm': noms('rot', ['sp', 'sc', 'piv']),
+  'reso': etapes(['La boule est enfermée dans une cavité : rotule.', 'Trois rotations, aucune translation : 3 degrés de liberté.'])},
+ {'id': 'B23', 'fig': F(10, 'Symbole à identifier'), 'q': 'Symbole', 'titre': 'Le symbole sans mouvement',
+  'enonce': 'Ce symbole relie deux pièces fixées l’une à l’autre. Nomme-le.', 'champs': [('degrés de liberté', 0, '', .001)],
+  'qcm': noms('enc', ['piv', 'ap', 'glis']),
+  'reso': etapes(['Les pièces sont fixées : aucun mouvement.', 'C’est l’encastrement : 0 degré de liberté.'])},
 ]
 
-TP = {'titre': 'TP — Reconnaître les liaisons', 'sous': 'Dix objets animés, cinq symboles et un tableau : nomme chaque liaison et compte ses degrés de liberté.',
+TP = {'titre': 'TP — Reconnaître les liaisons', 'sous': 'Dix objets animés, dix symboles et quatre tableaux : nomme chaque liaison et compte ses degrés de liberté.',
       'intro': note('info', 'la pièce bleue est fixe, la pièce orange bouge. Observe bien l’animation avant de répondre.'),
       'missions': MISSIONS, 'anims': {'mB11': B_TOUS}}
 
 JEU_JS = r'''
-const I=k=>LIA.img(k,160,100,.95);
-K.jeu.paires('jeu',{cle:'jeu-b',titre:'Memory des symboles',sous:'Jeu de la partie 2',regle:'Retourne deux cartes : associe chaque symbole à son nom. Le moins de coups possible.',
- paires:[[I('enc'),'encastrement'],[I('piv'),'pivot'],[I('glis'),'glissière'],[I('hel'),'hélicoïdale'],[I('pg'),'pivot glissant'],[I('rot'),'rotule'],[I('ap'),'appui plan'],[I('sp'),'sphère-plan']]});
-K.jeu.duel('jeu2',{cle:'jeu-b2',titre:'Duel des liaisons',sous:'Quiz chronométré',regle:'12 questions, 8 secondes chacune. Les bonnes réponses en série multiplient les points. 3 vies.',temps:9,n:12,Q:[
- {q:'Quelle liaison ?',fig:I('piv'),c:['pivot','pivot glissant','glissière','rotule'],r:0,ex:'Rectangle + traits d’arrêt : pivot.'},
- {q:'Quelle liaison ?',fig:I('pg'),c:['pivot glissant','pivot','hélicoïdale','glissière'],r:0,ex:'Sans traits d’arrêt : pivot glissant.'},
- {q:'Quelle liaison ?',fig:I('hel'),c:['hélicoïdale','pivot glissant','encastrement','glissière'],r:0,ex:'Traits en biais : hélicoïdale.'},
- {q:'Quelle liaison ?',fig:I('rot'),c:['rotule','sphère-plan','sphère-cylindre','pivot'],r:0,ex:'Une boule dans une cavité : rotule.'},
- {q:'Quelle liaison ?',fig:I('sc'),c:['sphère-cylindre','sphère-plan','rotule','cylindre-plan'],r:0,ex:'Une boule entre deux traits parallèles : sphère-cylindre.'},
- {q:'Quelle liaison ?',fig:I('cp'),c:['cylindre-plan','appui plan','sphère-plan','pivot'],r:0,ex:'Un cylindre sur un plan.'},
- {q:'Un tiroir dans un meuble :',c:['glissière','pivot','appui plan','rotule'],r:0,ex:'Une seule translation.'},
- {q:'Une porte sur ses gonds :',c:['pivot','glissière','rotule','encastrement'],r:0,ex:'Une seule rotation.'},
- {q:'Un bouchon vissé sur une bouteille :',c:['hélicoïdale','pivot','encastrement','glissière'],r:0,ex:'Il tourne et avance en même temps.'},
- {q:'Un joystick dans son socle :',c:['rotule','pivot','appui plan','sphère-plan'],r:0,ex:'Trois rotations.'},
- {q:'Une étiquette collée :',c:['encastrement','appui plan','pivot','glissière'],r:0,ex:'Aucun mouvement.'},
- {q:'Combien de degrés de liberté pour un pivot glissant ?',c:['2','1','3','0'],r:0,ex:'Tx et Rx indépendants.'},
- {q:'Combien de degrés de liberté pour une sphère-plan ?',c:['5','4','3','6'],r:0,ex:'Seul Tz est bloqué.'},
- {q:'Combien de degrés de liberté pour un appui plan ?',c:['3','2','1','5'],r:0,ex:'Tx, Ty, Rz.'},
- {q:'Quelle liaison a 0 degré de liberté ?',c:['encastrement','pivot','glissière','rotule'],r:0,ex:'Les pièces sont fixées.'}]});
-K.jeu.tri('jeu3',{cle:'jeu-b3',titre:'Le grand rangement',sous:'Tri',regle:'Range chaque liaison selon son nombre de degrés de liberté. +10 s par erreur.',manches:[
- {titre:'Combien de degrés de liberté ?',bacs:['0','1','2','3','4','5'],items:[{t:'encastrement',b:0},{t:'pivot',b:1},{t:'glissière',b:1},{t:'hélicoïdale',b:1},{t:'pivot glissant',b:2},{t:'rotule',b:3},{t:'appui plan',b:3},{t:'sphère-cylindre',b:4},{t:'cylindre-plan',b:4},{t:'sphère-plan',b:5}]}]});
+const KS=['enc','piv','glis','hel','pg','rot','ap','sc','cp','sp'];
+ARC.snake('jeu',{cle:'arc-b',titre:'Snake des symboles',sous:'Jeu de la partie 2',
+ regle:'Dirige le serpent et mange le symbole de la liaison demandée. Un mauvais symbole coûte une vie. Le serpent accélère.',
+ cles:KS, nom:k=>LIA.LIAISONS[k].nom.replace(' (sphérique)',''), dessin:(c,k,x,y,s)=>LIA.sym(c,k,x,y,s*1.35)});
+ARC.ninja('jeu2',{cle:'arc-b2',titre:'Symbole Ninja',sous:'Bonus',couleur:'#1d4ed8',
+ regle:'Tranche seulement les liaisons qui ont le nombre de degrés de liberté demandé. 3 erreurs et c’est fini.',
+ cibles:[0,1,2,3,4,5], formatCible:n=>'Tranche : liaisons à '+n+' degré'+(n>1?'s':'')+' de liberté', formatValeur:n=>n+' ddl',
+ dessin:(c,it,x,y)=>LIA.sym(c,it[2],x,y-6,.42),
+ items:KS.map(k=>[LIA.LIAISONS[k].nom.replace(' (sphérique)',''),(k==='hel'?1:LIA.NB(k)),k])});
 '''
-JEU = {'titre': 'Memory des symboles', 'sous': 'Associe symboles et noms, puis enchaîne un duel chronométré et un grand rangement.', 'chips': ['Memory', 'Duel', 'Tri'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Duel des liaisons</h2><div class="scene" id="jeu2"></div><h2 style="margin:26px 0 12px;font-size:22px">Le grand rangement</h2><div class="scene" id="jeu3"></div>', 'js': JEU_JS}
+JEU = {'titre': 'Snake des symboles', 'sous': 'Mange le bon symbole avec le serpent, puis tranche les liaisons selon leurs degrés de liberté.', 'chips': ['Snake', 'Ninja bonus', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : Symbole Ninja</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation — Les dix liaisons', 'sous': '14 questions, note sur 20.', 'texte': 'Noms, symboles, mouvements et degrés de liberté.', 'duree': 1200, 'chips': ['20 minutes', 'Note sur 20'],
  'Q': '''[
@@ -236,5 +256,5 @@ HERO = r'''(c,T)=>{ const D=K.D; const g=c.createLinearGradient(0,0,640,400); g.
 
 S = {'court': 'Partie 2 · Les dix liaisons', 'titre': 'Partie 2 — Les dix liaisons usuelles', 'couleurs': ('#1d4ed8', '#1e3a8a', '#dbeafe'),
  'sous': 'Dix liaisons, dix symboles : apprends à les reconnaître sur un objet réel, à les dessiner et à compter leurs degrés de liberté.',
- 'chips': ['6 parties de cours', '10 liaisons animées', '16 missions'], 'hero_anim': HERO,
+ 'chips': ['6 parties de cours', '10 liaisons animées', '23 missions'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

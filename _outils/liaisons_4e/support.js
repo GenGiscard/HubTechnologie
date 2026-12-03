@@ -1,4 +1,4 @@
-/* Séquence 3e « Liaisons mécaniques » : repère 3D, cube, mouvements, symboles normalisés */
+/* Séquence 4e « Liaisons mécaniques » : repère 3D, cube, mouvements, symboles normalisés */
 (function(){
 'use strict';
 const D=K.D, PI=Math.PI;
@@ -17,7 +17,7 @@ L.LIAISONS={
  rot:{nom:'rotule (sphérique)',m:[0,0,0,1,1,1],ex:'joystick, attelage de remorque'},
  ap:{nom:'appui plan',m:[1,1,0,0,0,1],ex:'souris sur le bureau, fer sur la planche'},
  sc:{nom:'sphère-cylindre',m:[1,0,0,1,1,1],ex:'bille dans un tube'},
- cp:{nom:'cylindre-plan',m:[1,1,0,0,0,1],ex:'rouleau à pâtisserie sur la table'},
+ cp:{nom:'cylindre-plan',m:[1,1,0,1,0,1],ex:'rouleau à pâtisserie sur la table'},
  sp:{nom:'sphère-plan',m:[1,1,0,1,1,1],ex:'bille sur la table, pied réglable'},
 };
 L.LIAISONS.cp.m=[1,1,0,1,0,1];

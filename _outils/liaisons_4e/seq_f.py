@@ -84,6 +84,7 @@ def F(n, leg): return (F_FIG, n, leg)
 LI = ['pivot', 'glissière', 'hélicoïdale', 'pivot glissant', 'encastrement', 'rotule']
 def nom(bon): return {'q': 'Liaison :', 'cols': 3, 'c': [(x, x == bon) for x in LI]}
 
+def li(bon, autres): return {'q': 'Nom de la liaison :', 'cols': 2, 'c': [(x, x == bon) for x in [bon] + autres]}
 MISSIONS = [
  {'id': 'F1', 'fig': F(0, 'Portail coulissant motorisé'), 'q': 'Portail', 'titre': 'Entrée et sortie', 'enonce': 'Le moteur fait tourner le pignon. Que fait le portail ?',
   'qcm': {'q': 'Le mécanisme :', 'cols': 2, 'c': [('transforme une rotation en translation', True), ('transmet une rotation', False)]},
@@ -121,6 +122,36 @@ MISSIONS = [
  {'id': 'F14', 'fig': F(4, 'Étau'), 'q': 'Étau', 'titre': 'Le bilan de l’étau', 'enonce': 'Quelles liaisons trouve-t-on dans l’étau ?',
   'qcm': {'q': 'Plusieurs réponses :', 'multi': True, 'cols': 3, 'c': [('glissière', True), ('hélicoïdale', True), ('pivot', True), ('rotule', False), ('sphère-plan', False), ('appui plan', False)]},
   'reso': etapes(['Mors mobile / corps : glissière.', 'Vis / corps : hélicoïdale.', 'Vis / mors mobile : pivot.'])},
+ {'id': 'F15', 'fig': F(0, 'Portail coulissant motorisé'), 'q': 'Portail', 'titre': 'Pignon et crémaillère',
+  'enonce': 'Le pignon du moteur entraîne la crémaillère fixée sous le portail. Que fait ce mécanisme ?',
+  'qcm': {'q': 'Il :', 'c': [('transforme une rotation en translation', True), ('transmet une rotation', False), ('transforme une translation en rotation', False), ('bloque le portail', False)]},
+  'reso': etapes(['Entrée : le pignon tourne.', 'Sortie : le portail avance en ligne droite. Rotation vers translation : transformation.'])},
+ {'id': 'F16', 'fig': F(1, 'Transmission du vélo'), 'q': 'Vélo', 'titre': 'Le sens de la roue',
+  'enonce': 'Observe le plateau et le pignon reliés par la chaîne.',
+  'qcm': {'q': 'Plateau et pignon tournent :', 'cols': 2, 'c': [('dans le même sens', True), ('en sens inverse', False)]},
+  'qcms': [li('pivot', ['glissière', 'encastrement', 'rotule']) | {'q': 'Liaison roue arrière / cadre :'}],
+  'reso': etapes(['La chaîne entoure les deux roues sans se croiser : même sens.', 'La roue tourne autour de son axe : pivot.'])},
+ {'id': 'F17', 'fig': F(2, 'Plateau 44 dents, pignon 11 dents'), 'q': 'Calcul', 'titre': 'Trente coups de pédale',
+  'enonce': 'Le cycliste fait 30 tours de pédalier. Combien de tours fait la roue ?',
+  'donnees': ['Z1 = 44 (plateau)', 'Z2 = 11 (pignon)', 'n1 = 30 tours'], 'champs': [('tours de roue', 120, 'tours', .01)],
+  'reso': etapes(['tours de roue = n1 × Z1 ÷ Z2.', '30 × 44 ÷ 11 = 120 tours.'])},
+ {'id': 'F18', 'fig': F(3, 'Moteur à piston'), 'q': 'Moteur', 'titre': 'Classes et liaisons du moteur',
+  'enonce': 'Compte les classes du moteur, puis nomme la liaison bielle / piston.',
+  'champs': [('nombre de classes', 4, '', .001)], 'qcm': li('pivot', ['glissière', 'hélicoïdale', 'encastrement']),
+  'reso': etapes(['Bâti, manivelle, bielle, piston : 4 classes.', 'La bielle bascule autour de l’axe du piston : pivot.'])},
+ {'id': 'F19', 'fig': F(4, 'Étau'), 'q': 'Étau', 'titre': 'Une vis plus fine',
+  'enonce': 'On change la vis de l’étau. Le pas vaut 2,5 mm. On fait 12 tours de manivelle.',
+  'donnees': ['pas = 2,5 mm', 'n = 12 tours'], 'champs': [('avance du mors', 30, 'mm', .05)],
+  'reso': etapes(['d = n × pas.', 'd = 12 × 2,5 = 30 mm.'])},
+ {'id': 'F20', 'fig': F(4, 'Étau'), 'q': 'Étau', 'titre': 'Le graphe de l’étau',
+  'enonce': 'L’étau a 3 classes. Compte les liaisons de son graphe.',
+  'champs': [('nombre de liaisons', 3, '', .001)],
+  'qcm': {'q': 'Laquelle est une glissière ?', 'c': [('mors mobile / corps', True), ('vis / corps', False), ('vis / mors mobile', False)]},
+  'reso': etapes(['Corps/mors, corps/vis, vis/mors : 3 liaisons.', 'Le mors mobile glisse sur le corps : glissière.', 'Vis/corps : hélicoïdale ; vis/mors : pivot.'])},
+ {'id': 'F21', 'fig': F(3, 'Moteur à piston'), 'q': 'Moteur', 'titre': 'Entrée et sortie du moteur',
+  'enonce': 'Dans un moteur, le piston pousse la bielle qui fait tourner la manivelle.',
+  'qcm': {'q': 'Le moteur transforme :', 'c': [('une translation en rotation', True), ('une rotation en translation', False), ('une rotation en rotation', False)]},
+  'reso': etapes(['Entrée : le piston va et vient (translation).', 'Sortie : la manivelle tourne (rotation).'])},
 ]
 
 TP = {'titre': 'TP — Analyser des mécanismes réels', 'sous': 'Portail coulissant, vélo, moteur et étau : la démarche complète, des liaisons jusqu’aux calculs.',
@@ -128,42 +159,51 @@ TP = {'titre': 'TP — Analyser des mécanismes réels', 'sous': 'Portail coulis
       'missions': MISSIONS, 'anims': {}}
 
 JEU_JS = r'''
-K.jeu.duel('jeu',{cle:'jeu-f',titre:'Le grand défi des liaisons',sous:'Jeu de la partie 6',regle:'15 questions tirées de toute la séquence. 9 secondes chacune, 3 vies. Les séries multiplient les points.',temps:9,n:15,Q:[
- {q:'Combien de mouvements possibles pour un objet libre ?',c:['6','3','4','5'],r:0,ex:'3 translations + 3 rotations.'},
- {q:'Rz signifie :',c:['rotation autour de z','translation suivant z','rotation autour de x','rien'],r:0,ex:'R = rotation, z = l’axe.'},
- {q:'Quelle liaison ?',fig:LIA.img('glis',160,100,.95),c:['glissière','pivot','pivot glissant','appui plan'],r:0,ex:'Deux rectangles : glissière.'},
- {q:'Quelle liaison ?',fig:LIA.img('rot',160,100,.95),c:['rotule','sphère-plan','pivot','sphère-cylindre'],r:0,ex:'Boule dans une cavité.'},
- {q:'Quelle liaison ?',fig:LIA.img('hel',160,100,.95),c:['hélicoïdale','pivot','pivot glissant','glissière'],r:0,ex:'Traits en biais.'},
- {q:'Degrés de liberté d’un appui plan ?',c:['3','2','1','4'],r:0,ex:'Tx, Ty, Rz.'},
- {q:'Une classe d’équivalence regroupe :',c:['des pièces sans mouvement entre elles','des pièces de même couleur','toutes les vis','les liaisons'],r:0,ex:'Pièces qui bougent ensemble.'},
- {q:'Dans un graphe, un cercle représente :',c:['une classe','une liaison','un mouvement','une force'],r:0,ex:'Cercle = classe, trait = liaison.'},
- {q:'Un rivet est un assemblage :',c:['non démontable','démontable'],r:0,ex:'Il faut le percer pour démonter.'},
- {q:'Le circlip sert à :',c:['bloquer la translation','guider la rotation','empêcher la rotation','lubrifier'],r:0,ex:'Arrêt axial.'},
- {q:'Deux engrenages tournent :',c:['en sens inverse','dans le même sens'],r:0,ex:'Ils s’engrènent directement.'},
- {q:'n1 = 1000, Z1 = 10, Z2 = 20 : n2 =',c:['500 tr/min','2000 tr/min','1000 tr/min','200 tr/min'],r:0,ex:'1000 × 10 ÷ 20.'},
- {q:'Pas 2 mm, 10 tours : d =',c:['20 mm','5 mm','12 mm','200 mm'],r:0,ex:'d = n × pas.'},
- {q:'R = 30 mm : course =',c:['60 mm','30 mm','15 mm','90 mm'],r:0,ex:'course = 2 × R.'},
- {q:'Le portail coulissant utilise :',c:['un pignon et une crémaillère','une came','deux poulies','une rotule'],r:0,ex:'Rotation → translation.'},
- {q:'La chaîne du vélo :',c:['transmet une rotation','transforme en translation'],r:0,ex:'Rotation → rotation.'},
- {q:'Le joystick est une liaison :',c:['rotule','pivot','glissière','appui plan'],r:0,ex:'Trois rotations.'},
- {q:'Un roulement réduit :',c:['le frottement','la vitesse','le poids','le nombre de pièces'],r:0,ex:'Les billes roulent.'}]});
-K.jeu.spot('jeu2',{cle:'jeu-f2',titre:'Le correcteur',sous:'Corrige des copies',regle:'Deux copies d’élèves contiennent des erreurs. Clique sur chaque ligne fausse. Attention aux clics à tort.',copies:[
- {titre:'Copie 1 : l’étau',lignes:[
-  {t:'L’étau a 3 classes d’équivalence : corps, mors mobile, vis.'},
-  {t:'La liaison mors mobile / corps est une liaison pivot.',e:'Faux : le mors mobile glisse, c’est une glissière.'},
-  {t:'La liaison vis / corps est une hélicoïdale.'},
-  {t:'Une hélicoïdale a 2 degrés de liberté.',e:'Faux : rotation et translation sont liées, donc 1 seul degré de liberté.'},
-  {t:'Pas = 2 mm, 15 tours : la vis avance de 30 mm.'}]},
- {titre:'Copie 2 : le vélo et les engrenages',lignes:[
-  {t:'La chaîne transmet une rotation.'},
-  {t:'Le plateau et le pignon tournent en sens inverse.',e:'Faux : avec une chaîne, ils tournent dans le même sens.'},
-  {t:'Plateau 44 dents, pignon 11 dents : la roue fait 4 tours par tour de pédale.'},
-  {t:'n2 = n1 × Z2 ÷ Z1.',e:'Faux : n2 = n1 × Z1 ÷ Z2.'},
-  {t:'Le pédalier est en liaison pivot avec le cadre.'},
-  {t:'Une roue de 0,7 m parcourt 0,7 m par tour.',e:'Faux : elle parcourt π × D, soit environ 2,2 m.'}]}]});
+ARC.runner('jeu',{cle:'arc-f',titre:'Liaison Runner',sous:'Jeu de la partie 6',
+ regle:'Toute la séquence en une course : change de couloir pour passer sous le bon panneau. La vitesse augmente. 3 erreurs et c’est fini.',
+ Q:[{q:'Mouvements d’un objet libre ?',c:['6','3','4'],r:0},
+  {q:'Rz signifie :',c:['rotation autour de z','translation suivant z','rotation autour de x'],r:0},
+  {q:'Une seule rotation :',c:['pivot','glissière','rotule'],r:0},
+  {q:'Une seule translation :',c:['glissière','pivot','hélicoïdale'],r:0},
+  {q:'Rotation et translation liées :',c:['hélicoïdale','pivot glissant','appui plan'],r:0},
+  {q:'Trois rotations :',c:['rotule','appui plan','pivot'],r:0},
+  {q:'Degrés de liberté d’un appui plan :',c:['3','2','5'],r:0},
+  {q:'Degrés de liberté d’une sphère-plan :',c:['5','3','4'],r:0},
+  {q:'Degrés de liberté d’un pivot glissant :',c:['2','1','3'],r:0},
+  {q:'Le joystick dans son socle :',c:['rotule','pivot','glissière'],r:0},
+  {q:'Classe d’équivalence :',c:['pièces sans mouvement entre elles','pièces de même couleur','toutes les vis'],r:0},
+  {q:'Dans un graphe, un cercle :',c:['une classe','une liaison','une force'],r:0},
+  {q:'Un rivet est :',c:['non démontable','démontable','une liaison pivot'],r:0},
+  {q:'Le circlip sert à :',c:['bloquer la translation','guider la rotation','lubrifier'],r:0},
+  {q:'Le roulement réduit :',c:['le frottement','la vitesse','le poids'],r:0},
+  {q:'Deux engrenages tournent :',c:['en sens inverse','dans le même sens','au hasard'],r:0},
+  {q:'n1 = 1000, Z1 = 10, Z2 = 20 :',c:['500 tr/min','2000 tr/min','200 tr/min'],r:0},
+  {q:'Pas 2 mm, 10 tours :',c:['20 mm','12 mm','5 mm'],r:0},
+  {q:'R = 30 mm, course =',c:['60 mm','30 mm','90 mm'],r:0},
+  {q:'Le portail coulissant utilise :',c:['pignon et crémaillère','une came','une rotule'],r:0},
+  {q:'La chaîne de vélo :',c:['transmet une rotation','transforme en translation','bloque la roue'],r:0},
+  {q:'Pédalier / cadre du vélo :',c:['pivot','glissière','encastrement'],r:0},
+  {q:'Plateau et pignon du vélo tournent :',c:['dans le même sens','en sens inverse','au hasard'],r:0},
+  {q:'Plateau 44, pignon 11 : la roue fait',c:['4 tours','11 tours','0,25 tour'],r:0}]});
+ARC.stack('jeu2',{cle:'arc-f2',titre:'La tour du correcteur',sous:'Bonus',
+ regle:'Des phrases de copies d’élèves : juste ou fausse ? Une bonne réponse garde le bloc entier. Empile le plus haut possible.',
+ Q:[{q:'« L’étau a 3 classes : corps, mors mobile, vis. »',c:['juste','fausse'],r:0,ex:'Exact.'},
+  {q:'« Mors mobile / corps : liaison pivot. »',c:['juste','fausse'],r:1,ex:'C’est une glissière.'},
+  {q:'« Vis / corps de l’étau : hélicoïdale. »',c:['juste','fausse'],r:0,ex:'Exact.'},
+  {q:'« Une hélicoïdale a 2 degrés de liberté. »',c:['juste','fausse'],r:1,ex:'Mouvements liés : 1 seul.'},
+  {q:'« Pas 2 mm, 15 tours : la vis avance de 30 mm. »',c:['juste','fausse'],r:0,ex:'15 × 2 = 30 mm.'},
+  {q:'« La chaîne transmet une rotation. »',c:['juste','fausse'],r:0,ex:'Exact.'},
+  {q:'« Plateau et pignon tournent en sens inverse. »',c:['juste','fausse'],r:1,ex:'Avec une chaîne : même sens.'},
+  {q:'« n2 = n1 × Z2 ÷ Z1 »',c:['juste','fausse'],r:1,ex:'n2 = n1 × Z1 ÷ Z2.'},
+  {q:'« Le pédalier est en pivot avec le cadre. »',c:['juste','fausse'],r:0,ex:'Exact.'},
+  {q:'« Une roue de 0,7 m parcourt 0,7 m par tour. »',c:['juste','fausse'],r:1,ex:'Elle parcourt π × D, environ 2,2 m.'},
+  {q:'« Les ciseaux ont 2 classes d’équivalence. »',c:['juste','fausse'],r:0,ex:'Exact : la vis est serrée sur une lame.'},
+  {q:'« Une rotule a 3 translations. »',c:['juste','fausse'],r:1,ex:'Elle a 3 rotations.'},
+  {q:'« Le piston est en glissière avec le bâti. »',c:['juste','fausse'],r:0,ex:'Exact.'},
+  {q:'« R = 25 mm, la course vaut 25 mm. »',c:['juste','fausse'],r:1,ex:'course = 2 × R = 50 mm.'}]});
 '''
-JEU = {'titre': 'Le grand défi des liaisons', 'sous': 'Un quiz chronométré sur toute la séquence, puis deux copies d’élèves à corriger.', 'chips': ['Quiz de toute la séquence', 'Le correcteur'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Le correcteur</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
+JEU = {'titre': 'Liaison Runner', 'sous': 'Toute la séquence en une course de couloirs, puis la tour du correcteur pour traquer les erreurs de copies.', 'chips': ['Runner', 'Tour du correcteur', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : la tour du correcteur</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation finale — Les liaisons mécaniques', 'sous': '20 questions sur toute la séquence, note sur 20.', 'texte': 'Mouvements, liaisons, symboles, schémas, solutions technologiques, mécanismes et calculs.', 'duree': 2400, 'chips': ['40 minutes', 'Calculatrice autorisée', 'Note sur 20'],
  'Q': '''[
@@ -193,5 +233,5 @@ HERO = r'''(c,T)=>{ const D=K.D; const g=c.createLinearGradient(0,0,640,400); g.
 
 S = {'court': 'Partie 6 · Analyser un mécanisme', 'titre': 'Partie 6 — Analyser un mécanisme complet', 'couleurs': ('#7c3aed', '#4c1d95', '#ede9fe'),
  'sous': 'Portail coulissant, vélo, moteur, étau : on réunit toute la séquence pour analyser de vrais mécanismes, du mouvement jusqu’au calcul.',
- 'chips': ['4 parties de cours', '4 études de cas', '14 missions', 'Évaluation finale'], 'hero_anim': HERO,
+ 'chips': ['4 parties de cours', '4 études de cas', '21 missions', 'Évaluation finale'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

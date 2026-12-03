@@ -108,6 +108,13 @@ E_FIG = r'''{W:960,H:470,phases:[%s],
  }}''' % ','.join('{t:"%d"}' % i for i in range(8))
 def F(n, leg): return (E_FIG, n, leg)
 
+E_FIG2 = r'''{W:960,H:470,phases:[{t:"0"}],
+ draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f8fafc'); const m=7, Z=[12,18,24], r=Z.map(z=>m*z/2), x1=230, x2=x1+r[0]+r[1], x3=x2+r[1]+r[2], y=235;
+  const a1=T*1.2, a2=Math.PI+Math.PI/Z[1]-a1*Z[0]/Z[1], a3=Math.PI+Math.PI/Z[2]-a2*Z[1]/Z[2];
+  LIA.roue(c,x1,y,Z[0],a1,'#ea580c',m); LIA.roue(c,x2,y,Z[1],a2,'#a855f7',m); LIA.roue(c,x3,y,Z[2],a3,'#2563eb',m);
+  [['roue 1 (menante)',x1,r[0],'Z1 = 12'],['roue 2',x2,r[1],'Z2 = 18'],['roue 3 (menée)',x3,r[2],'Z3 = 24']].forEach(([t,x,rr,z])=>{ D.t(c,t,x,y-rr-30,{s:15,c:'#334155',w:800}); D.t(c,z,x,y+rr+24,{s:15,c:'#0f172a',w:900}); });
+  D.t(c,'roue 1 : 600 tr/min',x1,y+r[0]+48,{s:14,c:'#ea580c',w:800}); }}'''
+def F2(n, leg): return (E_FIG2, n, leg)
 MISSIONS = [
  {'id': 'E1', 'fig': F(4, 'Pignon et crémaillère'), 'q': 'Type', 'titre': 'Transmettre ou transformer ?', 'enonce': 'Le pignon tourne et la crémaillère avance.',
   'qcm': {'q': 'Ce mécanisme :', 'cols': 2, 'c': [('transforme le mouvement', True), ('transmet le mouvement', False)]},
@@ -154,6 +161,37 @@ MISSIONS = [
  {'id': 'E14', 'q': 'Calcul', 'titre': 'Trouver le nombre de dents', 'enonce': 'n1 = 1000 tr/min, Z1 = 15. On veut n2 = 250 tr/min.',
   'donnees': ['n1 = 1000 tr/min', 'Z1 = 15', 'n2 = 250 tr/min'], 'champs': [('Z2', 60, 'dents', .5)],
   'reso': etapes(['Z2 = Z1 × n1 ÷ n2', 'Z2 = 15 × 1000 ÷ 250 = 60 dents'])},
+ {'id': 'E13', 'fig': F(0, 'Engrenage Z1 = 12, Z2 = 24'), 'q': 'Sens', 'titre': 'Le sens de rotation',
+  'enonce': 'La roue menante fait 10 tours. Observe la roue menée.',
+  'qcm': {'q': 'La roue menée tourne :', 'cols': 2, 'c': [('en sens inverse', True), ('dans le même sens', False)]},
+  'champs': [('tours de la roue menée', 5, 'tours', .01)],
+  'reso': etapes(['Deux roues qui s’engrènent tournent en sens inverse.', 'Tours = 10 × 12 ÷ 24 = 5 tours.'])},
+ {'id': 'E14', 'fig': F(3, 'Poulies et courroie'), 'q': 'Calcul', 'titre': 'Le tapis roulant',
+  'enonce': 'Le moteur entraîne la petite poulie. Calcule la vitesse de la grande poulie.',
+  'donnees': ['n1 = 1200 tr/min', 'D1 = 50 mm', 'D2 = 150 mm'], 'champs': [('n2', 400, 'tr/min', .5)],
+  'qcms': [{'q': 'Les deux poulies tournent :', 'cols': 2, 'c': [('dans le même sens', True), ('en sens inverse', False)]}],
+  'reso': etapes(['n2 = n1 × D1 ÷ D2.', 'n2 = 1200 × 50 ÷ 150 = 400 tr/min.', 'La courroie ne croise pas : même sens.'])},
+ {'id': 'E15', 'fig': F(4, 'Pignon et crémaillère'), 'q': 'Calcul', 'titre': 'Deux tours de pignon',
+  'enonce': 'Le pignon a un diamètre de 40 mm. Il fait 2 tours. De combien avance la crémaillère ?',
+  'donnees': ['D = 40 mm', 'n = 2 tours', 'π ≈ 3,14'], 'champs': [('d', 251.2, 'mm', 1.5)],
+  'reso': etapes(['d = n × π × D.', 'd = 2 × 3,14 × 40 ≈ 251 mm.'])},
+ {'id': 'E16', 'fig': F(6, 'Bielle-manivelle'), 'q': 'Calcul', 'titre': 'Une autre manivelle',
+  'enonce': 'La manivelle mesure 28 mm. Calcule la course du piston.',
+  'donnees': ['R = 28 mm'], 'champs': [('course', 56, 'mm', .1)],
+  'reso': etapes(['course = 2 × R.', 'course = 2 × 28 = 56 mm.'])},
+ {'id': 'E17', 'fig': F(5, 'Vis et écrou'), 'q': 'Calcul', 'titre': 'Combien de tours ?',
+  'enonce': 'Le pas vaut 1,5 mm. L’écrou doit avancer de 12 mm. Combien de tours ?',
+  'donnees': ['pas = 1,5 mm', 'd = 12 mm'], 'champs': [('n', 8, 'tours', .01)],
+  'reso': etapes(['d = n × pas, donc n = d ÷ pas.', 'n = 12 ÷ 1,5 = 8 tours.'])},
+ {'id': 'E18', 'fig': F2(0, 'Train de trois roues'), 'q': 'Calcul', 'titre': 'Trois roues',
+  'enonce': 'La roue 2 est entre la roue 1 et la roue 3. Calcule la vitesse de la roue 3.',
+  'donnees': ['n1 = 600 tr/min', 'Z1 = 12', 'Z2 = 18', 'Z3 = 24'], 'champs': [('n3', 300, 'tr/min', .5)],
+  'qcm': {'q': 'La roue 3 tourne, par rapport à la roue 1 :', 'cols': 2, 'c': [('dans le même sens', True), ('en sens inverse', False)]},
+  'reso': etapes(['n2 = 600 × 12 ÷ 18 = 400 tr/min.', 'n3 = 400 × 18 ÷ 24 = 300 tr/min. On retrouve 600 × 12 ÷ 24.', 'Deux engrènements : le sens s’inverse deux fois, donc même sens.'])},
+ {'id': 'E19', 'fig': F2(0, 'Train de trois roues'), 'q': 'Sens', 'titre': 'La roue du milieu',
+  'enonce': 'À quoi sert la roue 2, appelée roue intermédiaire ?',
+  'qcm': {'q': 'Elle sert à :', 'c': [('changer le sens de rotation de la sortie', True), ('changer la vitesse de la sortie', False), ('arrêter le mécanisme', False), ('transformer en translation', False)]},
+  'reso': etapes(['La vitesse finale ne dépend que de Z1 et Z3 : 600 × 12 ÷ 24.', 'La roue 2 ajoute un engrènement : elle change seulement le sens.'])},
 ]
 
 TP = {'titre': 'TP — Transmettre et transformer', 'sous': 'Engrenages, poulies, crémaillère, vis, bielle et came : identifie le mouvement et calcule vitesses et déplacements.',
@@ -161,25 +199,40 @@ TP = {'titre': 'TP — Transmettre et transformer', 'sous': 'Engrenages, poulies
       'missions': MISSIONS, 'anims': {'mE3': E_ENGR}}
 
 JEU_JS = r'''
-(function(){ const el=document.getElementById('jeu'); const cle='jeu-e';
- const NIV=[{Z1:12,Z2:24,n1:1000},{Z1:10,Z2:30,n1:900},{Z1:16,Z2:8,n1:400},{Z1:15,Z2:45,n1:1500},{Z1:20,Z2:25,n1:500},{Z1:18,Z2:12,n1:600}];
- function accueil(){ el.innerHTML=`<div class="ecran"><span class="pill">Jeu de la partie 5</span><h2>Le banc d’engrenages</h2><p>Six engrenages animés. Calcule la vitesse de la roue menée avant la fin du chrono.</p><p><b>Record : ${K.get(cle,0)} pts</b></p><button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=()=>niv(0,0); }
- function niv(i,sc){ if(i>=NIV.length) return fin(sc); const N=NIV[i], rep=N.n1*N.Z1/N.Z2, lim=40, t0=performance.now(); let fini=false;
-  el.innerHTML=`<div class="hud"><div class="k"><small>Engrenage</small>${i+1} / ${NIV.length}</div><div class="k"><small>Score</small>${sc}</div><div class="k" style="flex:1;min-width:150px"><div style="height:10px;border-radius:10px;background:#e2e8f0;overflow:hidden"><i id="bt" style="display:block;height:100%;width:100%;background:var(--c)"></i></div></div></div>
-  <canvas id="cv" style="width:100%;max-width:620px;display:block;margin:6px auto;border-radius:16px;border:1px solid var(--ligne)"></canvas><div class="qcard"><div class="qtitre">n1 = ${N.n1} tr/min, Z1 = ${N.Z1}, Z2 = ${N.Z2}. Vitesse n2 ?</div><div class="rep"><div class="champ"><div class="in"><input inputmode="decimal" autocomplete="off" placeholder="?" id="r"><span class="u">tr/min</span></div></div><button class="btn p" id="ok">Valider</button></div><div class="retour"></div></div>`;
-  const c=K.canvas(el.querySelector('#cv'),620,330), bt=el.querySelector('#bt'), m=Math.min(8,260/(N.Z1+N.Z2)*2/1.1);
-  const loop=()=>{ if(fini||!document.body.contains(c.canvas)) return; const T=(performance.now()-t0)/1000, r=1-T/lim; bt.style.width=Math.max(0,r*100)+'%'; K.D.fond(c,'#fff','#eff6ff'); LIA.meca(c,'engr',T,310,175,1,{Z1:N.Z1,Z2:N.Z2,m}); if(r<=0){ val(true); return; } requestAnimationFrame(loop); }; loop();
-  const inp=el.querySelector('#r'); inp.focus();
-  function val(tard){ if(fini) return; fini=true; const v=parseFloat((inp.value||'').replace(',','.')); const ok=!tard&&Math.abs(v-rep)<.6; const g=ok?Math.round(60+100*Math.max(0,1-(performance.now()-t0)/1000/lim)):0; const r=el.querySelector('.retour'); r.className='retour '+(ok?'ok':'ko'); r.innerHTML=(ok?'Juste, +'+g:(tard?'Temps écoulé':'Non'))+` : n2 = ${N.n1} × ${N.Z1} ÷ ${N.Z2} = <b>${rep} tr/min</b>.`; el.querySelector('#ok').disabled=true; setTimeout(()=>niv(i+1,sc+g),ok?1200:2800); }
-  el.querySelector('#ok').onclick=()=>val(false); inp.onkeydown=e=>{ if(e.key==='Enter') val(false); }; }
- function fin(sc){ const b=Math.max(sc,K.get(cle,0)); K.set(cle,b); el.innerHTML=`<div class="ecran"><span class="pill">Terminé</span><div class="big" style="margin:12px 0">${sc} pts</div><p>Record : ${b} pts</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=()=>niv(0,0); }
- accueil(); })();
-K.jeu.tri('jeu2',{cle:'jeu-e2',titre:'Le tri des mécanismes',sous:'Tri',regle:'Range chaque mécanisme ou objet. +10 s par erreur.',manches:[
- {titre:'Transmettre ou transformer ?',bacs:['transmet (rotation → rotation)','transforme (rotation → translation)'],items:[{t:'engrenages',b:0},{t:'poulies-courroie',b:0},{t:'chaîne de vélo',b:0},{t:'pignon-crémaillère',b:1},{t:'vis-écrou',b:1},{t:'bielle-manivelle',b:1},{t:'came et poussoir',b:1},{t:'roue et vis sans fin',b:0}]},
- {titre:'Quelle formule ?',bacs:['n2 = n1 × Z1 ÷ Z2','n2 = n1 × D1 ÷ D2','d = n × π × D','d = n × pas','course = 2 × R'],items:[{t:'engrenages',b:0},{t:'poulies',b:1},{t:'crémaillère',b:2},{t:'vis-écrou',b:3},{t:'bielle-manivelle',b:4}]}]});
+ARC.engrenages('jeu',{cle:'arc-e',titre:'Le labo des engrenages',sous:'Jeu de la partie 5',
+ regle:'Huit défis : choisis les roues pour obtenir la vitesse de sortie demandée, parfois dans un sens imposé. Moins tu fais d’essais, plus tu gagnes d’étoiles.',
+ niveaux:[
+  {Z1:12,n1:600,slots:1,cible:300,palette:[12,18,24,36,48],but:'Moteur à 600 tr/min. Obtiens 300 tr/min en sortie.'},
+  {Z1:20,n1:300,slots:1,cible:600,palette:[10,15,30,40,60],but:'Moteur à 300 tr/min. Accélère : 600 tr/min en sortie.'},
+  {Z1:15,n1:800,slots:1,cible:200,palette:[12,20,30,45,60],but:'Moteur à 800 tr/min. Ralentis : 200 tr/min en sortie.'},
+  {Z1:12,n1:900,slots:2,cible:600,sens:1,palette:[10,12,18,24,36],but:'600 tr/min, dans le même sens que le moteur.'},
+  {Z1:24,n1:500,slots:2,cible:1200,sens:-1,palette:[10,15,20,30,40],but:'1200 tr/min, en sens inverse du moteur.'},
+  {Z1:60,n1:1500,slots:1,cible:750,poulie:true,palette:[40,60,80,100,120,150],but:'Poulies : moteur à 1500 tr/min. Obtiens 750 tr/min.'},
+  {Z1:80,n1:600,slots:1,cible:1200,poulie:true,palette:[40,60,80,100,120,150],but:'Poulies : moteur à 600 tr/min. Obtiens 1200 tr/min.'},
+  {Z1:10,n1:1200,slots:3,cible:300,sens:1,palette:[10,20,30,40,50],but:'300 tr/min, dans le même sens que le moteur.'}]});
+ARC.runner('jeu2',{cle:'arc-e2',titre:'Méca Runner',sous:'Bonus',
+ regle:'Change de couloir pour passer sous le bon panneau. Ramasse les pièces. 3 erreurs et c’est fini.',
+ Q:[{q:'Engrenages : n2 =',c:['n1 × Z1 ÷ Z2','n1 × Z2 ÷ Z1','n1 + Z1 − Z2'],r:0},
+  {q:'Poulies : n2 =',c:['n1 × D1 ÷ D2','n1 × D2 ÷ D1','n1 × D1 × D2'],r:0},
+  {q:'Vis-écrou : d =',c:['n × pas','n ÷ pas','pas ÷ n'],r:0},
+  {q:'Crémaillère : d =',c:['n × π × D','n × D','2 × R'],r:0},
+  {q:'Bielle-manivelle : course =',c:['2 × R','R','π × R'],r:0},
+  {q:'Deux engrenages tournent :',c:['en sens inverse','dans le même sens','au hasard'],r:0},
+  {q:'Deux poulies et une courroie tournent :',c:['dans le même sens','en sens inverse','au hasard'],r:0},
+  {q:'La chaîne de vélo :',c:['transmet une rotation','transforme en translation','bloque la roue'],r:0},
+  {q:'Pignon-crémaillère :',c:['rotation → translation','rotation → rotation','translation → rotation'],r:0},
+  {q:'Engrenages :',c:['rotation → rotation','rotation → translation','translation → translation'],r:0},
+  {q:'n1 = 1000, Z1 = 10, Z2 = 20 :',c:['500 tr/min','2000 tr/min','200 tr/min'],r:0},
+  {q:'n1 = 600, Z1 = 30, Z2 = 10 :',c:['1800 tr/min','200 tr/min','600 tr/min'],r:0},
+  {q:'Petite roue menant une grande :',c:['ça ralentit','ça accélère','même vitesse'],r:0},
+  {q:'Grande roue menant une petite :',c:['ça accélère','ça ralentit','même vitesse'],r:0},
+  {q:'R = 40 mm, course =',c:['80 mm','40 mm','20 mm'],r:0},
+  {q:'Pas 2 mm, 8 tours :',c:['16 mm','10 mm','4 mm'],r:0},
+  {q:'Une roue intermédiaire change :',c:['le sens','la vitesse de sortie','le moteur'],r:0},
+  {q:'La came et le poussoir :',c:['transforment le mouvement','transmettent une rotation','bloquent le mouvement'],r:0}]});
 '''
-JEU = {'titre': 'Le banc d’engrenages', 'sous': 'Calcule vite la vitesse de six engrenages animés, puis trie les mécanismes et leurs formules.', 'chips': ['6 engrenages chronométrés', 'Tri bonus'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Le tri des mécanismes</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
+JEU = {'titre': 'Le labo des engrenages', 'sous': 'Construis des trains d’engrenages et de poulies pour atteindre la bonne vitesse, puis cours dans le Méca Runner.', 'chips': ['8 défis à étoiles', 'Runner bonus', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : Méca Runner</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation — Transmettre et transformer', 'sous': '14 questions, note sur 20.', 'texte': 'Types de mouvement, engrenages, poulies, crémaillère, vis, bielle-manivelle.', 'duree': 1500, 'chips': ['25 minutes', 'Calculatrice autorisée', 'Note sur 20'],
  'Q': '''[
@@ -203,5 +256,5 @@ HERO = r'''(c,T)=>{ const D=K.D; const g=c.createLinearGradient(0,0,640,400); g.
 
 S = {'court': 'Partie 5 · Transmettre et transformer', 'titre': 'Partie 5 — Transmettre et transformer un mouvement', 'couleurs': ('#15803d', '#14532d', '#dcfce7'),
  'sous': 'Engrenages, poulies, crémaillère, vis, bielle-manivelle et came : comment les liaisons s’assemblent en mécanismes, et comment calculer vitesses et déplacements.',
- 'chips': ['7 parties de cours', '6 mécanismes animés', '14 missions'], 'hero_anim': HERO,
+ 'chips': ['7 parties de cours', '6 mécanismes animés', '21 missions'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

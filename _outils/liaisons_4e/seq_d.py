@@ -115,6 +115,38 @@ MISSIONS = [
  {'id': 'D14', 'fig': F('rail', 'Guidage linéaire'), 'q': 'Glissière', 'titre': 'Rail et patin', 'enonce': 'Sur une imprimante 3D, la tête se déplace sur ce rail.',
   'qcm': {'q': 'Liaison patin / rail :', 'cols': 3, 'c': [('glissière', True), ('pivot', False), ('hélicoïdale', False)]},
   'reso': etapes(['Le patin roule sur le rail sans pouvoir tourner.', 'Une seule translation : glissière.'])},
+ {'id': 'D15', 'fig': F('colle', 'Assemblage 5'), 'q': 'Encastrement', 'titre': 'La couche jaune',
+  'enonce': 'Les deux pièces sont tenues par une couche de colle.', 'qcm': DEM(False),
+  'qcms': [{'q': 'Liaison obtenue :', 'cols': 2, 'c': [('encastrement', True), ('pivot', False), ('glissière', False), ('appui plan', False)]}],
+  'champs': [('degrés de liberté', 0, '', .001)],
+  'reso': etapes(['Pour séparer les pièces, il faut casser la colle : non démontable.', 'Plus aucun mouvement : encastrement, 0 degré de liberté.'])},
+ {'id': 'D16', 'fig': F('roulface', 'Roulement vu de face'), 'q': 'Pivot', 'titre': 'À l’intérieur du roulement',
+  'enonce': 'Voici un roulement vu de face. Que sont les petites sphères ?',
+  'qcm': {'q': 'Les petites sphères sont :', 'cols': 2, 'c': [('des billes', True), ('des vis', False), ('des rivets', False), ('des goupilles', False)]},
+  'qcms': [{'q': 'Elles servent à :', 'c': [('rouler au lieu de frotter', True), ('bloquer la rotation', False), ('serrer l’arbre', False)]}],
+  'reso': etapes(['Les billes roulent entre la bague intérieure et la bague extérieure.', 'Rouler frotte beaucoup moins que glisser : moins d’usure, moins de chaleur.'])},
+ {'id': 'D17', 'fig': F('boulon', 'Assemblage 1'), 'q': 'Encastrement', 'titre': 'Démonter le boulon',
+  'enonce': 'On veut séparer les deux plaques sans rien casser.',
+  'qcm': {'q': 'Il faut :', 'c': [('dévisser l’écrou puis retirer la vis', True), ('percer la vis', False), ('casser une plaque', False), ('chauffer les plaques', False)]},
+  'reso': etapes(['La vis et l’écrou se dévissent : on récupère toutes les pièces.', 'C’est pour cela qu’un boulon est un assemblage démontable.'])},
+ {'id': 'D18', 'fig': F('vispas', 'Vis et écrou'), 'q': 'Calcul', 'titre': 'Une vis fine',
+  'enonce': 'Le pas vaut 2,5 mm. On fait 8 tours. De combien avance l’écrou ?',
+  'donnees': ['pas = 2,5 mm', 'n = 8 tours'], 'champs': [('d', 20, 'mm', .05)],
+  'reso': etapes(['d = n × pas.', 'd = 8 × 2,5 = 20 mm.'])},
+ {'id': 'D19', 'fig': F('rail', 'Guidage linéaire'), 'q': 'Glissière', 'titre': 'Le patin sur son rail',
+  'enonce': 'Le patin roule le long du rail. Combien de degrés de liberté ?',
+  'champs': [('degrés de liberté', 1, '', .001)],
+  'qcm': {'q': 'Liaison patin / rail :', 'cols': 2, 'c': [('glissière', True), ('pivot', False), ('pivot glissant', False), ('appui plan', False)]},
+  'reso': etapes(['Le patin avance et recule le long du rail, sans tourner.', 'Une seule translation : glissière, 1 degré de liberté.'])},
+ {'id': 'D20', 'fig': F('roulement', 'Guidage en rotation'), 'q': 'Pivot', 'titre': 'Quelle liaison ?',
+  'enonce': 'Les roulements guident l’arbre. Des arrêts bloquent aussi sa translation. Quelle liaison obtient-on ?',
+  'qcm': {'q': 'Liaison arbre / bâti :', 'cols': 2, 'c': [('pivot', True), ('glissière', False), ('pivot glissant', False), ('encastrement', False)]},
+  'champs': [('degrés de liberté', 1, '', .001)],
+  'reso': etapes(['L’arbre peut tourner autour de son axe.', 'Les arrêts bloquent la translation : pivot, 1 degré de liberté.'])},
+ {'id': 'D21', 'fig': F('aronde', 'Vue en bout'), 'q': 'Glissière', 'titre': 'Le coulisseau prisonnier',
+  'enonce': 'Pourquoi le coulisseau ne peut-il pas sortir par le haut ?',
+  'qcm': {'q': 'Parce que :', 'c': [('sa forme en trapèze est plus large en bas', True), ('il est collé', False), ('il est vissé', False), ('il est trop lourd', False)]},
+  'reso': etapes(['Le bas du coulisseau est plus large que l’ouverture du haut.', 'Il ne peut que glisser le long de la queue d’aronde : glissière.'])},
 ]
 
 TP = {'titre': 'TP — Les solutions technologiques', 'sous': 'Assemblages, roulements, glissières et vis : reconnais les composants et calcule avec le pas.',
@@ -122,22 +154,43 @@ TP = {'titre': 'TP — Les solutions technologiques', 'sous': 'Assemblages, roul
       'missions': MISSIONS, 'anims': {'mD11': D_HEL}}
 
 JEU_JS = r'''
-K.jeu.tri('jeu',{cle:'jeu-d',titre:'L’atelier de montage',sous:'Jeu de la partie 4',regle:'Trois manches : range chaque solution dans le bon bac. +10 s par erreur.',manches:[
- {titre:'Démontable ou non ?',bacs:['démontable','non démontable'],items:[{t:'vis + écrou',b:0},{t:'goupille',b:0},{t:'soudure',b:1},{t:'collage',b:1},{t:'rivet',b:1},{t:'vis dans un taraudage',b:0},{t:'clou',b:1},{t:'circlip',b:0}]},
- {titre:'Quelle liaison réalise-t-il ?',bacs:['pivot','glissière','hélicoïdale','encastrement'],items:[{t:'roulement à billes',b:0},{t:'coussinet',b:0},{t:'queue d’aronde',b:1},{t:'rail + patin',b:1},{t:'clavette (moyeu libre)',b:1},{t:'vis + écrou qui tourne',b:2},{t:'soudure',b:3},{t:'goupille',b:3}]},
- {titre:'Rôle du composant',bacs:['guider la rotation','bloquer la translation','empêcher la rotation'],items:[{t:'roulement',b:0},{t:'coussinet',b:0},{t:'épaulement',b:1},{t:'circlip',b:1},{t:'clavette',b:2},{t:'queue d’aronde',b:2}]}]});
-(function(){ const el=document.getElementById('jeu2'); const cle='jeu-d2';
- function accueil(){ el.innerHTML=`<div class="ecran"><span class="pill">Calcul mental</span><h2>Le défi du pas</h2><p>10 calculs avec d = n × pas. Réponds vite : plus tu es rapide, plus tu marques.</p><p><b>Record : ${K.get(cle,0)} pts</b></p><button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=()=>q(0,0); }
- function q(i,sc){ if(i>=10) return fin(sc); const pas=[1,1.5,2,2.5,3,4][Math.floor(Math.random()*6)], n=1+Math.floor(Math.random()*9), t=Math.floor(Math.random()*3); const d=n*pas;
-  const txt=t===0?`pas = ${String(pas).replace('.',',')} mm, ${n} tours. Distance ?`:t===1?`pas = ${String(pas).replace('.',',')} mm, distance = ${String(d).replace('.',',')} mm. Nombre de tours ?`:`${n} tours, distance = ${String(d).replace('.',',')} mm. Pas ?`, rep=t===0?d:t===1?n:pas, u=t===0||t===2?'mm':'tours';
-  const t0=Date.now(); el.innerHTML=`<div class="hud"><div class="k"><small>Calcul</small>${i+1} / 10</div><div class="k"><small>Score</small>${sc}</div></div><div class="qcard"><div class="qtitre">${txt}</div><div class="rep"><div class="champ"><div class="in"><input inputmode="decimal" autocomplete="off" placeholder="?" id="r"><span class="u">${u}</span></div></div><button class="btn p" id="ok">Valider</button></div><div class="retour"></div></div>`;
-  const inp=el.querySelector('#r'); inp.focus(); const val=()=>{ const v=parseFloat(inp.value.replace(',','.')); const ok=Math.abs(v-rep)<.01; const g=ok?Math.max(20,100-Math.round((Date.now()-t0)/150)):0; const r=el.querySelector('.retour'); r.className='retour '+(ok?'ok':'ko'); r.innerHTML=(ok?'Juste, +'+g:'Non')+` : ${String(rep).replace('.',',')} ${u}.`; el.querySelector('#ok').disabled=true; setTimeout(()=>q(i+1,sc+g),ok?900:2000); };
-  el.querySelector('#ok').onclick=val; inp.onkeydown=e=>{ if(e.key==='Enter') val(); }; }
- function fin(sc){ const b=Math.max(sc,K.get(cle,0)); K.set(cle,b); el.innerHTML=`<div class="ecran"><span class="pill">Terminé</span><div class="big" style="margin:12px 0">${sc} pts</div><p>Record : ${b} pts (maximum 1000)</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=()=>q(0,0); }
- accueil(); })();
+ARC.flappy('jeu',{cle:'arc-d',titre:'Flappy Vis',sous:'Jeu de la partie 4',
+ regle:'Fais voler la vis : traverse l’ouverture qui porte la bonne solution technologique. Les murs coûtent une vie. 3 erreurs et c’est fini.',
+ Q:[{q:'Assemblage démontable ?',bon:'vis + écrou',faux:'soudure'},
+  {q:'Assemblage non démontable ?',bon:'rivet',faux:'goupille'},
+  {q:'Assemblage non démontable ?',bon:'collage',faux:'vis + écrou'},
+  {q:'Assemblage démontable ?',bon:'circlip',faux:'clou'},
+  {q:'Guide une rotation :',bon:'roulement',faux:'queue d’aronde'},
+  {q:'Guide une rotation :',bon:'coussinet',faux:'rail + patin'},
+  {q:'Guide une translation :',bon:'queue d’aronde',faux:'roulement'},
+  {q:'Guide une translation :',bon:'rail + patin',faux:'coussinet'},
+  {q:'Bloque la translation :',bon:'circlip',faux:'clavette'},
+  {q:'Bloque la translation :',bon:'épaulement',faux:'roulement'},
+  {q:'Empêche la rotation :',bon:'clavette',faux:'circlip'},
+  {q:'Réalise un encastrement :',bon:'soudure',faux:'roulement'},
+  {q:'Réalise une hélicoïdale :',bon:'vis + écrou',faux:'goupille'},
+  {q:'Le roulement réduit :',bon:'le frottement',faux:'la vitesse'},
+  {q:'Pas 2 mm, 5 tours :',bon:'10 mm',faux:'7 mm'},
+  {q:'Pas 1,5 mm, 4 tours :',bon:'6 mm',faux:'5,5 mm'},
+  {q:'Pas 3 mm, 10 tours :',bon:'30 mm',faux:'13 mm'},
+  {q:'Formule de la vis :',bon:'d = n × pas',faux:'d = n + pas'}]});
+ARC.stack('jeu2',{cle:'arc-d2',titre:'La tour du pas',sous:'Bonus calcul',
+ regle:'Calcule vite avec d = n × pas. Une bonne réponse garde le bloc entier, puis lâche-le pile sur la tour.',
+ Q:[{q:'Pas 2 mm, 6 tours. Distance ?',c:['12 mm','8 mm','3 mm'],r:0,ex:'6 × 2 = 12 mm.'},
+  {q:'Pas 1,5 mm, 10 tours. Distance ?',c:['15 mm','11,5 mm','150 mm'],r:0,ex:'10 × 1,5 = 15 mm.'},
+  {q:'Pas 2,5 mm, 4 tours. Distance ?',c:['10 mm','6,5 mm','8 mm'],r:0,ex:'4 × 2,5 = 10 mm.'},
+  {q:'Pas 3 mm, distance 24 mm. Tours ?',c:['8','21','72'],r:0,ex:'24 ÷ 3 = 8 tours.'},
+  {q:'Pas 2 mm, distance 30 mm. Tours ?',c:['15','60','28'],r:0,ex:'30 ÷ 2 = 15 tours.'},
+  {q:'7 tours, distance 14 mm. Pas ?',c:['2 mm','7 mm','98 mm'],r:0,ex:'14 ÷ 7 = 2 mm.'},
+  {q:'5 tours, distance 20 mm. Pas ?',c:['4 mm','15 mm','100 mm'],r:0,ex:'20 ÷ 5 = 4 mm.'},
+  {q:'Pas 1 mm, 25 tours. Distance ?',c:['25 mm','26 mm','1 mm'],r:0,ex:'25 × 1 = 25 mm.'},
+  {q:'Pas 4 mm, 9 tours. Distance ?',c:['36 mm','13 mm','49 mm'],r:0,ex:'9 × 4 = 36 mm.'},
+  {q:'Pas 1,5 mm, distance 9 mm. Tours ?',c:['6','7,5','13,5'],r:0,ex:'9 ÷ 1,5 = 6 tours.'},
+  {q:'Un demi-tour, pas 2 mm. Distance ?',c:['1 mm','2 mm','4 mm'],r:0,ex:'0,5 × 2 = 1 mm.'},
+  {q:'Pas 2 mm, 12 tours. Distance ?',c:['24 mm','14 mm','6 mm'],r:0,ex:'12 × 2 = 24 mm.'}]});
 '''
-JEU = {'titre': 'L’atelier de montage', 'sous': 'Range les solutions technologiques, puis relève le défi du pas en calcul rapide.', 'chips': ['3 manches de tri', 'Défi du pas'],
-       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Le défi du pas</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
+JEU = {'titre': 'Flappy Vis', 'sous': 'Fais voler la vis à travers la bonne solution technologique, puis bâtis la tour du pas en calcul rapide.', 'chips': ['Flappy Vis', 'Tour du pas', 'Record enregistré'],
+       'apres': '<h2 style="margin:26px 0 12px;font-size:22px">Bonus : la tour du pas</h2><div class="scene" id="jeu2"></div>', 'js': JEU_JS}
 
 EVAL = {'titre': 'Évaluation — Les solutions technologiques', 'sous': '12 questions, note sur 20.', 'texte': 'Assemblages, guidages, arrêts axiaux, pas de vis.', 'duree': 1200, 'chips': ['20 minutes', 'Note sur 20'],
  'Q': '''[
@@ -159,5 +212,5 @@ HERO = r'''(c,T)=>{ const D=K.D; const g=c.createLinearGradient(0,0,640,400); g.
 
 S = {'court': 'Partie 4 · Solutions technologiques', 'titre': 'Partie 4 — Les solutions technologiques', 'couleurs': ('#b45309', '#7c2d12', '#ffedd5'),
  'sous': 'Vis, rivets, roulements, circlips, queues d’aronde : comment les ingénieurs fabriquent réellement chaque liaison.',
- 'chips': ['5 parties de cours', '14 vues en coupe animées', '14 missions'], 'hero_anim': HERO,
+ 'chips': ['5 parties de cours', '14 vues en coupe animées', '21 missions'], 'hero_anim': HERO,
  'cours': COURS, 'tp': TP, 'jeu': JEU, 'eval': EVAL}

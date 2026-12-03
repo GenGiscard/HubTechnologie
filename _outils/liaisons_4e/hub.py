@@ -1,4 +1,4 @@
-# Hub de la séquence 3e « Les liaisons mécaniques »
+# Hub de la séquence 4e « Les liaisons mécaniques »
 import os, html
 
 LETTRE = {'a': '1', 'b': '2', 'c': '3', 'd': '4', 'e': '5', 'f': '6'}
@@ -98,12 +98,12 @@ def construire(mods, OUT, g):
 :root{{--c:{c};--cf:{cf};--cs:{cs}}}</style>
 </head>
 <body>
-<header class="top"><a class="logo" href="{HUB}"><i>3e</i><span>Technologie 3e · Liaisons mécaniques</span></a><nav>{navh}</nav></header>
+<header class="top"><a class="logo" href="{HUB}"><i>4e</i><span>Technologie 4e · Liaisons mécaniques</span></a><nav>{navh}</nav></header>
 {hero}
 <main class="page">
 {corps}
 </main>
-<footer class="pied">Technologie 3e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco</footer>
+<footer class="pied">Technologie 4e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco</footer>
 <script>{JS}</script>
 <script>{scripts}</script>
 </body>
@@ -128,12 +128,12 @@ def construire(mods, OUT, g):
         ('Évaluation', 'Teste-toi. Vise au moins 16 / 20 avant de passer à la suite.')]))
     nbm = sum(len(mods[k]['tp']['missions']) for k in mods)
     navh = lien('hub', HUB, 'Séquence', True) + lien('cours', fichiers('a')['cours'], 'Commencer') + '<a href="index.html">' + svg('hub', 16) + '<span>Portail</span></a>'
-    hero = f"""<section class="hero"><div class="in"><div><div class="fil">Technologie 3e · Séquence longue</div><h1>Les liaisons mécaniques</h1><p class="sous">Comment deux pièces peuvent-elles bouger l’une par rapport à l’autre ? Des mouvements possibles jusqu’au schéma cinématique d’un vrai mécanisme, en six parties.</p><div class="chips"><span class="chip">6 parties</span><span class="chip">{nbm} missions de TP</span><span class="chip">6 jeux</span><span class="chip">6 évaluations</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>"""
-    corps = f"""<div class="stats"><div class="s"><small>Parties</small><b>6</b></div><div class="s"><small>Liaisons étudiées</small><b>10</b></div><div class="s"><small>Missions de TP</small><b>{nbm}</b></div><div class="s"><small>Durée conseillée</small><b>10 à 12 séances</b></div><div class="s"><small>Niveau</small><b>3e</b></div></div>
+    hero = f"""<section class="hero"><div class="in"><div><div class="fil">Technologie 4e · Séquence longue</div><h1>Les liaisons mécaniques</h1><p class="sous">Comment deux pièces peuvent-elles bouger l’une par rapport à l’autre ? Des mouvements possibles jusqu’au schéma cinématique d’un vrai mécanisme, en six parties.</p><div class="chips"><span class="chip">6 parties</span><span class="chip">{nbm} missions de TP</span><span class="chip">6 jeux</span><span class="chip">6 évaluations</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>"""
+    corps = f"""<div class="stats"><div class="s"><small>Parties</small><b>6</b></div><div class="s"><small>Liaisons étudiées</small><b>10</b></div><div class="s"><small>Missions de TP</small><b>{nbm}</b></div><div class="s"><small>Durée conseillée</small><b>10 à 12 séances</b></div><div class="s"><small>Niveau</small><b>4e</b></div></div>
 <div class="titre-z"><h2>Comment avancer</h2><p>Une partie à la fois, dans l’ordre.</p></div><div class="parc">{parcours}</div>
 <div class="titre-z"><h2>Les six parties</h2><p>Chaque partie a son cours, son TP, son jeu et son évaluation.</p></div><div class="seqs">{''.join(cartes)}</div>
 <div class="titre-z"><h2>Ta progression</h2><p>Enregistrée sur cet ordinateur.</p></div><div class="objectif" style="grid-template-columns:repeat(6,minmax(0,1fr))">{objectif}</div>"""
     import seq_a
     scripts = (HERO_LOOP % seq_a.HERO) + PROG_JS
-    open(os.path.join(OUT, HUB), 'w', encoding='utf-8').write(page('Les liaisons mécaniques — Technologie 3e', ('#0f4c81', '#0b3558', '#dbeafe'), navh, hero, corps, scripts))
+    open(os.path.join(OUT, HUB), 'w', encoding='utf-8').write(page('Les liaisons mécaniques — Technologie 4e', ('#0f4c81', '#0b3558', '#dbeafe'), navh, hero, corps, scripts))
     print('hub ok')

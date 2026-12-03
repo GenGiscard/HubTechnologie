@@ -1,4 +1,4 @@
-/* Technologie 3e — moteur commun : stockage, canvas net, dessin, animations, TP, évaluations, jeux */
+/* Technologie 4e — moteur commun : stockage, canvas net, dessin, animations, TP, évaluations, jeux */
 (function(){
 'use strict';
 const K = window.K = {};
