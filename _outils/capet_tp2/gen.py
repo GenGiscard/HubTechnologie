@@ -26,6 +26,7 @@ def shell(S, titre, hero, corps, scripts):
     c, cf, cs = S['couleurs']
     nav = ''.join(f'<a href="{h}" class="{"on" if on else ""}">{svg(k, 16)}<span>{t}</span></a>' for k, h, t, on in [
         ('cours', S['liens']['cours'], 'Cours', False), ('tp', S['liens']['tp1'], 'TP 1', False), ('tp', S['fichier'], 'TP 2', True),
+        ('eval', S['fichier'].replace('02b_tp_meca_', '04_evaluation_meca_'), 'Évaluation', False),
         ('eval', S['liens']['sujet'], 'Sujet type', False), ('hub', 'index.html', 'Portail', False)])
     return f'''<!DOCTYPE html>
 <html lang="fr">
@@ -63,7 +64,7 @@ def page(S):
     corps = f'''<div class="prog"><b>0 / {len(miss)}</b><div class="barre"><i></i></div><button class="btn g" id="razTP">Remettre à zéro</button></div>
 {S["intro"]}
 {corps_m}
-<div class="suite"><a class="btn s" href="{S["liens"]["tp1"]}">Revoir le TP 1</a><a class="btn p" href="{S["liens"]["sujet"]}">Passer au sujet type {svg("eval", 16)}</a></div>'''
+<div class="suite"><a class="btn s" href="{S["liens"]["tp1"]}">Revoir le TP 1</a><a class="btn p" href="{S["fichier"].replace('02b_tp_meca_', '04_evaluation_meca_')}">Passer à l’évaluation {svg("eval", 16)}</a></div>'''
     scripts = ''.join(f'K.anim("{a}",{code});\n' for a, code in S.get('anims', {}).items())
     scripts += figs_js(miss, '')
     scripts += ''.join(f'K.fig("{i}",{fig},{ph},{{leg:{__import__("json").dumps(leg)}}});\n' for i, ph, leg in S.get('figc', []))

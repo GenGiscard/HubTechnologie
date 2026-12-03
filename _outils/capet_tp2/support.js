@@ -1,4 +1,4 @@
-/* TP 2 CAPET SII : supports de statique (hayon élévateur), dynamique (ascenseur à contrepoids), cinématique (pompe à piston) */
+/* TP 2 SI : supports de statique (hayon élévateur), dynamique (ascenseur à contrepoids), cinématique (pompe à piston) */
 (function(){
 'use strict';
 const D=K.D, PI=Math.PI, rgba=K.rgba, cl=K.cl;
@@ -15,6 +15,11 @@ T2.utils={shade,lin,ombre,nette,rotule,pt,tiret,titre};
 // mode énoncé : les valeurs calculées sont remplacées par « ? »
 const ORIG={t:D.t,cote:D.cote,pastille:D.pastille};
 const cache=s=>{ s=String(s); const m=/[=≈]/.exec(s); if(!m) return s; const reste=s.slice(m.index+1); return /\d/.test(reste)?s.slice(0,m.index+1)+' ?':s; };
+const F2=v=>String(Math.round(v*100)/100).replace('.',',').replace(/^(\d+)$/,'$1,00').replace(/,(\d)$/,',$10');
+T2.F2=F2;
+// mode évaluation : pas de cartouches (données, formules, résultats), valeurs masquées
+T2.eval=false;
+T2.modeEval=on=>{ T2.eval=on; T2.masque(on); if(on){ const t=D.t, ca=D.carte, lcd=D.lcd; ORIG.carte=ca; ORIG.lcd=lcd; D.carte=()=>{}; D.lcd=()=>{}; D.t=(c,s,x,...a)=>{ if(x>=545) return; t(c,s,x,...a); }; } else if(ORIG.carte){ D.carte=ORIG.carte; D.lcd=ORIG.lcd; } };
 T2.masque=on=>{ if(on){ D.t=(c,s,...a)=>ORIG.t(c,cache(s),...a); D.cote=(c,x1,y1,x2,y2,lab,...a)=>ORIG.cote(c,x1,y1,x2,y2,lab&&cache(lab),...a); D.pastille=(c,s,x,y,...a)=>ORIG.pastille(c,y>40?cache(s):s,x,y,...a); }
  else { D.t=ORIG.t; D.cote=ORIG.cote; D.pastille=ORIG.pastille; } };
 
@@ -54,13 +59,14 @@ T2.hayon=(c,o={})=>{ const al=o.fade?.28:1, xL=o.xP??H.xP;
  if(o.points!==false){ pt(c,ox,oy,'O','#0f172a',-16,-16); pt(c,ccx,ccy,'C','#0f172a',18,8); pt(c,dx,dy,'D','#0f172a',6,22); const [gx,gy]=sp(xL,0); pt(c,gx,gy,'G','#0f172a',12,20); }
 };
 T2.hayonGeo=()=>({sp,H,UCD,SO});
+T2.hayonParams=o=>{ if(o.xP!==undefined) H.xP=o.xP; if(o.xPp!==undefined) H.xPp=o.xPp; };
 // support drawn as a whole for each figure phase
 T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148,163,184,.10)'); const [ox,oy]=sp(0,0), [dx,dy]=sp(H.D[0],0), [gx,gy]=sp(H.xP,0), [ppx]=sp(H.xPp,0), [ccx,ccy]=sp(H.C[0],H.C[1]);
  const R='#dc2626', B='#2563eb', V='#0e7490', G='#7c3aed';
  const fv=(len,lab,col=V,o={})=>D.force(c,dx-UCD[0]*len,dy+UCD[1]*len,dx,dy,col,6,lab,{ox:o.ox??-34,oy:o.oy??10});
  if(ph===0){ titre(c,'Hayon élévateur : plateau articulé en O, vérin CD'); T2.hayon(c,{}); D.repere(c,590,480,{L:40});
   // cotes au-dessus du plateau
-  const yc=sp(0,0.58)[1]; [['0,40',H.D[0]],['0,90',H.xP],['1,50',H.L]].forEach(([l,x],i)=>{ const [x2]=sp(x,0); tiret(c,x2,dy-14,x2,yc-26+i*0,'#94a3b8',1.2,[3,4]); D.cote(c,ox,yc-i*0+(-i*26),x2,yc-i*26,l+' m','#475569'); });
+  const yc=sp(0,0.58)[1]; [[F2(H.D[0]),H.D[0]],[F2(H.xP),H.xP],[F2(H.L),H.L]].forEach(([l,x],i)=>{ const [x2]=sp(x,0); tiret(c,x2,dy-14,x2,yc-26+i*0,'#94a3b8',1.2,[3,4]); D.cote(c,ox,yc-i*0+(-i*26),x2,yc-i*26,l+' m','#475569'); });
   tiret(c,ox,oy-14,ox,yc-60,'#94a3b8',1.2,[3,4]);
   D.cote(c,ccx+150,oy,ccx+150,ccy,'0,50 m','#475569'); tiret(c,ccx+20,ccy,ccx+160,ccy,'#94a3b8',1.2,[3,4]);
   
@@ -117,7 +123,7 @@ T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148
  if(ph===8){ titre(c,'Moments en O : bras de levier de chaque action'); T2.hayon(c,{fade:true,plateauAl:1});
   D.force(c,gx,gy-70,gx,gy+60,R,6,'P',{ox:16,oy:0}); D.force(c,ppx,gy-34,ppx,gy+26,'#f97316',5,'P_p',{ox:20,oy:0});
   const fy=110; D.force(c,dx,dy+fy,dx,dy,V,6,'F_{CD} sin α',{ox:-60,oy:0}); tiret(c,dx,dy,dx+UCD[0]*-80,dy+UCD[1]*80,V,1.5);
-  const yb=sp(0,0.52)[1]; D.cote(c,ox,yb,dx,yb,'0,40','#0e7490'); D.cote(c,ox,yb-26,ppx,yb-26,'0,60','#f97316'); D.cote(c,ox,yb-52,gx,yb-52,'0,90',R);
+  const yb=sp(0,0.52)[1]; D.cote(c,ox,yb,dx,yb,F2(H.D[0]),'#0e7490'); D.cote(c,ox,yb-26,ppx,yb-26,F2(H.xPp),'#f97316'); D.cote(c,ox,yb-52,gx,yb-52,F2(H.xP),R);
   [dx,ppx,gx].forEach(x=>tiret(c,x,dy-12,x,yb-58,'#cbd5e1',1.2,[3,4])); tiret(c,ox,oy-12,ox,yb-58,'#cbd5e1',1.2,[3,4]);
   D.moment(c,ox,oy,34,PI*.15,-PI*.85,'#0f172a',3); D.carte(c,640,330,290,120,'#1e3a8a'); D.t(c,'M_O(F_CD) = 0,40 × F_CD sin α',785,362,{s:13.5,c:V,w:800}); D.t(c,'M_O(P) = − 0,90 × P',785,388,{s:13.5,c:R,w:800}); D.t(c,'Les actions en O : moment nul',785,414,{s:13,c:'#334155',w:700}); }
 };
@@ -190,20 +196,21 @@ T2.dynamique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(14
 /* =====================================================================
    CINÉMATIQUE — pompe à piston : R = 30 mm, L = 105 mm, N = 900 tr/min, alésage 40 mm
    ===================================================================== */
-const PR=30, PL=105;
+let PR=30, PL=105, PN=900, PD=40;
+T2.pompeParams=o=>{ PR=o.R??PR; PL=o.L??PL; PN=o.N??PN; PD=o.D??PD; };
 const xB=t=>PR*Math.cos(t)+Math.sqrt(PL*PL-Math.pow(PR*Math.sin(t),2));
 T2.xB=xB;
 T2.pompe=(c,th,o={})=>{ const k=o.k??2.4, Ox=o.Ox??190, Oy=o.Oy??250, al=o.al??1; const S=(x,y)=>[Ox+x*k,Oy-y*k];
  const A=S(PR*Math.cos(th),PR*Math.sin(th)), xb=xB(th), B=S(xb,0); c.save(); c.globalAlpha=al;
  // cylindre
- const [c0x,c0y]=S(60,24), [c1x,c1y]=S(178,-24); c.fillStyle='#f1f5f9'; c.fillRect(c0x,c0y,c1x-c0x,c1y-c0y); c.fillStyle='#94a3b8'; c.fillRect(c0x,c0y-10,c1x-c0x+12,10); c.fillRect(c0x,c1y,c1x-c0x+12,10); c.fillRect(c1x,c0y-10,12,c1y-c0y+20);
+ const hb=PD/2+4, [c0x,c0y]=S(PL-PR-15,hb), [c1x,c1y]=S(PR+PL+43,-hb); c.fillStyle='#f1f5f9'; c.fillRect(c0x,c0y,c1x-c0x,c1y-c0y); c.fillStyle='#94a3b8'; c.fillRect(c0x,c0y-10,c1x-c0x+12,10); c.fillRect(c0x,c1y,c1x-c0x+12,10); c.fillRect(c1x,c0y-10,12,c1y-c0y+20);
  c.strokeStyle='#475569'; c.lineWidth=1.5; c.strokeRect(c0x,c0y-10,c1x-c0x+12,c1y-c0y+20);
  // chambre
  const pf=S(xb+28,0)[0]; c.fillStyle='rgba(56,189,248,.25)'; c.fillRect(pf,c0y,c1x-pf,c1y-c0y);
  // bâti du vilebrequin
  c.fillStyle='rgba(148,163,184,.25)'; c.beginPath(); c.arc(Ox,Oy,(PR+16)*k,0,7); c.fill();
  // piston
- const [p0x,p0y]=S(xb-18,22), [p1x,p1y]=S(xb+28,-22); ombre(c); c.fillStyle=lin(c,0,p0y,0,p1y,'#7c3aed'); c.fillRect(p0x,p0y,p1x-p0x,p1y-p0y); nette(c); c.strokeStyle='#4c1d95'; c.lineWidth=1.5; c.strokeRect(p0x,p0y,p1x-p0x,p1y-p0y);
+ const [p0x,p0y]=S(xb-18,PD/2+2), [p1x,p1y]=S(xb+28,-PD/2-2); ombre(c); c.fillStyle=lin(c,0,p0y,0,p1y,'#7c3aed'); c.fillRect(p0x,p0y,p1x-p0x,p1y-p0y); nette(c); c.strokeStyle='#4c1d95'; c.lineWidth=1.5; c.strokeRect(p0x,p0y,p1x-p0x,p1y-p0y);
  // manivelle
  c.strokeStyle='#ea580c'; c.lineWidth=13; c.lineCap='round'; c.beginPath(); c.moveTo(Ox,Oy); c.lineTo(A[0],A[1]); c.stroke();
  // bielle
@@ -213,16 +220,16 @@ T2.pompe=(c,th,o={})=>{ const k=o.k??2.4, Ox=o.Ox??190, Oy=o.Oy??250, al=o.al??1
  if(o.points!==false){ pt(c,Ox,Oy,'O','#0f172a',-14,18); pt(c,A[0],A[1],'A','#0f172a',-4,-18); pt(c,B[0],B[1],'B','#0f172a',0,-34); }
  return {A,B,S,k,Ox,Oy,xb};
 };
-T2.cinematique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148,163,184,.10)'); const R='#dc2626', B='#2563eb', V='#0e7490', G='#16a34a', w=900*2*PI/60, VA=PR*w/1000, kv=40;
+T2.cinematique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148,163,184,.10)'); const R='#dc2626', B='#2563eb', V='#0e7490', G='#16a34a', w=PN*2*PI/60, VA=PR*w/1000, kv=40;
  if(ph===0){ titre(c,'Pompe à piston : système bielle-manivelle'); const g=T2.pompe(c,T*1.3,{});
-  [['manivelle (1)','#ea580c'],['bielle (2)','#16a34a'],['piston (3)','#5b21b6'],['cylindre (0)','#475569']].forEach(([t,col],i)=>{ c.fillStyle=col; c.fillRect(150+i*130,396,14,14); D.t(c,t,170+i*130,403,{s:13,c:col,w:800,a:'left'}); });
+  [['manivelle (1)','#ea580c'],['bielle (2)','#16a34a'],['piston (3)','#5b21b6'],['cylindre (0)','#475569']].forEach(([t,col],i)=>{ c.fillStyle=col; c.fillRect(110+i*118,396,14,14); D.t(c,t,130+i*118,403,{s:13,c:col,w:800,a:'left'}); });
   D.carte(c,690,120,250,250,'#1e3a8a'); D.t(c,'Données',815,142,{s:15,c:'#1e3a8a',w:900}); ['OA = R = 30 mm','AB = L = 105 mm','alésage : Ø 40 mm','N = 900 tr/min','1 aller-retour par tour'].forEach((s,i)=>D.t(c,s,815,176+i*34,{s:14,c:'#334155',w:700})); D.repere(c,70,440,{L:40}); }
  if(ph===1){ titre(c,'Points morts haut et bas : la course'); const g0=T2.pompe(c,PI,{al:.35,points:false}); const g=T2.pompe(c,0,{});
-  const yb=g.Oy+90; tiret(c,g.S(135,0)[0],g.Oy+30,g.S(135,0)[0],yb+10,'#94a3b8',1.2,[3,4]); tiret(c,g.S(75,0)[0],g.Oy+30,g.S(75,0)[0],yb+10,'#94a3b8',1.2,[3,4]);
-  D.cote(c,g.S(75,0)[0],yb,g.S(135,0)[0],yb,'course = 2R = 60 mm',R); D.pastille(c,'PMB',g.S(75,0)[0],g.Oy-80,'#64748b',{s:12}); D.pastille(c,'PMH',g.S(135,0)[0],g.Oy-80,'#7c3aed',{s:12});
-  D.cote(c,g.S(150,24)[0],g.S(0,24)[1],g.S(150,-24)[0],g.S(0,-24)[1],'Ø 40','#475569',-26); D.t(c,'V = π D² / 4 × course',780,420,{s:16,c:'#0f172a',w:900}); }
+  const xH=PR+PL, xL=PL-PR, yb=g.Oy+90; tiret(c,g.S(xH,0)[0],g.Oy+30,g.S(xH,0)[0],yb+10,'#94a3b8',1.2,[3,4]); tiret(c,g.S(xL,0)[0],g.Oy+30,g.S(xL,0)[0],yb+10,'#94a3b8',1.2,[3,4]);
+  D.cote(c,g.S(xL,0)[0],yb,g.S(xH,0)[0],yb,'course = 2R = '+2*PR+' mm',R); D.pastille(c,'PMB',g.S(xL,0)[0],g.Oy-80,'#64748b',{s:12}); D.pastille(c,'PMH',g.S(xH,0)[0],g.Oy-80,'#7c3aed',{s:12});
+  D.cote(c,g.S(xH+15,PD/2+4)[0],g.S(0,PD/2+4)[1],g.S(xH+15,-PD/2-4)[0],g.S(0,-PD/2-4)[1],'Ø '+PD,'#475569',-26); D.t(c,'V = π D² / 4 × course',780,420,{s:16,c:'#0f172a',w:900}); }
  if(ph===2||ph===3){ const g=T2.pompe(c,PI/2,{}); titre(c,ph===2?'θ = 90° : position du piston':'θ = 90° : vitesses de A et de B');
-  if(ph===2){ T2.pompe(c,0,{al:.18,points:false}); const yb=g.Oy+70; D.cote(c,g.Ox,yb,g.B[0],yb,'x_B = 100,62 mm','#0f172a'); D.cote(c,g.B[0],yb+34,g.S(135,0)[0],yb+34,'Δx = 34,38 mm',R); tiret(c,g.S(135,0)[0],g.Oy,g.S(135,0)[0],yb+44,'#94a3b8',1.2,[3,4]); tiret(c,g.B[0],g.Oy+20,g.B[0],yb+44,'#94a3b8',1.2,[3,4]);
+  if(ph===2){ T2.pompe(c,0,{al:.18,points:false}); const yb=g.Oy+70; D.cote(c,g.Ox,yb,g.B[0],yb,'x_B = 100,62 mm','#0f172a'); D.cote(c,g.B[0],yb+34,g.S(PR+PL,0)[0],yb+34,'Δx = 34,38 mm',R); tiret(c,g.S(PR+PL,0)[0],g.Oy,g.S(PR+PL,0)[0],yb+44,'#94a3b8',1.2,[3,4]); tiret(c,g.B[0],g.Oy+20,g.B[0],yb+44,'#94a3b8',1.2,[3,4]);
    D.carte(c,640,300,290,140,'#1e3a8a'); D.t(c,'x_B = R cos θ + √(L² − R² sin² θ)',785,330,{s:14,c:'#0f172a',w:800}); D.t(c,'= 0 + √(105² − 30²) = 100,62 mm',785,360,{s:14,c:'#16a34a',w:900}); D.t(c,'Plus de la moitié de la course',785,394,{s:13,c:'#334155',w:700}); D.t(c,'à mi-tour : effet d’obliquité.',785,416,{s:13,c:'#334155',w:700}); }
   else { const L=VA*kv; D.force(c,g.A[0],g.A[1],g.A[0]-L,g.A[1],B,5,'V_A',{ox:0,oy:-20}); D.force(c,g.B[0],g.B[1],g.B[0]-L,g.B[1],R,5,'V_B',{ox:0,oy:24});
    tiret(c,g.A[0],g.A[1]-80,g.Ox,g.Oy+60,'#64748b',1.4); tiret(c,g.B[0],g.B[1]-80,g.B[0],g.Oy+60,'#64748b',1.4); D.t(c,'⊥ V_A',g.A[0]+24,g.A[1]-70,{s:13,c:'#475569',w:800}); D.t(c,'⊥ V_B',g.B[0]+24,g.B[1]-70,{s:13,c:'#475569',w:800});

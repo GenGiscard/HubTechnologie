@@ -59,7 +59,7 @@ tr:hover td{background:#fbf8f1}
 
 <div id="appli">
  <div class="filtres">
- <select id="fNiv"><option value="">Tous les niveaux</option><option>5e</option><option>4e</option><option>3e</option><option>Bac Pro</option></select>
+ <select id="fNiv"><option value="">Tous les niveaux</option><option>5e</option><option>4e</option><option>3e</option><option>Bac Pro</option><option>SI</option></select>
  <select id="fSeq"><option value="">Toutes les séquences</option></select>
  <select id="fClasse"><option value="">Toutes les classes</option></select>
  <input id="fNom" placeholder="rechercher un élève…" style="flex:1;min-width:180px">
@@ -382,6 +382,24 @@ const EVALS=[
   "fb": "bim_chaufferie",
   "titre": "BIM – Chaufferie de l’hôpital",
   "niv": "Bac Pro"
+ },
+ {
+  "f": "04_evaluation_meca_statique.html",
+  "fb": "meca_statique_si",
+  "titre": "Statique — le hayon élévateur",
+  "niv": "SI"
+ },
+ {
+  "f": "04_evaluation_meca_dynamique.html",
+  "fb": "meca_dynamique_si",
+  "titre": "Dynamique — l’ascenseur à contrepoids",
+  "niv": "SI"
+ },
+ {
+  "f": "04_evaluation_meca_cinematique.html",
+  "fb": "meca_cinematique_si",
+  "titre": "Cinématique — la pompe à piston",
+  "niv": "SI"
  }
 ];
 const ERREURS=new Set();
@@ -478,7 +496,7 @@ function afficher(){
  const coul = d.note>=14?'var(--ok)':(d.note>=10?'var(--moy)':'var(--ko)');
  return '<tr><td>'+d.nom+(d.abandon?'<span style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:11px;font-weight:800">ABANDON</span>':'')+'</td><td>'+d.classe+'</td>'+
  '<td><a class="lien" href="'+d.fichier+'">'+d.seq+'</a></td>'+
- '<td><span class="badge" style="background:'+(d.niv==='5e'?'#16a34a':(d.niv==='4e'?'#b45309':(d.niv==='Bac Pro'?'#c0392b':'#1d4ed8')))+'">'+d.niv+'</span></td>'+
+ '<td><span class="badge" style="background:'+(d.niv==='5e'?'#16a34a':(d.niv==='4e'?'#b45309':(d.niv==='Bac Pro'?'#c0392b':(d.niv==='SI'?'#7c3aed':'#1d4ed8'))))+'">'+d.niv+'</span></td>'+
  '<td class="note" style="color:'+coul+'">'+(window.MODE_MODIF? '<input class="note-edit" data-fb="'+d.fb+'" data-cle="'+d.cle+'" value="'+String(d.note).replace('.',',')+'" inputmode="decimal" title="Tape la nouvelle note puis Entrée" style="width:64px;font:inherit;font-weight:800;color:inherit;text-align:center;border:2px solid #93c5fd;border-radius:7px;padding:2px 4px;background:#eff6ff">' : String(d.note).replace('.',','))+(d.modif!==null? '<div title="note modifiée par le professeur" style="font-size:11px;color:#1d4ed8;font-weight:700;margin-top:2px">modifiée (était '+String(d.modif).replace('.',',')+')</div>':'')+(d.bonus>0? ' <span title="dont points Kahoot" style="font-size:11px;color:#6d28d9;font-weight:800">+'+String(d.bonus).replace('.',',')+'</span>':'')+(d.kahoot? (/^aides /.test(d.kahoot)? '<div style="font-size:11px;color:#c0392b;font-weight:700;margin-top:2px">'+d.kahoot.replace(/[<>&]/g,'').replace(/^a/,'A')+'</div>' : '<div style="font-size:11px;color:#6d28d9;font-weight:700;margin-top:2px">Kahoot : '+d.kahoot.replace(/[<>&]/g,'')+'</div>'):'')+(d.sansKahoot? '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px" title="Cette copie a été faite avec une version de l’évaluation qui ne gère pas les points Kahoot">version sans Kahoot</div>':'')+'</td>'+
  '<td><div class="jauge"><div style="width:'+Math.min(100,d.note/20*100)+'%;background:'+coul+'"></div></div></td>'+
  '<td>'+(d.duree||'—')+'</td><td>'+(d.date||'—')+'</td>'+

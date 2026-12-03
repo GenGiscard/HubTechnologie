@@ -2,7 +2,7 @@
 """Mini-hubs de séquence au gabarit commun (cartes a.card), pour les séquences qui n'en avaient pas.
 Gabarit visuel repris de 00_hub_lecture_plan.html. Usage : python3 hub_simple.py [dossier_du_depot]"""
 import re, sys, os, html, json
-REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+REPO = sys.argv[1] if (len(sys.argv) > 1 and __name__ == '__main__') else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 TPL = open(os.path.join(REPO, '00_hub_lecture_plan.html'), encoding='utf-8').read()
 svgs = re.findall(r'<span class="ic">(<svg[\s\S]*?</svg>)</span><span class="type">(\w+)', TPL)
 ICO = {}
@@ -38,9 +38,9 @@ def carte(href, typ, col, titre, desc, tag):
  <div class="bas"><span class="tag">{tag}</span><span class="go">Ouvrir {GO}</span></div>
 </a>'''
 
-for H in HUBS:
+def ecrire(H):
     head = re.sub(r'<title>.*?</title>', f'<title>{html.escape(H["titre"])} — Séquence</title>', HEAD, flags=re.S) .replace('</head>', EXTRA_CSS + '</head>')
-    img = H['img'] if os.path.exists(os.path.join(REPO, H['img'])) else None
+    img = H['img'] if H.get('img') and os.path.exists(os.path.join(REPO, H['img'])) else None
     n = {}
     for c in H['cartes']: n[c[1]] = n.get(c[1], 0) + 1
     chips = ''.join(f'<span class="chip"><b>{v}</b> {k.lower() if k != "TP" else "TP"}</span>' for k, v in n.items())
@@ -81,3 +81,6 @@ for H in HUBS:
 '''
     open(os.path.join(REPO, H['fichier']), 'w', encoding='utf-8').write(head + corps)
     print('ok', H['fichier'], 'image' if img else 'sans image')
+
+if __name__ == '__main__':
+    for H in HUBS: ecrire(H)
