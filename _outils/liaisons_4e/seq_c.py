@@ -41,7 +41,7 @@ C_CISEAUX = r'''{W:960,H:540,phases:[
  {t:"Vu suivant son axe, le pivot se dessine par un petit cercle.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff');
   if(ph<2) LIA.ciseaux(c,T,330,270,1.1,'reel'); else LIA.ciseaux(c,T,280,270,.9,'reel');
-  if(ph>=1){ D.pastille(c,'lame 1',330+170,200,LIA.COL.A,{s:14}); D.pastille(c,'lame 2 + vis',330+170,340,LIA.COL.B,{s:14}); }
+  if(ph>=1){ D.pastille(c,'lame 1',330+170,340,LIA.COL.A,{s:14}); D.pastille(c,'lame 2 + vis',330+170,200,LIA.COL.B,{s:14}); }
   if(ph>=2){ LIA.graphe(c,[{x:620,y:120,t:'lame 1',col:LIA.COL.A,s:13},{x:860,y:120,t:'lame 2',col:LIA.COL.B,s:13}],[[0,1,'pivot']],{r:44}); }
   if(ph===3){ LIA.ciseaux(c,T,720,370,.5,'schema'); D.t(c,'schéma',720,480,{s:14,c:'#475569',w:800}); }
  }}'''
