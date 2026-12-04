@@ -84,14 +84,14 @@ const SYS=(function(){
   let fin=[x1,y1]; if(st.fin) fin=tete(c,xb,yb,x1,y1,st.fin,col);
   c.strokeStyle=col; if(st.d) c.setLineDash([7,5]); c.beginPath(); c.moveTo(...pts[0]); for(let i=1;i<n-1;i++) c.lineTo(...pts[i]); c.lineTo(...(st.fin==='plein'?fin:[x1,y1])); c.stroke(); c.setLineDash([]);
   // étiquette
-  const lab=s.trou?null:(L.label!=null?L.label:st.st); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
+  const lab=s.trou?null:(s.lab!=null?s.lab:(L.label!=null?L.label:st.st)); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
   if(s.trou){ trou(c,m[0]-60,m[1]-12,120,24); }
   else if(lab){ c.font=`800 12px ${F}`; const w=c.measureText(lab).width+12; c.fillStyle='rgba(255,255,255,.92)'; boite(c,m[0]-w/2,m[1]-10,w,20,10); c.fill(); c.fillStyle=L.nature?col:(s.hl?'#b45309':'#334155'); c.textAlign='center'; c.fillText(lab,m[0],m[1]+4); }
   if(L.mult){ c.font=`900 12px ${F}`; c.fillStyle='#334155'; c.textAlign='center'; c.fillText(L.mult,x1+(L.mx||12),y1+(L.my||-8)); }
   c.restore(); }
  function dessiner(c,M,o={}){ const vis=o.vis||(()=>1);
   (M.el||[]).filter(e=>e.type==='cadre'||e.type==='frontiere'||e.type==='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; D[e.type](c,e,etatEl(o,e)); });
-  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id])}); if(o.remplis&&o.remplis[id]){} });
+  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id]),lab:o.remplis&&o.remplis[id]}); });
   (M.el||[]).filter(e=>e.type!=='cadre'&&e.type!=='frontiere'&&e.type!=='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; const s=etatEl(o,e); if(s.hl) halo(c,e); s.trousProps=o.trousProps&&o.trousProps[e.id]; D[e.type](c,e,s); });
   c.globalAlpha=1; }
  // zone cliquable d'un élément ou du milieu d'un lien (pour les TP)

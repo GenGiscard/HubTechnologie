@@ -116,14 +116,14 @@ const SYS=(function(){
   let fin=[x1,y1]; if(st.fin) fin=tete(c,xb,yb,x1,y1,st.fin,col);
   c.strokeStyle=col; if(st.d) c.setLineDash([7,5]); c.beginPath(); c.moveTo(...pts[0]); for(let i=1;i<n-1;i++) c.lineTo(...pts[i]); c.lineTo(...(st.fin==='plein'?fin:[x1,y1])); c.stroke(); c.setLineDash([]);
   // étiquette
-  const lab=s.trou?null:(L.label!=null?L.label:st.st); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
+  const lab=s.trou?null:(s.lab!=null?s.lab:(L.label!=null?L.label:st.st)); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
   if(s.trou){ trou(c,m[0]-60,m[1]-12,120,24); }
   else if(lab){ c.font=`800 12px ${F}`; const w=c.measureText(lab).width+12; c.fillStyle='rgba(255,255,255,.92)'; boite(c,m[0]-w/2,m[1]-10,w,20,10); c.fill(); c.fillStyle=L.nature?col:(s.hl?'#b45309':'#334155'); c.textAlign='center'; c.fillText(lab,m[0],m[1]+4); }
   if(L.mult){ c.font=`900 12px ${F}`; c.fillStyle='#334155'; c.textAlign='center'; c.fillText(L.mult,x1+(L.mx||12),y1+(L.my||-8)); }
   c.restore(); }
  function dessiner(c,M,o={}){ const vis=o.vis||(()=>1);
   (M.el||[]).filter(e=>e.type==='cadre'||e.type==='frontiere'||e.type==='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; D[e.type](c,e,etatEl(o,e)); });
-  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id])}); if(o.remplis&&o.remplis[id]){} });
+  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id]),lab:o.remplis&&o.remplis[id]}); });
   (M.el||[]).filter(e=>e.type!=='cadre'&&e.type!=='frontiere'&&e.type!=='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; const s=etatEl(o,e); if(s.hl) halo(c,e); s.trousProps=o.trousProps&&o.trousProps[e.id]; D[e.type](c,e,s); });
   c.globalAlpha=1; }
  // zone cliquable d'un élément ou du milieu d'un lien (pour les TP)
@@ -267,6 +267,71 @@ stm_portail:{W:820,H:420,el:[
  {id:'t2',de:'s2',a:'s3',type:'trans',label:'fin de course',lx:62,ly:-8},
  {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 30 s',lx:62,ly:8},
  {id:'t4',de:'s4',a:'s1',type:'trans',label:'fin de course',lx:-62,ly:8}]},
+/* ---------- TROISIÈME OBJET (TP) : ARROSAGE AUTOMATIQUE ---------- */
+req_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'req [Exigences] Arrosage automatique'},
+ {id:'e0',type:'exig',x:300,y:40,w:220,h:104,nom:'Arroser le jardin',num:'1',txt:'Arroser les plantes sans intervention'},
+ {id:'e1',type:'exig',x:24,y:196,w:220,h:104,nom:'Durée',num:'1.1',txt:'Arroser 20 min au plus par jour'},
+ {id:'e2',type:'exig',x:300,y:196,w:220,h:104,nom:'Autonomie',num:'1.2',txt:'Fonctionner 6 mois sur piles'},
+ {id:'e3',type:'exig',x:576,y:196,w:220,h:104,nom:'Débit',num:'1.3',txt:'Débit inférieur à 15 L/min'},
+ {id:'b1',type:'bloc',x:64,y:348,w:140,h:52,txt:'Programmateur'},
+ {id:'b2',type:'bloc',x:340,y:348,w:140,h:52,txt:'Piles'},
+ {id:'b3',type:'bloc',x:616,y:348,w:140,h:52,txt:'Électrovanne'}],
+ liens:[{id:'l1',de:'e0',a:'e1',type:'contient'},{id:'l2',de:'e0',a:'e2',type:'contient'},{id:'l3',de:'e0',a:'e3',type:'contient'},
+ {id:'s1',de:'b1',a:'e1',type:'satisfait',lx:58},{id:'s2',de:'b2',a:'e2',type:'satisfait',lx:58},{id:'s3',de:'b3',a:'e3',type:'satisfait',lx:58}]},
+uc_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'uc [Cas d’utilisation] Arrosage automatique'},
+ {id:'sys',type:'frontiere',x:250,y:44,w:340,h:362,txt:'Arrosage automatique'},
+ {id:'a1',type:'acteur',x:120,y:200,txt:'Jardinier'},
+ {id:'a2',type:'acteur',x:710,y:310,txt:'Réseau d’eau'},
+ {id:'c1',type:'cu',x:420,y:110,rx:120,ry:30,txt:'Programmer l’arrosage'},
+ {id:'c2',type:'cu',x:420,y:190,rx:120,ry:30,txt:'Lancer un arrosage manuel'},
+ {id:'c3',type:'cu',x:420,y:270,rx:120,ry:30,txt:'Consulter l’historique'},
+ {id:'c4',type:'cu',x:420,y:350,rx:120,ry:30,txt:'Arroser le jardin'}],
+ liens:[{id:'u1',de:'a1',a:'c1',type:'assoc'},{id:'u2',de:'a1',a:'c2',type:'assoc'},{id:'u3',de:'a1',a:'c3',type:'assoc'},{id:'u4',de:'a2',a:'c4',type:'assoc'}]},
+bdd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'bdd [Architecture] Arrosage automatique'},
+ {id:'b0',type:'bloc',x:310,y:44,w:200,h:58,txt:'Arrosage automatique'},
+ {id:'b1',type:'bloc',x:40,y:250,w:160,h:100,txt:'Programmateur',props:['durée max = 120 min']},
+ {id:'b2',type:'bloc',x:230,y:250,w:160,h:100,txt:'Électrovanne',props:['débit = 15 L/min']},
+ {id:'b3',type:'bloc',x:420,y:250,w:160,h:100,txt:'Capteur d’humidité',props:['seuil = 30 %']},
+ {id:'b4',type:'bloc',x:610,y:250,w:160,h:100,txt:'Pile',props:['tension = 1,5 V']}],
+ liens:[{id:'k1',de:'b0',a:'b1',type:'compo',pts:[[410,170],[120,170]],label:''},{id:'k2',de:'b0',a:'b2',type:'compo',pts:[[410,170],[310,170]],label:''},
+ {id:'k3',de:'b0',a:'b3',type:'compo',pts:[[410,170],[500,170]],label:''},{id:'k4',de:'b0',a:'b4',type:'compo',pts:[[410,170],[690,170]],label:'',mult:'2',mx:14,my:-10}]},
+ibd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'ibd [Arrosage automatique]'},
+ {id:'p1',type:'part',x:40,y:80,w:170,h:64,txt:'piles : Pile',coul:'#059669'},
+ {id:'p2',type:'part',x:325,y:80,w:170,h:64,txt:'programmateur : Programmateur',coul:'#4f46e5'},
+ {id:'p3',type:'part',x:610,y:80,w:170,h:64,txt:'vanne : Électrovanne',coul:'#ea580c'},
+ {id:'p4',type:'part',x:325,y:290,w:170,h:64,txt:'capteur : Capteur d’humidité',coul:'#2563eb'},
+ {id:'p5',type:'part',x:610,y:290,w:170,h:64,txt:'tuyau : Tuyau d’arrosage',coul:'#92400e'}],
+ liens:[{id:'f1',de:'p1',a:'p2',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f2',de:'p2',a:'p3',type:'flux',nature:'info',label:'ordre d’ouverture',ly:-16},
+ {id:'f3',de:'p4',a:'p2',type:'flux',nature:'info',label:'humidité du sol',lx:-60},
+ {id:'f4',de:'p3',a:'p5',type:'flux',nature:'matiere',label:'eau',lx:30}]},
+seq_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'sd [Programmer un arrosage]'},
+ {id:'v1',type:'vie',x:130,y:46,w:130,y2:404,txt:'Jardinier'},
+ {id:'v2',type:'vie',x:410,y:46,w:130,y2:404,txt:'Programmateur'},
+ {id:'v3',type:'vie',x:690,y:46,w:130,y2:404,txt:'Électrovanne'}],
+ liens:[{id:'m1',de:'v1',a:'v2',type:'msg',y:112,label:'régler 7 h, 20 min'},
+ {id:'m2',de:'v2',a:'v1',type:'retour',y:160,label:'programme enregistré'},
+ {id:'m3',de:'v2',a:'v3',type:'msg',y:218,label:'ouvrir la vanne'},
+ {id:'m4',de:'v3',a:'v2',type:'retour',y:266,label:'vanne ouverte'},
+ {id:'m5',de:'v2',a:'v3',type:'msg',y:322,label:'fermer la vanne'},
+ {id:'m6',de:'v2',a:'v1',type:'async',y:374,label:'arrosage terminé'}]},
+stm_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'stm [Arrosage automatique]'},
+ {id:'i0',type:'init',x:46,y:212},
+ {id:'s1',type:'etat',x:90,y:180,w:160,h:64,txt:'Attente'},
+ {id:'s2',type:'etat',x:330,y:56,w:170,h:64,txt:'Mesure du sol'},
+ {id:'s3',type:'etat',x:600,y:180,w:190,h:64,txt:'Arrosage'},
+ {id:'s4',type:'etat',x:330,y:320,w:170,h:64,txt:'Fermeture'}],
+ liens:[{id:'t0',de:'i0',a:'s1',type:'trans',label:''},
+ {id:'t1',de:'s1',a:'s2',type:'trans',label:'il est 7 h',lx:-58,ly:-8},
+ {id:'t2',de:'s2',a:'s3',type:'trans',label:'sol sec',lx:62,ly:-8},
+ {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 20 min',lx:72,ly:8},
+ {id:'t4',de:'s4',a:'s1',type:'trans',label:'vanne fermée',lx:-62,ly:8}]},
 };
 
 const J={"cle": "stm", "code": "STM3E", "jeu": "atelier", "famille": "stm", "n1": {"modele": "stm", "trous": ["s2", "t2", "s4"], "etiq": ["Nettoyage", "batterie < 15 %", "Charge", "Batterie", "Utilisateur"]}, "n2": {"modele": "stm_portail", "trous": ["s1", "t3", "s3"], "etiq": ["Fermé", "après 30 s", "Ouvert", "Moteur", "Habitant"]}, "intrus": ["Batterie", "Utilisateur", "Moteur"]};

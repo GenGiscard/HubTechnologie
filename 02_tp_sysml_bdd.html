@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 @media(max-width:640px){.assoc{grid-template-columns:1fr}.mission{padding:18px}}
 </style></head><body>
 <div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><div class="copy">© ESTIC — Tous droits réservés</div></div>
-<header><span class="eyebrow">TP · 3ème · SysML · bdd</span><h1>Le diagramme de définition de blocs</h1><p>8 missions pour lire, compléter et corriger des diagrammes. Le code des mini-jeux t’attend à la fin.</p></header>
+<header><span class="eyebrow">TP · 3ème · SysML · bdd</span><h1>Le diagramme de définition de blocs</h1><p>17 missions sur 3 objets pour lire, compléter et corriger des diagrammes. Le code des mini-jeux t’attend à la fin.</p></header>
 <nav class="etapes" id="etapes" aria-label="Missions"></nav>
 <main><div class="mission" id="mission"></div>
 <div class="codefinal" id="codefinal">Diagramme maîtrisé ! Voici le code des mini-jeux :<div class="code">BDD3E</div>
@@ -138,14 +138,14 @@ const SYS=(function(){
   let fin=[x1,y1]; if(st.fin) fin=tete(c,xb,yb,x1,y1,st.fin,col);
   c.strokeStyle=col; if(st.d) c.setLineDash([7,5]); c.beginPath(); c.moveTo(...pts[0]); for(let i=1;i<n-1;i++) c.lineTo(...pts[i]); c.lineTo(...(st.fin==='plein'?fin:[x1,y1])); c.stroke(); c.setLineDash([]);
   // étiquette
-  const lab=s.trou?null:(L.label!=null?L.label:st.st); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
+  const lab=s.trou?null:(s.lab!=null?s.lab:(L.label!=null?L.label:st.st)); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
   if(s.trou){ trou(c,m[0]-60,m[1]-12,120,24); }
   else if(lab){ c.font=`800 12px ${F}`; const w=c.measureText(lab).width+12; c.fillStyle='rgba(255,255,255,.92)'; boite(c,m[0]-w/2,m[1]-10,w,20,10); c.fill(); c.fillStyle=L.nature?col:(s.hl?'#b45309':'#334155'); c.textAlign='center'; c.fillText(lab,m[0],m[1]+4); }
   if(L.mult){ c.font=`900 12px ${F}`; c.fillStyle='#334155'; c.textAlign='center'; c.fillText(L.mult,x1+(L.mx||12),y1+(L.my||-8)); }
   c.restore(); }
  function dessiner(c,M,o={}){ const vis=o.vis||(()=>1);
   (M.el||[]).filter(e=>e.type==='cadre'||e.type==='frontiere'||e.type==='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; D[e.type](c,e,etatEl(o,e)); });
-  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id])}); if(o.remplis&&o.remplis[id]){} });
+  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id]),lab:o.remplis&&o.remplis[id]}); });
   (M.el||[]).filter(e=>e.type!=='cadre'&&e.type!=='frontiere'&&e.type!=='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; const s=etatEl(o,e); if(s.hl) halo(c,e); s.trousProps=o.trousProps&&o.trousProps[e.id]; D[e.type](c,e,s); });
   c.globalAlpha=1; }
  // zone cliquable d'un élément ou du milieu d'un lien (pour les TP)
@@ -289,9 +289,74 @@ stm_portail:{W:820,H:420,el:[
  {id:'t2',de:'s2',a:'s3',type:'trans',label:'fin de course',lx:62,ly:-8},
  {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 30 s',lx:62,ly:8},
  {id:'t4',de:'s4',a:'s1',type:'trans',label:'fin de course',lx:-62,ly:8}]},
+/* ---------- TROISIÈME OBJET (TP) : ARROSAGE AUTOMATIQUE ---------- */
+req_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'req [Exigences] Arrosage automatique'},
+ {id:'e0',type:'exig',x:300,y:40,w:220,h:104,nom:'Arroser le jardin',num:'1',txt:'Arroser les plantes sans intervention'},
+ {id:'e1',type:'exig',x:24,y:196,w:220,h:104,nom:'Durée',num:'1.1',txt:'Arroser 20 min au plus par jour'},
+ {id:'e2',type:'exig',x:300,y:196,w:220,h:104,nom:'Autonomie',num:'1.2',txt:'Fonctionner 6 mois sur piles'},
+ {id:'e3',type:'exig',x:576,y:196,w:220,h:104,nom:'Débit',num:'1.3',txt:'Débit inférieur à 15 L/min'},
+ {id:'b1',type:'bloc',x:64,y:348,w:140,h:52,txt:'Programmateur'},
+ {id:'b2',type:'bloc',x:340,y:348,w:140,h:52,txt:'Piles'},
+ {id:'b3',type:'bloc',x:616,y:348,w:140,h:52,txt:'Électrovanne'}],
+ liens:[{id:'l1',de:'e0',a:'e1',type:'contient'},{id:'l2',de:'e0',a:'e2',type:'contient'},{id:'l3',de:'e0',a:'e3',type:'contient'},
+ {id:'s1',de:'b1',a:'e1',type:'satisfait',lx:58},{id:'s2',de:'b2',a:'e2',type:'satisfait',lx:58},{id:'s3',de:'b3',a:'e3',type:'satisfait',lx:58}]},
+uc_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'uc [Cas d’utilisation] Arrosage automatique'},
+ {id:'sys',type:'frontiere',x:250,y:44,w:340,h:362,txt:'Arrosage automatique'},
+ {id:'a1',type:'acteur',x:120,y:200,txt:'Jardinier'},
+ {id:'a2',type:'acteur',x:710,y:310,txt:'Réseau d’eau'},
+ {id:'c1',type:'cu',x:420,y:110,rx:120,ry:30,txt:'Programmer l’arrosage'},
+ {id:'c2',type:'cu',x:420,y:190,rx:120,ry:30,txt:'Lancer un arrosage manuel'},
+ {id:'c3',type:'cu',x:420,y:270,rx:120,ry:30,txt:'Consulter l’historique'},
+ {id:'c4',type:'cu',x:420,y:350,rx:120,ry:30,txt:'Arroser le jardin'}],
+ liens:[{id:'u1',de:'a1',a:'c1',type:'assoc'},{id:'u2',de:'a1',a:'c2',type:'assoc'},{id:'u3',de:'a1',a:'c3',type:'assoc'},{id:'u4',de:'a2',a:'c4',type:'assoc'}]},
+bdd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'bdd [Architecture] Arrosage automatique'},
+ {id:'b0',type:'bloc',x:310,y:44,w:200,h:58,txt:'Arrosage automatique'},
+ {id:'b1',type:'bloc',x:40,y:250,w:160,h:100,txt:'Programmateur',props:['durée max = 120 min']},
+ {id:'b2',type:'bloc',x:230,y:250,w:160,h:100,txt:'Électrovanne',props:['débit = 15 L/min']},
+ {id:'b3',type:'bloc',x:420,y:250,w:160,h:100,txt:'Capteur d’humidité',props:['seuil = 30 %']},
+ {id:'b4',type:'bloc',x:610,y:250,w:160,h:100,txt:'Pile',props:['tension = 1,5 V']}],
+ liens:[{id:'k1',de:'b0',a:'b1',type:'compo',pts:[[410,170],[120,170]],label:''},{id:'k2',de:'b0',a:'b2',type:'compo',pts:[[410,170],[310,170]],label:''},
+ {id:'k3',de:'b0',a:'b3',type:'compo',pts:[[410,170],[500,170]],label:''},{id:'k4',de:'b0',a:'b4',type:'compo',pts:[[410,170],[690,170]],label:'',mult:'2',mx:14,my:-10}]},
+ibd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'ibd [Arrosage automatique]'},
+ {id:'p1',type:'part',x:40,y:80,w:170,h:64,txt:'piles : Pile',coul:'#059669'},
+ {id:'p2',type:'part',x:325,y:80,w:170,h:64,txt:'programmateur : Programmateur',coul:'#4f46e5'},
+ {id:'p3',type:'part',x:610,y:80,w:170,h:64,txt:'vanne : Électrovanne',coul:'#ea580c'},
+ {id:'p4',type:'part',x:325,y:290,w:170,h:64,txt:'capteur : Capteur d’humidité',coul:'#2563eb'},
+ {id:'p5',type:'part',x:610,y:290,w:170,h:64,txt:'tuyau : Tuyau d’arrosage',coul:'#92400e'}],
+ liens:[{id:'f1',de:'p1',a:'p2',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f2',de:'p2',a:'p3',type:'flux',nature:'info',label:'ordre d’ouverture',ly:-16},
+ {id:'f3',de:'p4',a:'p2',type:'flux',nature:'info',label:'humidité du sol',lx:-60},
+ {id:'f4',de:'p3',a:'p5',type:'flux',nature:'matiere',label:'eau',lx:30}]},
+seq_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'sd [Programmer un arrosage]'},
+ {id:'v1',type:'vie',x:130,y:46,w:130,y2:404,txt:'Jardinier'},
+ {id:'v2',type:'vie',x:410,y:46,w:130,y2:404,txt:'Programmateur'},
+ {id:'v3',type:'vie',x:690,y:46,w:130,y2:404,txt:'Électrovanne'}],
+ liens:[{id:'m1',de:'v1',a:'v2',type:'msg',y:112,label:'régler 7 h, 20 min'},
+ {id:'m2',de:'v2',a:'v1',type:'retour',y:160,label:'programme enregistré'},
+ {id:'m3',de:'v2',a:'v3',type:'msg',y:218,label:'ouvrir la vanne'},
+ {id:'m4',de:'v3',a:'v2',type:'retour',y:266,label:'vanne ouverte'},
+ {id:'m5',de:'v2',a:'v3',type:'msg',y:322,label:'fermer la vanne'},
+ {id:'m6',de:'v2',a:'v1',type:'async',y:374,label:'arrosage terminé'}]},
+stm_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'stm [Arrosage automatique]'},
+ {id:'i0',type:'init',x:46,y:212},
+ {id:'s1',type:'etat',x:90,y:180,w:160,h:64,txt:'Attente'},
+ {id:'s2',type:'etat',x:330,y:56,w:170,h:64,txt:'Mesure du sol'},
+ {id:'s3',type:'etat',x:600,y:180,w:190,h:64,txt:'Arrosage'},
+ {id:'s4',type:'etat',x:330,y:320,w:170,h:64,txt:'Fermeture'}],
+ liens:[{id:'t0',de:'i0',a:'s1',type:'trans',label:''},
+ {id:'t1',de:'s1',a:'s2',type:'trans',label:'il est 7 h',lx:-58,ly:-8},
+ {id:'t2',de:'s2',a:'s3',type:'trans',label:'sol sec',lx:62,ly:-8},
+ {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 20 min',lx:72,ly:8},
+ {id:'t4',de:'s4',a:'s1',type:'trans',label:'vanne fermée',lx:-62,ly:8}]},
 };
 
-const T={"cle": "bdd", "missions": [{"type": "cliquer", "titre": "Repère les éléments", "consigne": "Lis la question dans le cadre bleu, puis clique le bon élément du diagramme.", "modele": "bdd", "items": [["Clique le bloc qui représente le système entier.", "b0"], ["Clique le bloc qui stocke l’énergie.", "b1"], ["Clique le lien qui indique qu’il y a 6 capteurs.", "k4"], ["Clique le bloc qui commande tout le robot.", "b5"]]}, {"type": "associer", "titre": "Le bon mot", "consigne": "Clique un mot à gauche, puis sa définition à droite.", "paires": [["Bloc «block»", "élément du système : pièce, sous-ensemble ou système entier"], ["Composition ◆", "losange noir côté « tout » : le tout est fait des parties"], ["Multiplicité", "nombre d’exemplaires d’une partie : 2 moteurs"], ["Valeurs (values)", "caractéristiques chiffrées : capacité, tension, vitesse"], ["Architecture", "organisation des blocs qui composent le système"]]}, {"type": "completer", "titre": "Complète le diagramme", "consigne": "Clique une étiquette, puis la case « ? » où elle va. Attention aux intrus !", "modele": "bdd", "trous": ["b0", "b1", "b3"], "etiq": ["Robot aspirateur", "Batterie", "Brosse", "Nettoyer", "Utilisateur"]}, {"type": "classer", "titre": "Trie les éléments", "consigne": "Pour chaque élément, clique la bonne famille. Un point par bonne réponse du premier coup.", "cats": ["Bloc", "Pas un bloc"], "items": [["Batterie", 0], ["Moteur de roue", 0], ["Nettoyer une pièce", 1], ["Utilisateur", 1], ["Capteur", 0], ["Bruit < 65 dB", 1]]}, {"type": "ordre", "titre": "Dans le bon ordre", "consigne": "Range du plus grand ensemble au plus petit élément. Clique les étiquettes une par une.", "items": ["Robot aspirateur", "Moteur de roue", "Roue dentée du moteur"]}, {"type": "erreur", "titre": "Trouve l’erreur", "consigne": "Un élément de ce diagramme est faux. Clique-le.", "modele": "bdd", "remplis": {"b4": "Nettoyer"}, "cible": "b4", "expl": "« Nettoyer » est une action : un bloc est un élément matériel du système."}, {"type": "completer", "titre": "À toi sur un autre objet", "consigne": "Même travail sur un nouvel objet : clique une étiquette, puis sa case.", "modele": "bdd_trott", "trous": ["b0", "b2", "b4"], "etiq": ["Trottinette", "Moteur", "Guidon", "Rouler", "Cycliste"]}, {"type": "quiz", "titre": "Bilan", "consigne": "Réponds aux 4 questions puis valide. Il faut au moins 3 bonnes réponses pour obtenir le code.", "pool": [["Que signifie « bdd » ?", ["block definition diagram", "base de données", "bloc de départ"], 0], ["Le losange noir se place :", ["côté système (le tout)", "côté pièce (la partie)", "au milieu du trait"], 0], ["Le chiffre 2 près du moteur signifie :", ["il y a 2 moteurs de roue", "le moteur coûte 2 €", "c’est le 2e bloc"], 0], ["« capacité = 2600 mAh » est :", ["une valeur du bloc Batterie", "un cas d’utilisation", "une exigence"], 0], ["Quel élément est un bloc ?", ["la brosse", "nettoyer", "l’utilisateur"], 0], ["Ce diagramme répond à la question :", ["de quoi est fait le système ?", "qui l’utilise ?", "dans quel ordre ?"], 0], ["Le bloc en haut du diagramme représente :", ["le système entier", "la plus petite pièce", "l’utilisateur"], 0], ["Que signifie «block» au-dessus du nom ?", ["c’est un bloc", "c’est bloqué", "c’est un acteur"], 0]]}]};
+const T={"cle": "bdd", "missions": [{"type": "cliquer", "titre": "Repère les éléments", "consigne": "Lis la question dans le cadre bleu, puis clique le bon élément du diagramme.", "modele": "bdd", "items": [["Clique le bloc qui représente le système entier.", "b0"], ["Clique le bloc qui stocke l’énergie.", "b1"], ["Clique le lien qui indique qu’il y a 6 capteurs.", "k4"], ["Clique le bloc qui commande tout le robot.", "b5"]]}, {"type": "associer", "titre": "Le bon mot", "consigne": "Clique un mot à gauche, puis sa définition à droite.", "paires": [["Bloc «block»", "élément du système : pièce, sous-ensemble ou système entier"], ["Composition ◆", "losange noir côté « tout » : le tout est fait des parties"], ["Multiplicité", "nombre d’exemplaires d’une partie : 2 moteurs"], ["Valeurs (values)", "caractéristiques chiffrées : capacité, tension, vitesse"], ["Architecture", "organisation des blocs qui composent le système"]]}, {"type": "completer", "titre": "Complète le diagramme", "consigne": "Clique une étiquette, puis la case « ? » où elle va. Attention aux intrus !", "modele": "bdd", "trous": ["b0", "b1", "b3"], "etiq": ["Robot aspirateur", "Batterie", "Brosse", "Nettoyer", "Utilisateur"]}, {"type": "classer", "titre": "Trie les éléments", "consigne": "Pour chaque élément, clique la bonne famille. Un point par bonne réponse du premier coup.", "cats": ["Bloc", "Pas un bloc"], "items": [["Batterie", 0], ["Moteur de roue", 0], ["Nettoyer une pièce", 1], ["Utilisateur", 1], ["Capteur", 0], ["Bruit < 65 dB", 1]]}, {"type": "ordre", "titre": "Dans le bon ordre", "consigne": "Range du plus grand ensemble au plus petit élément. Clique les étiquettes une par une.", "items": ["Robot aspirateur", "Moteur de roue", "Roue dentée du moteur"]}, {"type": "erreur", "titre": "Trouve l’erreur", "consigne": "Un élément de ce diagramme est faux. Clique-le.", "modele": "bdd", "remplis": {"b4": "Nettoyer"}, "cible": "b4", "expl": "« Nettoyer » est une action : un bloc est un élément matériel du système."}, {"type": "lecture", "titre": "Lis un nouveau diagramme", "consigne": "Observe le diagramme, puis réponds à chaque question. Un point par bonne réponse du premier coup.", "modele": "bdd_trott", "items": [["Combien de roues a la trottinette ?", ["2", "1", "4"], 0], ["Quelle est la puissance du moteur ?", ["350 W", "360 Wh", "42 cm"], 0], ["Quelle valeur donne l’énergie de la batterie ?", ["360 Wh", "350 W", "8,5 pouces"], 0], ["Le losange noir est placé du côté :", ["de la trottinette (le tout)", "des parties", "du guidon seulement"], 0]]}, {"type": "cliquer", "titre": "Repère sur ce diagramme", "consigne": "Même diagramme : lis la question, puis clique le bon élément.", "modele": "bdd_trott", "items": [["Clique le bloc du système entier.", "b0"], ["Clique le bloc qui donne la puissance.", "b2"], ["Clique le bloc présent en 2 exemplaires.", "b3"], ["Clique le bloc dont la largeur est donnée.", "b4"]]}, {"type": "completer", "titre": "Complète ce diagramme", "consigne": "Clique une étiquette, puis sa case « ? ». Attention aux intrus !", "modele": "bdd_trott", "trous": ["b0", "b2", "b4"], "etiq": ["Trottinette", "Moteur", "Guidon", "Rouler", "Cycliste"]}, {"type": "erreur", "titre": "Trouve l’erreur", "consigne": "Un élément de ce diagramme est faux. Clique-le.", "modele": "bdd_trott", "remplis": {"b4": "Rouler"}, "cible": "b4", "expl": "« Rouler » est une action : un bloc est un élément matériel, ici le guidon."}, {"type": "classer", "titre": "Vrai ou faux ?", "consigne": "Lis chaque phrase, puis clique Vrai ou Faux.", "cats": ["Vrai", "Faux"], "items": [["Un bloc peut représenter le système entier.", 0], ["Le losange noir est placé côté partie.", 1], ["Le chiffre 2 près d’un lien indique 2 exemplaires.", 0], ["« Nettoyer » peut être un bloc.", 1], ["Les propriétés donnent des valeurs chiffrées.", 0], ["Le cadre « bdd » montre l’ordre des actions.", 1]]}, {"type": "classer", "titre": "Trie encore", "consigne": "Nom de bloc ou propriété avec sa valeur ?", "cats": ["Nom de bloc", "Propriété (valeur)"], "items": [["Batterie", 0], ["capacité = 2600 mAh", 1], ["Électrovanne", 0], ["débit = 15 L/min", 1], ["Guidon", 0], ["largeur = 42 cm", 1]]}, {"type": "lecture", "titre": "Nouvel objet : l’arrosage automatique", "consigne": "Voici le diagramme d’un arrosage automatique. Observe-le, puis réponds.", "modele": "bdd_arro", "items": [["Combien de piles faut-il ?", ["2", "1", "4"], 0], ["Quelle est la tension d’une pile ?", ["1,5 V", "15 V", "30 V"], 0], ["Quel bloc a un débit de 15 L/min ?", ["Électrovanne", "Programmateur", "Pile"], 0], ["À partir de quel seuil le capteur réagit-il ?", ["30 %", "15 %", "120 %"], 0]]}, {"type": "completer", "titre": "Complète l’arrosage automatique", "consigne": "4 cases à remplir et 2 intrus : clique une étiquette, puis sa case.", "modele": "bdd_arro", "trous": ["b0", "b1", "b3", "b4"], "etiq": ["Arrosage automatique", "Programmateur", "Capteur d’humidité", "Pile", "Arroser", "Jardinier"]}, {"type": "erreur", "titre": "Trouve l’erreur", "consigne": "Un élément de ce diagramme est faux. Clique-le.", "modele": "bdd_arro", "remplis": {"b1": "Jardinier"}, "cible": "b1", "expl": "Le jardinier est un acteur extérieur : il n’est pas une partie du système."}, {"type": "ordre", "titre": "Remets dans l’ordre", "consigne": "Range du plus grand ensemble au plus petit élément. Clique les étiquettes une par une.", "items": ["Arrosage automatique", "Électrovanne", "Bobine de l’électrovanne"]}, {"type": "quiz", "titre": "Bilan", "consigne": "Réponds aux 6 questions puis valide. Il faut au moins 5 bonnes réponses pour obtenir le code.", "pool": [["Que signifie « bdd » ?", ["block definition diagram", "base de données", "bloc de départ"], 0], ["Le losange noir se place :", ["côté système (le tout)", "côté pièce (la partie)", "au milieu du trait"], 0], ["Le chiffre 2 près du moteur signifie :", ["il y a 2 moteurs de roue", "le moteur coûte 2 €", "c’est le 2e bloc"], 0], ["« capacité = 2600 mAh » est :", ["une valeur du bloc Batterie", "un cas d’utilisation", "une exigence"], 0], ["Quel élément est un bloc ?", ["la brosse", "nettoyer", "l’utilisateur"], 0], ["Ce diagramme répond à la question :", ["de quoi est fait le système ?", "qui l’utilise ?", "dans quel ordre ?"], 0], ["Le bloc en haut du diagramme représente :", ["le système entier", "la plus petite pièce", "l’utilisateur"], 0], ["Que signifie «block» au-dessus du nom ?", ["c’est un bloc", "c’est bloqué", "c’est un acteur"], 0], ["La composition signifie :", ["le tout est composé des parties", "les parties se déplacent", "l’énergie circule"], 0], ["« puissance = 350 W » appartient au bloc :", ["Moteur", "Guidon", "Roue"], 0], ["Combien de roues a la trottinette d’après le diagramme ?", ["2", "1", "4"], 0], ["Une valeur d’un bloc est :", ["une caractéristique chiffrée", "une action", "un message"], 0]]}]};
 
 const $=s=>document.querySelector(s);
 function el(tag,attrs={},parent=null,txt=''){ const e=document.createElement(tag); Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v)); if(txt) e.textContent=txt; if(parent) parent.appendChild(e); return e; }
@@ -328,15 +393,18 @@ const TYPES={
    else { maj(faux); fb(zone,false,faux.length+' case(s) fausse(s), en rouge. Clique une case pour la vider, puis recommence.'); } }; },
  classer(zone,m,fin){ let rep=0, pts=0; melange(m.items).forEach(([t,k])=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,t); const ch=el('div',{class:'choix'},l); let premier=true, fait=false;
    m.cats.forEach((cat,j)=>{ const b=el('button',{},ch,cat); b.onclick=()=>{ if(fait) return; if(j===k){ fait=true; b.classList.add('ok'); if(premier) pts++; rep++; if(rep===m.items.length){ fb(zone,pts===m.items.length,pts+' / '+m.items.length+' du premier coup.'); fin(pts===m.items.length); } } else { premier=false; b.classList.add('ko'); } }; }); }); },
+ lecture(zone,m,fin){ const M=MODELES[m.modele]; const {cv,c}=canvasModele(zone,M); peindre(c,M,{}); cv.style.cursor='default'; let rep=0, pts=0;
+  m.items.forEach(([q,ch,k])=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,q); const z=el('div',{class:'choix'},l); let premier=true, fait=false;
+   melange(ch.map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},z,t); b.onclick=()=>{ if(fait) return; if(j===k){ fait=true; b.classList.add('ok'); if(premier) pts++; rep++; if(rep===m.items.length){ fb(zone,pts===m.items.length,pts+' / '+m.items.length+' du premier coup.'); fin(pts===m.items.length); } } else { premier=false; b.classList.add('ko'); } }; }); }); },
  ordre(zone,m,fin){ let k=0, err=0; const rang=el('div',{class:'etiqs'},zone), suite=el('div',{class:'suite'},zone);
   const init=()=>{ k=0; rang.innerHTML=''; suite.innerHTML='<span style="color:#94a3b8">— ton ordre apparaît ici —</span>'; melange(m.items).forEach(t=>{ const b=el('button',{},rang,t); b.onclick=()=>{ if(t===m.items[k]){ if(k===0) suite.innerHTML=''; b.classList.add('pose'); el('span',{},suite,(k?' → ':'')+t); k++; if(k===m.items.length){ fb(zone,true,'Ordre parfait : '+m.items.join(' → ')); fin(err===0); } } else { err++; b.classList.add('ko'); fb(zone,false,'Pas encore : on recommence depuis le début.'); setTimeout(init,900); } }; }); };
   init(); },
  erreur(zone,m,fin){ const M=MODELES[m.modele]; const {cv,c}=canvasModele(zone,M); let err=0; peindre(c,M,{remplis:m.remplis});
   cv.onclick=ev=>{ const id=cible(cv,M,ev); if(!id) return; if(id===m.cible){ cv.onclick=null; peindre(c,M,{remplis:m.remplis,faux:[id]}); fb(zone,true,'Trouvé ! '+m.expl); fin(err===0); } else { err++; peindre(c,M,{remplis:m.remplis,faux:[id]}); setTimeout(()=>peindre(c,M,{remplis:m.remplis}),600); fb(zone,false,'Ce n’est pas là. Cherche l’élément qui n’a pas sa place.'); } }; },
- quiz(zone,m,fin){ const tirer=()=>{ zone.querySelectorAll('.ligneC,.btns.q,.fb').forEach(x=>x.remove()); const Q=melange(m.pool).slice(0,4); const rep={};
-   Q.forEach((q,i)=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,(i+1)+'. '+q[0]); const ch=el('div',{class:'choix'},l); melange(q[1].map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},ch,t); b.onclick=()=>{ ch.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); rep[i]=j; b.style.borderColor='var(--c)'; ch.querySelectorAll('button').forEach(x=>{ if(x!==b) x.style.borderColor=''; }); v.disabled=Object.keys(rep).length<4; }; }); });
+ quiz(zone,m,fin){ const tirer=()=>{ zone.querySelectorAll('.ligneC,.btns.q,.fb').forEach(x=>x.remove()); const Q=melange(m.pool).slice(0,6); const rep={};
+   Q.forEach((q,i)=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,(i+1)+'. '+q[0]); const ch=el('div',{class:'choix'},l); melange(q[1].map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},ch,t); b.onclick=()=>{ ch.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); rep[i]=j; b.style.borderColor='var(--c)'; ch.querySelectorAll('button').forEach(x=>{ if(x!==b) x.style.borderColor=''; }); v.disabled=Object.keys(rep).length<6; }; }); });
    const bb=el('div',{class:'btns q'},zone), v=el('button',{class:'btn'},bb,'Valider le bilan'); v.disabled=true;
-   v.onclick=()=>{ const n=Q.filter((q,i)=>rep[i]===q[2]).length; if(n>=3){ v.disabled=true; fb(zone,true,n+' / 4 : bilan réussi !'); $('#codefinal').classList.add('on'); fin(n===4); } else { fb(zone,false,n+' / 4 : il en faut au moins 3. Les questions vont changer, relis le cours si besoin.'); v.disabled=true; setTimeout(tirer,2200); } }; };
+   v.onclick=()=>{ const n=Q.filter((q,i)=>rep[i]===q[2]).length; if(n>=5){ v.disabled=true; fb(zone,true,n+' / 6 : bilan réussi !'); $('#codefinal').classList.add('on'); fin(n===6); } else { fb(zone,false,n+' / 6 : il en faut au moins 5. Les questions vont changer, relis le cours si besoin.'); v.disabled=true; setTimeout(tirer,2200); } }; };
   tirer(); },
 };
 const MISSIONS=T.missions;
