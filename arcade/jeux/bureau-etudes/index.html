@@ -102,6 +102,33 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .score div{border-radius:12px;background:light-dark(#fff1ea,#2b2d36);padding:8px;text-align:center;font-size:14px}.score b{display:block;font-size:28px}
 @media(max-width:600px){.lore{grid-template-columns:80px minmax(0,1fr)}.lore svg{width:80px;height:80px}.chaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style>
+/* ambiance mystère */
+body[data-cy="1"]{background:radial-gradient(circle at 50% 30%,#ff8f6a,#a8436e 60%,#3c1d4a)}
+body[data-cy="2"]{background:radial-gradient(circle at 50% 30%,#8a5a9e,#3b2a6b 55%,#14122b)}
+body[data-cy="3"]{background:radial-gradient(circle at 50% 30%,#3a3f86,#1a1840 55%,#07061a)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;z-index:0;
+ background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 33% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 12%,#fff,transparent),radial-gradient(1px 1px at 81% 40%,#fff,transparent),radial-gradient(1px 1px at 91% 83%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 62%,#fff,transparent),radial-gradient(1px 1px at 45% 45%,#fff,transparent),radial-gradient(1px 1px at 70% 66%,#fff,transparent);
+ background-size:420px 420px;animation:tw 5s ease-in-out infinite alternate}
+body[data-cy="1"]::before{opacity:.35}body[data-cy="2"]::before{opacity:.7}body[data-cy="3"]::before{opacity:1}
+@keyframes tw{to{filter:brightness(.5)}}
+.gauges,.month,.stage,.btns,.hint{position:relative;z-index:1}
+.card.night{background:linear-gradient(#20224a,#121331);color:#ecebff;--frame:#0b0b1e}
+.card.night .tabs span{background:#2a2d5e;color:#ecebff}
+.card.night .learn{background:#1b1d40;color:#ecebff}
+.card.night .scene .bgimg{filter:brightness(.36) saturate(.55) hue-rotate(195deg)}
+.card.night .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 15% 12%,#fff,transparent),radial-gradient(1px 1px at 40% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 9%,#fff,transparent),radial-gradient(1px 1px at 88% 26%,#fff,transparent),radial-gradient(ellipse at 50% 110%,#9fb4ff33,transparent 60%);animation:tw 3s ease-in-out infinite alternate}
+.card.night .scene .pt.pimg{filter:brightness(.75) saturate(.7) drop-shadow(0 0 16px #8fb0ff99)}
+.card.night .scene .pt.pimg.p-jeune,img.p-jeune{filter:brightness(0) invert(1) sepia(1) hue-rotate(160deg) saturate(2.5) brightness(1.05) drop-shadow(0 0 12px #9fe0ff) drop-shadow(0 0 30px #5fb0ff);opacity:.8;animation:ghost 2.6s ease-in-out infinite alternate}
+@keyframes ghost{to{opacity:.4;transform:translate(-50%,-6px)}}
+.learn.page{border-style:solid;border-color:#c9a64a;background:linear-gradient(#f6ecd0,#eadcb4);color:#3b2d12;font-style:italic}
+.learn.page small{color:#8a6a1a;font-style:normal}
+.loopnote{background:#14132e;color:#d9d6ff;border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0;border-left:4px solid #6d72d8}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0;max-height:52vh;overflow:auto}
+.pg{background:linear-gradient(#f6ecd0,#eadcb4);color:#3b2d12;border-radius:10px;padding:10px 12px;border:2px solid #c9a64a}
+.pg small{display:block;color:#8a6a1a;font-weight:800}.pg b{display:block;font-size:17px}.pg p{margin:4px 0 0;font-size:15px;font-style:italic}
+.pg.lock{background:#22223a;color:#8c8aa8;border-color:#3a3a5e}.pg.lock small{color:#6d6b8a}
+</style>
 <div class="overlay" id="ov"><div class="box" id="box"></div></div>
 
 
@@ -523,11 +550,96 @@ const ENDS={
  c0:["cli","Plus personne","Plus aucun client : la Libellule ne se vend plus."],c1:["com","Débordés","Trop de commandes : les clients attendent un an et se fâchent."],
  e0:["tech","Démission","L’équipe démissionne en bloc."],e1:["ing","Coup d’État","L’équipe est si bien qu’elle prend le pouvoir et te met à la retraite."]};
 const GOAL=30;
+/* ===== Lore : la boucle de 3 h 17, le Régulateur et le carnet d'Odette ===== */
+PEOPLE.jeune=Object.assign({},PEOPLE.odette,{n:"La silhouette du grenier",r:"Une lumière d’une autre époque"});
+if(BEI["p-odette"])BEI["p-jeune"]=BEI["p-odette"];
+if(BEI["bg-labo"])BEI["bg-grenier"]=BEI["bg-labo"];
+
+/* Pages du carnet : des faits d'astronomie vérifiés */
+const FRAGS={
+ f1:{n:"La lumière en retard",t:"La lumière du Soleil met environ 8 minutes et 20 secondes à nous parvenir. Regarder le ciel, c’est regarder le passé."},
+ f2:{n:"Le tic-tac du ciel",t:"Un pulsar est une étoile morte qui tourne très vite. Le premier, découvert en 1967 par Jocelyn Bell, clignote toutes les 1,337 seconde."},
+ f3:{n:"Le cycle de Saros",t:"Les éclipses se répètent presque à l’identique tous les 18 ans et 11 jours environ : c’est le cycle de Saros."},
+ f4:{n:"La face cachée",t:"La Lune tourne sur elle-même en autant de temps qu’autour de la Terre : elle nous montre toujours la même face."},
+ f5:{n:"L’année-lumière",t:"Une année-lumière est une distance : celle que parcourt la lumière en un an, environ 9 500 milliards de km."},
+ f6:{n:"La comète de 1986",t:"La comète de Halley revient tous les 76 ans environ. Dernier passage : 1986. Prochain : 2061."},
+ f7:{n:"Les astres ne décident de rien",t:"L’astrologie n’est pas une science. Depuis 2 000 ans, les constellations du zodiaque ont même glissé d’environ un mois."},
+ f8:{n:"Même le nord change",t:"L’axe de la Terre tourne lentement. Dans environ 12 000 ans, l’étoile du nord ne sera plus la Polaire mais Véga."}
+};
+const NFRAG=Object.keys(FRAGS).length;
+
+/* Mémoire entre les parties */
+let M={cycle:0,frags:[],seen:[],flags:[],last:null,ends:{},broken:false};
+try{Object.assign(M,JSON.parse(localStorage.getItem("be-lore")||"{}"));}catch(e){}
+function saveM(){try{localStorage.setItem("be-lore",JSON.stringify(M));}catch(e){}}
+const has=f=>M.flags.includes(f),nf=()=>M.frags.length;
+
+/* Prologue d'un nouveau cycle (à partir du 2e) */
+function loopPro(){return [
+ {p:"odette",t:"« Je prends ma retraite. Je te confie… » Elle s’arrête. « Tu as déjà entendu ça, toi. »",L:"Jamais",R:"Plusieurs fois",x:"Cycle "+M.cycle+". Tu te souviens de tout. Les pages du carnet aussi."},
+ {p:"sta",t:M.cycle>=3?"« Salut, je suis Noah. Non, attends. Tu sais déjà qui je suis. »":"« Salut, je suis Noah ! Pourquoi j’ai l’impression de te connaître ? »",L:"Mauvaise mémoire",R:"Moi aussi",x:"Mêmes jauges, mêmes 30 mois. Mais l’atelier cache un secret."}];}
+
+/* Ceux qui se souviennent de ta dernière fin */
+const MEM={
+ b0:"« Vous revoilà. La dernière fois, vos caisses étaient vides, non ? »",
+ b1:"« Cette fois, n’entassez pas l’argent. Vous vous souvenez de la fin ? »",
+ p0:"« J’ai rêvé que la préfecture fermait l’usine. Tu étais là. »",
+ p1:"« J’ai rêvé que plus rien ne sortait de l’usine. Étrange, non ? »",
+ c0:"« J’ai l’impression d’avoir déjà boudé votre trottinette. »",
+ c1:"« J’ai rêvé d’une file d’attente d’un an. Toi aussi ? »",
+ e0:"« Ne fais pas cette tête. On ne démissionnera pas… cette fois. »",
+ e1:"« Désolé pour la dernière fois. Euh… quelle dernière fois ? »",
+ win:"« Tu as réussi, et pourtant nous revoilà. Il manque quelque chose. »"};
+function memCard(){
+  const k=M.last;if(!k||!MEM[k])return null;
+  return {id:"mem",p:k==="win"?"odette":ENDS[k][0],place:"atelier",night:false,txt:MEM[k],L:"On se connaît ?",R:"Vous vous souvenez ?",
+    fxL:{},fxR:{e:4},consL:"Un silence. « Non. Bien sûr que non. »",consR:"« Par morceaux. Comme un rêve qui revient. »"};
+}
+
+/* Cartes mystère, dans l'ordre de l'histoire. c = condition, fL/fR = page gagnée, gL/gR = drapeau */
+const LORE=[
+ {id:"lumiere",c:()=>true,p:"tech",place:"atelier",night:true,txt:"Bruno chuchote : chaque nuit à 3 h 17, une lumière clignote au grenier.",L:"Un court-circuit",R:"Je monte voir",fxL:{e:-2},fxR:{e:2},consL:"Bruno n’a pas l’air convaincu.",consR:"Le grenier est cadenassé. Une plaque : « Ne pas ouvrir avant mon retour. »",gR:"cadenas"},
+ {id:"page",c:()=>true,p:"eco",place:"bureau",night:false,txt:"Inès a trouvé une page déchirée dans un vieux manuel de l’atelier.",L:"Jette-la",R:"Montre-moi",fxL:{},fxR:{},consL:"Le lendemain, la page est revenue. Posée sur ton bureau.",consR:"C’est l’écriture d’Odette, avec un schéma du Soleil.",fL:"f1",fR:"f1"},
+ {id:"logs",c:()=>true,p:"info",place:"bureau",night:true,txt:"Sam est pâle. Le serveur contient des fichiers datés du mois prochain.",L:"Un bug d’horloge",R:"Ouvre-les",fxL:{},fxR:{e:-2},consL:"Sam règle l’horloge. Les fichiers restent.",consR:"Dedans : le compte rendu de la réunion… de demain.",gR:"logs"},
+ {id:"horoscope",c:()=>true,p:"sta",place:"magasin",night:false,txt:"Noah : « Mon horoscope dit que je vais vivre la même journée deux fois. »",L:"Les astres savent",R:"Ce n’est pas une science",fxL:{c:2},fxR:{e:2},consL:"Noah est ravi. Mais une prédiction vague tombe toujours juste.",consR:"Noah sort une page de son sac : « Trouvée au grenier. » Le grenier est fermé.",fR:"f7"},
+ {id:"aveu1",c:()=>M.cycle>=2,p:"odette",place:"atelier",night:true,txt:"Odette, à 3 h 17 : « Tu as encore échoué, n’est-ce pas ? »",L:"De quoi parlez-vous ?",R:"Vous vous souvenez ?",fxL:{},fxR:{},consL:"Elle sourit, triste. « Moi aussi, au début, je faisais semblant. »",consR:"« De tout. Depuis le passage de la comète, en 1986. »",fL:"f6",fR:"f6"},
+ {id:"pulsar",c:()=>M.cycle>=2,p:"info",place:"bureau",night:true,txt:"Sam capte un signal venu du grenier : un tic-tac parfait, toutes les 1,337 seconde.",L:"Débranche tout",R:"Écoute encore",fxL:{b:-2},fxR:{},consL:"Tout est débranché. Le tic-tac continue.",consR:"Sam pâlit : « C’est le rythme d’un pulsar. Une étoile morte sert d’horloge. »",fR:"f2"},
+ {id:"lune",c:()=>M.cycle>=2,p:"dg",place:"banque",night:true,txt:"Mme Duval regarde la Lune : « Elle ne nous montre qu’une face. Comme moi. »",L:"Que cachez-vous ?",R:"Parlons budget",fxL:{},fxR:{b:4},consL:"« J’ai prêté de l’argent à Odette en 1986. Pour une machine. »",consR:"« Comme vous voulez. » Elle range une vieille photo du grenier.",fL:"f4"},
+ {id:"etoile",c:()=>M.cycle>=2,p:"eco",place:"recyclerie",night:true,txt:"Inès, les yeux au ciel : « Cette étoile, tu la vois telle qu’elle était il y a des siècles. »",L:"Impossible",R:"Comment ça ?",fxL:{},fxR:{p:2},consL:"« Si. Sa lumière a voyagé tout ce temps. Comme une lettre du passé. »",consR:"Elle te tend une page : « Odette l’avait recopiée pour moi. »",fR:"f5"},
+ {id:"grenier",c:()=>M.cycle>=3,p:"tech",place:"grenier",night:true,txt:"Le cadenas du grenier est ouvert. Une machine en laiton tourne lentement.",L:"Je referme",R:"J’entre",fxL:{},fxR:{e:-2},consL:"Le lendemain, le cadenas est de nouveau ouvert. Il t’attend.",consR:"Gravé sur la machine : « Régulateur de cycle ». Un carnet est posé à côté.",fR:"f3",gR:"regulateur"},
+ {id:"inconnue",c:()=>has("regulateur")&&M.cycle>=3,p:"jeune",place:"grenier",night:true,txt:"Une silhouette de lumière règle la machine. Elle se retourne, surprise.",L:"Qui êtes-vous ?",R:"Odette ?",fxL:{},fxR:{},consL:"« Tu ne devrais pas me voir. Pas encore. » Elle s’efface.",consR:"« L’Odette de 1986. Une lumière qui arrive en retard. » Elle s’efface.",fR:"f8"},
+ {id:"aveu2",c:()=>has("regulateur")&&nf()>=6&&M.cycle>=4,p:"odette",place:"grenier",night:true,txt:"« Quand l’atelier tombe, le Régulateur nous ramène au premier jour. »",L:"Arrêtez-le !",R:"Pourquoi moi ?",fxL:{},fxR:{e:4},consL:"« Il faut finir la Libellule. Puis lui donner les bons réglages. »",consR:"« Tu es le seul à te souvenir, avec moi. Aide-moi à finir. »",gL:"aveu",gR:"aveu"}
+];
+/* Ambiance, quand l'histoire n'a rien de neuf à proposer */
+const ECHO=[
+ {id:"echo1",p:"sta",place:"atelier",night:false,txt:"Noah : « J’ai rêvé de cette conversation. Mot pour mot. »",L:"Coïncidence",R:"Moi aussi",fxL:{},fxR:{e:2},consL:"Noah n’a pas l’air rassuré.",consR:"Vous vous taisez. L’horloge affiche 3 h 17. En plein jour."},
+ {id:"echo2",p:"ing",place:"bureau",night:false,txt:"Karim : « Tu as signé ce plan hier ? Il est daté de dans trois mois. »",L:"Une erreur",R:"Range-le bien",fxL:{},fxR:{},consL:"Karim corrige la date. Le lendemain, elle a changé.",consR:"Karim le glisse dans un tiroir, sans le quitter des yeux."},
+ {id:"echo3",p:"tech",place:"atelier",night:true,txt:"Le vieux miroir de l’atelier reflète la pièce avec une seconde de retard.",L:"Couvre-le",R:"Regarde mieux",fxL:{e:2},fxR:{e:-2},consL:"Bruno pose une bâche. Personne n’en parle plus.",consR:"Dans le reflet, une silhouette de lumière te fait signe."}
+];
+const SLOTS=[2,4,8,10,14,16,20,22,26,28];
+function pickLore(){
+  if(!G.memDone&&M.cycle>=2&&M.last){G.memDone=true;const m=memCard();if(m)return m;}
+  const fresh=G.loreRun.filter(id=>LORE.some(l=>l.id===id)).length<4;
+  const c=(fresh&&LORE.find(l=>!M.seen.includes(l.id)&&!G.loreRun.includes(l.id)&&l.c()))
+       ||LORE.find(l=>((l.fL&&!M.frags.includes(l.fL))||(l.fR&&!M.frags.includes(l.fR)))&&M.seen.includes(l.id)&&!G.loreRun.includes(l.id)&&l.c());
+  if(c)return c;
+  const e=ECHO.filter(x=>!G.loreRun.includes(x.id));return e.length&&Math.random()<.6?e[Math.random()*e.length|0]:null;
+}
+/* Énigme finale du Régulateur */
+const ENIG=[
+ ["Le Régulateur demande : combien de temps met la lumière du Soleil pour arriver ?","Environ 8 minutes","Elle est instantanée"],
+ ["Le Régulateur demande : toutes les combien clignote le premier pulsar ?","1,337 seconde","13,37 minutes"],
+ ["Le Régulateur demande : tous les combien revient la comète de Halley ?","Environ 76 ans","Environ 18 ans"],
+ ["Le Régulateur demande : combien dure le cycle de Saros des éclipses ?","Environ 18 ans","Environ 76 ans"],
+ ["Le Régulateur demande : qu’est-ce qu’une année-lumière ?","Une distance","Une durée"],
+ ["Le Régulateur demande : pourquoi voit-on toujours la même face de la Lune ?","Sa rotation dure autant que son tour de la Terre","Elle ne tourne pas sur elle-même"]];
+function enigEligible(){return nf()>=NFRAG&&has("aveu");}
+
 let G=null,picker=null,cur=null,phase="front";
 
 /* --- Dessins --- */
 function portrait(p,cls){
-  if(BEI['p-'+p])return '<img class="'+(cls||"pt")+' pimg" src="'+BEI['p-'+p]+'" alt="" draggable="false">';
+  if(BEI['p-'+p])return '<img class="'+(cls||"pt")+' pimg p-'+p+'" src="'+BEI['p-'+p]+'" alt="" draggable="false">';
   const P=PEOPLE[p];let back="",front="",hair="";
   const H=P.hair;
   if(P.style==="bun"){back='<circle cx="80" cy="26" r="16" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';hair='<path d="M44 66c-2-26 14-40 36-40s38 14 36 40c-6-14-18-22-36-22s-30 8-36 22z" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';}
@@ -588,7 +700,8 @@ function chapter(){return Math.min(4,Math.floor((G.m-1)/6));}
 /* --- Partie --- */
 function newGame(f){
   picker=makePicker(f);
-  G={f,v:{b:50,p:50,c:50,e:50},m:1,tuto:0,used:new Set(),ok:0,tot:0,shownCh:-1};
+  M.cycle++;saveM();setCycleLook();
+  G={f,v:{b:50,p:50,c:50,e:50},m:1,tuto:0,used:new Set(),ok:0,tot:0,shownCh:-1,loreRun:[],memDone:false,enig:null,pro:M.cycle>1?loopPro():TUTO,newFrags:[]};
   $("gauges").innerHTML=gaugeHTML();renderGauges();closeOv();nextCard();
 }
 function pickScenario(ch){
@@ -598,9 +711,14 @@ function pickScenario(ch){
 }
 function nextCard(){
   phase="front";
-  if(G.tuto<TUTO.length){const t=TUTO[G.tuto];cur={kind:"tuto",p:t.p,place:"atelier",txt:t.t,L:t.L,R:t.R,fxL:{},fxR:{},tip:t.x,ch:-1};}
+  let lc=null;
+  if(G.tuto<G.pro.length){const t=G.pro[G.tuto];cur={kind:"tuto",p:t.p,place:"atelier",txt:t.t,L:t.L,R:t.R,fxL:{},fxR:{},tip:t.x,ch:-1};}
   else if(chapter()!==G.shownCh){G.shownCh=chapter();const c=CH[G.shownCh];
     cur={kind:"chap",p:"odette",place:["bureau","labo","usine","magasin","recyclerie"][G.shownCh],txt:["D’abord, comprendre le besoin des utilisateurs.","Maintenant, imaginer et tester des solutions.","Place à la fabrication en série !","La Libellule arrive en magasin.","Que devient la Libellule après usage ?"][G.shownCh],L:"En avant",R:"En avant",fxL:{},fxR:{},ch:G.shownCh,title:"Chapitre "+(G.shownCh+1)+" : "+c.n};}
+  else if(G.enig){const e=G.enig.qs[G.enig.i],okLeft=Math.random()<.5;
+    cur={kind:"enig",p:"odette",place:"grenier",night:true,txt:e[0],L:okLeft?e[1]:e[2],R:okLeft?e[2]:e[1],okSide:okLeft?"L":"R",fxL:{},fxR:{},ch:4,ok:e[1]};}
+  else if(SLOTS.includes(G.m)&&(lc=pickLore())){G.loreRun.push(lc.id);
+    cur=Object.assign({kind:"lore",ch:chapter()},lc);}
   else if(G.m%3===0){
     const q=picker.next(),wrong=q.bad[Math.random()*3|0],okLeft=Math.random()<.5;
     cur={kind:"quiz",p:"sta",place:"atelier",q,txt:q.q,L:okLeft?q.ok:wrong,R:okLeft?wrong:q.ok,okSide:okLeft?"L":"R",ch:chapter()};
@@ -611,10 +729,11 @@ function nextCard(){
   }
   drawFront();
 }
-function frame(ch,right){const c=ch>=0?CH[ch]:{n:"Prologue",c:"#ff7a45"};$("card").style.setProperty("--cc",c.c);return '<div class="chap"><span>'+(ch>=0?"Chapitre "+(ch+1)+" · "+c.n:"Prologue")+'</span><span>'+right+'</span></div>';}
+function frame(ch,right){const c=ch>=0?CH[ch]:{n:"Prologue",c:"#ff7a45"};$("card").style.setProperty("--cc",cur&&cur.night?"#6d72d8":c.c);return '<div class="chap"><span>'+(ch>=0?"Chapitre "+(ch+1)+" · "+c.n:"Prologue")+'</span><span>'+right+'</span></div>';}
 function drawFront(){
   const P=PEOPLE[cur.p],ch=cur.ch;const c=ch>=0?CH[ch].c:"#ff7a45";
-  const right=cur.kind==="quiz"?"Question · "+subjName(cur.q.t):cur.kind==="tuto"?"Carte "+(G.tuto+1)+" / "+TUTO.length:cur.kind==="chap"?"Nouveau chapitre":"Mois "+G.m;
+  const right=cur.kind==="quiz"?"Question · "+subjName(cur.q.t):cur.kind==="tuto"?(M.cycle>1?"Cycle "+M.cycle:"Carte "+(G.tuto+1)+" / "+TUTO.length):cur.kind==="chap"?"Nouveau chapitre":cur.kind==="lore"?"Mystère · mois "+G.m:cur.kind==="enig"?"Le Régulateur · "+(G.enig.i+1)+" / "+G.enig.qs.length:"Mois "+G.m;
+  $("card").classList.toggle("night",!!cur.night);
   $("cbody").innerHTML=frame(ch,right)+'<div class="scene">'+scene(cur.place,c)+portrait(cur.p)+'</div>'+
    '<div class="plate"><b>'+(cur.kind==="chap"?esc(cur.title):P.n)+'</b><small>'+(cur.kind==="chap"?"Odette, fondatrice":P.r)+'</small></div><p class="txt">'+esc(cur.txt)+'</p>'+(cur.kind==="tuto"?'<div class="learn" style="margin:12px 6px 0"><small>Comment jouer</small><p>'+esc(cur.tip)+'</p></div>':'')+'<div class="tabs"><span>← '+esc(cur.L)+'</span><span>'+esc(cur.R)+' →</span></div>';
   $("cl").textContent=cur.L;$("cr").textContent=cur.R;
@@ -635,15 +754,22 @@ function choose(side){
   }
   /* verso */
   let title,cons,learn,ok=null;
-  if(cur.kind==="quiz"){ok=side===cur.okSide;G.tot++;if(ok)G.ok++;title=ok?"Bonne réponse !":"Raté…";cons=ok?"Noah note ta réponse avec admiration.":"La bonne réponse était : "+cur.q.ok+".";learn=cur.q.ex;}
+  let lbl="À retenir";
+  if(cur.kind==="lore"){title="Tu as choisi : "+(side==="L"?cur.L:cur.R);cons=side==="L"?cur.consL:cur.consR;learn="";
+    if(!M.seen.includes(cur.id)&&cur.id!=="mem"&&!cur.id.startsWith("echo"))M.seen.push(cur.id);
+    const g=side==="L"?cur.gL:cur.gR;if(g&&!M.flags.includes(g))M.flags.push(g);
+    const f=side==="L"?cur.fL:cur.fR;if(f&&!M.frags.includes(f)){M.frags.push(f);G.newFrags.push(f);lbl="Page du carnet d’Odette "+nf()+" / "+NFRAG+" · "+FRAGS[f].n;learn=FRAGS[f].t;}
+    saveM();}
+  else if(cur.kind==="enig"){ok=side===cur.okSide;if(ok)G.enig.ok++;title=ok?"Le Régulateur ralentit…":"Le Régulateur grince.";cons=ok?"Un rouage s’immobilise.":"La bonne réponse était : "+cur.ok+".";learn="";}
+  else if(cur.kind==="quiz"){ok=side===cur.okSide;G.tot++;if(ok)G.ok++;title=ok?"Bonne réponse !":"Raté…";cons=ok?"Noah note ta réponse avec admiration.":"La bonne réponse était : "+cur.q.ok+".";learn=cur.q.ex;}
   else{title="Tu as choisi : "+(side==="L"?cur.L:cur.R);cons=side==="L"?cur.consL:cur.consR;learn=cur.learn;}
   const chips=Object.entries(fx).map(([k,v])=>'<span class="'+(v>0?"up":"dn")+'">'+GA.find(g=>g.k===k).n+(v>0?" ▲":" ▼")+(Math.abs(v)>=10?(v>0?"▲":"▼"):"")+'</span>').join("");
   const k=$("card");k.classList.remove("flip");void k.offsetWidth;k.classList.add("flip");
   setTimeout(()=>{
     $("cbody").innerHTML=frame(cur.ch,"Conséquence")+'<div class="back">'+portrait(cur.p,"mini").replace('class="mini','style="width:96px;height:96px;align-self:center" class="mini')+
      '<h3>'+esc(title)+'</h3><p class="cons">'+esc(cons)+'</p><div class="fx">'+chips+'</div>'+
-     (learn?'<div class="learn"><small>À retenir</small><p>'+esc(learn)+'</p></div>':'')+
-     '<button class="next" data-act="next">Mois suivant →</button></div>';
+     (learn?'<div class="learn'+(lbl!=="À retenir"?" page":"")+'"><small>'+esc(lbl)+'</small><p>'+esc(learn)+'</p></div>':'')+
+     '<button class="next" data-act="next">'+(cur.kind==="enig"?"Continuer →":"Mois suivant →")+'</button></div>';
     $("cl").textContent="";$("cr").textContent="";
     $("bL").disabled=$("bR").disabled=true;$("hint").textContent="Lis le verso de la carte, puis passe au mois suivant (Entrée).";
     phase="back";
@@ -653,15 +779,24 @@ function advance(){
   if(phase!=="back")return;phase="anim";
   const k=$("card");k.style.transform="translateY(-40px) scale(.9)";k.style.opacity="0";
   setTimeout(()=>{
+    if(G.enig){G.enig.i++;if(G.enig.i<G.enig.qs.length){nextCard();return;}const ok=G.enig.ok===G.enig.qs.length;G.enig=null;finish(ok);return;}
     const dead=GA.find(g=>G.v[g.k]<=0||G.v[g.k]>=100);
-    if(dead){const e=ENDS[dead.k+(G.v[dead.k]<=0?"0":"1")];end(e,false);return;}
-    G.m++;if(G.m>GOAL){end(["odette","La Libellule triomphe","Les collégiens de Valmont roulent en Libellule. Odette est fière de toi !"],true);return;}
+    if(dead){const k=dead.k+(G.v[dead.k]<=0?"0":"1");M.last=k;M.ends[k]=(M.ends[k]||0)+1;saveM();end(ENDS[k],false);return;}
+    G.m++;if(G.m>GOAL){if(enigEligible()){G.enig={i:0,ok:0,qs:shuf(ENIG).slice(0,3)};G.m=GOAL;nextCard();return;}finish(false);return;}
     renderGauges();nextCard();
   },260);
 }
-function end(e,win){
-  showOv('<div class="lore">'+portrait(e[0],"x")+'<div><h2>'+esc(e[1])+'</h2><p class="sub">'+esc(e[2])+'</p></div></div><div class="score"><div>Mois tenus<b>'+Math.min(G.m,GOAL)+'</b></div><div>Chapitre atteint<b>'+(chapter()+1)+' / 5</b></div><div>Questions réussies<b>'+G.ok+'/'+G.tot+'</b></div></div>'+
-   '<div class="row"><button class="btn" data-act="again">Nouvelle partie</button><button class="btn alt" data-act="menu">Menu</button></div>');
+function finish(broken){
+  if(broken){M.broken=true;M.last=null;M.cycle=0;saveM();
+    end(["odette","La boucle est brisée","Le Régulateur s’arrête. L’horloge affiche 3 h 18. « Quarante ans que j’attendais la minute suivante. Merci. »"],true,true);return;}
+  M.last="win";saveM();
+  end(["odette","La Libellule triomphe",nf()>=NFRAG&&has("aveu")?"Mais le Régulateur repart. Il te manquait les bons réglages.":"Les collégiens roulent en Libellule. Mais à 3 h 17, la lumière du grenier clignote encore."],true);
+}
+function end(e,win,broken){
+  const loop=!broken;
+  showOv((loop?'<p class="loopnote">'+(win?'3 h 17. Le Régulateur tourne.':'Le cycle se referme. 3 h 17.')+' Tu te réveilles au premier jour.</p>':'')+'<div class="lore">'+portrait(e[0],"x")+'<div><h2>'+esc(e[1])+'</h2><p class="sub">'+esc(e[2])+'</p></div></div><div class="score"><div>Mois tenus<b>'+Math.min(G.m,GOAL)+'</b></div><div>Chapitre atteint<b>'+(chapter()+1)+' / 5</b></div><div>Questions réussies<b>'+G.ok+'/'+G.tot+'</b></div><div>Pages du carnet<b>'+nf()+' / '+NFRAG+'</b></div></div>'+
+   (G.newFrags.length?'<p class="sub">Nouvelles pages : '+G.newFrags.map(f=>esc(FRAGS[f].n)).join(", ")+'.</p>':'')+
+   '<div class="row"><button class="btn" data-act="again">'+(loop?'Se réveiller':'Nouvelle partie')+'</button><button class="btn alt" data-act="carnet">Carnet d’Odette</button><button class="btn alt" data-act="menu">Menu</button></div>');
 }
 /* glisser */
 const card=$("card");let sx=0,dx=0,down=false;
@@ -676,10 +811,22 @@ card.addEventListener("pointercancel",()=>{down=false;card.classList.remove("dra
 function showOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
 function closeOv(){$("ov").classList.add("hide");}
 function menu(){
+  setCycleLook();
+  const intro=M.broken?'Le Régulateur s’est tu. Odette prend enfin sa retraite. Une nouvelle histoire peut commencer.':M.cycle>=1?'Cycle '+M.cycle+' terminé. Tu te souviens de tout. Eux aussi, peut-être.':'';
   showOv('<h2>Le Bureau d’Études</h2>'+(BEI['bg-produit']?'<img class="hero" src="'+BEI['bg-produit']+'" alt="">':'')+'<div class="lore">'+portrait("odette","x")+'<p>À Valmont, Odette, inventrice, prend sa retraite. Elle te confie son atelier et une mission : concevoir <b>la Libellule</b>, une trottinette électrique pour aller au collège.</p></div>'+
    '<div class="chaps">'+CH.map((c,i)=>'<div style="background:'+c.c+'">'+(i+1)+'. '+c.n+'</div>').join("")+'</div>'+
    '<p class="sub">Chaque mois, une décision. Au dos de la carte : la conséquence et ce qu’il faut retenir. Garde les 4 jauges en équilibre pendant '+GOAL+' mois.</p>'+
-   setupHTML()+'<div class="row"><button class="btn" data-act="start">Entrer dans l’atelier</button></div>');
+   (intro?'<p class="loopnote">'+intro+'</p>':'')+
+   setupHTML()+'<div class="row"><button class="btn" data-act="start">Entrer dans l’atelier</button><button class="btn alt" data-act="carnet">Carnet d’Odette ('+nf()+' / '+NFRAG+')</button></div>');
+}
+function carnet(){
+  showOv('<h2>Carnet d’Odette</h2><p class="sub">'+(M.cycle?'Cycles vécus : '+M.cycle+' · ':'')+'Pages retrouvées : '+nf()+' / '+NFRAG+'</p><div class="pages">'+
+   Object.entries(FRAGS).map(([k,f],i)=>M.frags.includes(k)?'<div class="pg"><small>Page '+(i+1)+'</small><b>'+esc(f.n)+'</b><p>'+esc(f.t)+'</p></div>':'<div class="pg lock"><small>Page '+(i+1)+'</small><b>Page manquante</b><p>Elle est quelque part dans l’atelier.</p></div>').join("")+'</div>'+
+   (nf()>=NFRAG&&!has("aveu")?'<p class="loopnote">Toutes les pages sont là. Odette doit encore te parler, au grenier.</p>':'')+
+   (nf()>=NFRAG&&has("aveu")&&!M.broken?'<p class="loopnote">Tiens 30 mois, puis réponds au Régulateur.</p>':'')+
+   '<div class="row"><button class="btn" data-act="menu">Retour</button>'+(M.frags.length||M.cycle?'<button class="btn alt" data-act="reset">Tout oublier</button>':'')+'</div>');
+}
+function setCycleLook(){const c=M.broken?0:Math.min(3,Math.max(0,M.cycle-1));document.body.dataset.cy=c;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
@@ -688,11 +835,14 @@ document.addEventListener("click",e=>{
   else if(a==="next")advance();
   else if(a==="again")newGame(G.f);
   else if(a==="menu")menu();
+  else if(a==="carnet")carnet();
+  else if(a==="reset"){if(b.dataset.sure){M={cycle:0,frags:[],seen:[],flags:[],last:null,ends:{},broken:false};saveM();menu();}else{b.dataset.sure=1;b.textContent="Confirmer : tout oublier";}}
 });
 document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("hide"))return;
   if(phase==="back"&&(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();advance();return;}
   if(e.key==="ArrowLeft")choose("L");if(e.key==="ArrowRight")choose("R");});
 bindChips($("box"));
+window.__be=()=>({cur,G,M,phase});
 menu();
 }
 </script>
