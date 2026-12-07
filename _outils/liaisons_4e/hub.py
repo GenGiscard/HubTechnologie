@@ -87,6 +87,12 @@ def construire(mods, OUT, g):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'commun'))
     import minihub
     svg, CSS, JS, HUB, fichiers, HERO_LOOP = g['svg'], g['CSS'], g['JS'], g['HUB'], g['fichiers'], g['HERO_LOOP']
+    CODEPROF = ('<span class="codeprof" id="cp"><button type="button" id="cpBtn" title="Codes des évaluations">codes professeur</button><span class="valeur">'
+        + ''.join(f'<span class="ligne"><span>Évaluation partie {"abcdef".index(k)+1}</span><b>{v}</b></span>' for k, v in g['CODES_EVAL'].items() if k in mods)
+        + '</span></span><style>.codeprof{display:block;text-align:right;margin-top:10px;font-size:11px}.codeprof button{background:none;border:none;color:#cbd5e1;font-size:11px;font-family:inherit;cursor:pointer;padding:2px 4px;text-decoration:underline dotted}'
+        '.codeprof .valeur{display:none;text-align:left;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;line-height:1.5}.codeprof .valeur .ligne{display:block;white-space:nowrap}'
+        ".codeprof .valeur b{font-family:'Courier New',monospace;letter-spacing:2px;color:#b45309}.codeprof .valeur span{color:#92400e;font-size:10.5px;margin-right:6px}.codeprof.ouvert button{display:none}.codeprof.ouvert .valeur{display:inline-block}@media print{.codeprof{display:none}}</style>"
+        '<script>(function(){var b=document.getElementById("cpBtn");if(b)b.onclick=function(){document.getElementById("cp").classList.add("ouvert");};})();</script>')
     def page(titre, couleurs, navh, hero, corps, scripts):
         c, cf, cs = couleurs
         return f"""<!DOCTYPE html>
@@ -106,7 +112,7 @@ def construire(mods, OUT, g):
 <main class="page">
 {corps}
 </main>
-<footer class="pied">Technologie 4e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco</footer>
+<footer class="pied">Technologie 4e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco{CODEPROF}</footer>
 <script>{JS}</script>
 <script>{scripts}</script>
 </body>

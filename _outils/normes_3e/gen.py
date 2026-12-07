@@ -6,7 +6,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hubtechnologie'
 CSS = open(os.path.join(ICI, 'runtime.css'), encoding='utf-8').read()
-JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read()
+JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, '..', 'commun', 'eval_hub.js'), encoding='utf-8').read()
 
 # ---------- aides de mise en forme mathématique ----------
 def fr(n, d): return f'<span class="fr"><span>{n}</span><span>{d}</span></span>'
@@ -173,10 +173,12 @@ def page_jeu(S):
     return shell(S, 'jeu', f'Jeu — {J["titre"]}', h, corps, J['js'])
 
 # ---------- page ÉVALUATION ----------
+CODES_EVAL = {'a': 'TOLE31', 'b': 'GEOM32', 'c': 'MATE33', 'd': 'COMP34'}
+
 def page_eval(S):
     E = S['eval']; f = fichiers(S['k'])
     corps = f'<div class="scene" id="ev"></div><div class="suite"><a class="btn s" href="{f["jeu"]}">Revoir le jeu</a><a class="btn p" href="{HUB}">Retour à la séquence {svg("hub", 16)}</a></div>'
-    js = f'K.eval("ev",{E["Q"]},"eval-{S["k"]}",{{titre:{json.dumps(E["titre"])},texte:{json.dumps(E["texte"])},duree:{E.get("duree", 0)},tp:"{f["tp"]}"}});'
+    js = f'K.evalOff("ev",{E["Q"]},{{fb:"normes_3e_{S["k"]}",code:"{CODES_EVAL[S["k"]]}",classes:["3A","3B","3C","3D","3E","3PM"],titre:{json.dumps(E["titre"])},texte:{json.dumps(E["texte"])},duree:{E.get("duree", 0)},tp:"{f["tp"]}"}});'
     h = hero(S, f'Technologie 3e · {S["court"]} · Évaluation', E['titre'], E['sous'], E.get('chips', []))
     return shell(S, 'eval', f'Évaluation — {S["titre"]}', h, corps, js)
 
