@@ -190,3 +190,9 @@ def construire():
 
 if __name__ == '__main__':
     construire()
+
+    # calculatrice des TP puis chiffrement des scripts sensibles (codes, mot de passe, réponses)
+    import subprocess
+    _c = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'commun')
+    subprocess.run([sys.executable, os.path.join(_c, 'inject_calc.py'), OUT])
+    subprocess.run([sys.executable, os.path.join(_c, 'securiser.py'), OUT])

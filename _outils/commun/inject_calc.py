@@ -9,6 +9,7 @@ BLOC = '<!-- CALC_SCI debut -->\n<script>\n' + JS + '\n</script>\n<!-- CALC_SCI 
 n = 0
 for f in sorted(glob.glob(os.path.join(REPO, '02_tp_*.html')) + glob.glob(os.path.join(REPO, '02b_tp_*.html'))):
     s = open(f, encoding='utf-8').read()
+    if 'data-s="1"' in s: continue  # page déjà sécurisée (calculatrice déjà dedans)
     if 'http-equiv="refresh"' in s:
         s2 = re.sub(r'<!-- CALC_SCI debut -->[\s\S]*?<!-- CALC_SCI fin -->\n?', '', s)
         if s2 != s: open(f, 'w', encoding='utf-8').write(s2)
