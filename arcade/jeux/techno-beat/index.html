@@ -272,6 +272,7 @@ const BANK=BANK_RAW.map((r,i)=>({id:i,t:r[0],b:r[1],q:r[2],ok:r[3],bad:[r[4],r[5
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* Sélecteur sans répétition. filt = {themes:[...], brevet:bool} */
 function makePicker(filt){
+  if(typeof makeBrevetPicker==="function")return makeBrevetPicker();
   let pool=BANK.filter(q=>filt.themes.includes(q.t)&&(!filt.brevet||q.b));
   if(pool.length<6)pool=BANK.filter(q=>filt.themes.includes(q.t));
   if(!pool.length)pool=BANK.slice();
@@ -288,15 +289,193 @@ function withChoices(q){return Object.assign({},q,{choices:shuf([q.ok,...q.bad])
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 /* Écran de réglage commun : renvoie le HTML des puces de thèmes + mode brevet */
 function setupHTML(){
-  return '<div class="setup"><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip on" data-act="theme" data-k="'+k+'" aria-pressed="true">'+v+'</button>').join('')+
-  '</div><label class="brev"><input type="checkbox" id="brevet"> Mode révisions brevet (questions type brevet)</label></div>';
+  return typeof SUBJ==="object"?'<div class="setup"><p class="brevnote"><b>Révisions du brevet</b> : '+Object.values(SUBJ).join(", ")+'.</p></div>':'';
 }
+/* Libellé de la matière d’une question */
+function subjName(t){return (typeof SUBJ==="object"&&SUBJ[t])||THEMES[t]||"";}
 function readSetup(root){
   const themes=[...root.querySelectorAll('.chip.on')].map(b=>b.dataset.k);
   return {themes:themes.length?themes:Object.keys(THEMES),brevet:!!(root.querySelector('#brevet')||{}).checked};
 }
 function bindChips(root){
   root.addEventListener('click',e=>{const b=e.target.closest('[data-act="theme"]');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));});
+}
+</script>
+<script>/* Banque brevet toutes matières — [matière, question, bonne réponse, faux1, faux2, faux3, explication] */
+const SUBJ={MA:"Mathématiques",FR:"Français",HG:"Histoire-géo-EMC",PC:"Physique-chimie",SV:"SVT",TE:"Technologie"};
+const SUBJCOL={MA:"#2463eb",FR:"#d8343a",HG:"#a5662f",PC:"#7b3fe4",SV:"#119a73",TE:"#e58a00"};
+const BREVET_RAW=[
+/* ---------- Mathématiques ---------- */
+["MA","Dans un triangle rectangle, l’hypoténuse est…","Le côté opposé à l’angle droit","Le plus petit côté","Un côté de l’angle droit","La hauteur","Elle est face à l’angle droit et c’est le plus long côté."],
+["MA","Triangle rectangle de côtés 3 et 4 : l’hypoténuse mesure…","5","7","6","12","Pythagore : 3² + 4² = 9 + 16 = 25, et √25 = 5."],
+["MA","Combien vaut 2³ ?","8","6","9","5","2³ = 2 × 2 × 2 = 8."],
+["MA","Combien vaut 10⁻² ?","0,01","−100","0,1","−20","10⁻² = 1/100 = 0,01."],
+["MA","Quelle est la forme développée de 3(x + 2) ?","3x + 6","3x + 2","x + 6","3x + 5","On distribue : 3 × x + 3 × 2."],
+["MA","La solution de 2x + 4 = 10 est…","x = 3","x = 7","x = 5","x = 2","2x = 6 donc x = 3."],
+["MA","20 % de 150, c’est…","30","20","15","45","150 × 0,2 = 30."],
+["MA","Un prix de 80 € augmente de 25 %. Nouveau prix ?","100 €","105 €","85 €","120 €","80 × 1,25 = 100."],
+["MA","Aire d’un disque de rayon r ?","π × r²","2 × π × r","π × r","r² ÷ 2","Le périmètre, lui, vaut 2πr."],
+["MA","Volume d’un pavé 2 cm × 3 cm × 4 cm ?","24 cm³","9 cm³","24 cm²","12 cm³","Longueur × largeur × hauteur."],
+["MA","La somme des angles d’un triangle vaut…","180°","360°","90°","270°","Toujours 180° dans un triangle."],
+["MA","Une fonction linéaire s’écrit…","f(x) = ax","f(x) = ax + b avec b ≠ 0","f(x) = x²","f(x) = a/x","Sa représentation est une droite passant par l’origine."],
+["MA","Pour f(x) = 3x − 1, l’image de 2 est…","5","6","1","7","3 × 2 − 1 = 5."],
+["MA","La médiane de la série 2 ; 5 ; 7 ; 9 ; 12 est…","7","5","35","9","C’est la valeur du milieu de la série rangée."],
+["MA","La moyenne de 8 ; 12 ; 10 est…","10","12","30","9","(8 + 12 + 10) ÷ 3 = 10."],
+["MA","On lance un dé équilibré. Probabilité d’obtenir 6 ?","1/6","1/2","6","1/5","Une issue favorable sur six possibles."],
+["MA","Un nombre premier n’a que…","Deux diviseurs : 1 et lui-même","Un seul diviseur","Des diviseurs pairs","Trois diviseurs","Ex. : 2, 3, 5, 7, 11, 13…"],
+["MA","Lequel de ces nombres est premier ?","13","21","27","15","21 = 3 × 7, 27 = 3 × 9, 15 = 3 × 5."],
+["MA","La décomposition de 12 en facteurs premiers est…","2² × 3","2 × 6","3 × 4","2 × 3²","12 = 2 × 2 × 3."],
+["MA","(x + 3)² est égal à…","x² + 6x + 9","x² + 9","x² + 3x + 9","2x + 6","Identité (a + b)² = a² + 2ab + b²."],
+["MA","Si deux grandeurs sont proportionnelles, leur graphique est…","Une droite passant par l’origine","Une courbe","Une droite horizontale","Un cercle","C’est la signature de la proportionnalité."],
+["MA","Une vitesse de 90 km/h pendant 2 h fait parcourir…","180 km","45 km","92 km","88 km","d = v × t = 90 × 2."],
+["MA","Dans le théorème de Thalès, les triangles sont…","Emboîtés ou en papillon, avec des droites parallèles","Toujours rectangles","Toujours isocèles","Toujours égaux","Thalès exige deux droites parallèles."],
+["MA","Le cosinus d’un angle aigu, dans un triangle rectangle, c’est…","Côté adjacent ÷ hypoténuse","Côté opposé ÷ hypoténuse","Opposé ÷ adjacent","Hypoténuse ÷ adjacent","CAH : Cosinus = Adjacent / Hypoténuse."],
+["MA","Une translation déplace une figure…","Sans la tourner ni la déformer","En la retournant","En l’agrandissant","En la tournant autour d’un point","Elle « glisse » selon un vecteur."],
+["MA","Un agrandissement de rapport 2 multiplie les aires par…","4","2","8","6","Les aires sont multipliées par k² = 4."],
+["MA","Combien font −3 × (−4) ?","12","−12","−7","7","Moins par moins donne plus."],
+["MA","1 h 30 min, c’est…","1,5 h","1,3 h","1,30 h","90 h","30 min = une demi-heure."],
+["MA","Écriture scientifique de 4 500 ?","4,5 × 10³","45 × 10²","4,5 × 10⁴","0,45 × 10⁴","Un seul chiffre non nul avant la virgule."],
+["MA","Pour programmer « répéter 4 fois : avancer, tourner de 90° », on trace…","Un carré","Un triangle","Un cercle","Une étoile","4 côtés égaux et 4 angles droits."],
+/* ---------- Français ---------- */
+["FR","Dans « Les élèves révisent le brevet », le sujet est…","Les élèves","Le brevet","Révisent","Les","Qui est-ce qui révise ? Les élèves."],
+["FR","« Il partit » est conjugué au…","Passé simple","Imparfait","Passé composé","Présent","Le passé simple de partir : il partit."],
+["FR","« Nous chantions » est conjugué à…","L’imparfait","Le futur","Le passé simple","Le présent","Terminaison -ions de l’imparfait."],
+["FR","« Je viendrai » est au…","Futur simple","Conditionnel présent","Présent","Imparfait","Le conditionnel serait « je viendrais »."],
+["FR","« Il faut que tu sois là » : « sois » est au…","Subjonctif présent","Indicatif présent","Impératif","Conditionnel","« Il faut que » est suivi du subjonctif."],
+["FR","« Ses yeux sont deux étoiles » est…","Une métaphore","Une comparaison","Une personnification","Une énumération","Pas d’outil de comparaison comme « comme »."],
+["FR","« Il est fort comme un lion » est…","Une comparaison","Une métaphore","Une hyperbole","Une antithèse","L’outil « comme » signale la comparaison."],
+["FR","« Je meurs de faim » est…","Une hyperbole","Une litote","Une métaphore filée","Un oxymore","Exagération pour insister."],
+["FR","« Une obscure clarté » est…","Un oxymore","Une comparaison","Une anaphore","Une hyperbole","Deux mots de sens opposé côte à côte."],
+["FR","Un texte qui cherche à convaincre est…","Argumentatif","Narratif","Descriptif","Explicatif","Il défend une thèse avec des arguments."],
+["FR","Le narrateur interne raconte…","À la première personne, de son point de vue","Tout ce que pensent tous les personnages","Sans jamais dire « je »","Seulement les dialogues","Point de vue interne : on voit par ses yeux."],
+["FR","Dans « Les fleurs qu’il a cueillies », « cueillies » s’accorde avec…","« Les fleurs », COD placé avant","Le sujet « il »","Rien, il est invariable","Le verbe avoir","Avec avoir, on accorde avec le COD s’il est placé avant."],
+["FR","« Elles sont parties » : « parties » s’accorde avec…","Le sujet « elles »","Le COD","Personne","Le verbe être seulement","Avec être, le participe s’accorde avec le sujet."],
+["FR","Dans « Il mange une pomme », « une pomme » est…","COD","COI","Sujet","Attribut du sujet","Il mange quoi ? Une pomme."],
+["FR","Dans « Il parle à sa sœur », « à sa sœur » est…","COI","COD","Complément circonstanciel de lieu","Sujet","Construit avec la préposition « à »."],
+["FR","Dans « Elle semble fatiguée », « fatiguée » est…","Attribut du sujet","COD","Épithète","Complément du nom","Relié au sujet par le verbe d’état « sembler »."],
+["FR","Un mot de la même famille que « terre » :","Terrain","Tête","Tirer","Tension","Même radical « terr- »."],
+["FR","« Impossible » est formé avec un…","Préfixe","Suffixe","Radical seul","Mot-valise","Le préfixe « im- » exprime le contraire."],
+["FR","Un synonyme de « rapide » :","Véloce","Lent","Lourd","Calme","Mots de sens proche."],
+["FR","Un antonyme de « généreux » :","Avare","Gentil","Large","Riche","Mots de sens contraire."],
+["FR","Un alexandrin compte…","12 syllabes","10 syllabes","8 syllabes","14 syllabes","Vers classique de la poésie française."],
+["FR","Une strophe de quatre vers est…","Un quatrain","Un tercet","Un sonnet","Un distique","Le tercet a trois vers."],
+["FR","Un sonnet comporte…","Deux quatrains et deux tercets","Quatre quatrains","Trois tercets","Un seul long paragraphe","14 vers au total."],
+["FR","Victor Hugo a écrit…","Les Misérables","Le Petit Prince","Candide","Germinal","Germinal est de Zola, Candide de Voltaire."],
+["FR","Dans une phrase complexe, une proposition subordonnée…","Dépend d’une proposition principale","Est toujours seule","N’a jamais de verbe","Commence toujours par « et »","Ex. : « Je sais [qu’il viendra]. »"],
+["FR","« Qui », « que », « dont », « où » sont des…","Pronoms relatifs","Conjonctions de coordination","Déterminants","Adverbes","Ils introduisent une subordonnée relative."],
+["FR","« Mais, ou, et, donc, or, ni, car » sont des…","Conjonctions de coordination","Prépositions","Pronoms","Adverbes de temps","Elles relient deux éléments de même nature."],
+["FR","Le registre qui fait peur est…","Fantastique ou tragique selon le texte","Comique","Lyrique","Épique","Le fantastique installe le doute et l’angoisse."],
+["FR","Une autobiographie, c’est…","Le récit de sa propre vie par l’auteur","Une vie racontée par un autre","Un roman de science-fiction","Un poème","Auteur = narrateur = personnage principal."],
+["FR","« Quelle chance ! » est une phrase…","Exclamative","Interrogative","Impérative","Déclarative","Elle exprime une émotion."],
+/* ---------- Histoire-géo-EMC ---------- */
+["HG","La Première Guerre mondiale a duré de…","1914 à 1918","1939 à 1945","1870 à 1871","1914 à 1945","Armistice le 11 novembre 1918."],
+["HG","La Seconde Guerre mondiale a duré de…","1939 à 1945","1914 à 1918","1940 à 1944","1936 à 1946","Elle se termine en Europe le 8 mai 1945."],
+["HG","La bataille de Verdun a eu lieu en…","1916","1914","1918","1940","Symbole de la guerre des tranchées."],
+["HG","Le génocide des Juifs par les nazis s’appelle…","La Shoah","La guerre froide","L’armistice","La décolonisation","Environ 6 millions de victimes."],
+["HG","Le 18 juin 1940, le général de Gaulle…","Lance un appel à la résistance depuis Londres","Signe l’armistice","Devient président","Débarque en Normandie","L’appel est diffusé à la BBC."],
+["HG","Le débarquement en Normandie a lieu le…","6 juin 1944","8 mai 1945","11 novembre 1918","14 juillet 1789","Le « D-Day »."],
+["HG","La guerre froide oppose principalement…","Les États-Unis et l’URSS","La France et l’Allemagne","Le Japon et la Chine","Le Royaume-Uni et l’Inde","Deux blocs, sans affrontement direct entre eux."],
+["HG","Le mur de Berlin tombe en…","1989","1961","1945","1991","Il avait été construit en 1961."],
+["HG","Les femmes votent pour la première fois en France en…","1945","1918","1789","1968","Droit de vote accordé en 1944, premier vote en 1945."],
+["HG","La Ve République a été fondée en…","1958","1946","1871","1981","Sa Constitution date du 4 octobre 1958."],
+["HG","La décolonisation, c’est…","L’indépendance des anciennes colonies","La conquête de nouveaux territoires","La construction européenne","Une guerre mondiale","Surtout après 1945 (Inde, Algérie…)."],
+["HG","La guerre d’Algérie se termine en…","1962","1954","1945","1968","Accords d’Évian, indépendance en 1962."],
+["HG","Le traité de Rome (1957) crée…","La Communauté économique européenne","L’ONU","L’OTAN","L’euro","Six pays fondateurs, dont la France."],
+["HG","La devise de la République française est…","Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Paix et Progrès","Unité et Force","Elle figure sur les bâtiments publics."],
+["HG","Le pouvoir de voter les lois appartient…","Au Parlement","Au président seul","Aux juges","Aux maires","Assemblée nationale et Sénat."],
+["HG","La laïcité garantit…","La liberté de croire ou de ne pas croire","Une religion officielle","L’interdiction des religions","Le vote obligatoire","L’État est neutre ; loi de 1905."],
+["HG","Le Président de la République est élu pour…","5 ans","7 ans","4 ans","6 ans","Quinquennat depuis 2000."],
+["HG","Une aire urbaine regroupe…","Une ville-centre, ses banlieues et sa couronne","Seulement le centre-ville","Les campagnes isolées","Les espaces maritimes","Les habitants y travaillent dans le pôle."],
+["HG","L’étalement urbain, c’est…","L’extension de la ville sur les espaces ruraux","La baisse de la population urbaine","La construction de tours","La disparition des banlieues","Il crée des zones pavillonnaires et commerciales."],
+["HG","Un territoire ultramarin français est…","La Guadeloupe","La Corse","La Bretagne","L’Alsace","La Corse est une île de métropole."],
+["HG","La métropole la plus peuplée de France est…","Paris","Lyon","Marseille","Lille","Plus de 12 millions d’habitants en aire urbaine."],
+["HG","Un espace productif agricole produit…","Des denrées alimentaires","Des voitures","Des services bancaires","Des logiciels","Céréales, élevage, vigne…"],
+["HG","La Déclaration des droits de l’homme et du citoyen date de…","1789","1848","1905","1958","Adoptée pendant la Révolution."],
+["HG","Le droit d’asile, le droit de vote… sont protégés par…","La Constitution","Le règlement intérieur","Le maire","Les entreprises","C’est la loi fondamentale de l’État."],
+["HG","Un citoyen européen peut…","Voter aux élections européennes","Voter dans tous les pays du monde","Éviter les lois nationales","Changer de nationalité librement","Il élit les députés du Parlement européen."],
+["HG","Le régime de Vichy (1940-1944) est…","Un régime autoritaire qui collabore avec l’Allemagne","Une République démocratique","Un mouvement de résistance","Un gouvernement en exil","Dirigé par le maréchal Pétain."],
+["HG","Les « Trente Glorieuses » désignent…","Une période de forte croissance (1945-1975)","Une guerre de 30 ans","Les 30 pays de l’UE","Une crise économique","Plein emploi et société de consommation."],
+["HG","La Défense nationale française comprend…","L’armée, mais aussi la défense civile et économique","Seulement l’armée de terre","Uniquement la police","Les pompiers seulement","Le service national universel en fait partie."],
+/* ---------- Physique-chimie ---------- */
+["PC","Les trois états de la matière sont…","Solide, liquide, gazeux","Chaud, tiède, froid","Lourd, léger, vide","Atome, molécule, ion","Les changements d’état les font passer de l’un à l’autre."],
+["PC","Le passage de l’état liquide à gazeux est…","La vaporisation","La fusion","La solidification","La condensation","La fusion est solide → liquide."],
+["PC","L’eau pure bout, sous pression normale, à…","100 °C","0 °C","50 °C","37 °C","Et elle gèle à 0 °C."],
+["PC","Lors d’un changement d’état, la masse…","Se conserve","Augmente","Diminue","Disparaît","Le volume peut changer, pas la masse."],
+["PC","Un atome est électriquement…","Neutre","Toujours positif","Toujours négatif","Magnétique","Autant de protons que d’électrons."],
+["PC","Le noyau d’un atome contient…","Des protons et des neutrons","Des électrons","Des molécules","Des ions","Les électrons tournent autour."],
+["PC","La formule de l’eau est…","H₂O","CO₂","O₂","NaCl","Deux atomes d’hydrogène, un d’oxygène."],
+["PC","Une solution de pH 3 est…","Acide","Basique","Neutre","Salée","pH < 7 : acide ; pH > 7 : basique."],
+["PC","Lors d’une transformation chimique, ce qui se conserve, c’est…","La masse et les atomes","Les molécules","La couleur","Le volume","Les atomes se réarrangent."],
+["PC","La combustion du carbone produit…","Du dioxyde de carbone","De l’eau pure","De l’oxygène","De l’azote","C + O₂ → CO₂."],
+["PC","Le test du dioxyde de carbone utilise…","L’eau de chaux qui se trouble","Une allumette qui se rallume","Le sulfate de cuivre","Un aimant","L’eau de chaux devient trouble (blanche)."],
+["PC","La relation entre vitesse, distance et durée est…","v = d / t","v = d × t","v = t / d","v = d + t","En m/s si d en m et t en s."],
+["PC","La lumière se propage dans le vide à environ…","300 000 km/s","340 m/s","3 000 km/h","1 km/s","340 m/s, c’est le son dans l’air."],
+["PC","Le son ne se propage pas…","Dans le vide","Dans l’eau","Dans l’air","Dans les solides","Il a besoin d’un milieu matériel."],
+["PC","La loi d’Ohm s’écrit…","U = R × I","P = U × I","E = P × t","I = U × R","U en volts, R en ohms, I en ampères."],
+["PC","Dans un circuit en série, l’intensité est…","La même partout","Différente dans chaque dipôle","Nulle","Doublée","Une seule boucle : même courant."],
+["PC","Le voltmètre se branche…","En dérivation","En série","N’importe comment","Sans fil","L’ampèremètre, lui, se branche en série."],
+["PC","La puissance électrique se calcule avec…","P = U × I","P = U / I","P = R × I","P = E × t","En watts (W)."],
+["PC","L’unité de l’énergie dans le système international est…","Le joule (J)","Le watt (W)","Le volt (V)","L’ampère (A)","On utilise aussi le kWh pour l’électricité."],
+["PC","Le poids d’un objet se calcule avec…","P = m × g","P = m / g","P = m + g","P = g / m","g ≈ 9,8 N/kg sur Terre."],
+["PC","Sur la Lune, la masse d’un astronaute…","Reste la même","Est divisée par 6","Devient nulle","Double","C’est son poids qui diminue."],
+["PC","L’unité de la force est…","Le newton (N)","Le kilogramme","Le joule","Le pascal","La masse s’exprime en kg."],
+["PC","Un objet qui tombe convertit son énergie de position en…","Énergie cinétique","Énergie chimique","Énergie nucléaire","Énergie lumineuse","Il accélère en tombant."],
+["PC","L’énergie cinétique dépend…","De la masse et de la vitesse","Uniquement de la couleur","De la température seulement","Du volume","Ec = ½ m v²."],
+["PC","Une source d’énergie renouvelable est…","Le vent","Le pétrole","Le charbon","L’uranium","Soleil, vent, eau, biomasse…"],
+["PC","La Terre tourne autour du Soleil en environ…","365 jours","24 heures","30 jours","1 semaine","Et sur elle-même en 24 h."],
+["PC","Un ion positif a…","Perdu des électrons","Gagné des électrons","Gagné des protons","Perdu son noyau","Ex. : Na⁺ a perdu un électron."],
+/* ---------- SVT ---------- */
+["SV","La cellule est…","L’unité de base du vivant","Un organe","Un tissu","Une molécule d’eau","Tous les êtres vivants sont faits de cellules."],
+["SV","L’information génétique est portée par…","L’ADN des chromosomes","Les globules rouges","Les muscles","Les vitamines","Dans le noyau des cellules."],
+["SV","L’être humain possède dans ses cellules…","46 chromosomes (23 paires)","23 chromosomes","48 chromosomes","12 paires","Les cellules sexuelles en ont 23."],
+["SV","Un gène est…","Une portion d’ADN qui détermine un caractère","Un organe","Une cellule entière","Un microbe","Ses versions s’appellent des allèles."],
+["SV","La photosynthèse permet aux plantes de produire…","De la matière organique et du dioxygène","Du dioxyde de carbone seulement","De l’azote","Des minéraux","Avec lumière, eau et CO₂."],
+["SV","La respiration cellulaire consomme…","Du glucose et du dioxygène","Du dioxyde de carbone seulement","De la lumière","De l’azote","Elle libère de l’énergie, du CO₂ et de l’eau."],
+["SV","Les globules blancs servent à…","Défendre l’organisme","Transporter le dioxygène","Digérer","Coaguler le sang seulement","Ce sont les cellules de l’immunité."],
+["SV","Un vaccin permet…","De préparer le système immunitaire à un microbe","De tuer tous les virus présents","De remplacer les antibiotiques","De guérir une fracture","Il crée une mémoire immunitaire."],
+["SV","Les antibiotiques sont efficaces contre…","Les bactéries","Les virus","Les champignons seulement","Les allergies","Inutiles contre la grippe, due à un virus."],
+["SV","La digestion transforme les aliments en…","Nutriments","Globules","Hormones","Chromosomes","Les nutriments passent dans le sang."],
+["SV","Les nutriments passent dans le sang au niveau de…","L’intestin grêle","L’estomac","La bouche","Le foie","Grâce à ses villosités."],
+["SV","Le cœur fait circuler le sang grâce à…","Ses contractions","La respiration","Les poumons","Les os","C’est un muscle qui fonctionne comme une pompe."],
+["SV","Les échanges gazeux respiratoires se font dans…","Les alvéoles pulmonaires","La trachée","Le cœur","L’estomac","Le dioxygène y passe dans le sang."],
+["SV","Le message nerveux circule le long…","Des neurones","Des globules rouges","Des os","Des vaisseaux lymphatiques","Le cerveau intègre les informations."],
+["SV","La biodiversité, c’est…","La diversité du vivant","Le nombre d’humains","La quantité de pollution","La température moyenne","Diversité des espèces, des gènes et des milieux."],
+["SV","Un fossile est…","Une trace d’être vivant conservée dans la roche","Un minéral brillant","Un animal actuel","Une roche volcanique","Il aide à reconstituer l’histoire de la vie."],
+["SV","La théorie de l’évolution est liée au nom de…","Darwin","Pasteur","Newton","Mendeleïev","Sélection naturelle (1859)."],
+["SV","Les séismes sont dus…","Aux mouvements des plaques tectoniques","Aux marées","Au vent","À la Lune","Les plaques bougent de quelques cm par an."],
+["SV","Le changement climatique actuel est surtout dû…","Aux gaz à effet de serre émis par les humains","Aux volcans seulement","À la rotation de la Terre","Aux séismes","CO₂ issu des énergies fossiles notamment."],
+["SV","La puberté est déclenchée par…","Des hormones","Des microbes","Les muscles","La digestion","Testostérone, œstrogènes…"],
+["SV","La fécondation, c’est…","La rencontre d’un ovule et d’un spermatozoïde","La division d’une cellule","La naissance","La digestion","Elle forme une cellule-œuf."],
+["SV","Dans un réseau alimentaire, une flèche signifie…","« est mangé par »","« mange »","« vit avec »","« fuit »","Elle indique le sens de la matière."],
+["SV","Un muscle a besoin, pour fonctionner, de…","Glucose et dioxygène","Uniquement d’eau","Lumière","Azote","Apportés par le sang."],
+["SV","Les antiseptiques servent à…","Limiter la contamination d’une plaie","Soigner un virus","Remplacer un vaccin","Faire grossir les muscles","Ils détruisent les microbes en surface."],
+["SV","Le dioxygène est rejeté par les plantes…","À la lumière, lors de la photosynthèse","Uniquement la nuit","Jamais","Par les racines","La nuit, elles respirent seulement."],
+["SV","Une espèce, c’est…","Des individus qui se ressemblent et se reproduisent entre eux","Tous les animaux d’un pays","Un seul individu","Un groupe de plantes différentes","Leur descendance est fertile."]
+];
+const BREVET=BREVET_RAW.map(r=>({t:r[0],q:r[1],ok:r[2],bad:[r[3],r[4],r[5]],ex:r[6]}));
+
+SUBJ.EN="Anglais";SUBJCOL.EN="#c2185b";
+/* Questions d’anglais ajoutées à la banque */
+BREVET.push(...[
+["EN","« I am hungry » means…","J’ai faim","Je suis fatigué","J’ai froid","Je suis en colère","Hungry = qui a faim."],
+["EN","The past simple of « see » is…","saw","seed","seen","sawed","See, saw, seen : verbe irrégulier."],
+["EN","« She ___ to school every day. »","goes","go","going","gone","Présent simple, 3e personne : on ajoute -s (goes)."],
+["EN","« Where ___ you live? »","do","does","are","is","Avec you, l’auxiliaire est do."],
+["EN","Le contraire de « expensive » est…","cheap","heavy","early","busy","Expensive = cher ; cheap = bon marché."],
+["EN","« I have been waiting for two hours. » On utilise « for » pour…","Une durée","Un point de départ","Un lieu","Une cause","For + durée ; since + point de départ."],
+["EN","« The tallest building » est…","Un superlatif","Un comparatif","Un pluriel","Un verbe","Tall, taller, the tallest."],
+["EN","« Can you help me? » exprime…","Une demande","Un ordre militaire","Un souvenir","Une obligation passée","Can sert à demander ou exprimer une capacité."],
+["EN","« They were playing » est conjugué au…","Prétérit en be + -ing","Présent simple","Futur","Present perfect","Be au passé + verbe en -ing : action en cours dans le passé."],
+["EN","« Wednesday » est…","Mercredi","Jeudi","Mardi","Week-end","Monday, Tuesday, Wednesday…"],
+["EN","« You must wear a helmet » exprime…","Une obligation","Une possibilité","Un souhait","Une interdiction","Must = devoir, obligation."],
+["EN","Traduction de « une clé à molette » :","a wrench","a hammer","a screwdriver","a saw","Wrench (ou spanner au Royaume-Uni)."]
+].map(r=>({t:r[0],q:r[1],ok:r[2],bad:[r[3],r[4],r[5]],ex:r[6]})));
+function makeBrevetPicker(){
+  const pools={};BREVET.forEach(q=>(pools[q.t]=pools[q.t]||[]).push(q));
+  pools.TE=BANK.map(q=>({t:"TE",q:q.q,ok:q.ok,bad:q.bad,ex:q.ex}));
+  const keys=Object.keys(SUBJ).filter(k=>pools[k]&&pools[k].length),bags={};let order=[];
+  return {next(subj){let k=subj&&pools[subj]?subj:null;if(!k){if(!order.length)order=shuf(keys.slice());k=order.pop();}
+    if(!bags[k]||!bags[k].length)bags[k]=shuf(pools[k].slice());return withChoices(bags[k].pop());},size:BREVET.length+BANK.length};
 }
 </script>
 <script>
@@ -472,7 +651,7 @@ function nextRound(){
   const q=picker.next();G.i++;const T=travel(),now=performance.now();clearStage();
   const notes=q.choices.map((c,l)=>{const el=document.createElement("div");el.className="note";el.style.setProperty("--c","var(--l"+l+")");el.textContent=c;lanes[l].appendChild(el);return{el,l,ok:c===q.ok};});
   G.round={q,t0:now,T,arr:now+T*1000,notes,done:false};
-  $("qmeta").textContent="Question "+G.i+" · "+THEMES[q.t];$("qtext").textContent=q.q;$("qtext").className="";$("qex").textContent="";
+  $("qmeta").textContent="Question "+G.i+" · "+subjName(q.t);$("qtext").textContent=q.q;$("qtext").className="";$("qex").textContent="";
   $("tempo").textContent="Descente en "+T.toFixed(1)+" s";
   const beat=T*1000/4;for(let k=0;k<4;k++)setTimeout(()=>{if(G&&G.round&&!G.round.done&&G.mode==="quiz")snd(k===3?880:440,.06,"square",.05);},beat*k);
   hud();
@@ -514,7 +693,7 @@ function songLoop(){
   while(G.ni<ch.notes.length&&ch.notes[G.ni].t-now<leadAt(ch.notes[G.ni].t)){const n=ch.notes[G.ni++];n.L=leadAt(n.t);n.done=false;spawn(n,"gem");G.active.push(n);}
   G.qrows.forEach(r=>{
     const L=leadAt(r.t);
-    if(!r.shown&&now>r.t-L-3){r.shown=true;$("qmeta").textContent="Question · "+THEMES[r.q.t];$("qtext").textContent=r.q.q;$("qtext").className="soon";$("qex").textContent="";}
+    if(!r.shown&&now>r.t-L-3){r.shown=true;$("qmeta").textContent="Question · "+subjName(r.q.t);$("qtext").textContent=r.q.q;$("qtext").className="soon";$("qex").textContent="";}
     if(!r.spawned&&now>r.t-L){r.spawned=true;r.L=L;r.notes=r.q.choices.map((c,l)=>{const n={l,t:r.t,ok:c===r.q.ok};spawn(n,"note",c);return n;});G.qActive=r;}
     if(r.spawned&&!r.done)r.notes.forEach(n=>{const h=n.el.offsetHeight;n.el.style.transform="translateY("+((1-(r.t-now)/r.L)*y-h/2)+"px)";});
     if(r.spawned&&!r.done&&now>r.t+.22)qResolve(r,null);
@@ -595,8 +774,8 @@ function menu(){
    '<div class="modes"><button class="mode'+(mode==="quiz"?" on":"")+'" data-act="mode" data-k="quiz">'+modeSVG("quiz")+'<b>Mode quiz</b><span>Ça commence tout doucement, puis ça accélère sans fin. 5 vies.</span></button>'+
    '<button class="mode'+(mode==="song"?" on":"")+'" data-act="mode" data-k="song">'+modeSVG("song")+'<b>Mode musique</b><span>Joue les notes en rythme sur un vrai morceau. Des questions tombent pendant la chanson.</span></button></div>'+
    (mode==="quiz"?'<h3>Vitesse de départ</h3><div class="speed">'+Object.entries(SPEEDS).map(([k,v])=>'<button data-act="speed" data-k="'+k+'" class="'+(k===speed?"on":"")+'">'+v.n+'</button>').join("")+'</div>':'<h3>Choisis un morceau</h3>'+trackList())+
-   '<h3>Thèmes des questions</h3>'+setupHTML()+'<div class="row"><button class="btn" data-act="start">Jouer</button></div>');
-  if(setupState){[...$("box").querySelectorAll(".chip")].forEach(c=>{const on=setupState.themes.includes(c.dataset.k);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);});$("brevet").checked=setupState.brevet;}
+   setupHTML()+'<div class="row"><button class="btn" data-act="start">Jouer</button></div>');
+  
 }
 document.addEventListener("input",e=>{if(e.target.id==="ytBpm"){const v=parseFloat(e.target.value);if(v>=60&&v<=200){YTS.bpm=v;ytInfo();}}});
 document.addEventListener("change",async e=>{
