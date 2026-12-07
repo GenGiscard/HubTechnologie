@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Techno Beat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : salle d'arcade, rapide, tonique
+   IDEA : une table de mixage : 4 pistes, les notes et les réponses descendent vers la ligne de frappe
+   PICTURE : les 4 couloirs lumineux en grand, la ligne de frappe, la question au-dessus
+   COLOUR and TYPE : fond bleu électrique profond, couloirs jaune, rose, cyan, vert ; Sora + Chakra Petch
+   LAYOUT : question en haut, couloirs au centre, score à droite (dessous sur téléphone) */
+:root{color-scheme:dark;--bg:#0f2a9e;--deep:#0a1d70;--ink:#ffffff;--mute:#b8c4ff;--l0:#ffd31a;--l1:#ff4f9a;--l2:#22d3ee;--l3:#3ee07a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--l0);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;max-width:1040px;margin:0 auto;padding:14px max(3vw,12px)}
+.qbox{grid-column:1/-1;background:var(--deep);border-radius:18px;padding:12px 20px;min-height:92px;display:flex;flex-direction:column;justify-content:center;border:2px solid #ffffff22}
+.qbox small{color:var(--mute);font-weight:600}
+.qbox p{margin:2px 0 0;font-size:clamp(19px,2.6vw,26px);font-weight:800;line-height:1.2}
+.qbox p.ok{color:var(--l3)}.qbox p.ko{color:var(--l1)}.qbox p.soon{color:var(--l0)}
+.qbox .ex{font-size:15px;color:var(--mute);margin-top:4px}
+</style>
+<div class="wrap">
+<div class="qbox"><small id="qmeta">Techno Beat</small><p id="qtext">Prépare-toi…</p><div class="ex" id="qex"></div></div>
+
+<style>
+.stage{position:relative;height:min(64vh,560px);min-height:380px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--deep);border-radius:20px;padding:0 8px;overflow:hidden;touch-action:manipulation}
+.stage.pulse{box-shadow:inset 0 0 0 3px #ffffff30}
+.lane{position:relative;border:0;padding:0;background:linear-gradient(transparent,#ffffff0d);border-radius:12px;min-height:0}
+.lane::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--c));opacity:0;transition:opacity .25s}
+.lane.flash::after{opacity:.55;transition:none}
+.hitline{position:absolute;left:8px;right:8px;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 18px #fff;pointer-events:none}
+.key{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:46px;height:46px;border-radius:12px;border:3px solid var(--c);display:grid;place-items:center;font:700 22px "Chakra Petch";color:var(--c);pointer-events:none;background:#0a1d70}
+.note{position:absolute;left:6px;right:6px;top:0;min-height:62px;border-radius:14px;background:var(--c);color:#0a1d70;font-weight:800;font-size:15px;line-height:1.15;display:grid;place-items:center;text-align:center;padding:6px 8px;box-shadow:0 6px 0 #0005,0 0 22px var(--c);will-change:transform;pointer-events:none}
+.gem{position:absolute;left:50%;top:0;width:58px;height:26px;margin-left:-29px;border-radius:13px;background:var(--c);box-shadow:0 0 16px var(--c),inset 0 -5px 0 #0003;border:3px solid #fff;will-change:transform;pointer-events:none}
+.note.gone,.gem.gone{opacity:.15}
+.note.hitok{background:#fff}
+.gem.hitok{opacity:0;transition:opacity .15s}
+.judge{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:800 clamp(26px,5vw,44px) Sora;pointer-events:none;text-shadow:0 4px 0 #0006;animation:pop .6s forwards;white-space:nowrap;z-index:3}
+@keyframes pop{from{transform:translate(-50%,-30%) scale(.6);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}to{transform:translate(-50%,-80%);opacity:0}}
+</style>
+<div class="stage" id="stage">
+  <button class="lane" data-act="lane" data-l="0" style="--c:var(--l0)" aria-label="Couloir 1, touche D"><span class="key">D</span></button>
+  <button class="lane" data-act="lane" data-l="1" style="--c:var(--l1)" aria-label="Couloir 2, touche F"><span class="key">F</span></button>
+  <button class="lane" data-act="lane" data-l="2" style="--c:var(--l2)" aria-label="Couloir 3, touche J"><span class="key">J</span></button>
+  <button class="lane" data-act="lane" data-l="3" style="--c:var(--l3)" aria-label="Couloir 4, touche K"><span class="key">K</span></button>
+  <div class="hitline" id="hitline"></div>
+</div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--deep);border-radius:16px;padding:12px 14px;border:2px solid #ffffff22}
+.panel small{color:var(--mute);font-weight:600;display:block}
+.panel b{font:700 34px/1.1 "Chakra Petch"}
+.lives{display:flex;gap:6px;margin-top:4px}.lives i{flex:1;height:14px;border-radius:7px;background:var(--l3)}.lives i.off{background:#ffffff22}
+.meter{height:14px;border-radius:7px;background:#ffffff22;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--l3);transition:width .2s,background .2s}
+.prog{height:10px;border-radius:5px;background:#ffffff22;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--l0)}
+.sbtn{background:none;border:2px solid #ffffff55;border-radius:12px;color:#fff;font-weight:600}
+@media(max-width:720px){.wrap{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));order:3}.panel b{font-size:26px}.note{font-size:13px;min-height:56px}.gem{width:46px;margin-left:-23px}.sbtn{grid-column:span 3}}
+</style>
+<aside class="side">
+  <div class="panel"><small>Score</small><b id="score">0</b></div>
+  <div class="panel"><small>Combo</small><b id="combo">0</b><small id="mult">× 1</small></div>
+  <div class="panel"><small id="lifeL">Énergie</small><div id="life"></div><small style="margin-top:8px" id="progL">Progression</small><div class="prog"><i id="prog"></i></div><small id="tempo"></small></div>
+  <button class="sbtn" data-act="quit">Quitter</button>
+</aside>
+</div>
+
+<style>
+.overlay{position:fixed;inset:0;background:#0a1d70e6;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.box{background:#fff;color:#0a1d70;border-radius:22px;max-width:680px;width:100%;padding:24px;box-shadow:0 10px 0 var(--l1)}
+.box h2{font-size:clamp(32px,6vw,48px);font-weight:800}
+.box h3{font-size:18px;margin:14px 0 6px}
+.sub{color:#4a5590;margin:4px 0 12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mode{border:3px solid #0a1d70;border-radius:16px;background:#fff;color:#0a1d70;text-align:left;padding:12px 14px}
+.mode b{display:block;font-size:20px}.mode span{font-size:14px;color:#4a5590}
+.mode.on{background:#0a1d70;color:#fff}.mode.on span{color:var(--mute)}
+.mode svg{width:100%;height:46px;display:block;margin-bottom:6px}
+.tracks{display:grid;gap:8px}
+.track{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid #dde2ff;border-radius:14px;background:#fff;color:#0a1d70;text-align:left;padding:6px 12px}
+.track.on{border-color:var(--l1);background:#fff0f6}
+.track i{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-style:normal;color:#fff;font:700 15px "Chakra Petch"}
+.track b{display:block}.track small{color:#4a5590}
+.track em{font-style:normal;font:700 14px "Chakra Petch";color:#4a5590}
+.imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px dashed #b8c4ff;border-radius:14px;padding:10px 12px}
+.imp label{background:#0a1d70;color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.imp input{position:absolute;opacity:0;width:1px;height:1px}
+.imp small{color:#4a5590;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid #0a1d70;border-radius:999px;padding:4px 14px;background:none;font-weight:600;color:#0a1d70}
+.chip.on{background:#0a1d70;color:#fff}
+.brev{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0 10px}.brev input{width:20px;height:20px}
+.speed{display:flex;gap:8px;flex-wrap:wrap}
+.speed button{border:2px solid #0a1d70;border-radius:10px;background:none;color:#0a1d70;font-weight:600;padding:2px 14px}
+.speed button.on{background:var(--l0)}
+.btn{background:var(--l1);color:#fff;border:0;border-radius:14px;padding:8px 28px;font-weight:800;font-size:20px;box-shadow:0 5px 0 #a31d5b}
+.btn:disabled{opacity:.5}
+.btn.alt{background:none;color:#0a1d70;border:2px solid #0a1d70;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.grade{font:700 96px/1 "Chakra Petch";color:var(--l1);text-align:center}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.score div{border-radius:12px;background:#eef1ff;padding:8px;text-align:center;font-size:14px}.score b{display:block;font:700 26px "Chakra Petch"}
+.miss{max-height:170px;overflow:auto;font-size:14px;border-top:1px solid #dde2ff;padding-top:8px}.miss p{margin:0 0 6px}.miss b{color:#1b9e5a}
+@media(max-width:600px){.modes{grid-template-columns:1fr}}
+</style>
+<div class="overlay" id="ov"><div class="box" id="box"></div></div>
+
+<script>/* Banque commune — Technologie Cycle 4 + révisions brevet
+   Format : [thème, brevet(0/1), question, bonne réponse, faux1, faux2, faux3, explication] */
+const THEMES={M:"Matériaux",E:"Énergie",I:"Information et réseaux",P:"Programmation",O:"Objets et conception"};
+const BANK_RAW=[
+["M",0,"Quel matériau conduit bien l’électricité ?","Le cuivre","Le bois","Le verre","Le caoutchouc","Les métaux sont conducteurs ; le cuivre est utilisé dans les câbles."],
+["M",0,"L’acier appartient à la famille des…","Métaux","Plastiques","Céramiques","Matériaux organiques","L’acier est un alliage de fer et de carbone : un métal."],
+["M",0,"Le verre appartient à la famille des…","Céramiques (minéraux)","Métaux","Matériaux organiques","Composites","Le verre est un matériau minéral, comme la céramique."],
+["M",0,"Le bois appartient à la famille des…","Matériaux organiques","Métaux","Céramiques","Composites","Le bois vient du vivant : c’est un matériau organique."],
+["M",0,"Un matériau composite, c’est…","Plusieurs matériaux associés","Un seul métal pur","Un plastique recyclé","Un matériau liquide","Ex. : fibre de carbone + résine, béton armé."],
+["M",0,"Quel matériau est attiré par un aimant ?","L’acier","L’aluminium","Le cuivre","Le plastique","Le fer et l’acier sont magnétiques ; l’aluminium ne l’est pas."],
+["M",0,"Un matériau qui reprend sa forme après déformation est…","Élastique","Fragile","Conducteur","Isolant","L’élasticité : le matériau revient à sa forme initiale."],
+["M",0,"Quel matériau isole une maison de la chaleur ?","La laine de verre","Le cuivre","L’acier","L’aluminium","Les isolants thermiques emprisonnent de l’air."],
+["M",0,"Pour alléger un cadre de vélo en acier, on choisit…","L’aluminium","Le plomb","La fonte","Le béton","L’aluminium est environ trois fois plus léger que l’acier."],
+["M",0,"Le triangle fléché sur un emballage indique…","Un matériau recyclable","Un produit toxique","Un produit fabriqué en France","Un produit inflammable","Ce logo (anneau de Möbius) signale un matériau recyclable."],
+["M",0,"Matière première du papier ?","Le bois","Le pétrole","Le sable","La bauxite","Le papier est fabriqué avec des fibres de bois."],
+["M",0,"Matière première de la plupart des plastiques ?","Le pétrole","Le bois","Le sable","Le fer","La plupart des plastiques sont issus du pétrole."],
+["M",0,"Matière première du verre ?","Le sable","Le pétrole","Le bois","La laine","Le verre est obtenu en faisant fondre du sable."],
+["M",1,"De quel minerai extrait-on l’aluminium ?","La bauxite","Le sable","Le charbon","Le calcaire","La bauxite est le minerai de l’aluminium."],
+["M",0,"Un matériau biodégradable…","Se décompose naturellement","Brûle sans fumée","Ne s’use jamais","Se recycle à l’infini","Des micro-organismes le décomposent dans la nature."],
+["M",1,"La masse volumique s’exprime en…","kg/m³","kg","m³","newtons","Masse volumique = masse ÷ volume."],
+["M",0,"Quel métal ne rouille pas ?","L’acier inoxydable","Le fer","La fonte","L’acier ordinaire","L’inox contient du chrome qui le protège de la rouille."],
+["M",1,"Pour fabriquer des pièces plastiques en grande série, on utilise…","Le moulage par injection","Le soudage","Le pliage","Le sciage","Le plastique fondu est injecté dans un moule."],
+["M",0,"Une imprimante 3D fabrique par…","Ajout de matière couche par couche","Enlèvement de matière","Pliage de tôle","Découpe au laser","C’est la fabrication additive."],
+["M",1,"Le fraisage est un procédé par…","Enlèvement de matière","Ajout de matière","Moulage","Assemblage","La fraise retire des copeaux de matière."],
+["M",0,"Le PLA des imprimantes 3D est…","Un plastique","Un métal","Un bois","Un verre","Le PLA est un plastique, issu de l’amidon de maïs."],
+["E",0,"L’unité de l’énergie est…","Le joule (J)","Le watt (W)","Le volt (V)","L’ampère (A)","On utilise aussi le wattheure (Wh)."],
+["E",0,"L’unité de la puissance est…","Le watt (W)","Le joule (J)","Le volt (V)","L’ohm (Ω)","La puissance se mesure en watts."],
+["E",0,"L’unité de la tension électrique est…","Le volt (V)","L’ampère (A)","Le watt (W)","L’ohm (Ω)","La tension se mesure avec un voltmètre, en volts."],
+["E",0,"L’unité de l’intensité électrique est…","L’ampère (A)","Le volt (V)","Le watt (W)","Le joule (J)","L’intensité se mesure avec un ampèremètre."],
+["E",0,"Quelle énergie est renouvelable ?","Le solaire","Le pétrole","Le charbon","Le gaz naturel","Le soleil ne s’épuise pas à notre échelle."],
+["E",0,"Quelle énergie n’est pas renouvelable ?","L’uranium (nucléaire)","L’éolien","L’hydraulique","Le solaire","Les réserves d’uranium sont limitées."],
+["E",0,"Un panneau photovoltaïque convertit la lumière en énergie…","Électrique","Thermique","Mécanique","Chimique","Photovoltaïque : lumière vers électricité."],
+["E",0,"Un moteur électrique convertit l’électricité en énergie…","Mécanique","Lumineuse","Chimique","Nucléaire","Le moteur produit un mouvement de rotation."],
+["E",0,"Une pile stocke l’énergie sous forme…","Chimique","Mécanique","Lumineuse","Nucléaire","Une réaction chimique libère de l’électricité."],
+["E",0,"Une éolienne produit de l’énergie…","Électrique","Chimique","Lumineuse","Nucléaire","Le vent fait tourner les pales, l’alternateur produit l’électricité."],
+["E",1,"Chaîne d’énergie : quel composant ALIMENTE ?","La batterie","Le moteur","Le capteur","La roue","Alimenter = fournir l’énergie."],
+["E",1,"Chaîne d’énergie : quel composant CONVERTIT ?","Le moteur","La batterie","L’interrupteur","L’engrenage","Convertir = changer la forme de l’énergie."],
+["E",1,"Chaîne d’énergie : quel composant TRANSMET ?","L’engrenage","La pile","Le capteur","La LED","Transmettre = amener le mouvement jusqu’à l’effecteur."],
+["E",1,"Chaîne d’énergie : quel composant DISTRIBUE ?","L’interrupteur","Le moteur","La pile","La roue","Distribuer = laisser passer ou couper l’énergie."],
+["E",1,"Une lampe de 10 W allumée 2 h consomme…","20 Wh","5 Wh","12 Wh","200 Wh","E = P × t = 10 × 2 = 20 Wh."],
+["E",1,"Un radiateur de 2000 W allumé 30 min consomme…","1000 Wh","2000 Wh","60 000 Wh","4000 Wh","30 min = 0,5 h ; 2000 × 0,5 = 1000 Wh."],
+["E",1,"Sous 230 V avec 2 A, la puissance vaut…","460 W","232 W","115 W","228 W","P = U × I = 230 × 2 = 460 W."],
+["E",1,"Le rendement d’un appareil est toujours…","Inférieur à 100 %","Égal à 100 %","Supérieur à 100 %","Négatif","Une partie de l’énergie est toujours perdue."],
+["E",0,"Dans un moteur, l’énergie perdue l’est surtout en…","Chaleur","Électricité","Énergie chimique","Énergie nucléaire","Le moteur chauffe : ce sont des pertes."],
+["E",0,"Pour le même éclairage, une LED…","Consomme moins qu’une ampoule à filament","Consomme plus","Consomme autant","Ne produit pas de lumière","La LED chauffe peu : meilleur rendement."],
+["E",1,"1 kWh correspond à…","1000 Wh","100 Wh","10 Wh","1 000 000 Wh","k = kilo = 1000."],
+["E",0,"Un barrage utilise l’énergie…","Hydraulique","Éolienne","Solaire","Géothermique","L’eau qui tombe fait tourner une turbine."],
+["E",0,"Pour stocker l’électricité d’un panneau solaire, on utilise…","Une batterie","Un moteur","Un alternateur","Un interrupteur","La batterie stocke sous forme chimique."],
+["I",1,"Chaîne d’information : quel composant ACQUIERT ?","Le capteur","Le moteur","Le microcontrôleur","La LED","Acquérir = prélever une information."],
+["I",1,"Chaîne d’information : quel composant TRAITE ?","Le microcontrôleur","Le capteur","Le moteur","La pile","Il exécute le programme et prend les décisions."],
+["I",0,"Pour détecter une présence, on utilise…","Un capteur infrarouge","Un moteur","Un buzzer","Un haut-parleur","Le capteur PIR détecte la chaleur du corps."],
+["I",0,"Lequel est un actionneur ?","Un moteur","Un capteur de température","Un bouton-poussoir","Une photorésistance","L’actionneur agit sur le monde réel."],
+["I",0,"Un signal logique (numérique binaire) a…","2 états","1 état","10 états","Une infinité d’états","0 ou 1, faux ou vrai."],
+["I",1,"Un signal analogique…","Varie de façon continue","Vaut seulement 0 ou 1","Ne change jamais","N’existe pas","Ex. : une température qui varie progressivement."],
+["I",0,"Un bit peut valoir…","0 ou 1","De 0 à 9","De 0 à 255","De A à Z","Bit = binary digit, chiffre binaire."],
+["I",0,"Un octet contient…","8 bits","2 bits","10 bits","16 bits","1 octet = 8 bits."],
+["I",1,"Le nombre binaire 1010 vaut en décimal…","10","2","1010","8","8 + 0 + 2 + 0 = 10."],
+["I",1,"Le nombre binaire 0111 vaut en décimal…","7","3","111","6","4 + 2 + 1 = 7."],
+["I",1,"Le nombre 255 s’écrit en binaire…","11111111","10000000","11110000","100000000","8 bits à 1 : 128+64+32+16+8+4+2+1."],
+["I",0,"Une adresse IP sert à…","Identifier un appareil sur un réseau","Mesurer la vitesse","Protéger un mot de passe","Stocker des fichiers","Chaque appareil connecté a une adresse."],
+["I",1,"Quelle adresse IPv4 est valide ?","192.168.1.12","192.168.1.300","192.168.1","192,168,1,12","4 nombres de 0 à 255 séparés par des points."],
+["I",0,"Qui relie le réseau de la maison à Internet ?","La box (routeur)","L’imprimante","L’écran","La souris","Le routeur relie deux réseaux."],
+["I",1,"Un switch (commutateur) relie…","Les appareils d’un même réseau local","Deux continents","Un écran à un ordinateur","Un moteur à une pile","Il distribue les données dans le réseau local."],
+["I",0,"La prise d’un câble réseau s’appelle…","RJ45","HDMI","Jack","VGA","Le câble Ethernet a une prise RJ45."],
+["I",0,"Le Wi-Fi transmet les données par…","Ondes radio","Câble de cuivre","Fibre optique","Ondes sonores","Le Wi-Fi est une liaison sans fil."],
+["I",0,"La fibre optique transmet les données par…","La lumière","Le courant électrique","Le son","L’eau","Des impulsions lumineuses circulent dans le verre."],
+["I",0,"Un serveur est un ordinateur qui…","Fournit des données à d’autres","N’est jamais allumé","N’a pas de disque","Sert seulement à jouer","Ex. : serveur web, serveur de fichiers."],
+["I",0,"Dans HTTPS, le S signifie…","Sécurisé","Simple","Serveur","Social","Les échanges sont chiffrés."],
+["I",0,"Quel mot de passe est le plus robuste ?","Tr4in!Vert-92","123456","motdepasse","lucas2012","Long, avec majuscules, chiffres et symboles."],
+["I",1,"Le débit d’une connexion se mesure en…","Mbit/s","Wh","km/h","Volts","Mégabits par seconde."],
+["I",0,"Laquelle est une donnée personnelle ?","Ton adresse e-mail","La couleur du ciel","L’heure qu’il est","Le prix du pain","Elle permet de t’identifier."],
+["P",0,"Un algorithme, c’est…","Une suite d’instructions","Un composant électronique","Un type de câble","Un matériau","Il décrit les étapes pour résoudre un problème."],
+["P",0,"« Répéter 4 fois : avancer de 10 » fait avancer de…","40","14","10","4","4 × 10 = 40."],
+["P",0,"« Si… alors… sinon » est…","Une condition","Une boucle","Une variable","Un capteur","Le programme choisit selon un test."],
+["P",0,"Une variable sert à…","Mémoriser une valeur","Allumer une LED","Mesurer une distance","Dessiner un lutin","Ex. : la variable score."],
+["P",0,"score = 5, puis score = score + 3. Que vaut score ?","8","5","3","53","5 + 3 = 8."],
+["P",0,"« Répéter 4 fois : avancer, tourner de 90° » dessine…","Un carré","Un triangle","Un cercle","Une ligne","4 côtés égaux et 4 angles droits."],
+["P",1,"Pour dessiner un triangle équilatéral, le lutin tourne de…","120°","60°","90°","180°","360° ÷ 3 = 120°."],
+["P",0,"« Quand le drapeau vert est cliqué » est…","Un événement","Une boucle","Une variable","Une condition","Il déclenche le début du programme."],
+["P",1,"Si temp > 25 alors ventilateur ON. Avec temp = 20…","Le ventilateur reste éteint","Le ventilateur s’allume","Le programme plante","La température monte","20 n’est pas supérieur à 25."],
+["P",1,"Dans un organigramme, le losange représente…","Un test (condition)","Le début","Une action","La fin","Deux sorties : oui ou non."],
+["P",0,"Un bug, c’est…","Une erreur dans un programme","Un capteur","Un virus du corps","Une boucle","On le corrige en déboguant."],
+["P",0,"L’expression 7 > 3 est…","Vraie","Fausse","Une variable","Une boucle","7 est bien supérieur à 3."],
+["P",1,"x = 2, puis répéter 3 fois : x = x × 2. Que vaut x ?","16","8","6","12","2 → 4 → 8 → 16."],
+["P",1,"« Condition A ET condition B » est vraie si…","Les deux sont vraies","Une seule est vraie","Aucune n’est vraie","A est fausse","ET : il faut les deux."],
+["P",0,"Le langage par blocs utilisé au collège :","Scratch","Paint","Word","Chrome","On assemble des blocs d’instructions."],
+["P",0,"Quelle carte se programme ?","Une carte micro:bit","Une carte d’identité","Une carte postale","Une carte routière","C’est un microcontrôleur programmable."],
+["P",1,"Pour répéter une action jusqu’à un événement, on utilise…","Répéter jusqu’à…","Si… alors","Une variable seule","Un bloc dire","La boucle s’arrête quand la condition est vraie."],
+["O",0,"Le cahier des charges décrit…","Les fonctions et contraintes de l’objet","Le prix de vente final","La notice de montage","La couleur préférée du client","On y liste ce que l’objet doit faire et respecter."],
+["O",0,"Quel outil exprime le besoin ?","La bête à cornes","Le diagramme de Gantt","L’organigramme","Le schéma électrique","À qui ? Sur quoi ? Dans quel but ?"],
+["O",0,"La fonction d’usage d’un parapluie est de…","Protéger de la pluie","Être joli","Coûter peu cher","Se plier","C’est le service principal rendu."],
+["O",0,"La fonction d’estime concerne…","L’esthétique de l’objet","Sa solidité","Son prix","Sa consommation","Ce qui rend l’objet beau ou agréable."],
+["O",1,"« Le prix ne doit pas dépasser 30 € » est…","Une contrainte","Une fonction d’usage","Une solution technique","Un matériau","Une contrainte limite les solutions possibles."],
+["O",0,"Le diagramme de Gantt sert à…","Planifier les tâches dans le temps","Dessiner une pièce","Calculer une puissance","Programmer un robot","Les tâches sont des barres sur un calendrier."],
+["O",0,"Un croquis est…","Un dessin à main levée","Un dessin coté à l’échelle","Une photo","Une maquette 3D","Rapide, il sert à chercher des idées."],
+["O",0,"Pour modéliser une pièce en 3D, on utilise…","Un logiciel de CAO","Un tableur","Un traitement de texte","Un navigateur","CAO = conception assistée par ordinateur."],
+["O",0,"Un prototype est…","Un premier modèle pour tester","Le produit vendu en magasin","Un plan papier","Un déchet","On le teste avant la fabrication en série."],
+["O",0,"L’obsolescence programmée, c’est…","Réduire volontairement la durée de vie","Réparer un objet","Recycler un objet","Améliorer un objet","Pratique interdite en France depuis 2015."],
+["O",1,"Le cycle de vie d’un objet va…","De l’extraction des matières à la fin de vie","De l’achat à la vente","Du croquis au prototype","De l’usine au magasin","Extraction, fabrication, transport, utilisation, fin de vie."],
+["O",1,"Dans le cycle de vie, après la fabrication vient…","Le transport (distribution)","L’extraction","La fin de vie","La conception","On achemine le produit vers les magasins."],
+["O",1,"L’analyse du cycle de vie (ACV) mesure…","Les impacts sur l’environnement","Le prix de vente","La vitesse de l’objet","Le nombre de clients","Elle compare les impacts à chaque étape."],
+["O",1,"Une liaison qui permet seulement une rotation est…","Une liaison pivot","Un encastrement","Une glissière","Une liaison libre","Ex. : la roue sur son axe."],
+["O",1,"Une liaison qui empêche tout mouvement est…","Un encastrement","Une liaison pivot","Une glissière","Une rotule","Les deux pièces sont fixes l’une par rapport à l’autre."],
+["O",1,"Un dessin à l’échelle 1:2 représente l’objet…","2 fois plus petit","2 fois plus grand","En vraie grandeur","Avec 2 vues","1 cm sur le dessin = 2 cm en réalité."],
+["O",0,"L’ergonomie d’un objet concerne…","Son adaptation à l’utilisateur","Sa couleur","Son prix","Son poids seul","Confort et facilité d’utilisation."],
+["O",0,"L’indice de réparabilité indique…","Si l’objet est facile à réparer","Sa consommation","Son prix","Son pays de fabrication","Une note sur 10 affichée en magasin."]
+];
+const BANK=BANK_RAW.map((r,i)=>({id:i,t:r[0],b:r[1],q:r[2],ok:r[3],bad:[r[4],r[5],r[6]],ex:r[7]}));
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* Sélecteur sans répétition. filt = {themes:[...], brevet:bool} */
+function makePicker(filt){
+  let pool=BANK.filter(q=>filt.themes.includes(q.t)&&(!filt.brevet||q.b));
+  if(pool.length<6)pool=BANK.filter(q=>filt.themes.includes(q.t));
+  if(!pool.length)pool=BANK.slice();
+  let bag=[];
+  const next=(theme)=>{
+    if(!bag.length)bag=shuf(pool);
+    let i=theme?bag.findIndex(q=>q.t===theme):0;
+    if(i<0){const alt=pool.filter(q=>q.t===theme);if(alt.length){const q=alt[Math.random()*alt.length|0];return withChoices(q);}i=0;}
+    const q=bag.splice(i,1)[0];return withChoices(q);
+  };
+  return {next,size:pool.length};
+}
+function withChoices(q){return Object.assign({},q,{choices:shuf([q.ok,...q.bad])});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* Écran de réglage commun : renvoie le HTML des puces de thèmes + mode brevet */
+function setupHTML(){
+  return '<div class="setup"><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip on" data-act="theme" data-k="'+k+'" aria-pressed="true">'+v+'</button>').join('')+
+  '</div><label class="brev"><input type="checkbox" id="brevet"> Mode révisions brevet (questions type brevet)</label></div>';
+}
+function readSetup(root){
+  const themes=[...root.querySelectorAll('.chip.on')].map(b=>b.dataset.k);
+  return {themes:themes.length?themes:Object.keys(THEMES),brevet:!!(root.querySelector('#brevet')||{}).checked};
+}
+function bindChips(root){
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-act="theme"]');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEYS={d:0,f:1,j:2,k:3},MAXLIFE=5;
+const SPEEDS={calme:{t0:10,n:"Calme"},normal:{t0:8,n:"Normal"},turbo:{t0:6,n:"Turbo"}};
+const stage=$("stage"),lanes=[...document.querySelectorAll(".lane")];
+let G=null,picker=null,raf=0,ac=null,master=null,noiseBuf=null,speed="normal",mode="quiz",trackSel=0,imported=null,setupState=null;
+
+/* ---------- Audio ---------- */
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master=ac.createGain();master.gain.value=.8;master.connect(comp).connect(ac.destination);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  if(ac.resume)ac.resume();return ac;
+}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function env(g,t,v,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
+function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,v||1,.002,.32);o.connect(g).connect(master);o.start(t);o.stop(t+.4);}
+function noise(t,type,f,v,d,q){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;env(g,t,v,.001,d);s.connect(fl).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+d+.05);}
+function snare(t){noise(t,"bandpass",1900,.55,.16,.8);tone(t,190,.08,"triangle",.3);}
+function clap(t){[0,.012,.024].forEach(o=>noise(t+o,"bandpass",1300,.45,o===.024?.18:.03,1.2));}
+function hat(t,open,v){noise(t,"highpass",7500,v||.18,open?.14:.035);}
+function tone(t,f,d,type,v,cut){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);let n=o;if(cut){const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=cut;o.connect(fl);n=fl;}env(g,t,v,.005,d);n.connect(g).connect(master);o.start(t);o.stop(t+d+.05);}
+function bell(t,m){tone(t,mf(m),.28,"square",.07,3200);tone(t,mf(m)*1.5,.22,"square",.04,2600);}
+function bass808(t,m,d){const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(mf(m)*1.6,t);o.frequency.exponentialRampToValueAtTime(mf(m),t+.06);env(g,t,.75,.005,d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05);}
+function marimba(t,m){tone(t,mf(m),.22,"triangle",.22);tone(t,mf(m)*4,.05,"sine",.05);}
+function snd(f,d,type,v){if(ac)tone(ac.currentTime,f,d,type||"square",v||.08);}
+
+/* ---------- Morceaux originaux (compositions maison) ---------- */
+const P16=s=>s.split("").map(c=>c==="x");
+const TRACKS=[
+ {n:"Nuit Phonk",style:"Phonk · cloche et 808",bpm:130,bars:64,col:"#7b3fe4",
+  K:P16("x.......x.x....."),S:P16("....x.......x..."),H:P16("x.x.x.x.x.x.x.x."),
+  riff:[[0,69],[3,72],[6,69],[8,76],[10,74],[12,72],[16,69],[19,72],[22,69],[24,67],[28,64]],roots:[33,29,31,28],
+  play(t,bar,s,sec,T){const st=bar%2*16+s;
+    if(sec>=0)this.riff.forEach(([p,m])=>{if(p===st)bell(t,m+(sec>=4&&bar%4===3?12:0));});
+    if(sec>=1&&this.K[s]){kick(t,1);bass808(t,this.roots[(bar>>1)%4],sec>=3?.5:.8);}
+    if(sec>=2&&this.S[s])clap(t);
+    if(this.H[s]||(sec>=3&&bar%4===3&&s>=12))hat(t,false,.12);}},
+ {n:"Néon Pop",style:"Électro-pop · arpèges",bpm:118,bars:60,col:"#ff4f9a",
+  K:P16("x...x...x...x..."),S:P16("....x.......x..."),O:P16("..x...x...x...x."),
+  chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],arp:[0,1,2,1,0,2,1,2],
+  play(t,bar,s,sec,T){const c=this.chords[bar%4];
+    if(sec>=1&&this.K[s])kick(t,.95);
+    if(sec>=2&&this.S[s])clap(t);
+    if(this.O[s])hat(t,true,.1);
+    if(s%4===0&&sec>=0)tone(t,mf(c[0]-24),T*3.5,"sawtooth",.14,700);
+    if(s===0)c.forEach(m=>tone(t,mf(m),T*14,"triangle",.05,2000));
+    if(sec>=1&&s%2===0){const k=this.arp[(s/2)%8];tone(t,mf(c[k]+12+(sec>=4&&bar%2?12:0)),T*1.5,"square",.06,4000);}}},
+ {n:"Soleil Afro",style:"Afro-house · marimba",bpm:122,bars:60,col:"#e08a00",
+  K:P16("x...x...x...x..."),C:P16("..x..x....x.x..x"),
+  riff:[[0,74],[3,77],[6,79],[8,81],[11,79],[14,77],[16,74],[19,72],[22,74],[24,69],[27,72]],bassP:P16("x..x..x...x..x.."),
+  play(t,bar,s,sec,T){const st=bar%2*16+s;
+    if(sec>=1&&this.K[s])kick(t,.9);
+    hat(t,false,s%2?.05:.09);
+    if(sec>=2&&this.C[s])tone(t,s%3?220:180,.12,"sine",.35);
+    if(this.bassP[s]&&sec>=1)tone(t,mf(s>8?36:38),T*2,"sawtooth",.18,500);
+    this.riff.forEach(([p,m])=>{if(p===st)marimba(t,m+(sec>=4?12:0));});}}
+];
+/* Partition : une note par pas retenu, densité croissante, pause autour des questions */
+function buildChartGen(tr){
+  const T=60/tr.bpm/4,bar=16*T,notes=[],qs=[];
+  for(let b=6;b<tr.bars-2;b+=8)qs.push(b*bar);
+  let last=-99,lane=0;
+  for(let b=2;b<tr.bars-1;b++){const sec=b>>3;
+    for(let s=0;s<16;s++){const t=(b*16+s)*T;
+      if(qs.some(q=>t>q-1.4*bar&&t<q+.6*bar))continue;
+      const st=b%2*16+s;
+      const mel=tr.riff?tr.riff.find(r=>r[0]===st):null;
+      const kickHit=tr.K&&tr.K[s],snHit=tr.S&&tr.S[s];
+      const gap=sec<2?4:sec<4?2:2;
+      let cand=null;
+      if(sec<2){if(s%4===0&&(kickHit||mel||s===0))cand=kickHit?(b%2?1:0):3-(s/4|0)%2;}
+      else{if(mel&&sec>=2)cand=mel[1]%4;else if(snHit)cand=2+(b%2);else if(kickHit)cand=b%2;else if(sec>=5&&s%2===0)cand=(lane+1)%4;}
+      if(cand===null||(b*16+s)-last<gap)continue;
+      if(cand===lane&&sec>=3)cand=(cand+2)%4;
+      notes.push({t,l:cand});last=b*16+s;lane=cand;}}
+  return {notes,qs,dur:tr.bars*bar,bar};
+}
+
+/* ---------- Import MP3 : détection du tempo ---------- */
+function analyse(buf){
+  const sr=buf.sampleRate,n=buf.length,hop=512,ch=[];for(let c=0;c<buf.numberOfChannels;c++)ch.push(buf.getChannelData(c));
+  const F=Math.floor(n/hop),en=new Float32Array(F),on=new Float32Array(F);
+  for(let i=0;i<F;i++){let s=0;for(let j=i*hop;j<i*hop+hop;j+=2){let v=0;for(const c of ch)v+=c[j];s+=v*v;}en[i]=Math.log(1+s);}
+  for(let i=1;i<F;i++)on[i]=Math.max(0,en[i]-en[i-1]);
+  const fps=sr/hop;let best=120,bs=-1;
+  for(let bpm=80;bpm<=170;bpm+=.5){const lag=fps*60/bpm;let sc=0;for(let i=0;i+lag*4<F;i+=1){const a=on[i];if(!a)continue;sc+=a*(on[Math.round(i+lag)]+.5*on[Math.round(i+2*lag)]);}
+    sc*=Math.exp(-Math.pow(Math.log2(bpm/120),2)*1.2);if(sc>bs){bs=sc;best=bpm;}}
+  const lag=fps*60/best;let off=0,os=-1;
+  for(let o=0;o<lag;o++){let sc=0;for(let k=o;k<F;k+=lag)sc+=on[Math.round(k)]||0;if(sc>os){os=sc;off=o;}}
+  return {bpm:best,offset:off/fps,on,fps,dur:buf.duration};
+}
+function buildChartImport(a){
+  const beat=60/a.bpm,bar=4*beat,notes=[],qs=[];
+  const nb=Math.floor((a.dur-a.offset-2)/beat);
+  for(let k=16;k<nb-8;k+=32)qs.push(a.offset+k*beat);
+  const strength=t=>{const i=Math.round(t*a.fps);let m=0;for(let j=i-2;j<=i+2;j++)m=Math.max(m,a.on[j]||0);return m;};
+  let mean=0;for(let i=0;i<a.on.length;i++)mean+=a.on[i];mean/=a.on.length;
+  let lane=0;
+  for(let k=4;k<nb;k++){const t=a.offset+k*beat,prog=k/nb;
+    if(qs.some(q=>t>q-1.4*bar&&t<q+.6*bar))continue;
+    const s=strength(t);
+    if(prog<.25&&k%2)continue;
+    lane=(lane+(s>mean*3?2:1)+(k%7===0?1:0))%4;notes.push({t,l:lane});
+    if(prog>.55){const t2=t+beat/2;if(strength(t2)>mean*2.5&&!qs.some(q=>t2>q-1.4*bar&&t2<q+.6*bar)){lane=(lane+3)%4;notes.push({t:t2,l:lane});}}}
+  return {notes,qs,dur:a.dur,bar};
+}
+
+/* ---------- Partie ---------- */
+function hitY(){return stage.clientHeight-74;}
+function clearStage(){stage.querySelectorAll(".note,.gem,.judge").forEach(n=>n.remove());}
+function start(f){
+  picker=makePicker(f);audio();clearStage();closeOv();
+  G={f,mode,score:0,combo:0,best:0,ok:0,tot:0,perfect:0,miss:[],over:false,life:MAXLIFE,energy:60};
+  if(mode==="quiz"){G.i=0;$("lifeL").textContent="Vies";$("progL").textContent="Questions réussies";setTimeout(nextRound,800);}
+  else startSong();
+  hud();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+/* mode quiz : très lent au début, puis accélération continue */
+function travel(){return Math.max(1.3,SPEEDS[speed].t0*Math.pow(.925,G.i-1));}
+function nextRound(){
+  if(!G||G.over)return;if(G.life<=0){finish();return;}
+  const q=picker.next();G.i++;const T=travel(),now=performance.now();clearStage();
+  const notes=q.choices.map((c,l)=>{const el=document.createElement("div");el.className="note";el.style.setProperty("--c","var(--l"+l+")");el.textContent=c;lanes[l].appendChild(el);return{el,l,ok:c===q.ok};});
+  G.round={q,t0:now,T,arr:now+T*1000,notes,done:false};
+  $("qmeta").textContent="Question "+G.i+" · "+THEMES[q.t];$("qtext").textContent=q.q;$("qtext").className="";$("qex").textContent="";
+  $("tempo").textContent="Descente en "+T.toFixed(1)+" s";
+  const beat=T*1000/4;for(let k=0;k<4;k++)setTimeout(()=>{if(G&&G.round&&!G.round.done&&G.mode==="quiz")snd(k===3?880:440,.06,"square",.05);},beat*k);
+  hud();
+}
+function quizResolve(l,kind){
+  const r=G.round;r.done=true;const q=r.q,good=kind!=="faux"&&kind!=="tard";G.tot++;
+  r.notes.forEach(n=>n.el.classList.add(n.ok?"hitok":"gone"));
+  if(good){G.combo++;G.best=Math.max(G.best,G.combo);G.ok++;if(kind==="parfait")G.perfect++;G.score+={parfait:300,bien:200,juste:100}[kind]*mult();
+    judge({parfait:"Parfait !",bien:"Bien !",juste:"Juste"}[kind],{parfait:"var(--l0)",bien:"var(--l2)",juste:"#fff"}[kind]);snd(kind==="parfait"?1320:990,.12,"triangle",.12);$("qtext").className="ok";}
+  else{G.combo=0;G.life--;G.miss.push(q);judge(kind==="faux"?"Mauvaise piste":"Trop tard","var(--l1)");snd(140,.25,"sawtooth",.08);$("qtext").className="ko";$("qtext").textContent="Réponse : "+q.ok;$("qex").textContent=q.ex;}
+  hud();setTimeout(nextRound,good?650:2400);
+}
+/* mode musique */
+function startSong(){
+  let ch,tr=null;
+  if(trackSel==="imp"){ch=buildChartImport(imported.a);}else{tr=TRACKS[trackSel];ch=buildChartGen(tr);}
+  G.chart=ch;G.tr=tr;G.ni=0;G.qi=0;G.active=[];G.qActive=null;G.nextStep=0;
+  G.qrows=ch.qs.map(t=>({t,q:picker.next(),shown:false,spawned:false,done:false}));
+  G.total=ch.notes.length;G.hits=0;
+  const lead=.6;G.start=ac.currentTime+lead;G.lat=(ac.outputLatency||ac.baseLatency||0);
+  if(tr){G.T=60/tr.bpm/4;}else{const s=ac.createBufferSource();s.buffer=imported.buf;s.connect(master);s.start(G.start);G.src=s;}
+  master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(.8,ac.currentTime);
+  $("lifeL").textContent="Énergie";$("progL").textContent="Morceau";
+  $("qmeta").textContent=tr?tr.n+" · "+tr.bpm+" bpm":imported.name+" · "+Math.round(imported.a.bpm)+" bpm détectés";
+  $("qtext").textContent="Frappe les notes en rythme. Des questions arrivent !";$("qtext").className="";$("qex").textContent="";
+}
+function scheduleGen(){
+  const tr=G.tr,T=G.T,ahead=ac.currentTime+.12,total=tr.bars*16;
+  while(G.nextStep<total&&G.start+G.nextStep*T<ahead){const st=G.nextStep,b=st>>4,s=st%16,t=G.start+st*T;if(t>=ac.currentTime-.01)tr.play(t,b,s,b>>3,T);G.nextStep++;}
+}
+function leadAt(t){const p=Math.min(1,t/G.chart.dur);return 2.6-1.4*p;}
+function songTime(){return ac.currentTime-G.start-G.lat;}
+function spawn(n,cls,text){const el=document.createElement("div");el.className=cls;el.style.setProperty("--c","var(--l"+n.l+")");if(text)el.textContent=text;lanes[n.l].appendChild(el);n.el=el;}
+function songLoop(){
+  if(G.tr)scheduleGen();
+  const now=songTime(),y=hitY(),ch=G.chart;
+  while(G.ni<ch.notes.length&&ch.notes[G.ni].t-now<leadAt(ch.notes[G.ni].t)){const n=ch.notes[G.ni++];n.L=leadAt(n.t);n.done=false;spawn(n,"gem");G.active.push(n);}
+  G.qrows.forEach(r=>{
+    const L=leadAt(r.t);
+    if(!r.shown&&now>r.t-L-3){r.shown=true;$("qmeta").textContent="Question · "+THEMES[r.q.t];$("qtext").textContent=r.q.q;$("qtext").className="soon";$("qex").textContent="";}
+    if(!r.spawned&&now>r.t-L){r.spawned=true;r.L=L;r.notes=r.q.choices.map((c,l)=>{const n={l,t:r.t,ok:c===r.q.ok};spawn(n,"note",c);return n;});G.qActive=r;}
+    if(r.spawned&&!r.done)r.notes.forEach(n=>{const h=n.el.offsetHeight;n.el.style.transform="translateY("+((1-(r.t-now)/r.L)*y-h/2)+"px)";});
+    if(r.spawned&&!r.done&&now>r.t+.22)qResolve(r,null);
+  });
+  for(let i=G.active.length-1;i>=0;i--){const n=G.active[i];const p=1-(n.t-now)/n.L;n.el.style.transform="translateY("+(p*y-13)+"px)";
+    if(!n.done&&now>n.t+.16){n.done=true;n.el.classList.add("gone");beatMiss();}
+    if(p>1.25){n.el.remove();G.active.splice(i,1);}}
+  $("prog").style.width=Math.min(100,100*now/ch.dur)+"%";
+  $("tempo").textContent="Défilement : "+leadAt(Math.max(0,now)).toFixed(1)+" s";
+  if(now>ch.dur+.5&&!G.over)finish();
+}
+function beatMiss(){G.combo=0;G.energy=Math.max(0,G.energy-4);hud();if(G.energy<=0)finish();}
+function qResolve(r,l){
+  r.done=true;const ok=l!==null&&r.notes[l].ok;G.tot++;
+  r.notes.forEach(n=>n.el.classList.add(n.ok?"hitok":"gone"));setTimeout(()=>r.notes.forEach(n=>n.el.remove()),600);
+  if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);G.score+=500*mult();G.energy=Math.min(100,G.energy+15);judge("Bonne réponse !","var(--l3)");$("qtext").className="ok";}
+  else{G.combo=0;G.energy=Math.max(0,G.energy-25);G.miss.push(r.q);judge(l===null?"Trop tard":"Mauvaise piste","var(--l1)");$("qtext").className="ko";$("qtext").textContent="Réponse : "+r.q.ok;$("qex").textContent=r.q.ex;}
+  hud();if(G.energy<=0)finish();
+}
+function press(l){
+  lanes[l].classList.remove("flash");void lanes[l].offsetWidth;lanes[l].classList.add("flash");setTimeout(()=>lanes[l].classList.remove("flash"),110);
+  if(!G||G.over)return;
+  if(G.mode==="quiz"){const r=G.round;if(!r||r.done)return;const diff=performance.now()-r.arr;if(diff<-320)return;if(!r.notes[l].ok){quizResolve(l,"faux");return;}const a=Math.abs(diff);quizResolve(l,a<=80?"parfait":a<=170?"bien":"juste");return;}
+  const now=songTime();
+  const r=G.qActive;if(r&&!r.done&&Math.abs(r.t-now)<.3){qResolve(r,l);return;}
+  let best=null,bd=.17;for(const n of G.active)if(!n.done&&n.l===l){const d=Math.abs(n.t-now);if(d<bd){bd=d;best=n;}}
+  if(!best){G.combo=0;hud();return;}
+  best.done=true;best.el.classList.add("hitok");G.hits++;G.combo++;G.best=Math.max(G.best,G.combo);
+  const k=bd<.05?"parfait":bd<.1?"bien":"juste";if(k==="parfait")G.perfect++;
+  G.score+={parfait:100,bien:70,juste:40}[k]*mult();G.energy=Math.min(100,G.energy+2);
+  if(G.combo%10===0)judge(G.combo+" combo !","var(--l0)");hud();
+}
+function mult(){return 1+Math.min(3,Math.floor(G.combo/(G.mode==="quiz"?4:15)));}
+function judge(t,c){const d=document.createElement("div");d.className="judge";d.textContent=t;d.style.color=c;stage.appendChild(d);setTimeout(()=>d.remove(),650);}
+function hud(){
+  $("score").textContent=G.score;$("combo").textContent=G.combo;$("mult").textContent="× "+mult();
+  if(G.mode==="quiz"){$("life").innerHTML='<div class="lives">'+Array.from({length:MAXLIFE},(_,i)=>'<i class="'+(i<G.life?"":"off")+'"></i>').join("")+'</div>';$("prog").style.width=Math.min(100,G.ok*4)+"%";}
+  else $("life").innerHTML='<div class="meter"><i style="width:'+G.energy+'%;background:'+(G.energy<25?"var(--l1)":G.energy<50?"var(--l0)":"var(--l3)")+'"></i></div>';
+}
+function loop(){
+  if(G&&!G.over){
+    if(G.mode==="quiz"&&G.round){const r=G.round,y=hitY(),now=performance.now();$("hitline").style.top=y+"px";
+      r.notes.forEach(n=>{const h=n.el.offsetHeight,p=(now-r.t0)/(r.T*1000);n.el.style.transform="translateY("+(p*y-h/2)+"px)";});
+      if(!r.done&&now>r.arr+240)quizResolve(null,"tard");}
+    else if(G.mode==="song"){$("hitline").style.top=hitY()+"px";songLoop();}
+  }
+  raf=requestAnimationFrame(loop);
+}
+function stopAudio(){if(!ac)return;try{master.gain.setTargetAtTime(0,ac.currentTime,.15);}catch(e){}if(G&&G.src){try{G.src.stop(ac.currentTime+.6);}catch(e){}}}
+function finish(){
+  if(G.over)return;G.over=true;G.round=null;stopAudio();setTimeout(clearStage,300);
+  let grade,head,cells;
+  if(G.mode==="quiz"){head="Plus de vies";cells='<div>Score<b>'+G.score+'</b></div><div>Questions réussies<b>'+G.ok+'</b></div><div>Vitesse atteinte<b>'+travel().toFixed(1)+' s</b></div><div>Combo max<b>'+G.best+'</b></div>';grade=G.ok>=30?"S":G.ok>=22?"A":G.ok>=15?"B":G.ok>=8?"C":"D";}
+  else{const cleared=G.energy>0,acc=G.total?G.hits/G.total:0,qa=G.tot?G.ok/G.tot:0,m=(acc*.5+qa*.5);head=cleared?"Morceau terminé":"Le morceau s’arrête";grade=!cleared?"–":m>=.92?"S":m>=.8?"A":m>=.65?"B":m>=.5?"C":"D";
+    cells='<div>Score<b>'+G.score+'</b></div><div>Notes<b>'+Math.round(100*acc)+' %</b></div><div>Questions<b>'+G.ok+'/'+G.tot+'</b></div><div>Combo max<b>'+G.best+'</b></div>';}
+  showOv('<h2>'+head+'</h2><div class="grade">'+grade+'</div><div class="score">'+cells+'</div>'+
+   (G.miss.length?'<div class="miss"><p>À revoir :</p>'+G.miss.map(q=>'<p>'+esc(q.q)+' <b>'+esc(q.ok)+'</b></p>').join("")+'</div>':'')+
+   '<div class="row"><button class="btn" data-act="again">Rejouer</button><button class="btn alt" data-act="menu">Menu</button></div>');
+}
+function showOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
+function closeOv(){$("ov").classList.add("hide");}
+function trackList(){
+  return '<div class="tracks">'+TRACKS.map((t,i)=>'<button class="track'+(trackSel===i?" on":"")+'" data-act="track" data-i="'+i+'"><i style="background:'+t.col+'">'+t.bpm+'</i><span><b>'+t.n+'</b><small>'+t.style+'</small></span><em>'+Math.floor(t.bars*240/t.bpm/60)+' min '+String(Math.round(t.bars*240/t.bpm)%60).padStart(2,"0")+'</em></button>').join("")+
+   (imported?'<button class="track'+(trackSel==="imp"?" on":"")+'" data-act="track" data-i="imp"><i style="background:#0a1d70">'+Math.round(imported.a.bpm)+'</i><span><b>'+esc(imported.name)+'</b><small>Ton morceau · tempo détecté</small></span><em>'+Math.floor(imported.a.dur/60)+' min '+String(Math.round(imported.a.dur%60)).padStart(2,"0")+'</em></button>':'')+
+   '<div class="imp"><label for="file">Importer un MP3</label><input type="file" id="file" accept="audio/*"><small id="impMsg">Ton propre morceau : le jeu détecte le tempo et crée les notes.</small></div></div>';
+}
+function modeSVG(m){
+  if(m==="quiz")return '<svg viewBox="0 0 200 46"><rect x="6" y="6" width="44" height="18" rx="6" fill="#ffd31a"/><rect x="54" y="6" width="44" height="18" rx="6" fill="#ff4f9a"/><rect x="102" y="6" width="44" height="18" rx="6" fill="#22d3ee"/><rect x="150" y="6" width="44" height="18" rx="6" fill="#3ee07a"/><rect x="6" y="36" width="188" height="4" rx="2" fill="currentColor"/></svg>';
+  return '<svg viewBox="0 0 200 46">'+[[20,4,"#ffd31a"],[66,14,"#ff4f9a"],[112,2,"#22d3ee"],[158,20,"#3ee07a"],[20,24,"#ffd31a"],[112,28,"#22d3ee"]].map(([x,y,c])=>'<rect x="'+(x-14)+'" y="'+y+'" width="28" height="10" rx="5" fill="'+c+'"/>').join("")+'<rect x="6" y="36" width="188" height="4" rx="2" fill="currentColor"/></svg>';
+}
+function menu(){
+  if(G&&!G.over){G.over=true;stopAudio();}clearStage();
+  showOv('<h2>Techno Beat</h2><p class="sub">Frappe la bonne réponse quand elle touche la ligne blanche. Touches D F J K, ou touche les couloirs.</p>'+
+   '<div class="modes"><button class="mode'+(mode==="quiz"?" on":"")+'" data-act="mode" data-k="quiz">'+modeSVG("quiz")+'<b>Mode quiz</b><span>Ça commence tout doucement, puis ça accélère sans fin. 5 vies.</span></button>'+
+   '<button class="mode'+(mode==="song"?" on":"")+'" data-act="mode" data-k="song">'+modeSVG("song")+'<b>Mode musique</b><span>Joue les notes en rythme sur un vrai morceau. Des questions tombent pendant la chanson.</span></button></div>'+
+   (mode==="quiz"?'<h3>Vitesse de départ</h3><div class="speed">'+Object.entries(SPEEDS).map(([k,v])=>'<button data-act="speed" data-k="'+k+'" class="'+(k===speed?"on":"")+'">'+v.n+'</button>').join("")+'</div>':'<h3>Choisis un morceau</h3>'+trackList())+
+   '<h3>Thèmes des questions</h3>'+setupHTML()+'<div class="row"><button class="btn" data-act="start">Jouer</button></div>');
+  if(setupState){[...$("box").querySelectorAll(".chip")].forEach(c=>{const on=setupState.themes.includes(c.dataset.k);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);});$("brevet").checked=setupState.brevet;}
+}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="file"||!e.target.files[0])return;const f=e.target.files[0];$("impMsg").textContent="Analyse du morceau…";
+  try{audio();const arr=await f.arrayBuffer();const buf=await ac.decodeAudioData(arr);
+    if(buf.duration<40){$("impMsg").textContent="Morceau trop court (40 s minimum).";return;}
+    const a=analyse(buf);imported={buf,a,name:f.name.replace(/\.[^.]+$/,"").slice(0,40)};trackSel="imp";setupState=readSetup($("box"));menu();
+  }catch(err){$("impMsg").textContent="Impossible de lire ce fichier audio.";}
+});
+document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-act="lane"]');if(b){e.preventDefault();press(+b.dataset.l);}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="start"){setupState=readSetup($("box"));start(setupState);}
+  else if(a==="again")start(G.f);
+  else if(a==="menu"||a==="quit")menu();
+  else if(a==="mode"){setupState=readSetup($("box"));mode=b.dataset.k;menu();}
+  else if(a==="speed"){speed=b.dataset.k;document.querySelectorAll('[data-act="speed"]').forEach(x=>x.classList.toggle("on",x===b));}
+  else if(a==="track"){trackSel=b.dataset.i==="imp"?"imp":+b.dataset.i;document.querySelectorAll('[data-act="track"]').forEach(x=>x.classList.toggle("on",x===b));}
+});
+document.addEventListener("keydown",e=>{const l=KEYS[e.key.toLowerCase()];if(l!==undefined&&!e.repeat&&$("ov").classList.contains("hide"))press(l);});
+bindChips($("box"));
+menu();
+}
+</script>
+</body>
+</html>

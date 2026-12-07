@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Bureau d’Études</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : humour de bureau, décisions rapides, une histoire courte en 5 chapitres
+   IDEA : des cartes à collectionner posées sur le bureau de la directrice ; recto = dilemme, verso = conséquence et savoir
+   PICTURE : la carte illustrée (décor + personnage) au centre, qui pivote quand on la tire
+   COLOUR and TYPE : fond orange vif, cartes ivoire encadrées, couleur par chapitre ; Baloo 2
+   LAYOUT : jauges, carte, deux boutons ; une colonne centrée */
+:root{color-scheme:light dark;--bg:light-dark(#ff7a45,#5a2412);--card:light-dark(#fffdf8,#23252d);--ink:light-dark(#1d1b22,#f3f1ee);--mute:light-dark(#6b6872,#a9a6b1);--frame:#1d1b22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle at 50% 40%,#ffffff22,transparent 60%);color:var(--ink);font:17px/1.35 "Baloo 2",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(560px,94vw);margin-top:14px;background:#1d1b22;border-radius:20px;padding:10px 14px 8px;box-shadow:0 6px 0 #0003}
+.g{display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;font-size:14px;font-weight:700;position:relative}
+.g .ic{position:relative;width:50px;height:50px;transition:transform .2s}
+.g .ic svg{position:absolute;inset:0;width:100%;height:100%}
+.g .dot{width:9px;height:9px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s,transform .15s;margin-top:2px}
+.g .dot.big{transform:scale(1.7)}.g .dot.show{opacity:1}
+.g.warn .ic{animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
+.g .delta{position:absolute;top:-4px;right:6px;font-weight:800;font-size:18px;animation:rise 1.4s forwards;text-shadow:0 2px 0 #000}
+@keyframes rise{from{transform:translateY(8px);opacity:0}20%{opacity:1}to{transform:translateY(-14px);opacity:0}}
+.month{color:#fff;font-weight:800;margin:8px 0 0;font-size:19px;text-shadow:0 2px 0 #0003;text-align:center}
+.month span{opacity:.8;font-weight:500}
+</style>
+<div class="gauges" id="gauges"></div>
+<p class="month" id="month"></p>
+
+<style>
+.stage{position:relative;width:min(390px,92vw);height:525px;margin:6px 0 10px}
+.under{position:absolute;inset:16px 12px -10px;background:#1d1b2240;border-radius:24px;transform:rotate(-2deg)}
+.under.b{transform:rotate(2.5deg);inset:10px 8px -6px;background:#1d1b2226}
+.card{position:absolute;inset:0;background:var(--card);border-radius:22px;border:4px solid var(--frame);box-shadow:0 10px 0 var(--frame);padding:10px;display:flex;flex-direction:column;touch-action:none;cursor:grab;user-select:none;transition:transform .28s,opacity .28s}
+.card.drag{transition:none;cursor:grabbing}
+.card.flip{animation:flip .36s}@keyframes flip{50%{transform:scaleX(0)}}
+.card::before{content:"";position:absolute;inset:4px;border:2px solid var(--cc,#ff7a45);border-radius:16px;pointer-events:none;opacity:.6}
+.chap{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--cc,#ff7a45);border-radius:12px 12px 4px 4px;padding:2px 12px;position:relative;z-index:1}
+.scene{position:relative;height:250px;border-radius:4px 4px 14px 14px;overflow:hidden;border:3px solid var(--frame);border-top:0;flex:none}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .pt{position:absolute;left:50%;bottom:-4px;width:200px;height:200px;transform:translateX(-50%)}
+.tabs{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 4px}.tabs span{border:2px solid var(--frame);border-radius:10px;padding:4px 8px;font-size:14px;font-weight:700;text-align:center;line-height:1.15;background:light-dark(#fff,#2b2d36)}.tabs span:first-child{transform:rotate(-1.5deg)}.tabs span:last-child{transform:rotate(1.5deg)}
+.plate{align-self:center;margin-top:-16px;position:relative;z-index:2;background:var(--frame);color:#fff;border-radius:10px;padding:0 16px 2px;text-align:center;line-height:1.1;box-shadow:0 3px 0 var(--cc,#ff7a45)}
+.plate b{display:block;font-size:19px}.plate small{font-size:12px;opacity:.8}
+.txt{font-size:20px;font-weight:700;margin:12px 6px 0;text-align:center;line-height:1.25}
+.choice{position:absolute;top:44px;z-index:5;padding:6px 14px;border-radius:12px;background:var(--frame);color:#fff;font-weight:800;font-size:17px;max-width:62%;opacity:0;transition:opacity .1s;pointer-events:none;line-height:1.15;border:2px solid #fff}
+.choice.l{left:10px;transform:rotate(-6deg)}.choice.r{right:10px;transform:rotate(6deg)}
+.back{display:flex;flex-direction:column;flex:1;padding:6px 8px;text-align:center}
+.back h3{font-size:22px;margin:8px 0 2px}
+.back .cons{font-size:18px;font-weight:600;margin:4px 0 10px}
+.fx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.fx span{border-radius:999px;padding:0 12px;font-weight:800;font-size:15px;color:#fff}
+.fx .up{background:#1b9e5a}.fx .dn{background:#d62839}
+.learn{margin-top:auto;border-radius:14px;background:light-dark(#fff1d6,#33302a);border:3px dashed var(--cc,#ff7a45);padding:10px 12px;text-align:left}
+.learn small{display:block;font-weight:800;color:var(--cc,#ff7a45);font-size:13px}
+.learn p{margin:0;font-weight:600;font-size:16px}
+.next{margin-top:10px;background:var(--frame);color:#fff;border:0;border-radius:14px;font-weight:800;font-size:17px}
+.btns{display:flex;gap:12px;width:min(380px,92vw)}
+.btns button{flex:1;background:#1d1b22;color:#fff;border:0;border-radius:16px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.15;box-shadow:0 4px 0 #0004}
+.btns button:disabled{opacity:.4}
+.btns button:active{transform:translateY(3px)}
+.hint{color:#fff;opacity:.9;font-size:14px;margin:8px 0 18px;text-align:center;padding:0 12px}
+@media(max-width:600px){.stage{height:540px}.scene{height:220px}.scene .pt{width:180px;height:180px}.txt{font-size:17px}}
+</style>
+<div class="stage" id="stage"><div class="under"></div><div class="under b"></div>
+  <div class="card" id="card"><div class="choice l" id="cl"></div><div class="choice r" id="cr"></div><div id="cbody" style="display:contents"></div></div>
+</div>
+<div class="btns"><button data-act="L" id="bL"></button><button data-act="R" id="bR"></button></div>
+<p class="hint" id="hint">Fais glisser la carte, ou utilise les flèches gauche et droite du clavier.</p>
+
+<style>
+.overlay{position:fixed;inset:0;background:#1d1b22cc;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.box{background:var(--card);color:var(--ink);border-radius:24px;border:4px solid #1d1b22;max-width:640px;width:100%;padding:24px;box-shadow:0 10px 0 #1d1b22}
+.box h2{font-size:clamp(30px,5vw,44px);font-weight:800}
+.sub{color:var(--mute);margin:4px 0 12px}
+.lore{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;margin:8px 0 12px}
+.lore svg{width:120px;height:120px}
+.lore p{margin:0;font-size:16px}
+.chaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.chaps div{border-radius:10px;color:#fff;font-size:12px;font-weight:700;padding:6px;text-align:center;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:2px 14px;background:none;font-weight:700}
+.chip.on{background:#1d1b22;color:#fff;border-color:#1d1b22}
+.brev{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0 14px}.brev input{width:20px;height:20px}
+.btn{background:#ff7a45;color:#1d1b22;border:3px solid #1d1b22;border-radius:16px;padding:6px 26px;font-weight:800;font-size:20px;box-shadow:0 4px 0 #1d1b22}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.score div{border-radius:12px;background:light-dark(#fff1ea,#2b2d36);padding:8px;text-align:center;font-size:14px}.score b{display:block;font-size:28px}
+@media(max-width:600px){.lore{grid-template-columns:80px minmax(0,1fr)}.lore svg{width:80px;height:80px}.chaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="overlay" id="ov"><div class="box" id="box"></div></div>
+
+<script>/* Banque commune — Technologie Cycle 4 + révisions brevet
+   Format : [thème, brevet(0/1), question, bonne réponse, faux1, faux2, faux3, explication] */
+const THEMES={M:"Matériaux",E:"Énergie",I:"Information et réseaux",P:"Programmation",O:"Objets et conception"};
+const BANK_RAW=[
+["M",0,"Quel matériau conduit bien l’électricité ?","Le cuivre","Le bois","Le verre","Le caoutchouc","Les métaux sont conducteurs ; le cuivre est utilisé dans les câbles."],
+["M",0,"L’acier appartient à la famille des…","Métaux","Plastiques","Céramiques","Matériaux organiques","L’acier est un alliage de fer et de carbone : un métal."],
+["M",0,"Le verre appartient à la famille des…","Céramiques (minéraux)","Métaux","Matériaux organiques","Composites","Le verre est un matériau minéral, comme la céramique."],
+["M",0,"Le bois appartient à la famille des…","Matériaux organiques","Métaux","Céramiques","Composites","Le bois vient du vivant : c’est un matériau organique."],
+["M",0,"Un matériau composite, c’est…","Plusieurs matériaux associés","Un seul métal pur","Un plastique recyclé","Un matériau liquide","Ex. : fibre de carbone + résine, béton armé."],
+["M",0,"Quel matériau est attiré par un aimant ?","L’acier","L’aluminium","Le cuivre","Le plastique","Le fer et l’acier sont magnétiques ; l’aluminium ne l’est pas."],
+["M",0,"Un matériau qui reprend sa forme après déformation est…","Élastique","Fragile","Conducteur","Isolant","L’élasticité : le matériau revient à sa forme initiale."],
+["M",0,"Quel matériau isole une maison de la chaleur ?","La laine de verre","Le cuivre","L’acier","L’aluminium","Les isolants thermiques emprisonnent de l’air."],
+["M",0,"Pour alléger un cadre de vélo en acier, on choisit…","L’aluminium","Le plomb","La fonte","Le béton","L’aluminium est environ trois fois plus léger que l’acier."],
+["M",0,"Le triangle fléché sur un emballage indique…","Un matériau recyclable","Un produit toxique","Un produit fabriqué en France","Un produit inflammable","Ce logo (anneau de Möbius) signale un matériau recyclable."],
+["M",0,"Matière première du papier ?","Le bois","Le pétrole","Le sable","La bauxite","Le papier est fabriqué avec des fibres de bois."],
+["M",0,"Matière première de la plupart des plastiques ?","Le pétrole","Le bois","Le sable","Le fer","La plupart des plastiques sont issus du pétrole."],
+["M",0,"Matière première du verre ?","Le sable","Le pétrole","Le bois","La laine","Le verre est obtenu en faisant fondre du sable."],
+["M",1,"De quel minerai extrait-on l’aluminium ?","La bauxite","Le sable","Le charbon","Le calcaire","La bauxite est le minerai de l’aluminium."],
+["M",0,"Un matériau biodégradable…","Se décompose naturellement","Brûle sans fumée","Ne s’use jamais","Se recycle à l’infini","Des micro-organismes le décomposent dans la nature."],
+["M",1,"La masse volumique s’exprime en…","kg/m³","kg","m³","newtons","Masse volumique = masse ÷ volume."],
+["M",0,"Quel métal ne rouille pas ?","L’acier inoxydable","Le fer","La fonte","L’acier ordinaire","L’inox contient du chrome qui le protège de la rouille."],
+["M",1,"Pour fabriquer des pièces plastiques en grande série, on utilise…","Le moulage par injection","Le soudage","Le pliage","Le sciage","Le plastique fondu est injecté dans un moule."],
+["M",0,"Une imprimante 3D fabrique par…","Ajout de matière couche par couche","Enlèvement de matière","Pliage de tôle","Découpe au laser","C’est la fabrication additive."],
+["M",1,"Le fraisage est un procédé par…","Enlèvement de matière","Ajout de matière","Moulage","Assemblage","La fraise retire des copeaux de matière."],
+["M",0,"Le PLA des imprimantes 3D est…","Un plastique","Un métal","Un bois","Un verre","Le PLA est un plastique, issu de l’amidon de maïs."],
+["E",0,"L’unité de l’énergie est…","Le joule (J)","Le watt (W)","Le volt (V)","L’ampère (A)","On utilise aussi le wattheure (Wh)."],
+["E",0,"L’unité de la puissance est…","Le watt (W)","Le joule (J)","Le volt (V)","L’ohm (Ω)","La puissance se mesure en watts."],
+["E",0,"L’unité de la tension électrique est…","Le volt (V)","L’ampère (A)","Le watt (W)","L’ohm (Ω)","La tension se mesure avec un voltmètre, en volts."],
+["E",0,"L’unité de l’intensité électrique est…","L’ampère (A)","Le volt (V)","Le watt (W)","Le joule (J)","L’intensité se mesure avec un ampèremètre."],
+["E",0,"Quelle énergie est renouvelable ?","Le solaire","Le pétrole","Le charbon","Le gaz naturel","Le soleil ne s’épuise pas à notre échelle."],
+["E",0,"Quelle énergie n’est pas renouvelable ?","L’uranium (nucléaire)","L’éolien","L’hydraulique","Le solaire","Les réserves d’uranium sont limitées."],
+["E",0,"Un panneau photovoltaïque convertit la lumière en énergie…","Électrique","Thermique","Mécanique","Chimique","Photovoltaïque : lumière vers électricité."],
+["E",0,"Un moteur électrique convertit l’électricité en énergie…","Mécanique","Lumineuse","Chimique","Nucléaire","Le moteur produit un mouvement de rotation."],
+["E",0,"Une pile stocke l’énergie sous forme…","Chimique","Mécanique","Lumineuse","Nucléaire","Une réaction chimique libère de l’électricité."],
+["E",0,"Une éolienne produit de l’énergie…","Électrique","Chimique","Lumineuse","Nucléaire","Le vent fait tourner les pales, l’alternateur produit l’électricité."],
+["E",1,"Chaîne d’énergie : quel composant ALIMENTE ?","La batterie","Le moteur","Le capteur","La roue","Alimenter = fournir l’énergie."],
+["E",1,"Chaîne d’énergie : quel composant CONVERTIT ?","Le moteur","La batterie","L’interrupteur","L’engrenage","Convertir = changer la forme de l’énergie."],
+["E",1,"Chaîne d’énergie : quel composant TRANSMET ?","L’engrenage","La pile","Le capteur","La LED","Transmettre = amener le mouvement jusqu’à l’effecteur."],
+["E",1,"Chaîne d’énergie : quel composant DISTRIBUE ?","L’interrupteur","Le moteur","La pile","La roue","Distribuer = laisser passer ou couper l’énergie."],
+["E",1,"Une lampe de 10 W allumée 2 h consomme…","20 Wh","5 Wh","12 Wh","200 Wh","E = P × t = 10 × 2 = 20 Wh."],
+["E",1,"Un radiateur de 2000 W allumé 30 min consomme…","1000 Wh","2000 Wh","60 000 Wh","4000 Wh","30 min = 0,5 h ; 2000 × 0,5 = 1000 Wh."],
+["E",1,"Sous 230 V avec 2 A, la puissance vaut…","460 W","232 W","115 W","228 W","P = U × I = 230 × 2 = 460 W."],
+["E",1,"Le rendement d’un appareil est toujours…","Inférieur à 100 %","Égal à 100 %","Supérieur à 100 %","Négatif","Une partie de l’énergie est toujours perdue."],
+["E",0,"Dans un moteur, l’énergie perdue l’est surtout en…","Chaleur","Électricité","Énergie chimique","Énergie nucléaire","Le moteur chauffe : ce sont des pertes."],
+["E",0,"Pour le même éclairage, une LED…","Consomme moins qu’une ampoule à filament","Consomme plus","Consomme autant","Ne produit pas de lumière","La LED chauffe peu : meilleur rendement."],
+["E",1,"1 kWh correspond à…","1000 Wh","100 Wh","10 Wh","1 000 000 Wh","k = kilo = 1000."],
+["E",0,"Un barrage utilise l’énergie…","Hydraulique","Éolienne","Solaire","Géothermique","L’eau qui tombe fait tourner une turbine."],
+["E",0,"Pour stocker l’électricité d’un panneau solaire, on utilise…","Une batterie","Un moteur","Un alternateur","Un interrupteur","La batterie stocke sous forme chimique."],
+["I",1,"Chaîne d’information : quel composant ACQUIERT ?","Le capteur","Le moteur","Le microcontrôleur","La LED","Acquérir = prélever une information."],
+["I",1,"Chaîne d’information : quel composant TRAITE ?","Le microcontrôleur","Le capteur","Le moteur","La pile","Il exécute le programme et prend les décisions."],
+["I",0,"Pour détecter une présence, on utilise…","Un capteur infrarouge","Un moteur","Un buzzer","Un haut-parleur","Le capteur PIR détecte la chaleur du corps."],
+["I",0,"Lequel est un actionneur ?","Un moteur","Un capteur de température","Un bouton-poussoir","Une photorésistance","L’actionneur agit sur le monde réel."],
+["I",0,"Un signal logique (numérique binaire) a…","2 états","1 état","10 états","Une infinité d’états","0 ou 1, faux ou vrai."],
+["I",1,"Un signal analogique…","Varie de façon continue","Vaut seulement 0 ou 1","Ne change jamais","N’existe pas","Ex. : une température qui varie progressivement."],
+["I",0,"Un bit peut valoir…","0 ou 1","De 0 à 9","De 0 à 255","De A à Z","Bit = binary digit, chiffre binaire."],
+["I",0,"Un octet contient…","8 bits","2 bits","10 bits","16 bits","1 octet = 8 bits."],
+["I",1,"Le nombre binaire 1010 vaut en décimal…","10","2","1010","8","8 + 0 + 2 + 0 = 10."],
+["I",1,"Le nombre binaire 0111 vaut en décimal…","7","3","111","6","4 + 2 + 1 = 7."],
+["I",1,"Le nombre 255 s’écrit en binaire…","11111111","10000000","11110000","100000000","8 bits à 1 : 128+64+32+16+8+4+2+1."],
+["I",0,"Une adresse IP sert à…","Identifier un appareil sur un réseau","Mesurer la vitesse","Protéger un mot de passe","Stocker des fichiers","Chaque appareil connecté a une adresse."],
+["I",1,"Quelle adresse IPv4 est valide ?","192.168.1.12","192.168.1.300","192.168.1","192,168,1,12","4 nombres de 0 à 255 séparés par des points."],
+["I",0,"Qui relie le réseau de la maison à Internet ?","La box (routeur)","L’imprimante","L’écran","La souris","Le routeur relie deux réseaux."],
+["I",1,"Un switch (commutateur) relie…","Les appareils d’un même réseau local","Deux continents","Un écran à un ordinateur","Un moteur à une pile","Il distribue les données dans le réseau local."],
+["I",0,"La prise d’un câble réseau s’appelle…","RJ45","HDMI","Jack","VGA","Le câble Ethernet a une prise RJ45."],
+["I",0,"Le Wi-Fi transmet les données par…","Ondes radio","Câble de cuivre","Fibre optique","Ondes sonores","Le Wi-Fi est une liaison sans fil."],
+["I",0,"La fibre optique transmet les données par…","La lumière","Le courant électrique","Le son","L’eau","Des impulsions lumineuses circulent dans le verre."],
+["I",0,"Un serveur est un ordinateur qui…","Fournit des données à d’autres","N’est jamais allumé","N’a pas de disque","Sert seulement à jouer","Ex. : serveur web, serveur de fichiers."],
+["I",0,"Dans HTTPS, le S signifie…","Sécurisé","Simple","Serveur","Social","Les échanges sont chiffrés."],
+["I",0,"Quel mot de passe est le plus robuste ?","Tr4in!Vert-92","123456","motdepasse","lucas2012","Long, avec majuscules, chiffres et symboles."],
+["I",1,"Le débit d’une connexion se mesure en…","Mbit/s","Wh","km/h","Volts","Mégabits par seconde."],
+["I",0,"Laquelle est une donnée personnelle ?","Ton adresse e-mail","La couleur du ciel","L’heure qu’il est","Le prix du pain","Elle permet de t’identifier."],
+["P",0,"Un algorithme, c’est…","Une suite d’instructions","Un composant électronique","Un type de câble","Un matériau","Il décrit les étapes pour résoudre un problème."],
+["P",0,"« Répéter 4 fois : avancer de 10 » fait avancer de…","40","14","10","4","4 × 10 = 40."],
+["P",0,"« Si… alors… sinon » est…","Une condition","Une boucle","Une variable","Un capteur","Le programme choisit selon un test."],
+["P",0,"Une variable sert à…","Mémoriser une valeur","Allumer une LED","Mesurer une distance","Dessiner un lutin","Ex. : la variable score."],
+["P",0,"score = 5, puis score = score + 3. Que vaut score ?","8","5","3","53","5 + 3 = 8."],
+["P",0,"« Répéter 4 fois : avancer, tourner de 90° » dessine…","Un carré","Un triangle","Un cercle","Une ligne","4 côtés égaux et 4 angles droits."],
+["P",1,"Pour dessiner un triangle équilatéral, le lutin tourne de…","120°","60°","90°","180°","360° ÷ 3 = 120°."],
+["P",0,"« Quand le drapeau vert est cliqué » est…","Un événement","Une boucle","Une variable","Une condition","Il déclenche le début du programme."],
+["P",1,"Si temp > 25 alors ventilateur ON. Avec temp = 20…","Le ventilateur reste éteint","Le ventilateur s’allume","Le programme plante","La température monte","20 n’est pas supérieur à 25."],
+["P",1,"Dans un organigramme, le losange représente…","Un test (condition)","Le début","Une action","La fin","Deux sorties : oui ou non."],
+["P",0,"Un bug, c’est…","Une erreur dans un programme","Un capteur","Un virus du corps","Une boucle","On le corrige en déboguant."],
+["P",0,"L’expression 7 > 3 est…","Vraie","Fausse","Une variable","Une boucle","7 est bien supérieur à 3."],
+["P",1,"x = 2, puis répéter 3 fois : x = x × 2. Que vaut x ?","16","8","6","12","2 → 4 → 8 → 16."],
+["P",1,"« Condition A ET condition B » est vraie si…","Les deux sont vraies","Une seule est vraie","Aucune n’est vraie","A est fausse","ET : il faut les deux."],
+["P",0,"Le langage par blocs utilisé au collège :","Scratch","Paint","Word","Chrome","On assemble des blocs d’instructions."],
+["P",0,"Quelle carte se programme ?","Une carte micro:bit","Une carte d’identité","Une carte postale","Une carte routière","C’est un microcontrôleur programmable."],
+["P",1,"Pour répéter une action jusqu’à un événement, on utilise…","Répéter jusqu’à…","Si… alors","Une variable seule","Un bloc dire","La boucle s’arrête quand la condition est vraie."],
+["O",0,"Le cahier des charges décrit…","Les fonctions et contraintes de l’objet","Le prix de vente final","La notice de montage","La couleur préférée du client","On y liste ce que l’objet doit faire et respecter."],
+["O",0,"Quel outil exprime le besoin ?","La bête à cornes","Le diagramme de Gantt","L’organigramme","Le schéma électrique","À qui ? Sur quoi ? Dans quel but ?"],
+["O",0,"La fonction d’usage d’un parapluie est de…","Protéger de la pluie","Être joli","Coûter peu cher","Se plier","C’est le service principal rendu."],
+["O",0,"La fonction d’estime concerne…","L’esthétique de l’objet","Sa solidité","Son prix","Sa consommation","Ce qui rend l’objet beau ou agréable."],
+["O",1,"« Le prix ne doit pas dépasser 30 € » est…","Une contrainte","Une fonction d’usage","Une solution technique","Un matériau","Une contrainte limite les solutions possibles."],
+["O",0,"Le diagramme de Gantt sert à…","Planifier les tâches dans le temps","Dessiner une pièce","Calculer une puissance","Programmer un robot","Les tâches sont des barres sur un calendrier."],
+["O",0,"Un croquis est…","Un dessin à main levée","Un dessin coté à l’échelle","Une photo","Une maquette 3D","Rapide, il sert à chercher des idées."],
+["O",0,"Pour modéliser une pièce en 3D, on utilise…","Un logiciel de CAO","Un tableur","Un traitement de texte","Un navigateur","CAO = conception assistée par ordinateur."],
+["O",0,"Un prototype est…","Un premier modèle pour tester","Le produit vendu en magasin","Un plan papier","Un déchet","On le teste avant la fabrication en série."],
+["O",0,"L’obsolescence programmée, c’est…","Réduire volontairement la durée de vie","Réparer un objet","Recycler un objet","Améliorer un objet","Pratique interdite en France depuis 2015."],
+["O",1,"Le cycle de vie d’un objet va…","De l’extraction des matières à la fin de vie","De l’achat à la vente","Du croquis au prototype","De l’usine au magasin","Extraction, fabrication, transport, utilisation, fin de vie."],
+["O",1,"Dans le cycle de vie, après la fabrication vient…","Le transport (distribution)","L’extraction","La fin de vie","La conception","On achemine le produit vers les magasins."],
+["O",1,"L’analyse du cycle de vie (ACV) mesure…","Les impacts sur l’environnement","Le prix de vente","La vitesse de l’objet","Le nombre de clients","Elle compare les impacts à chaque étape."],
+["O",1,"Une liaison qui permet seulement une rotation est…","Une liaison pivot","Un encastrement","Une glissière","Une liaison libre","Ex. : la roue sur son axe."],
+["O",1,"Une liaison qui empêche tout mouvement est…","Un encastrement","Une liaison pivot","Une glissière","Une rotule","Les deux pièces sont fixes l’une par rapport à l’autre."],
+["O",1,"Un dessin à l’échelle 1:2 représente l’objet…","2 fois plus petit","2 fois plus grand","En vraie grandeur","Avec 2 vues","1 cm sur le dessin = 2 cm en réalité."],
+["O",0,"L’ergonomie d’un objet concerne…","Son adaptation à l’utilisateur","Sa couleur","Son prix","Son poids seul","Confort et facilité d’utilisation."],
+["O",0,"L’indice de réparabilité indique…","Si l’objet est facile à réparer","Sa consommation","Son prix","Son pays de fabrication","Une note sur 10 affichée en magasin."]
+];
+const BANK=BANK_RAW.map((r,i)=>({id:i,t:r[0],b:r[1],q:r[2],ok:r[3],bad:[r[4],r[5],r[6]],ex:r[7]}));
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* Sélecteur sans répétition. filt = {themes:[...], brevet:bool} */
+function makePicker(filt){
+  let pool=BANK.filter(q=>filt.themes.includes(q.t)&&(!filt.brevet||q.b));
+  if(pool.length<6)pool=BANK.filter(q=>filt.themes.includes(q.t));
+  if(!pool.length)pool=BANK.slice();
+  let bag=[];
+  const next=(theme)=>{
+    if(!bag.length)bag=shuf(pool);
+    let i=theme?bag.findIndex(q=>q.t===theme):0;
+    if(i<0){const alt=pool.filter(q=>q.t===theme);if(alt.length){const q=alt[Math.random()*alt.length|0];return withChoices(q);}i=0;}
+    const q=bag.splice(i,1)[0];return withChoices(q);
+  };
+  return {next,size:pool.length};
+}
+function withChoices(q){return Object.assign({},q,{choices:shuf([q.ok,...q.bad])});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* Écran de réglage commun : renvoie le HTML des puces de thèmes + mode brevet */
+function setupHTML(){
+  return '<div class="setup"><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip on" data-act="theme" data-k="'+k+'" aria-pressed="true">'+v+'</button>').join('')+
+  '</div><label class="brev"><input type="checkbox" id="brevet"> Mode révisions brevet (questions type brevet)</label></div>';
+}
+function readSetup(root){
+  const themes=[...root.querySelectorAll('.chip.on')].map(b=>b.dataset.k);
+  return {themes:themes.length?themes:Object.keys(THEMES),brevet:!!(root.querySelector('#brevet')||{}).checked};
+}
+function bindChips(root){
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-act="theme"]');if(!b)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GA=[{k:"b",n:"Budget",c:"#ffc61a"},{k:"p",n:"Planète",c:"#2bb673"},{k:"c",n:"Clients",c:"#3a8dff"},{k:"e",n:"Équipe",c:"#ff5a7a"}];
+const ICON={
+ b:'<circle cx="26" cy="26" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M31 18c-2-2-9-2-10 2s9 4 9 8-8 4-10 2M26 14v4M26 34v4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ p:'<path d="M12 40C10 22 24 10 42 10c0 18-12 30-30 30zM12 40l18-18" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
+ c:'<circle cx="19" cy="18" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="34" cy="18" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M8 40c0-9 6-13 11-13s11 4 11 13M24 40c0-9 5-13 10-13s10 4 10 13" stroke="#fff" stroke-width="3" fill="none"/>',
+ e:'<path d="M10 32a16 16 0 0 1 32 0z" fill="none" stroke="#fff" stroke-width="3"/><path d="M6 33h40M26 16v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 38h24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'};
+const CH=[{n:"Le besoin",c:"#e0569b"},{n:"La conception",c:"#2364d2"},{n:"La fabrication",c:"#e08a00"},{n:"Le lancement",c:"#7b3fe4"},{n:"La fin de vie",c:"#1b9e5a"}];
+const PEOPLE={
+ odette:{n:"Odette",r:"Fondatrice de l’atelier",skin:"#f1cfb4",hair:"#e8e4de",style:"bun",shirt:"#ff7a45",acc:"glasses"},
+ dg:{n:"Mme Duval",r:"Banquière",skin:"#e8b48c",hair:"#3b2a20",style:"bob",shirt:"#1d1b22",acc:"pearl"},
+ ing:{n:"Karim",r:"Ingénieur",skin:"#b47a52",hair:"#151515",style:"short",shirt:"#3a8dff",acc:"beard"},
+ com:{n:"Léa",r:"Commerciale",skin:"#f1c7a5",hair:"#c9692c",style:"pony",shirt:"#ff5a7a",acc:"none"},
+ eco:{n:"Inès",r:"Responsable environnement",skin:"#8d5a3b",hair:"#1f140e",style:"curly",shirt:"#2bb673",acc:"none"},
+ tech:{n:"Bruno",r:"Technicien d’atelier",skin:"#f0c09a",hair:"#8a8a8a",style:"short",shirt:"#ffc61a",acc:"helmet"},
+ info:{n:"Sam",r:"Informaticien",skin:"#d9a67c",hair:"#5b3b8c",style:"messy",shirt:"#7b3fe4",acc:"phones"},
+ cli:{n:"M. Petit",r:"Client",skin:"#f3cfb0",hair:"#6b4a2b",style:"bald",shirt:"#5c6370",acc:"moustache"},
+ sta:{n:"Noah",r:"Stagiaire de 3e",skin:"#e2aa82",hair:"#2a1d14",style:"short",shirt:"#ff7a45",acc:"cap"}
+};
+/* Cartes : [chapitre, personne, décor, texte, choix G, choix D, effets G, effets D, conséquence G, conséquence D, à retenir] */
+const SC=[
+[0,"com","bureau","Les jeunes de Valmont n’ont pas de transport pour le collège. Pour qui conçoit-on ?","Pour tout le monde","Pour les collégiens",{c:-6,b:-4},{c:8},"Trop vague : personne ne se sent concerné.","Cible claire : les collégiens adorent l’idée.","La bête à cornes : à qui rend-il service ? Sur quoi agit-il ? Dans quel but ?"],
+[0,"ing","bureau","On écrit un cahier des charges avant de dessiner ?","On dessine direct","Cahier des charges",{e:-8,b:-6},{e:6,b:-2},"Trois versions refaites : l’équipe s’épuise.","Chacun sait exactement quoi faire.","Le cahier des charges liste les fonctions et les contraintes de l’objet."],
+[0,"cli","magasin","Je la veux belle, pas seulement pratique !","Le pratique d’abord","On soigne le design",{c:-6,b:4},{c:8,b:-6},"Les clients la trouvent triste.","Les croquis font rêver le public.","Rouler est la fonction d’usage ; être beau est une fonction d’estime."],
+[0,"eco","bureau","On fixe une contrainte : 15 kg maximum ?","Pas de limite","15 kg maximum",{c:-8,p:-4},{c:6,b:-4},"Trop lourde à porter dans les escaliers.","Une collégienne pourra la porter.","Une contrainte limite les solutions possibles : masse, prix, normes."],
+[0,"dg","banque","Je vous prête 20 000 €, à condition d’avoir un planning.","On improvise","Diagramme de Gantt",{b:-8,e:-4},{b:8,e:4},"La banque prête moins : pas de visibilité.","Prêt accordé, l’équipe connaît ses dates.","Le diagramme de Gantt place les tâches d’un projet sur un calendrier."],
+[0,"info","bureau","Une appli pour retrouver sa trottinette avec un GPS ?","Pas besoin","Bonne idée",{c:-4,b:4},{c:8,b:-8,e:-2},"Économie, mais les parents s’inquiètent des vols.","Les parents adorent, mais c’est du travail.","Chaîne d’information : le GPS acquiert, la carte traite, l’appli communique."],
+[1,"ing","labo","Cadre en acier ou en aluminium ?","Acier","Aluminium",{b:6,c:-6},{b:-8,c:8},"Solide et pas cher, mais 19 kg.","Seulement 13 kg, mais plus cher.","L’aluminium est environ trois fois plus léger que l’acier."],
+[1,"tech","atelier","On modélise les pièces en 3D avant de les fabriquer ?","Croquis papier","Logiciel de CAO",{e:-6,b:-2},{b:-4,e:6},"Les pièces ne s’emboîtent pas : on recommence.","Tout s’assemble du premier coup à l’écran.","La CAO permet de modéliser et de vérifier une pièce avant de la fabriquer."],
+[1,"tech","atelier","Le prototype a cassé au test de chute.","On lance quand même","Nouveau prototype",{c:-14,b:8},{b:-8,c:6},"Les premières trottinettes cassent chez les clients.","Le nouveau cadre résiste à tous les tests.","Un prototype sert à tester et corriger avant la fabrication en série."],
+[1,"eco","labo","Batterie neuve ou cellules lithium recyclées ?","Neuve","Recyclées",{p:-10,c:4},{p:10,b:-6},"Plus d’autonomie, mais des métaux extraits en plus.","Un peu plus chère, mais bien moins d’extraction.","La batterie stocke l’énergie sous forme chimique."],
+[1,"cli","magasin","Votre poignée me fait mal aux mains.","Tant pis","On revoit l’ergonomie",{c:-10},{c:10,b:-6},"Les avis en ligne sont mauvais.","Nouvelle poignée : les clients sont ravis.","L’ergonomie adapte l’objet à son utilisateur : confort, facilité."],
+[1,"ing","labo","Phares : ampoules à filament ou LED ?","Filament","LED",{b:4,p:-8,c:-4},{b:-4,p:8,c:4},"La batterie se vide vite la nuit.","Autonomie préservée, phares puissants.","Pour le même éclairage, une LED consomme bien moins qu’un filament."],
+[1,"eco","atelier","On la rend démontable pour la réparer ?","Pièces collées","Pièces vissées",{b:6,p:-8},{b:-6,p:8,c:4},"Moins cher, mais irréparable.","Indice de réparabilité : 8 sur 10.","L’indice de réparabilité est noté sur 10 et affiché en magasin."],
+[2,"tech","usine","Il faut 10 000 garde-boues en plastique.","Imprimante 3D","Moulage par injection",{b:-10,e:-6},{b:6,e:2},"Des mois d’impression, l’atelier sature.","Un moule, et les pièces sortent en série.","Pour la grande série, le moulage par injection est rapide et économique."],
+[2,"eco","usine","Usine locale ou fabrication à l’autre bout du monde ?","Usine locale","Délocaliser",{b:-10,p:8,e:6},{b:10,p:-12,e:-6},"Plus cher, mais des emplois à Valmont.","Moins cher, mais des milliers de km en bateau.","Le transport pèse lourd dans le cycle de vie d’un produit."],
+[2,"eco","usine","Des panneaux solaires sur le toit de l’usine ?","Trop cher","On les installe",{p:-6},{b:-12,p:12},"L’usine reste sur le réseau classique.","L’usine produit une partie de son électricité.","Un panneau photovoltaïque convertit la lumière en électricité."],
+[2,"tech","usine","L’atelier réclame des gants isolants neufs.","Les vieux suffisent","On commande",{e:-12,b:4},{b:-4,e:10},"Un technicien prend une décharge.","L’équipe travaille en sécurité.","Les équipements de protection individuelle protègent les opérateurs."],
+[2,"tech","usine","La fraiseuse produit des kilos de copeaux d’alu.","Poubelle","Benne à métaux",{p:-8},{p:8,b:2},"Un métal précieux part à la décharge.","Le ferrailleur rachète les copeaux.","Le fraisage enlève de la matière ; l’aluminium se recycle très bien."],
+[2,"tech","usine","Vis en inox ou en acier ordinaire, moins cher ?","Inox","Acier ordinaire",{b:-4,c:4},{b:6,c:-10},"Rien ne bouge, même sous la pluie.","Elles rouillent dès le premier hiver.","L’acier inoxydable contient du chrome qui le protège de la rouille."],
+[2,"dg","usine","Les commandes explosent. On embauche ?","Heures sup","On embauche",{e:-12,b:6},{b:-10,e:10},"L’équipe est épuisée.","Deux nouveaux techniciens arrivent.","Planifier la production évite de surcharger l’équipe."],
+[3,"com","magasin","Un influenceur veut tester la Libellule en vidéo.","Non merci","Oui !",{c:-4},{c:12,b:-6},"Personne n’entend parler de nous.","La vidéo fait un million de vues.","Faire connaître un produit compte autant que le fabriquer."],
+[3,"info","bureau","On récupère les trajets des clients ?","Avec leur accord","Sans rien dire",{c:4,b:-2},{c:-16,b:8},"Les clients font confiance à la marque.","Scandale dans la presse !","Une donnée personnelle ne se collecte qu’avec l’accord de la personne."],
+[3,"info","bureau","Le site de vente n’est pas en HTTPS.","Plus tard","On sécurise",{c:-12},{b:-4,c:6},"Des pirates volent des numéros de commande.","Le cadenas apparaît dans le navigateur.","HTTPS chiffre les échanges entre le navigateur et le serveur."],
+[3,"info","bureau","Mot de passe du serveur : 123456.","Facile à retenir","Mot de passe robuste",{c:-14,b:-6},{c:4},"Le site est piraté en deux minutes.","Le serveur résiste aux attaques.","Un mot de passe robuste est long, varié et unique."],
+[3,"dg","magasin","Un concurrent vend moins cher. On baisse le prix ?","On garde notre prix","On baisse",{c:-8,b:4},{c:8,b:-12},"Quelques clients partent chez le concurrent.","Les ventes montent, la marge fond.","Le coût de fabrication fixe le prix minimum de vente."],
+[3,"com","magasin","Une version pliable pour la ranger dans le bus ?","Pas maintenant","Bonne idée",{c:-4},{c:12,b:-10,e:-4},"Les usagers du bus sont déçus.","Nouveau modèle, nouveau public.","Faire évoluer un objet, c’est répondre à un nouveau besoin."],
+[3,"odette","atelier","Odette passe voir l’atelier. On fête les deux ans ?","Pas de budget","On fête ça",{e:-10,b:4},{b:-8,e:12},"Odette trouve l’équipe bien fatiguée.","Odette fait un discours, tout le monde applaudit.",""],
+[4,"cli","recyclerie","Ma Libellule est en panne après 13 mois.","Achetez-en une neuve","On la répare",{c:-12,b:8,p:-6},{b:-8,c:10,p:6},"Le client est furieux et le dit partout.","Réparée en une semaine, client fidèle.","En France, un produit neuf est garanti au moins deux ans."],
+[4,"dg","banque","Et si on réduisait sa durée de vie pour vendre plus ?","Jamais","Juste un peu",{p:6,e:4},{c:-18,p:-10,b:10},"L’atelier garde sa réputation.","Une association porte plainte.","L’obsolescence programmée est un délit en France depuis 2015."],
+[4,"eco","recyclerie","Que faire des vieilles batteries rapportées ?","Décharge","Filière de recyclage",{p:-14,b:4},{p:12,b:-6},"Des produits toxiques dans la nature.","Les métaux sont récupérés.","Une batterie contient des métaux précieux et des produits toxiques."],
+[4,"eco","bureau","On mesure l’impact complet de la Libellule ?","Inutile","Faire une ACV",{p:-8,b:4},{p:10,b:-6,c:4},"On ignore où l’on pollue le plus.","On découvre que la batterie pèse le plus.","L’analyse du cycle de vie va de l’extraction des matières à la fin de vie."],
+[4,"eco","recyclerie","Emballage en polystyrène ou en carton recyclé ?","Polystyrène","Carton",{b:4,p:-10},{b:-4,p:10},"Des billes blanches partout dans les poubelles.","Le carton repart au recyclage.","Le carton se recycle facilement ; le polystyrène très mal."],
+[4,"com","recyclerie","On reprend les anciennes trottinettes pour les reconditionner ?","Pas rentable","Seconde main",{p:-6},{p:10,c:6,b:-6},"Les vieilles Libellules finissent à la benne.","Une deuxième vie à prix réduit.","Reconditionner un objet prolonge sa durée de vie."]
+];
+const TUTO=[
+{p:"odette",t:"Je prends ma retraite. Je te confie les clés de mon atelier.",L:"Moi ?",R:"J’accepte",x:"Glisse la carte vers la droite ou la gauche pour répondre."},
+{p:"odette",t:"Ta mission : créer la Libellule, une trottinette électrique pour aller au collège.",L:"Pourquoi moi ?",R:"C’est parti",x:"Tu as 30 mois, en 5 chapitres : du besoin jusqu’à la fin de vie."},
+{p:"odette",t:"Surveille les 4 jauges. Ni vides, ni pleines : sinon c’est fini.",L:"Compris",R:"Compris",x:"Les points blancs montrent quelles jauges ton choix va changer."},
+{p:"sta",t:"Moi, c’est Noah, le stagiaire. Je te poserai des questions de techno !",L:"D’accord",R:"Avec plaisir",x:"Bonne réponse : l’équipe et les clients sont contents. Fausse : l’inverse."}];
+const ENDS={
+ b0:["dg","Faillite","Les caisses sont vides : la banque ferme l’atelier."],b1:["dg","Trésor dormant","Trop d’argent qui dort : les actionnaires te remplacent."],
+ p0:["eco","Fermeture","Pollution record : l’usine est fermée par la préfecture."],p1:["eco","Trop parfait","Tout pour la planète, mais plus aucune trottinette ne sort."],
+ c0:["cli","Plus personne","Plus aucun client : la Libellule ne se vend plus."],c1:["com","Débordés","Trop de commandes : les clients attendent un an et se fâchent."],
+ e0:["tech","Démission","L’équipe démissionne en bloc."],e1:["ing","Coup d’État","L’équipe est si bien qu’elle prend le pouvoir et te met à la retraite."]};
+const GOAL=30;
+let G=null,picker=null,cur=null,phase="front";
+
+/* --- Dessins --- */
+function portrait(p,cls){
+  const P=PEOPLE[p];let back="",front="",hair="";
+  const H=P.hair;
+  if(P.style==="bun"){back='<circle cx="80" cy="26" r="16" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';hair='<path d="M44 66c-2-26 14-40 36-40s38 14 36 40c-6-14-18-22-36-22s-30 8-36 22z" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';}
+  else if(P.style==="bob"){back='<path d="M38 70c-2-32 16-46 42-46s44 14 42 46l-4 26H42z" fill="'+H+'"/>';hair='<path d="M44 64c0-24 16-36 36-36s36 12 36 36c-14-4-26-12-30-22-8 12-24 20-42 22z" fill="'+H+'"/>';}
+  else if(P.style==="pony"){back='<path d="M112 50c22 6 26 40 12 62-2-22-8-34-18-40z" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';hair='<path d="M44 66c0-26 16-40 36-40s36 14 36 40c-10-12-26-18-46-14-12 2-20 8-26 14z" fill="'+H+'"/>';}
+  else if(P.style==="curly"){hair=[[50,50],[62,36],[80,30],[98,36],[110,50],[46,66],[114,66]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+H+'"/>').join("");}
+  else if(P.style==="messy"){hair='<path d="M42 64c-4-24 10-40 38-40s42 16 38 40l-8-12-6 8-6-12-8 10-6-12-8 10-6-10-8 12-8-8z" fill="'+H+'"/>';}
+  else if(P.style==="bald"){hair='<path d="M44 74c-2-6-2-14 2-18M116 74c2-6 2-14-2-18" stroke="'+H+'" stroke-width="8" stroke-linecap="round"/>';}
+  else hair='<path d="M44 62c0-24 16-36 36-36s36 12 36 36c-6-8-18-14-36-14s-30 6-36 14z" fill="'+H+'"/>';
+  const a=P.acc;
+  if(a==="glasses")front+='<g fill="#ffffff55" stroke="#1d1b22" stroke-width="3.5"><circle cx="64" cy="72" r="11"/><circle cx="96" cy="72" r="11"/></g><path d="M75 72h10" stroke="#1d1b22" stroke-width="3.5"/>';
+  if(a==="helmet")front+='<path d="M40 56a40 38 0 0 1 80 0z" fill="#ffc61a" stroke="#1d1b22" stroke-width="3.5"/><path d="M80 18v38" stroke="#e0a800" stroke-width="6"/><rect x="34" y="52" width="92" height="9" rx="4.5" fill="#e0a800" stroke="#1d1b22" stroke-width="3.5"/>';
+  if(a==="cap")front+='<path d="M42 56a38 32 0 0 1 76 0z" fill="#2364d2" stroke="#1d1b22" stroke-width="3.5"/><path d="M112 54h26" stroke="#1d1b22" stroke-width="8" stroke-linecap="round"/>';
+  if(a==="beard")front+='<path d="M48 82c4 24 18 30 32 30s28-6 32-30c-8 8-18 10-32 10s-24-2-32-10z" fill="'+H+'"/>';
+  if(a==="moustache")front+='<path d="M64 92c8-6 12-4 16 0 4-4 8-6 16 0-6 6-12 6-16 2-4 4-10 4-16-2z" fill="'+H+'"/>';
+  if(a==="phones")front+='<path d="M42 72a38 40 0 0 1 76 0" fill="none" stroke="#1d1b22" stroke-width="6"/><rect x="34" y="66" width="12" height="22" rx="5" fill="#ff5a7a" stroke="#1d1b22" stroke-width="3"/><rect x="114" y="66" width="12" height="22" rx="5" fill="#ff5a7a" stroke="#1d1b22" stroke-width="3"/>';
+  if(a==="pearl")front+=[60,70,80,90,100].map((x,i)=>'<circle cx="'+x+'" cy="'+(124+Math.abs(i-2)*-2+4)+'" r="3.5" fill="#fff" stroke="#1d1b22" stroke-width="1.5"/>').join("");
+  return '<svg class="'+(cls||"pt")+'" viewBox="0 0 160 160">'+back+
+   '<path d="M24 162c0-34 24-48 56-48s56 14 56 48z" fill="'+P.shirt+'" stroke="#1d1b22" stroke-width="3.5"/>'+
+   '<path d="M66 114l14 16 14-16" fill="#fff" stroke="#1d1b22" stroke-width="3"/>'+
+   '<rect x="70" y="98" width="20" height="18" fill="'+P.skin+'"/>'+
+   '<ellipse cx="44" cy="76" rx="6" ry="9" fill="'+P.skin+'" stroke="#1d1b22" stroke-width="3"/><ellipse cx="116" cy="76" rx="6" ry="9" fill="'+P.skin+'" stroke="#1d1b22" stroke-width="3"/>'+
+   '<ellipse cx="80" cy="70" rx="36" ry="40" fill="'+P.skin+'" stroke="#1d1b22" stroke-width="3.5"/>'+hair+
+   '<path d="M56 60q8-5 15 0M89 60q7-5 15 0" stroke="#1d1b22" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+   '<ellipse cx="64" cy="73" rx="5" ry="6" fill="#fff"/><ellipse cx="96" cy="73" rx="5" ry="6" fill="#fff"/><circle cx="65" cy="74" r="3.2" fill="#1d1b22"/><circle cx="97" cy="74" r="3.2" fill="#1d1b22"/>'+
+   '<path d="M80 78q-4 8 2 10" stroke="#1d1b22" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+   '<circle cx="56" cy="88" r="5" fill="#ff5a7a" opacity=".3"/><circle cx="104" cy="88" r="5" fill="#ff5a7a" opacity=".3"/>'+
+   '<path d="M70 96q10 8 20 0" stroke="#1d1b22" stroke-width="3" fill="none" stroke-linecap="round"/>'+front+'</svg>';
+}
+function scene(k,c){
+  const sky='<rect width="320" height="200" fill="'+c+'" opacity=".22"/>';
+  const S={
+  bureau:'<rect width="320" height="200" fill="#f7efe2"/><rect x="200" y="22" width="96" height="72" rx="4" fill="#bfe3ff" stroke="#1d1b22" stroke-width="3"/><path d="M200 70l20-14 16 10 24-22 36 30v20h-96z" fill="#8fc7a0"/><path d="M248 22v72M200 58h96" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="26" width="70" height="52" rx="3" fill="#fff" stroke="#1d1b22" stroke-width="3"/><path d="M34 66l14-12 12 6 20-18" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/><rect y="150" width="320" height="50" fill="#c98b54"/><rect y="146" width="320" height="8" fill="#a8703f"/><path d="M28 146v-20c0-10 18-10 18 0v20" fill="#2bb673" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="132" width="26" height="16" fill="#e07a45" stroke="#1d1b22" stroke-width="3"/>',
+  atelier:'<rect width="320" height="200" fill="#e9e3d6"/><rect x="14" y="16" width="120" height="86" rx="4" fill="#c99b6a" stroke="#1d1b22" stroke-width="3"/>'+[0,1,2,3,4,5].map(i=>[0,1,2,3].map(j=>'<circle cx="'+(26+i*20)+'" cy="'+(28+j*20)+'" r="2" fill="#7a5a3a"/>').join("")).join("")+'<path d="M36 40l14 34M74 34v40M100 36l10 36" stroke="#5c6370" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="32" r="7" fill="none" stroke="#5c6370" stroke-width="5"/><g transform="translate(206 60)"><circle cx="0" cy="70" r="16" fill="none" stroke="#1d1b22" stroke-width="5"/><circle cx="84" cy="70" r="16" fill="none" stroke="#1d1b22" stroke-width="5"/><path d="M0 70h84M70 70L60 0h-14" stroke="'+c+'" stroke-width="7" stroke-linecap="round" fill="none"/></g><rect y="152" width="320" height="48" fill="#8e8a82"/><rect y="148" width="320" height="8" fill="#6d6a63"/>',
+  labo:'<rect width="320" height="200" fill="#e8f1f6"/><rect x="190" y="22" width="110" height="78" rx="6" fill="#1d1b22"/><rect x="198" y="30" width="94" height="58" fill="#20304f"/><g stroke="#4fc1ff" stroke-width="2" fill="none"><path d="M216 76l26-16 30 10-26 14z"/><path d="M216 76v-14l26-14v12M272 70V56l-30-8"/></g><rect x="236" y="100" width="18" height="14" fill="#1d1b22"/><path d="M20 40h110M20 80h110" stroke="#9aa8b4" stroke-width="5"/><rect x="28" y="20" width="16" height="20" fill="#ffc61a" stroke="#1d1b22" stroke-width="2"/><rect x="52" y="24" width="24" height="16" fill="'+c+'" stroke="#1d1b22" stroke-width="2"/><circle cx="98" cy="68" r="10" fill="#2bb673" stroke="#1d1b22" stroke-width="2"/><rect y="150" width="320" height="50" fill="#d5dee6"/><rect y="146" width="320" height="8" fill="#aebbc6"/>',
+  usine:'<rect width="320" height="200" fill="#dfe4ea"/><path d="M0 110V60l50 26V60l50 26V60l50 26V40h30v70z" fill="#9aa3ad" stroke="#1d1b22" stroke-width="3"/><path d="M150 40v-24h30v24" fill="#7d8692" stroke="#1d1b22" stroke-width="3"/><circle cx="168" cy="10" r="8" fill="#fff" opacity=".7"/><circle cx="180" cy="2" r="6" fill="#fff" opacity=".5"/><rect x="210" y="70" width="90" height="56" rx="6" fill="'+c+'" stroke="#1d1b22" stroke-width="3"/><rect x="222" y="80" width="30" height="20" fill="#bfe3ff" stroke="#1d1b22" stroke-width="2"/><circle cx="278" cy="92" r="8" fill="#e63946" stroke="#1d1b22" stroke-width="2"/><rect y="140" width="320" height="16" fill="#3d4148"/>'+[0,1,2,3,4,5,6,7].map(i=>'<circle cx="'+(20+i*40)+'" cy="148" r="5" fill="#9aa3ad"/>').join("")+'<rect y="156" width="320" height="44" fill="#b9c0c8"/>',
+  magasin:'<rect width="320" height="200" fill="#fff4e8"/><path d="M0 0h320v26H0z" fill="'+c+'"/><path d="M0 26h40l-20 16zM40 26h40l-20 16zM80 26h40l-20 16zM120 26h40l-20 16zM160 26h40l-20 16zM200 26h40l-20 16zM240 26h40l-20 16zM280 26h40l-20 16z" fill="'+c+'" opacity=".7"/><path d="M20 70h90M20 110h90M210 70h90M210 110h90" stroke="#c98b54" stroke-width="6"/>'+[[28,46],[60,50],[84,48],[218,46],[250,52],[276,46],[30,88],[70,90],[226,88],[262,90]].map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width="20" height="'+(70-y+(y>80?40:0))+'" rx="3" fill="#ffc61a" stroke="#1d1b22" stroke-width="2"/>').join("")+'<rect y="150" width="320" height="50" fill="#e8d6c2"/><rect y="146" width="320" height="8" fill="#cdb69c"/>',
+  banque:'<rect width="320" height="200" fill="#eee8f4"/><path d="M190 60l55-30 55 30z" fill="#cfc7dc" stroke="#1d1b22" stroke-width="3"/><rect x="196" y="60" width="98" height="10" fill="#cfc7dc" stroke="#1d1b22" stroke-width="3"/>'+[0,1,2,3].map(i=>'<rect x="'+(204+i*24)+'" y="70" width="10" height="56" fill="#fff" stroke="#1d1b22" stroke-width="2.5"/>').join("")+'<rect x="190" y="126" width="110" height="10" fill="#cfc7dc" stroke="#1d1b22" stroke-width="3"/><circle cx="60" cy="56" r="26" fill="#ffc61a" stroke="#1d1b22" stroke-width="3"/><text x="60" y="66" text-anchor="middle" font-size="28" font-weight="800" fill="#1d1b22">€</text><rect y="150" width="320" height="50" fill="#bdb2cf"/><rect y="146" width="320" height="8" fill="#a597bc"/>',
+  recyclerie:'<rect width="320" height="200" fill="#e6f3ea"/><path d="M0 120c60-20 120 10 180-6s100-10 140 0v86H0z" fill="#bfe0c9"/>'+[["#ffc61a",20],["#3a8dff",84],["#2bb673",210],["#5c6370",270]].map(([c2,x])=>'<g transform="translate('+x+' 60)"><rect x="0" y="12" width="44" height="66" rx="4" fill="'+c2+'" stroke="#1d1b22" stroke-width="3"/><rect x="-4" y="4" width="52" height="10" rx="3" fill="'+c2+'" stroke="#1d1b22" stroke-width="3"/><path d="M14 40l8-12 8 12M18 52h8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>').join("")+'<rect y="150" width="320" height="50" fill="#9ccaa9"/>'};
+  return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">'+(S[k]||S.bureau)+sky+'</svg>';
+}
+function gaugeHTML(){
+  return GA.map(g=>'<div class="g" id="g'+g.k+'"><div class="ic"><svg viewBox="0 0 52 52"><defs><clipPath id="cp'+g.k+'"><rect id="fill'+g.k+'" x="0" y="52" width="52" height="52"/></clipPath></defs>'+
+   '<g opacity=".3">'+ICON[g.k]+'</g><g clip-path="url(#cp'+g.k+')">'+ICON[g.k].replace(/#fff/g,g.c)+'</g></svg></div>'+g.n+'<span class="dot" id="d'+g.k+'"></span></div>').join("");
+}
+function renderGauges(){
+  GA.forEach(g=>{const v=G.v[g.k];$("fill"+g.k).setAttribute("y",52-52*v/100);$("g"+g.k).classList.toggle("warn",v<=15||v>=85);});
+  const ch=chapter();
+  $("month").innerHTML=G.tuto<TUTO.length?"Prologue <span>· l’atelier d’Odette</span>":"Mois "+G.m+" sur "+GOAL+" <span>· Chapitre "+(ch+1)+" : "+CH[ch].n+"</span>";
+}
+function preview(side){
+  const fx=side&&cur&&phase==="front"?cur[side]:null;
+  GA.forEach(g=>{const d=$("d"+g.k),v=fx&&fx[g.k];d.classList.toggle("show",!!v);d.classList.toggle("big",!!v&&Math.abs(v)>=10);});
+}
+function chapter(){return Math.min(4,Math.floor((G.m-1)/6));}
+
+/* --- Partie --- */
+function newGame(f){
+  picker=makePicker(f);
+  G={f,v:{b:50,p:50,c:50,e:50},m:1,tuto:0,used:new Set(),ok:0,tot:0,shownCh:-1};
+  $("gauges").innerHTML=gaugeHTML();renderGauges();closeOv();nextCard();
+}
+function pickScenario(ch){
+  let pool=SC.map((s,i)=>i).filter(i=>SC[i][0]===ch&&!G.used.has(i));
+  if(!pool.length)pool=SC.map((s,i)=>i).filter(i=>SC[i][0]===ch);
+  const i=pool[Math.random()*pool.length|0];G.used.add(i);return SC[i];
+}
+function nextCard(){
+  phase="front";
+  if(G.tuto<TUTO.length){const t=TUTO[G.tuto];cur={kind:"tuto",p:t.p,place:"atelier",txt:t.t,L:t.L,R:t.R,fxL:{},fxR:{},tip:t.x,ch:-1};}
+  else if(chapter()!==G.shownCh){G.shownCh=chapter();const c=CH[G.shownCh];
+    cur={kind:"chap",p:"odette",place:["bureau","labo","usine","magasin","recyclerie"][G.shownCh],txt:["D’abord, comprendre le besoin des utilisateurs.","Maintenant, imaginer et tester des solutions.","Place à la fabrication en série !","La Libellule arrive en magasin.","Que devient la Libellule après usage ?"][G.shownCh],L:"En avant",R:"En avant",fxL:{},fxR:{},ch:G.shownCh,title:"Chapitre "+(G.shownCh+1)+" : "+c.n};}
+  else if(G.m%3===0){
+    const q=picker.next(),wrong=q.bad[Math.random()*3|0],okLeft=Math.random()<.5;
+    cur={kind:"quiz",p:"sta",place:"atelier",q,txt:q.q,L:okLeft?q.ok:wrong,R:okLeft?wrong:q.ok,okSide:okLeft?"L":"R",ch:chapter()};
+    const good={e:6,c:4},bad={e:-8,c:-4};cur.fxL=okLeft?good:bad;cur.fxR=okLeft?bad:good;
+  }else{
+    const s=pickScenario(chapter());
+    cur={kind:"sc",p:s[1],place:s[2],txt:s[3],L:s[4],R:s[5],fxL:s[6],fxR:s[7],consL:s[8],consR:s[9],learn:s[10],ch:s[0]};
+  }
+  drawFront();
+}
+function frame(ch,right){const c=ch>=0?CH[ch]:{n:"Prologue",c:"#ff7a45"};$("card").style.setProperty("--cc",c.c);return '<div class="chap"><span>'+(ch>=0?"Chapitre "+(ch+1)+" · "+c.n:"Prologue")+'</span><span>'+right+'</span></div>';}
+function drawFront(){
+  const P=PEOPLE[cur.p],ch=cur.ch;const c=ch>=0?CH[ch].c:"#ff7a45";
+  const right=cur.kind==="quiz"?"Question · "+THEMES[cur.q.t]:cur.kind==="tuto"?"Carte "+(G.tuto+1)+" / "+TUTO.length:cur.kind==="chap"?"Nouveau chapitre":"Mois "+G.m;
+  $("cbody").innerHTML=frame(ch,right)+'<div class="scene">'+scene(cur.place,c)+portrait(cur.p)+'</div>'+
+   '<div class="plate"><b>'+(cur.kind==="chap"?esc(cur.title):P.n)+'</b><small>'+(cur.kind==="chap"?"Odette, fondatrice":P.r)+'</small></div><p class="txt">'+esc(cur.txt)+'</p>'+(cur.kind==="tuto"?'<div class="learn" style="margin:12px 6px 0"><small>Comment jouer</small><p>'+esc(cur.tip)+'</p></div>':'')+'<div class="tabs"><span>← '+esc(cur.L)+'</span><span>'+esc(cur.R)+' →</span></div>';
+  $("cl").textContent=cur.L;$("cr").textContent=cur.R;
+  $("bL").textContent="← "+cur.L;$("bR").textContent=cur.R+" →";$("bL").disabled=$("bR").disabled=false;
+  $("hint").textContent="Fais glisser la carte, ou utilise les flèches gauche et droite du clavier.";
+  const k=$("card");k.style.transition="none";k.style.transform="translateY(30px) scale(.94)";k.style.opacity="0";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{k.style.transition="";k.style.transform="";k.style.opacity="1";}));
+}
+function choose(side){
+  if(phase!=="front"||!cur)return;phase="anim";preview(null);
+  const fx=side==="L"?cur.fxL:cur.fxR;
+  for(const k in fx){G.v[k]=Math.max(0,Math.min(100,G.v[k]+fx[k]));const el=document.createElement("span");el.className="delta";el.style.color=fx[k]>0?"#5cf08f":"#ff6b7a";el.textContent=fx[k]>0?"▲":"▼";$("g"+k).appendChild(el);setTimeout(()=>el.remove(),1400);}
+  renderGauges();
+  if(cur.kind==="tuto"||cur.kind==="chap"){
+    const k=$("card");k.style.transform="translateX("+(side==="L"?-1:1)*520+"px) rotate("+(side==="L"?-25:25)+"deg)";k.style.opacity="0";
+    setTimeout(()=>{if(cur.kind==="tuto")G.tuto++;renderGauges();nextCard();},330);
+    return;
+  }
+  /* verso */
+  let title,cons,learn,ok=null;
+  if(cur.kind==="quiz"){ok=side===cur.okSide;G.tot++;if(ok)G.ok++;title=ok?"Bonne réponse !":"Raté…";cons=ok?"Noah note ta réponse avec admiration.":"La bonne réponse était : "+cur.q.ok+".";learn=cur.q.ex;}
+  else{title="Tu as choisi : "+(side==="L"?cur.L:cur.R);cons=side==="L"?cur.consL:cur.consR;learn=cur.learn;}
+  const chips=Object.entries(fx).map(([k,v])=>'<span class="'+(v>0?"up":"dn")+'">'+GA.find(g=>g.k===k).n+(v>0?" ▲":" ▼")+(Math.abs(v)>=10?(v>0?"▲":"▼"):"")+'</span>').join("");
+  const k=$("card");k.classList.remove("flip");void k.offsetWidth;k.classList.add("flip");
+  setTimeout(()=>{
+    $("cbody").innerHTML=frame(cur.ch,"Conséquence")+'<div class="back">'+portrait(cur.p,"mini").replace('class="mini"','class="mini" style="width:96px;height:96px;align-self:center"')+
+     '<h3>'+esc(title)+'</h3><p class="cons">'+esc(cons)+'</p><div class="fx">'+chips+'</div>'+
+     (learn?'<div class="learn"><small>À retenir</small><p>'+esc(learn)+'</p></div>':'')+
+     '<button class="next" data-act="next">Mois suivant →</button></div>';
+    $("cl").textContent="";$("cr").textContent="";
+    $("bL").disabled=$("bR").disabled=true;$("hint").textContent="Lis le verso de la carte, puis passe au mois suivant (Entrée).";
+    phase="back";
+  },180);
+}
+function advance(){
+  if(phase!=="back")return;phase="anim";
+  const k=$("card");k.style.transform="translateY(-40px) scale(.9)";k.style.opacity="0";
+  setTimeout(()=>{
+    const dead=GA.find(g=>G.v[g.k]<=0||G.v[g.k]>=100);
+    if(dead){const e=ENDS[dead.k+(G.v[dead.k]<=0?"0":"1")];end(e,false);return;}
+    G.m++;if(G.m>GOAL){end(["odette","La Libellule triomphe","Les collégiens de Valmont roulent en Libellule. Odette est fière de toi !"],true);return;}
+    renderGauges();nextCard();
+  },260);
+}
+function end(e,win){
+  showOv('<div class="lore">'+portrait(e[0],"x")+'<div><h2>'+esc(e[1])+'</h2><p class="sub">'+esc(e[2])+'</p></div></div><div class="score"><div>Mois tenus<b>'+Math.min(G.m,GOAL)+'</b></div><div>Chapitre atteint<b>'+(chapter()+1)+' / 5</b></div><div>Questions réussies<b>'+G.ok+'/'+G.tot+'</b></div></div>'+
+   '<div class="row"><button class="btn" data-act="again">Nouvelle partie</button><button class="btn alt" data-act="menu">Changer les thèmes</button></div>');
+}
+/* glisser */
+const card=$("card");let sx=0,dx=0,down=false;
+card.addEventListener("pointerdown",e=>{if(phase!=="front"||e.target.closest("button"))return;down=true;sx=e.clientX;dx=0;card.classList.add("drag");card.setPointerCapture(e.pointerId);});
+card.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;card.style.transform="translateX("+dx+"px) rotate("+dx/14+"deg)";
+  const side=dx<-30?"L":dx>30?"R":null;$("cl").style.opacity=side==="L"?1:0;$("cr").style.opacity=side==="R"?1:0;preview(side?"fx"+side:null);});
+card.addEventListener("pointerup",()=>{if(!down)return;down=false;card.classList.remove("drag");$("cl").style.opacity=0;$("cr").style.opacity=0;
+  if(dx<-90)choose("L");else if(dx>90)choose("R");else{card.style.transform="";preview(null);}});
+card.addEventListener("pointercancel",()=>{down=false;card.classList.remove("drag");card.style.transform="";preview(null);});
+["bL","bR"].forEach(id=>{const b=$(id),s=id==="bL"?"fxL":"fxR";b.addEventListener("pointerenter",()=>preview(s));b.addEventListener("pointerleave",()=>preview(null));});
+
+function showOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
+function closeOv(){$("ov").classList.add("hide");}
+function menu(){
+  showOv('<h2>Le Bureau d’Études</h2><div class="lore">'+portrait("odette","x")+'<p>À Valmont, Odette, inventrice, prend sa retraite. Elle te confie son atelier et une mission : concevoir <b>la Libellule</b>, une trottinette électrique pour aller au collège.</p></div>'+
+   '<div class="chaps">'+CH.map((c,i)=>'<div style="background:'+c.c+'">'+(i+1)+'. '+c.n+'</div>').join("")+'</div>'+
+   '<p class="sub">Chaque mois, une décision. Au dos de la carte : la conséquence et ce qu’il faut retenir. Garde les 4 jauges en équilibre pendant '+GOAL+' mois.</p>'+
+   setupHTML()+'<div class="row"><button class="btn" data-act="start">Entrer dans l’atelier</button></div>');
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
+  if(a==="start")newGame(readSetup($("box")));
+  else if(a==="L"||a==="R")choose(a);
+  else if(a==="next")advance();
+  else if(a==="again")newGame(G.f);
+  else if(a==="menu")menu();
+});
+document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("hide"))return;
+  if(phase==="back"&&(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();advance();return;}
+  if(e.key==="ArrowLeft")choose("L");if(e.key==="ArrowRight")choose("R");});
+bindChips($("box"));
+menu();
+}
+</script>
+</body>
+</html>

@@ -343,7 +343,7 @@ a:focus-visible,input:focus-visible{{outline:3px solid #f59e0b;outline-offset:2p
 @media(max-width:860px){{.hero .in{{grid-template-columns:1fr}}.illu{{max-width:420px;margin:0 auto}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 @media(prefers-reduced-motion:reduce){{.spin,.float,.float2{{animation:none}}html{{scroll-behavior:auto}}.card{{transition:none}}}}
 </style></head><body>
-<div class="bar"><img alt="Logo ESTIC" src="logo_estic.png"><div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC — Saint-Dizier</span></div><span class="sp"></span><button type="button" id="classeChip" class="chipcl" hidden><span>Classe</span><b>Choisir</b></button><a class="prof-l" href="#coin-prof">Espace professeur</a></div>
+<div class="bar"><img alt="Logo ESTIC" src="logo_estic.png"><div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC — Saint-Dizier</span></div><span class="sp"></span><button type="button" id="classeChip" class="chipcl" hidden><span>Classe</span><b>Choisir</b></button><a class="prof-l" href="arcade/" style="margin-right:8px">Arcade</a><a class="prof-l" href="#coin-prof">Espace professeur</a></div>
 <header class="hero"><div class="in">
  <div>
   <span class="eye">Technologie · Cycle 4 · Collège</span>
