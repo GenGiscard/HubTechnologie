@@ -16,6 +16,18 @@
 
 
 
+## Arcade : portail de tous les jeux (07/12/2026)
+
+- Nouveau dossier `arcade/` : `arcade/index.html` regroupe les grands jeux (vignettes dans `arcade/img/`)
+  et les 94 mini-jeux des séquences (liste tirée des hubs, image de couverture de la séquence, badge « Code »
+  quand le jeu s’ouvre avec le code du TP). Lien « Arcade » ajouté dans la barre du portail
+  (`index.html` et `_outils/index_gen.py`).
+- Quatre jeux hébergés dans `arcade/jeux/` : La Tour des Pannes (images externalisées en fichiers dans
+  `tour-des-pannes/img/`, pas de base64), Réseau Express, Le Bureau d’Études, Techno Beat.
+- La Tour des Pannes lit ses musiques dans `arcade/jeux/tour-des-pannes/musique/` (titre, acte1, acte2,
+  acte3, boss, victoire en .mp3) si elles sont présentes.
+- PokéSTIC n’est pas listé : le dépôt `Pokestic` appelle `css/style.css` alors que le fichier est à la racine.
+
 ## CAO : coupes, mise en plan, concentrations de contraintes, TP SI (25/11/2026)
 
 - **Moteur CAO Studio** (tous les TP, évaluations et logiciel libre `02b_logiciel_cao.html`, désormais régénéré) :
