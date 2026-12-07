@@ -109,6 +109,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* refonte graphique : décors et portraits illustrés */
 body{background:radial-gradient(circle at 50% 35%,#ff9a62,var(--bg) 55%,light-dark(#c9481c,#2e1209))}
 .gauges{background:linear-gradient(#2a2733,#1d1b22);border:3px solid #ffffff22}
+.card img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .scene .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .scene .tint{position:absolute;inset:0;pointer-events:none}
 .scene .pt.pimg{object-fit:contain;filter:drop-shadow(0 6px 0 #1d1b2255);bottom:-8px;width:210px;height:210px}
@@ -456,6 +457,7 @@ const BEI={"p-odette":"img/p-odette.webp",
 "bg-banque":"img/bg-banque.webp",
 "bg-recyclerie":"img/bg-recyclerie.webp",
 "bg-produit":"img/bg-produit.webp"};
+document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".card"))e.preventDefault();});
 const GA=[{k:"b",n:"Budget",c:"#ffc61a"},{k:"p",n:"Planète",c:"#2bb673"},{k:"c",n:"Clients",c:"#3a8dff"},{k:"e",n:"Équipe",c:"#ff5a7a"}];
 const ICON={
  b:'<circle cx="26" cy="26" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M31 18c-2-2-9-2-10 2s9 4 9 8-8 4-10 2M26 14v4M26 34v4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
@@ -525,7 +527,7 @@ let G=null,picker=null,cur=null,phase="front";
 
 /* --- Dessins --- */
 function portrait(p,cls){
-  if(BEI['p-'+p])return '<img class="'+(cls||"pt")+' pimg" src="'+BEI['p-'+p]+'" alt="">';
+  if(BEI['p-'+p])return '<img class="'+(cls||"pt")+' pimg" src="'+BEI['p-'+p]+'" alt="" draggable="false">';
   const P=PEOPLE[p];let back="",front="",hair="";
   const H=P.hair;
   if(P.style==="bun"){back='<circle cx="80" cy="26" r="16" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';hair='<path d="M44 66c-2-26 14-40 36-40s38 14 36 40c-6-14-18-22-36-22s-30 8-36 22z" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';}
@@ -556,7 +558,7 @@ function portrait(p,cls){
    '<path d="M70 96q10 8 20 0" stroke="#1d1b22" stroke-width="3" fill="none" stroke-linecap="round"/>'+front+'</svg>';
 }
 function scene(k,c){
-  if(BEI['bg-'+k])return '<img class="bgimg" src="'+BEI['bg-'+k]+'" alt=""><div class="tint" style="background:linear-gradient(transparent 45%,'+c+'66)"></div>';
+  if(BEI['bg-'+k])return '<img class="bgimg" src="'+BEI['bg-'+k]+'" alt="" draggable="false"><div class="tint" style="background:linear-gradient(transparent 45%,'+c+'66)"></div>';
   const sky='<rect width="320" height="200" fill="'+c+'" opacity=".22"/>';
   const S={
   bureau:'<rect width="320" height="200" fill="#f7efe2"/><rect x="200" y="22" width="96" height="72" rx="4" fill="#bfe3ff" stroke="#1d1b22" stroke-width="3"/><path d="M200 70l20-14 16 10 24-22 36 30v20h-96z" fill="#8fc7a0"/><path d="M248 22v72M200 58h96" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="26" width="70" height="52" rx="3" fill="#fff" stroke="#1d1b22" stroke-width="3"/><path d="M34 66l14-12 12 6 20-18" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/><rect y="150" width="320" height="50" fill="#c98b54"/><rect y="146" width="320" height="8" fill="#a8703f"/><path d="M28 146v-20c0-10 18-10 18 0v20" fill="#2bb673" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="132" width="26" height="16" fill="#e07a45" stroke="#1d1b22" stroke-width="3"/>',
