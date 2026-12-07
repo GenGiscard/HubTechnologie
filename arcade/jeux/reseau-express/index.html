@@ -5,82 +5,108 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Réseau Express</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE : calme, épuré, comme un plan de métro ; la tension monte avec le trafic
-   IDEA : un plan de réseau informatique dessiné comme une carte de transport
-   PICTURE : la carte elle-même, en grand : appareils, câbles colorés, paquets qui circulent
-   COLOUR and TYPE : fond papier blanc, câbles en couleurs franches, rouge pour la surcharge ; Outfit
-   LAYOUT : barre d'état fine, carte plein écran, légende en bas */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--panel:light-dark(#fff,#1f222a);--ink:light-dark(#1b1d23,#eef0f4);--mute:light-dark(#686c78,#9aa0ae);--line:light-dark(#e6e3da,#2d313b);--r:#e63946;--g:#1b9e5a;--b:#2364d2}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0e1424;--panel:#161f36;--panel2:#1d2846;--ink:#eef2ff;--mute:#9aa7cc;--line:#2b385e;--y:#ffc61a;--g:#22c55e;--o:#f59e0b;--r:#ef4444;--b:#3b82f6;--web:#3b82f6;--print:#22c55e;--file:#f59e0b;--video:#a855f7}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
-h1,h2{line-height:1.05;margin:0}
-button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
-button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .hide{display:none!important}
+/* barre du haut */
+.top{display:flex;align-items:center;gap:10px 18px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:900;letter-spacing:.01em}.top h1 b{color:var(--y)}
+.stat{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:700;color:var(--mute);font-size:14px}
+.stat b{color:var(--ink);font-size:20px;font-weight:900}
+.sat{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);font-size:14px}
+.sat .bar{width:140px;height:12px;border-radius:7px;background:#0a0f1d;border:1px solid var(--line);overflow:hidden}.sat .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--r),var(--o) 40%,var(--g));transition:width .3s}
+.wk{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);font-size:14px}.wk b{color:var(--ink);font-size:18px}
+.wk .bar{width:100px;height:8px;border-radius:4px;background:#0a0f1d;overflow:hidden}.wk .bar i{display:block;height:100%;background:var(--b)}
+.sp{flex:1}
+.tb{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 14px;font-weight:800;min-height:36px}
+.tb:hover{border-color:var(--mute)}
+/* carte */
+.main{position:relative;flex:1;min-height:0;display:flex}
+.map{position:relative;flex:1;min-height:0}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.side{width:270px;background:var(--panel);border-left:1px solid var(--line);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.side h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.obj{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
+.obj.done{border-color:var(--g);background:#11331f}.obj small{display:block;color:var(--mute);font-weight:600}
+.obj .pb{height:6px;border-radius:3px;background:#0a0f1d;margin-top:5px;overflow:hidden}.obj .pb i{display:block;height:100%;background:var(--y)}
+.obj.done .pb i{background:var(--g)}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.alert{background:#3a1218;border:2px solid var(--r);border-radius:12px;padding:8px 10px;font-weight:800;font-size:14px;cursor:pointer;animation:pulse 1s infinite alternate;text-align:left;color:var(--ink)}
+.alert small{display:block;font-weight:600;color:#fecaca}
+@keyframes pulse{to{box-shadow:0 0 0 3px #ef444455}}
+/* outils */
+.tools{display:flex;gap:8px;justify-content:center;padding:8px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+.tool{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--panel2);border-radius:12px;padding:5px 12px 5px 6px;font-weight:800;min-height:48px}
+.tool img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.tool small{display:block;font-size:12px;color:var(--y);font-weight:800}
+.tool.on{border-color:var(--y);box-shadow:0 0 0 2px var(--y) inset}
+.tool:disabled{opacity:.45;cursor:not-allowed}
+.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#0b1020e8;border:1px solid var(--line);color:var(--ink);padding:8px 18px;border-radius:999px;font-weight:700;z-index:3;max-width:92%;text-align:center;pointer-events:none}
+.tip{position:fixed;z-index:30;background:#0b1020f2;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;color:var(--ink);pointer-events:none;max-width:260px}
+.tip b{display:block;font-size:14px}
+/* fenêtres */
+.overlay{position:fixed;inset:0;background:#05081099;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto;backdrop-filter:blur(3px)}
+.box{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:18px;max-width:720px;width:100%;padding:24px;box-shadow:0 20px 60px #000a}
+.box h2{font-size:clamp(28px,5vw,42px);font-weight:900;margin-bottom:6px}.box h2 b{color:var(--y)}
+.sub{color:var(--mute);margin:0 0 14px;font-weight:600}
+.hero{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-bottom:12px;display:block}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.how div{border-radius:12px;background:var(--panel2);border:1px solid var(--line);padding:10px;font-size:14px;color:var(--mute);font-weight:600}
+.how b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.how img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;float:right;margin-left:6px}
+.btn{background:var(--y);color:#1a1300;border:0;border-radius:999px;padding:10px 28px;font-weight:900;font-size:18px}
+.btn.alt{background:none;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+.qtag{display:inline-block;font-size:13px;font-weight:800;color:#1a1300;background:var(--y);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.qtext{font-size:22px;font-weight:800;line-height:1.25;margin:2px 0 14px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ans{border:2px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;text-align:left;font-weight:700;min-height:48px}
+.ans:hover:not(:disabled){border-color:var(--y)}
+.ans.ok{background:#14532d;border-color:var(--g)}.ans.ko{background:#5a1d24;border-color:var(--r)}
+.good{margin:12px 0 0;padding:8px 12px;background:#11331f;border:2px solid var(--g);border-radius:10px;font-weight:800}
+.ex{margin:8px 0 0;padding:10px 12px;border-left:4px solid var(--b);background:#13203f;font-weight:600}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.shop button{border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px;text-align:left;font-weight:600;color:var(--mute)}
+.shop button:hover{border-color:var(--y)}.shop b{display:block;font-size:17px;color:var(--ink)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.score div{border-radius:10px;background:var(--panel2);border:1px solid var(--line);padding:8px;text-align:center;font-size:14px;color:var(--mute);font-weight:700}.score b{display:block;font-size:26px;color:var(--ink)}
+@media(max-width:900px){.side{position:absolute;right:0;top:0;bottom:0;width:220px;background:#161f36ee;transform:translateX(100%);transition:transform .2s;z-index:4}.side.open{transform:none}#bSide{display:inline-block!important}}
+@media(max-width:600px){.how,.answers,.shop{grid-template-columns:1fr}.qtext{font-size:19px}.sat .bar{width:80px}.wk .bar{width:50px}.top h1{font-size:18px}.tool{padding:4px 8px 4px 4px;font-size:13px}.tool img{width:28px;height:28px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);background:var(--panel)}
-.top h1{font-size:24px;font-weight:800}
-.st{display:flex;align-items:baseline;gap:6px;color:var(--mute)}.st b{color:var(--ink);font-size:22px}
-.week{display:flex;align-items:center;gap:8px;color:var(--mute)}
-.week .wb{width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.week .wb i{display:block;height:100%;background:var(--b)}
-.tbtn{margin-left:auto;border:2px solid var(--ink);background:none;border-radius:999px;padding:4px 16px;font-weight:600}
-.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:999px;font-weight:600;z-index:3;max-width:92%;text-align:center}
-</style>
 <header class="top">
-  <h1>Réseau Express</h1>
-  <div class="st">Livrés <b id="sc">0</b></div>
-  <div class="st">Câbles <b id="cb">5</b></div>
-  <div class="week">Semaine <b id="wk">1</b><span class="wb"><i id="wbar"></i></span></div>
-  <button class="tbtn" data-act="pause" id="pbtn">Pause</button>
+  <h1>Réseau <b>Express</b></h1>
+  <div class="stat" title="Crédits pour acheter câbles et matériel">Crédits <b id="cr">0</b></div>
+  <div class="stat">Livrés <b id="sc">0</b></div>
+  <div class="sat">Satisfaction <span class="bar"><i id="satb"></i></span></div>
+  <div class="wk">Semaine <b id="wk">1</b><span class="bar"><i id="wbar"></i></span></div>
+  <span class="sp"></span>
+  <button class="tb" data-act="pause" id="pbtn">Pause</button>
+  <button class="tb hide" data-act="side" id="bSide">Objectifs</button>
 </header>
-
-<style>
-.map{position:relative;flex:1;min-height:0}
-.map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend svg{width:18px;height:18px}
-</style>
-<div class="map" id="map"><canvas id="cv" aria-label="Carte du réseau"></canvas><div class="banner hide" id="banner"></div></div>
-<div class="legend" id="legend"></div>
-
-<style>
-.overlay{position:fixed;inset:0;background:#1b1d23b3;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
-.box{background:var(--panel);color:var(--ink);border-radius:18px;max-width:660px;width:100%;padding:26px;box-shadow:0 20px 60px #0005}
-.box h2{font-size:clamp(28px,5vw,40px);font-weight:800;margin-bottom:6px}
-.sub{color:var(--mute);margin:0 0 14px}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
-.how div{border-radius:12px;background:light-dark(#f2f0e8,#272a33);padding:10px;font-size:14px}.how b{display:block;font-size:16px}
-.how svg{width:100%;height:56px;display:block;margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{border:2px solid var(--ink);border-radius:999px;padding:4px 14px;background:none;font-weight:600}
-.chip.on{background:var(--ink);color:var(--bg)}
-.brev{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0 16px}.brev input{width:20px;height:20px}
-.btn{background:var(--b);color:#fff;border:0;border-radius:999px;padding:8px 26px;font-weight:800;font-size:18px}
-.btn.alt{background:none;color:var(--ink);border:2px solid var(--ink)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:10px}
-.qtag{display:inline-block;font-size:13px;font-weight:600;color:var(--b);margin-bottom:4px}
-.qtext{font-size:22px;font-weight:600;line-height:1.25;margin:2px 0 14px}
-.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ans{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left;font-weight:600}
-.ans:hover:not(:disabled){border-color:var(--b)}
-.ans.ok{background:var(--g);border-color:var(--g);color:#fff}.ans.ko{background:var(--r);border-color:var(--r);color:#fff}
-.ex{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--b);background:light-dark(#eef3ff,#1d2440)}
-.bon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.bon button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;text-align:left}
-.bon button:hover{border-color:var(--b)}.bon b{display:block;font-size:18px}.bon span{font-size:14px;color:var(--mute)}
-.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
-.score div{border-radius:10px;background:light-dark(#f2f0e8,#272a33);padding:8px;text-align:center;font-size:14px}.score b{display:block;font-size:26px}
-@media(max-width:600px){.how,.answers,.bon{grid-template-columns:1fr}.qtext{font-size:19px}.week .wb{width:70px}}
-</style>
+<div class="main">
+  <div class="map" id="map"><canvas id="cv" aria-label="Plan du réseau du collège"></canvas><div class="banner hide" id="banner"></div></div>
+  <aside class="side" id="side">
+    <div id="alerts"></div>
+    <h3>Objectifs de la semaine</h3><div id="objs"></div>
+    <h3>Paquets</h3>
+    <div class="leg"><span><i style="background:var(--web)"></i>Page web</span><span><i style="background:var(--print)"></i>Impression</span><span><i style="background:var(--file)"></i>Fichier ENT</span><span><i style="background:var(--video)"></i>Vidéo (lourde)</span></div>
+    <h3>Câbles</h3>
+    <div class="leg"><span><i style="background:#9fe870"></i>Fluide</span><span><i style="background:var(--o)"></i>Chargé</span><span><i style="background:var(--r)"></i>Saturé</span><span><i style="background:#67e8f9"></i>Fibre</span></div>
+  </aside>
+</div>
+<div class="tools" id="tools"></div>
+<div class="tip hide" id="tip"></div>
 <div class="overlay" id="ov"><div class="box" id="box"></div></div>
 
 <script>/* Banque commune — Technologie Cycle 4 + révisions brevet
@@ -223,232 +249,388 @@ function bindChips(root){
 </script>
 <script>
 {
+const IMG={"d-pc":"img/d-pc.webp",
+"d-printer":"img/d-printer.webp",
+"d-tablet":"img/d-tablet.webp",
+"d-server":"img/d-server.webp",
+"d-box":"img/d-box.webp",
+"d-switch":"img/d-switch.webp",
+"d-ap":"img/d-ap.webp",
+"d-phone":"img/d-phone.webp",
+"d-cloud":"img/d-cloud.webp",
+"map":"img/map.webp"};
 const $=id=>document.getElementById(id);
-const TYPES=[{n:"Ordinateur",c:"#2364d2"},{n:"Serveur",c:"#e08a00"},{n:"Imprimante",c:"#1b9e5a"},{n:"Tablette",c:"#9b3fd4"},{n:"Box Internet",c:"#e63946"}];
-const LINECOL=["#2364d2","#e08a00","#1b9e5a","#9b3fd4","#e63946","#0fa3b1","#d4a017","#5c6370"];
-let W=1000,H=620;const CAP=6,OVMAX=10;
+const WW=1600,WH=900,PXM=8; /* 8 px = 1 m */
+const DEV={
+ pc:{n:"Ordinateur",img:"d-pc",ports:1,wired:1,gen:[["web",.5],["print",.25],["file",.25]]},
+ printer:{n:"Imprimante",img:"d-printer",ports:1,wired:1,target:"print"},
+ tablet:{n:"Tablette",img:"d-tablet",ports:0,wifi:1,gen:[["web",.65],["video",.35]]},
+ phone:{n:"Smartphone",img:"d-phone",ports:0,wifi:1,gen:[["web",.5],["video",.5]]},
+ server:{n:"Serveur ENT",img:"d-server",ports:1,wired:1,target:"file"},
+ box:{n:"Box Internet",img:"d-box",ports:4,infra:1,target:"web"},
+ switch:{n:"Switch",img:"d-switch",ports:8,infra:1},
+ ap:{n:"Borne Wi-Fi",img:"d-ap",ports:1,infra:1,clients:4,radius:210}
+};
+const PK={web:{n:"page web",c:"#3b82f6",w:1,to:"box"},print:{n:"impression",c:"#22c55e",w:1,to:"printer"},file:{n:"fichier ENT",c:"#f59e0b",w:1,to:"server"},video:{n:"vidéo",c:"#a855f7",w:2,to:"box"}};
+const COST={switch:50,ap:70,fibre:1.2};
+/* zones du collège (coordonnées monde) */
+let ZONES=[
+ {k:"info",n:"Salle informatique",x:47,y:58,w:442,h:233,wk:1},
+ {k:"cdi",n:"CDI",x:302,y:291,w:512,h:197,wk:2},
+ {k:"admin",n:"Administration",x:558,y:23,w:326,h:221,wk:3},
+ {k:"profs",n:"Salle des professeurs",x:895,y:174,w:337,h:209,wk:4},
+ {k:"cour",n:"Cour de récréation",x:512,y:488,w:965,h:395,wk:5}
+];
+/* apparitions : [zone, type, délai en secondes après l'ouverture de la zone] */
+const SPAWN={
+ info:[["pc",0],["pc",0],["printer",0],["pc",14],["pc",30],["pc",45]],
+ cdi:[["pc",0],["tablet",0],["tablet",8],["pc",20],["tablet",32],["printer",40]],
+ admin:[["server",0],["pc",0],["pc",10],["printer",18],["pc",30]],
+ profs:[["phone",0],["pc",0],["phone",10],["tablet",20],["printer",28],["phone",38]],
+ cour:[["phone",0],["phone",6],["phone",14],["tablet",22],["phone",30],["phone",40],["tablet",50]]
+};
+const OBJ={
+ 1:[{t:"Raccorde tous les appareils de la salle info",k:"conn",z:"info"},{t:"Livre 12 impressions",k:"cnt",p:"print",n:12}],
+ 2:[{t:"Installe une borne Wi-Fi au CDI",k:"ap",z:"cdi"},{t:"Livre 25 pages web",k:"cnt",p:"web",n:25}],
+ 3:[{t:"Raccorde le serveur ENT",k:"conn",z:"admin"},{t:"Livre 20 fichiers ENT",k:"cnt",p:"file",n:20}],
+ 4:[{t:"Raccorde la salle des professeurs",k:"conn",z:"profs"},{t:"Garde la satisfaction au-dessus de 60 %",k:"sat",n:60}],
+ 5:[{t:"Couvre la cour en Wi-Fi",k:"conn",z:"cour"},{t:"Livre 20 vidéos",k:"cnt",p:"video",n:20}]
+};
+/* questions réseau */
+const NETQ=[
+["Quel appareil relie plusieurs ordinateurs d’un même réseau local ?","Le switch",["L’imprimante","La souris","L’écran"],"Le switch distribue les données entre les appareils du réseau local."],
+["Quel appareil relie le réseau du collège à Internet ?","La box (le routeur)",["Le switch","L’imprimante","La borne Wi-Fi"],"Le routeur fait le lien entre le réseau local et Internet."],
+["Laquelle est une adresse IPv4 ?","192.168.1.12",["00:1A:2B:3C:4D:5E","www.college.fr","C:\\Documents"],"Une adresse IPv4 : 4 nombres de 0 à 255 séparés par des points."],
+["L’adresse MAC identifie…","La carte réseau d’un appareil",["Un site web","Un utilisateur","Un câble"],"Chaque carte réseau a une adresse MAC unique."],
+["Quel service attribue automatiquement une adresse IP ?","Le DHCP",["Le DNS","Le HTTP","L’USB"],"Le serveur DHCP distribue les adresses IP aux appareils."],
+["À quoi sert le DNS ?","Traduire un nom de site en adresse IP",["Chiffrer les mots de passe","Imprimer à distance","Recharger la batterie"],"Le DNS est l’annuaire d’Internet."],
+["Le débit d’une connexion se mesure en…","Bits par seconde",["Watts","Mètres","Degrés"],"Exemple : 100 Mbit/s."],
+["Dans une fibre optique, l’information circule sous forme de…","Lumière",["Courant électrique","Son","Vapeur"],"La lumière permet un débit très élevé sur de longues distances."],
+["Le Wi-Fi transporte l’information grâce…","Aux ondes radio",["À la lumière dans un câble","Au son","À l’air comprimé"],"Pas de câble : des ondes radio entre la borne et l’appareil."],
+["Un serveur sert à…","Fournir des services ou des fichiers aux autres ordinateurs",["Seulement imprimer","Refroidir la salle","Remplacer les câbles"],"Exemple : le serveur de l’ENT stocke les fichiers des élèves."],
+["Un paquet de données contient notamment…","L’adresse de destination",["L’électricité du câble","Le prix de l’ordinateur","La couleur de l’écran"],"Comme une lettre : une adresse et une partie du message."],
+["Quel protocole sert à afficher les pages web ?","HTTP (ou HTTPS)",["DHCP","USB","Bluetooth"],"HTTPS : la version chiffrée, avec le cadenas."],
+["Combien de bits dans un octet ?","8",["2","10","100"],"1 octet = 8 bits."],
+["Un réseau local s’appelle aussi…","Un LAN",["Un CPU","Un USB","Un PDF"],"LAN : Local Area Network."],
+["Internet, c’est…","Un réseau de réseaux",["Un seul ordinateur géant","Un logiciel","Un site web"],"Des millions de réseaux reliés entre eux."],
+["À quoi sert un pare-feu ?","Filtrer les communications entrantes et sortantes",["Accélérer l’imprimante","Alimenter le switch","Refroidir le serveur"],"Il bloque les connexions dangereuses."],
+["Longueur maximale conseillée d’un câble réseau en cuivre ?","Environ 100 m",["10 cm","10 km","1 000 km"],"Au-delà, le signal s’affaiblit : on passe à la fibre."],
+["Lequel est un mot de passe robuste ?","Long, avec lettres, chiffres et symboles",["Son prénom","1234","Sa date de naissance"],"Plus il est long et varié, plus il est difficile à deviner."],
+["Le cadenas dans la barre d’adresse signifie que…","La connexion est chiffrée",["Le site est gratuit","Le site est fermé","La page est en pause"],"HTTPS chiffre les échanges."],
+["Un switch envoie une donnée…","Seulement vers l’appareil destinataire",["À tous les appareils du monde","Vers l’imprimante uniquement","Nulle part"],"Il lit l’adresse MAC et oriente la trame."]
+];
+const PANNES=[
+ {k:"ip",n:"Conflit d’adresse IP",d:"Deux appareils ont la même adresse : l’un est coupé du réseau."},
+ {k:"cut",n:"Câble arraché",d:"Un câble ne transmet plus rien."},
+ {k:"virus",n:"Virus détecté",d:"Un ordinateur inonde le réseau de paquets inutiles."},
+ {k:"storm",n:"Orage",d:"La box redémarre : plus d’Internet pendant un moment."}
+];
 const cv=$("cv"),ctx=cv.getContext("2d");
-let G=null,picker=null,view={s:1,ox:0,oy:0},drag=null,mode=null,raf=0,last=0;
+const BG=new Image();if(IMG.map)BG.src=IMG.map;
+const ICONS={};Object.values(DEV).forEach(d=>{if(IMG[d.img]){const im=new Image();im.src=IMG[d.img];ICONS[d.img]=im;}});
+let G=null,view={s:1,ox:0,oy:0,d:1},drag=null,tool="cable",raf=0,last=0,hover=null,uid=1,qpool=[];
+function resize(){const r=$("map").getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;view.d=d;
+  const s=Math.min(cv.width/WW,cv.height/WH);view.s=s;view.ox=(cv.width-WW*s)/2;view.oy=(cv.height-WH*s)/2;}
+addEventListener("resize",resize);
+function toWorld(e){const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)*view.d-view.ox)/view.s,y:((e.clientY-r.top)*view.d-view.oy)/view.s};}
+function zoneAt(x,y){return ZONES.find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);}
+function zoneOpen(z){return z&&G.week>=z.wk;}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function meters(a,b){return Math.round(dist(a,b)/PXM);}
 
-function shapePath(t,x,y,r){
-  ctx.beginPath();
-  if(t===0)ctx.arc(x,y,r,0,7);
-  else if(t===1)ctx.rect(x-r*.9,y-r*.9,r*1.8,r*1.8);
-  else if(t===2){ctx.moveTo(x,y-r*1.1);ctx.lineTo(x+r*1.05,y+r*.75);ctx.lineTo(x-r*1.05,y+r*.75);ctx.closePath();}
-  else if(t===3){ctx.moveTo(x,y-r*1.15);ctx.lineTo(x+r*1.05,y);ctx.lineTo(x,y+r*1.15);ctx.lineTo(x-r*1.05,y);ctx.closePath();}
-  else{for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5;ctx[k?"lineTo":"moveTo"](x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();}
-}
-const DEVSVG=["<rect x='3' y='4' width='18' height='12' rx='2'/><path d='M12 16v3M8 20h8'/>","<rect x='6' y='2' width='12' height='20' rx='2'/><path d='M9 7h4M9 12h4M9 17h4'/>","<rect x='7' y='2' width='10' height='6'/><rect x='3' y='8' width='18' height='8' rx='2'/><rect x='7' y='14' width='10' height='6'/>","<rect x='6' y='2' width='12' height='20' rx='3'/><circle cx='12' cy='18' r='1'/>","<rect x='3' y='12' width='18' height='7' rx='2'/><path d='M7 12 5 4M17 12l2-8'/>"];
-function devSVG(t,c){return "<svg viewBox='0 0 24 24' fill='none' stroke='"+c+"' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'>"+DEVSVG[t]+"</svg>";}
-function shapeSVG(t,c){const p=["<circle cx='9' cy='9' r='7'","<rect x='2.5' y='2.5' width='13' height='13'","<path d='M9 1.5 L16.5 15 H1.5Z'","<path d='M9 1 L17 9 L9 17 L1 9Z'","<path d='M9 1.5 L16.6 7 L13.7 16 H4.3 L1.4 7Z'"][t];return "<svg viewBox='0 0 18 18'>"+p+" fill='#fff' stroke='"+c+"' stroke-width='3'/></svg>";}
-
-function resize(){
-  const r=$("map").getBoundingClientRect(),d=devicePixelRatio||1;
-  cv.width=r.width*d;cv.height=r.height*d;
-  const s=Math.min(r.width/W,r.height/H);view={s:s*d,ox:(r.width-W*s)/2*d,oy:(r.height-H*s)/2*d,d};
-}
-new ResizeObserver(resize).observe($("map"));
-function toWorld(e){const r=cv.getBoundingClientRect(),d=view.d||1;return{x:((e.clientX-r.left)*d-view.ox)/view.s,y:((e.clientY-r.top)*d-view.oy)/view.s};}
-
-function newGame(f){
-  picker=makePicker(f);
-  {const r=$("map").getBoundingClientRect();if(r.height>r.width*1.1){W=640;H=1000;}else{W=1000;H=620;}resize();}
-  G={f,t:0,score:0,cables:5,week:1,wt:0,WEEK:40,nodes:[],links:[],tr:[],spawnT:0,nodeT:0,paused:false,over:false,ok:0,tot:0,col:0};
-  [0,1,2].forEach(t=>addNode(t));
-  closeOv();updHUD();legend();
+/* ---------- partie ---------- */
+function newGame(){
+  uid=1;qpool=[];
+  G={t:0,cr:420,sc:0,sat:72,week:1,wt:0,WEEK:75,nodes:[],links:[],pk:[],paused:false,over:false,ok:0,tot:0,cnt:{web:0,print:0,file:0,video:0},wcnt:{web:0,print:0,file:0,video:0},
+     zt:{},spawned:{},alerts:[],fail:0,lowT:0,nextPanne:95,objDone:{}};
+  addNode("box",ZONES[0].x+ZONES[0].w-70,ZONES[0].y+ZONES[0].h-60,true);
+  openZone("info");
+  closeOv();renderTools();renderSide();updHUD();
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
-  banner("Glisse d’un appareil à un autre pour poser un câble.",4000);
+  banner("Glisse d’un appareil vers la box pour poser un câble. Les ordinateurs n’ont qu’une prise : pense aux switchs.",6500);
 }
-function addNode(t){
-  const maxT=G.week>=4?5:G.week>=2?4:3;
-  if(t===undefined)t=Math.random()*maxT|0;
-  for(let k=0;k<200;k++){
-    const x=70+Math.random()*(W-140),y=60+Math.random()*(H-120);
-    if(G.nodes.every(n=>Math.hypot(n.x-x,n.y-y)>(k<120?120:80))){G.nodes.push({id:G.nodes.length,x,y,t,q:[],ov:0,sw:false,cd:0,born:G.t});return true;}
-  }
-  return false;
-}
-function adj(){const a=G.nodes.map(()=>[]);G.links.forEach((l,i)=>{a[l.a].push([l.b,i]);a[l.b].push([l.a,i]);});return a;}
-function nextHop(from,dest,A){
-  const prev=new Array(G.nodes.length).fill(-1),pl=new Array(G.nodes.length).fill(-1);prev[from]=from;const Q=[from];
-  while(Q.length){const u=Q.shift();if(u!==from&&G.nodes[u].t===dest){let v=u;while(prev[v]!==from)v=prev[v];return{to:v,link:pl[v]};}
-    for(const [v,li] of A[u])if(prev[v]<0){prev[v]=u;pl[v]=li;Q.push(v);}}
+function openZone(k){G.zt[k]=G.t;G.spawned[k]=0;}
+function addNode(t,x,y,fixed){const n={id:uid++,t,x,y,q:[],mood:1,cd:Math.random()*3+1.5,off:0,virus:0,fixed:!!fixed,zone:(zoneAt(x,y)||{}).k,born:G.t,ap:null};G.nodes.push(n);return n;}
+function placeDevice(t,z){
+  for(let k=0;k<300;k++){const x=z.x+50+Math.random()*(z.w-100),y=z.y+50+Math.random()*(z.h-100);
+    if(G.nodes.every(n=>dist(n,{x,y})>(k<200?95:65)))return addNode(t,x,y,true);}
   return null;
 }
-function spawnPacket(){
-  const types=[...new Set(G.nodes.map(n=>n.t))];if(types.length<2)return;
-  const n=G.nodes[Math.random()*G.nodes.length|0];const ds=types.filter(t=>t!==n.t);
-  n.q.push({dest:ds[Math.random()*ds.length|0]});
+function portsUsed(n){return G.links.filter(l=>l.a===n.id||l.b===n.id).length;}
+function node(id){return G.nodes.find(n=>n.id===id);}
+function linkBetween(a,b){return G.links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));}
+
+/* ---------- graphe et routage ---------- */
+function wifiAssign(){
+  const aps=G.nodes.filter(n=>n.t==="ap");aps.forEach(a=>a.cl=0);
+  G.nodes.filter(n=>DEV[n.t].wifi).forEach(n=>{let best=null,bd=1e9;
+    aps.forEach(a=>{const d=dist(a,n);if(d<=DEV.ap.radius&&a.cl<DEV.ap.clients&&d<bd&&portsUsed(a)>0){bd=d;best=a;}});
+    n.ap=best?best.id:null;if(best)best.cl++;});
 }
+function neighbors(n){const out=[];
+  G.links.forEach(l=>{if(l.broken)return;if(l.a===n.id)out.push([l.b,l]);else if(l.b===n.id)out.push([l.a,l]);});
+  if(DEV[n.t].wifi&&n.ap)out.push([n.ap,{wifi:1,id:"w"+n.id,a:n.id,b:n.ap}]);
+  if(n.t==="ap")G.nodes.forEach(m=>{if(m.ap===n.id)out.push([m.id,{wifi:1,id:"w"+m.id,a:m.id,b:n.id}]);});
+  return out;}
+function canRelay(n){return DEV[n.t].infra;}
+function route(from,targetType){
+  const prev=new Map(),Q=[from.id];prev.set(from.id,null);
+  while(Q.length){const u=Q.shift(),un=node(u);
+    if(u!==from.id&&un.t===targetType&&!un.off&&!(un.t==="box"&&G.storm>0))return rebuild(prev,u);
+    if(u!==from.id&&!canRelay(un))continue;
+    for(const [v,l] of neighbors(un)){if(prev.has(v))continue;const vn=node(v);if(!vn||vn.off)continue;prev.set(v,[u,l]);Q.push(v);}}
+  return null;
+}
+function rebuild(prev,end){const path=[];let v=end;while(prev.get(v)){const [u,l]=prev.get(v);path.unshift({from:u,to:v,l});v=u;}return path;}
+function cap(l){return l.wifi?3:l.fibre?7:3;}
+function load(l){const id=l.id;return G.pk.filter(p=>p.moving&&p.lk===id).reduce((s,p)=>s+PK[p.type].w,0);}
+function connected(n){if(DEV[n.t].infra)return true;return !!route(n,"box")||!!route(n,"printer")||!!route(n,"server");}
+
+/* ---------- simulation ---------- */
 function step(dt){
   G.t+=dt;G.wt+=dt;
-  const rate=Math.max(.9,3.2-G.t/70);
-  G.spawnT+=dt;if(G.spawnT>rate){G.spawnT=0;spawnPacket();}
-  G.nodeT+=dt;if(G.nodeT>Math.max(14,22-G.week)&&G.nodes.length<20){G.nodeT=0;addNode();}
-  const A=adj();
-  for(const n of G.nodes){
-    n.cd-=dt;
-    if(n.cd<=0&&n.q.length){
-      for(let i=0;i<n.q.length;i++){const p=n.q[i],h=nextHop(n.id,p.dest,A);
-        if(h){n.q.splice(i,1);const l=G.links[h.link];const b=G.nodes[h.to];G.tr.push({dest:p.dest,a:n.id,b:h.to,u:0,len:Math.hypot(b.x-n.x,b.y-n.y),sp:l.fibre?260:140});n.cd=n.sw?.35:.8;break;}}
-    }
-    if(n.q.length>CAP)n.ov+=dt;else n.ov=Math.max(0,n.ov-dt*.5);
-    if(n.ov>=OVMAX){gameOver(n);return;}
-  }
-  for(let i=G.tr.length-1;i>=0;i--){const p=G.tr[i];p.u+=p.sp*dt/p.len;
-    if(p.u>=1){G.tr.splice(i,1);const b=G.nodes[p.b];if(b.t===p.dest){G.score++;b.flash=.4;}else b.q.unshift({dest:p.dest});}}
-  G.nodes.forEach(n=>{if(n.flash)n.flash=Math.max(0,n.flash-dt);});
-  if(G.wt>=G.WEEK){G.wt=0;weekQuiz();}
-}
-function draw(){
-  const s=view.s;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.setTransform(s,0,0,s,view.ox,view.oy);
-  const dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";
-  const ink=dark?"#eef0f4":"#1b1d23",bg=dark?"#1f222a":"#ffffff";
-  ctx.strokeStyle=dark?"#23262e":"#efece3";ctx.lineWidth=1;
-  for(let x=0;x<=W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  for(let y=0;y<=H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  ctx.lineCap="round";
-  G.links.forEach(l=>{const a=G.nodes[l.a],b=G.nodes[l.b];ctx.strokeStyle=l.c;ctx.lineWidth=l.fibre?13:9;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    if(l.fibre){ctx.strokeStyle="#ffffffaa";ctx.lineWidth=3;ctx.setLineDash([10,10]);ctx.stroke();ctx.setLineDash([]);}});
-  if(drag){const a=G.nodes[drag.from];ctx.strokeStyle="#88888899";ctx.lineWidth=9;ctx.setLineDash([14,10]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.setLineDash([]);}
-  G.tr.forEach(p=>{const a=G.nodes[p.a],b=G.nodes[p.b],x=a.x+(b.x-a.x)*p.u,y=a.y+(b.y-a.y)*p.u;shapePath(p.dest,x,y,7);ctx.fillStyle=TYPES[p.dest].c;ctx.fill();ctx.strokeStyle=bg;ctx.lineWidth=2;ctx.stroke();});
+  if(G.storm>0)G.storm-=dt;
+  /* apparitions */
+  ZONES.forEach(z=>{if(G.zt[z.k]===undefined)return;const list=SPAWN[z.k],el=G.t-G.zt[z.k];
+    while(G.spawned[z.k]<list.length&&list[G.spawned[z.k]][1]<=el){const n=placeDevice(list[G.spawned[z.k]][0],z);G.spawned[z.k]++;if(n){n.pop=1;}}});
+  if(G.week>5&&Math.random()<dt/(26-Math.min(14,G.week))){const z=ZONES[Math.random()*5|0];const pool=["pc","tablet","phone","phone","pc","printer"];placeDevice(pool[Math.random()*pool.length|0],z);}
+  wifiAssign();
+  /* génération des requêtes */
+  const rate=Math.max(.45,1-G.week*.07);
   G.nodes.forEach(n=>{
-    const grow=Math.min(1,(G.t-n.born)/.5),r=20*grow;
-    if(n.ov>0){ctx.beginPath();ctx.arc(n.x,n.y,40,-Math.PI/2,-Math.PI/2+2*Math.PI*n.ov/OVMAX);ctx.strokeStyle="#e63946";ctx.lineWidth=7;ctx.stroke();}
-    if(n.sw){ctx.beginPath();ctx.arc(n.x,n.y,34,0,7);ctx.strokeStyle="#0fa3b1";ctx.lineWidth=4;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);}
-    ctx.save();ctx.shadowColor="#0003";ctx.shadowBlur=8;ctx.shadowOffsetY=3;
-    const rs=r*(n.t===2?1.75:n.t===3?1.5:n.t===4?1.45:1.25);
-    shapePath(n.t,n.x,n.y,rs);ctx.fillStyle=n.flash?TYPES[n.t].c:bg;ctx.fill();ctx.restore();
-    shapePath(n.t,n.x,n.y,rs);ctx.strokeStyle=TYPES[n.t].c;ctx.lineWidth=5;ctx.stroke();
-    if(grow>.6)drawDevice(n.t,n.x,n.y+(n.t===2?7:0),n.flash?"#fff":TYPES[n.t].c,bg,grow);
-    ctx.fillStyle=ink;ctx.font="700 14px Outfit, sans-serif";ctx.textAlign="center";ctx.fillText(TYPES[n.t].n,n.x,n.y+50+(n.q.length>5?14:0));
-    n.q.forEach((p,i)=>{const col=i%5,row=i/5|0;const px=n.x+36+col*13,py=n.y-18+row*14;shapePath(p.dest,px,py,5);ctx.fillStyle=i>=CAP?"#e63946":TYPES[p.dest].c;ctx.fill();});
+    if(n.pop)n.pop=Math.max(0,n.pop-dt*2);
+    if(n.off>0){n.off-=dt;return;}
+    const d=DEV[n.t];if(!d.gen)return;
+    n.cd-=dt;if(n.cd>0)return;n.cd=(4+Math.random()*5)*rate;
+    let r=Math.random(),type="web";for(const [k,p] of d.gen){if((r-=p)<=0){type=k;break;}}
+    if(type==="file"&&!G.nodes.some(m=>m.t==="server"))type="web";
+    if(type==="print"&&!G.nodes.some(m=>m.t==="printer"))type="web";
+    G.pk.push({id:uid++,type,src:n.id,at:n.id,age:0,moving:false,u:0});
+    if(n.virus>0)for(let i=0;i<2;i++)G.pk.push({id:uid++,type:"web",junk:1,src:n.id,at:n.id,age:0,moving:false,u:0});
+  });
+  /* déplacement des paquets */
+  for(let i=G.pk.length-1;i>=0;i--){const p=G.pk[i];p.age+=dt;
+    if(p.moving){const len=p.len;p.u+=(p.fibre?360:p.wifi?220:200)*dt/len;
+      if(p.u>=1){p.moving=false;p.at=p.to;p.u=0;const an=node(p.at);
+        if(an&&an.t===PK[p.type].to&&!(an.t==="box"&&G.storm>0)){deliver(p,an);G.pk.splice(i,1);continue;}}
+      else continue;}
+    if(p.age>(p.junk?6:11)){if(!p.junk)fail(p);G.pk.splice(i,1);continue;}
+    const at=node(p.at);if(!at){G.pk.splice(i,1);continue;}
+    if(p.wait>0){p.wait-=dt;continue;}
+    const path=route(at,PK[p.type].to);
+    if(!path||!path.length){p.wait=.6;if(p.age>3&&!p.junk&&p.at===p.src){fail(p,true);G.pk.splice(i,1);}continue;}
+    const h=path[0],l=h.l;
+    if(load(l)+PK[p.type].w>cap(l)){p.wait=.15;p.blocked=1;continue;}
+    const a=node(h.from),b=node(h.to);p.moving=true;p.blocked=0;p.from=h.from;p.to=h.to;p.lk=l.id;p.len=Math.max(30,dist(a,b));p.fibre=l.fibre;p.wifi=l.wifi;p.u=0;
+  }
+  /* satisfaction */
+  G.sat=Math.min(100,G.sat+dt*.15);
+  if(G.sat<=0){gameOver();return;}
+  /* pannes */
+  if(G.week>=2){G.nextPanne-=dt;if(G.nextPanne<=0){G.nextPanne=Math.max(28,60-G.week*3)+Math.random()*20;triggerPanne();}}
+  G.alerts.forEach(a=>{a.t-=dt;if(a.t<=0)autoFix(a);});G.alerts=G.alerts.filter(a=>!a.done);
+  /* objectifs */
+  checkObjs();
+  if(G.wt>=G.WEEK){G.wt=0;weekEnd();}
+}
+function deliver(p,an){if(p.junk)return;G.sc++;G.cnt[p.type]++;G.wcnt[p.type]++;G.cr+=PK[p.type].w*2;
+  const fast=p.age<6;G.sat=Math.min(100,G.sat+(fast?.9:.3));const s=node(p.src);if(s)s.mood=Math.min(1,s.mood+.12);an.flash=.35;}
+function fail(p,noNet){G.fail++;G.sat=Math.max(0,G.sat-(noNet?2.2:3.5));const s=node(p.src);if(s){s.mood=Math.max(0,s.mood-.3);s.err=1.2;s.errTxt=noNet?"Pas de réseau":"Trop lent";}}
+
+/* ---------- pannes ---------- */
+function triggerPanne(){
+  const pool=PANNES.filter(p=>p.k!=="cut"||G.links.length>2).filter(p=>p.k!=="virus"||G.nodes.some(n=>n.t==="pc"));
+  const P=pool[Math.random()*pool.length|0];const a={id:uid++,k:P.k,n:P.n,d:P.d,t:22,done:false};
+  if(P.k==="ip"){const c=G.nodes.filter(n=>DEV[n.t].gen&&!n.off);if(!c.length)return;const n=c[Math.random()*c.length|0];n.off=999;a.node=n.id;}
+  if(P.k==="cut"){const l=G.links[Math.random()*G.links.length|0];l.broken=1;a.link=l.id;}
+  if(P.k==="virus"){const c=G.nodes.filter(n=>n.t==="pc");const n=c[Math.random()*c.length|0];n.virus=1;a.node=n.id;}
+  if(P.k==="storm"){G.storm=999;a.t=18;}
+  G.alerts.push(a);renderSide();banner("Panne : "+P.n+". Clique sur l’alerte pour la réparer.",3500);
+}
+function fixAlert(a,ok){a.done=true;
+  if(a.k==="ip"){const n=node(a.node);if(n)n.off=ok?0:12;}
+  if(a.k==="cut"){const l=G.links.find(l=>l.id===a.link);if(l){if(ok)l.broken=0;else{G.links.splice(G.links.indexOf(l),1);}}}
+  if(a.k==="virus"){const n=node(a.node);if(n)n.virus=ok?0:0;if(n&&!ok)n.off=10;}
+  if(a.k==="storm")G.storm=ok?0:10;
+  renderSide();}
+function autoFix(a){fixAlert(a,false);banner(a.n+" : réparé trop tard, le réseau en a souffert.",3000);G.sat=Math.max(0,G.sat-6);}
+
+/* ---------- objectifs ---------- */
+function objProgress(o){
+  if(o.k==="cnt")return Math.min(1,G.wcnt[o.p]/o.n);
+  if(o.k==="ap"){const z=ZONES.find(z=>z.k===o.z);return G.nodes.some(n=>n.t==="ap"&&zoneAt(n.x,n.y)===z&&portsUsed(n)>0)?1:0;}
+  if(o.k==="conn"){const ns=G.nodes.filter(n=>n.zone===o.z&&DEV[n.t].gen||n.zone===o.z&&DEV[n.t].target&&n.t!=="box");if(!ns.length)return 0;return ns.filter(n=>connected(n)).length/ns.length;}
+  if(o.k==="sat")return G.wt>G.WEEK-1?(G.sat>=o.n?1:0):Math.min(.99,G.sat/o.n);
+  return 0;}
+let objT=0;
+function checkObjs(){objT-=1;if(objT>0)return;objT=20;const L=OBJ[G.week]||[];
+  L.forEach((o,i)=>{const key=G.week+"-"+i;if(G.objDone[key])return;if(objProgress(o)>=1){G.objDone[key]=1;G.cr+=60;G.sat=Math.min(100,G.sat+8);banner("Objectif atteint : "+o.t+" (+60 crédits)",3000);}});
+  renderSide();}
+
+/* ---------- fin de semaine ---------- */
+function weekEnd(){
+  G.paused=true;const L=OBJ[G.week]||[];const done=L.filter((o,i)=>G.objDone[G.week+"-"+i]).length;
+  const income=Math.round(40+G.sat*.8);G.cr+=income;
+  askQ("Fin de la semaine "+G.week,ok=>{
+    if(ok)G.cr+=50;
+    G.week++;G.wcnt={web:0,print:0,file:0,video:0};
+    const z=ZONES.find(z=>z.wk===G.week);if(z)openZone(z.k);
+    showOv('<h2>Semaine <b>'+G.week+'</b></h2><p class="sub">Salaire du réseau : +'+income+' crédits'+(ok?' · Bonne réponse : +50 crédits':'')+' · Objectifs réussis : '+done+'/'+L.length+'</p>'+
+      (z?'<p class="sub">Nouvelle zone ouverte : <b style="color:#ffc61a">'+z.n+'</b>.</p>':'<p class="sub">Le trafic augmente encore. Tiens bon !</p>')+
+      '<div class="row"><button class="btn" data-act="resume">Continuer</button></div>');
   });
 }
-function drawDevice(t,x,y,c,bg,k){
-  ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2.6;ctx.lineJoin="round";ctx.lineCap="round";
-  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);};
-  if(t===0){rr(-13,-12,26,18,3);ctx.stroke();ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,10);ctx.moveTo(-7,11);ctx.lineTo(7,11);ctx.stroke();}
-  else if(t===1){rr(-10,-14,20,28,3);ctx.stroke();for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(-6,-7+k*8);ctx.lineTo(3,-7+k*8);ctx.stroke();ctx.beginPath();ctx.arc(6,-7+k*8,1.8,0,7);ctx.fill();}}
-  else if(t===2){rr(-8,-14,16,9,1);ctx.stroke();rr(-14,-6,28,12,3);ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;ctx.stroke();rr(-8,4,16,7,1);ctx.fillStyle=bg;ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(4,8);ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(9,-1,1.8,0,7);ctx.fill();}
-  else if(t===3){rr(-9,-13,18,26,4);ctx.stroke();rr(-6,-9,12,16,1);ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,10,1.6,0,7);ctx.fill();}
-  else{rr(-13,-2,26,10,3);ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;ctx.stroke();ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-11,-13);ctx.moveTo(8,-2);ctx.lineTo(11,-13);ctx.stroke();for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(-6+k*6,3,1.6,0,7);ctx.fill();}}
-  ctx.restore();
-}
-function loop(now){
-  {const r=$("map").getBoundingClientRect(),d=devicePixelRatio||1;if(Math.abs(cv.width-r.width*d)>2||Math.abs(cv.height-r.height*d)>2)resize();}
-  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
-  if(G&&!G.paused&&!G.over)step(dt);
-  if(G){draw();updHUD();}
-  raf=requestAnimationFrame(loop);
-}
-function updHUD(){$("sc").textContent=G.score;$("cb").textContent=G.cables;$("wk").textContent=G.week;$("wbar").style.width=(100*G.wt/G.WEEK)+"%";}
-function legend(){
-  const used=[...new Set(G.nodes.map(n=>n.t))];
-  $("legend").innerHTML=TYPES.map((t,i)=>'<span style="opacity:'+(used.includes(i)?1:.35)+'">'+devSVG(i,t.c)+shapeSVG(i,t.c)+t.n+'</span>').join("")+'<span>Petite forme = paquet de données à livrer vers l’appareil de même forme</span>';
-}
-let bTimer=0;
-function banner(t,ms){$("banner").textContent=t;$("banner").classList.remove("hide");clearTimeout(bTimer);if(ms)bTimer=setTimeout(()=>$("banner").classList.add("hide"),ms);}
-function nodeAt(p){return G.nodes.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<38);}
-function linkAt(p){let best=-1,bd=14;G.links.forEach((l,i)=>{const a=G.nodes[l.a],b=G.nodes[l.b];const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let u=((p.x-a.x)*dx+(p.y-a.y)*dy)/L;u=Math.max(0,Math.min(1,u));const d=Math.hypot(a.x+u*dx-p.x,a.y+u*dy-p.y);if(d<bd){bd=d;best=i;}});return best;}
-
-cv.addEventListener("pointerdown",e=>{
-  if(!G||G.over||!$("ov").classList.contains("hide"))return;
-  const p=toWorld(e),n=nodeAt(p);
-  if(mode==="switch"){if(n){n.sw=true;mode=null;banner("Switch installé : cet appareil transmet deux fois plus vite.",2500);G.paused=false;}return;}
-  if(mode==="fibre"){const li=linkAt(p);if(li>=0){G.links[li].fibre=true;mode=null;banner("Fibre posée : les paquets y vont deux fois plus vite.",2500);G.paused=false;}return;}
-  if(mode==="purge"){if(n){n.q=n.q.slice(-2);n.ov=0;mode=null;banner("File d’attente vidée.",2000);G.paused=false;}return;}
-  if(n){drag={from:n.id,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);return;}
-  const li=linkAt(p);
-  if(li>=0){G.links.splice(li,1);G.cables++;G.tr=G.tr.filter(t=>true);banner("Câble retiré et récupéré.",1500);}
-});
-cv.addEventListener("pointermove",e=>{if(drag){const p=toWorld(e);drag.x=p.x;drag.y=p.y;}});
-cv.addEventListener("pointerup",e=>{
-  if(!drag)return;const p=toWorld(e),n=nodeAt(p),from=drag.from;drag=null;
-  if(!n||n.id===from)return;
-  if(G.links.some(l=>(l.a===from&&l.b===n.id)||(l.b===from&&l.a===n.id)))return;
-  if(G.cables<=0){banner("Plus de câble ! Retire-en un ou gagne-en en répondant juste.",2500);return;}
-  G.links.push({a:from,b:n.id,c:LINECOL[G.col++%LINECOL.length],fibre:false});G.cables--;
-});
-
-/* Fin de semaine : 2 questions, une récompense par bonne réponse */
-let wq=null;
-function weekQuiz(){G.paused=true;wq={n:0,ok:0};nextQ();}
+/* ---------- questions ---------- */
+let curQ=null;
 function nextQ(){
-  const q=picker.next();wq.q=q;
-  showOv('<span class="qtag">Fin de la semaine '+G.week+' · question '+(wq.n+1)+' sur 2 · '+THEMES[q.t]+'</span><p class="qtext">'+esc(q.q)+'</p><div class="answers">'+
-   q.choices.map((c,i)=>'<button class="ans" data-act="ans" data-i="'+i+'">'+(i+1)+'. '+esc(c)+'</button>').join("")+'</div><div id="fb"></div>');
-}
-function answer(i){
-  const q=wq&&wq.q;if(!q)return;wq.q=null;const ok=q.choices[i]===q.ok;G.tot++;if(ok){G.ok++;wq.ok++;}wq.n++;
+  if(!qpool.length){qpool=shuf(NETQ.map(r=>({q:r[0],ok:r[1],bad:r[2],ex:r[3]})).concat(BANK.filter(q=>q.t==="I").map(q=>({q:q.q,ok:q.ok,bad:q.bad,ex:q.ex}))));}
+  return withChoices(qpool.pop());}
+function askQ(tag,cb){G.paused=true;const q=nextQ();curQ={q,cb};
+  showOv('<span class="qtag">'+esc(tag)+'</span><p class="qtext">'+esc(q.q)+'</p><div class="answers">'+q.choices.map((c,i)=>'<button class="ans" data-act="ans" data-i="'+i+'">'+(i+1)+'. '+esc(c)+'</button>').join("")+'</div><div id="fb"></div>');}
+function answer(i){if(!curQ||curQ.done)return;const q=curQ.q,ok=q.choices[i]===q.ok;curQ.done=true;curQ.ok=ok;G.tot++;if(ok)G.ok++;
   document.querySelectorAll(".ans").forEach((b,k)=>{b.disabled=true;if(q.choices[k]===q.ok)b.classList.add("ok");else if(k===i)b.classList.add("ko");});
-  $("fb").innerHTML=(ok?'':'<p class="ex">'+esc(q.ex)+'</p>')+'<div class="row"><button class="btn" data-act="qnext">Continuer</button></div>';
-  document.querySelector('[data-act="qnext"]').focus();
-}
-function afterQ(){
-  if(wq.n<2){nextQ();return;}
-  G.week++;addNode();legend();
-  if(!wq.ok){G.cables+=1;closeOv();banner("Aucune bonne réponse : seulement +1 câble cette semaine.",3000);G.paused=false;return;}
-  wq.left=wq.ok;bonusMenu();
-}
-function bonusMenu(){
-  showOv('<h2>Semaine '+G.week+'</h2><p class="sub">'+(wq.left>1?"Deux bonnes réponses : choisis deux améliorations.":"Choisis une amélioration.")+'</p><div class="bon">'+
-   '<button data-act="bon" data-k="cable"><b>+3 câbles</b><span>Pour relier plus d’appareils.</span></button>'+
-   '<button data-act="bon" data-k="switch"><b>Switch</b><span>Un appareil transmet 2× plus vite.</span></button>'+
-   '<button data-act="bon" data-k="fibre"><b>Fibre optique</b><span>Un câble 2× plus rapide.</span></button>'+
-   '<button data-act="bon" data-k="purge"><b>Délestage</b><span>Vide la file d’un appareil saturé.</span></button></div>');
-}
-function bonus(k){
-  wq.left--;
-  if(k==="fibre"&&!G.links.length){k="cable";}
-  if(k==="cable")G.cables+=3;
-  const place=k!=="cable";
-  if(place){mode=k;closeOv();banner(k==="switch"?"Clique sur l’appareil qui reçoit le switch.":k==="fibre"?"Clique sur le câble à remplacer par de la fibre.":"Clique sur l’appareil à délester.");}
-  if(wq.left>0&&!place){bonusMenu();return;}
-  if(wq.left>0&&place){pendingBonus=true;return;}
-  if(!place){closeOv();G.paused=false;}
-}
-let pendingBonus=false;
-setInterval(()=>{if(pendingBonus&&!mode&&G&&!G.over){pendingBonus=false;G.paused=true;bonusMenu();}},200);
+  $("fb").innerHTML=(ok?'<p class="good">Juste !</p>':'<p class="good" style="background:#3a1218;border-color:#ef4444">Bonne réponse : '+esc(q.ok)+'</p>')+'<p class="ex">'+esc(q.ex)+'</p><div class="row"><button class="btn" data-act="qnext">Continuer</button></div>';
+  document.querySelector('[data-act="qnext"]').focus();}
+function afterQ(){const c=curQ;curQ=null;closeOv();G.paused=false;if(c)c.cb(c.ok);}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-function gameOver(n){
-  G.over=true;
-  showOv('<h2>Réseau saturé</h2><p class="sub">L’appareil « '+TYPES[n.t].n+' » a trop de paquets en attente.</p><div class="score"><div>Paquets livrés<b>'+G.score+'</b></div><div>Semaines<b>'+G.week+'</b></div><div>Bonnes réponses<b>'+G.ok+'/'+G.tot+'</b></div><div>Appareils<b>'+G.nodes.length+'</b></div></div>'+
-   '<div class="row"><button class="btn" data-act="again">Rejouer</button><button class="btn alt" data-act="menu">Changer les thèmes</button></div>');
+/* ---------- dessin ---------- */
+function draw(){
+  const s=view.s,d=view.d;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#0e1424";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(s,0,0,s,view.ox,view.oy);
+  if(BG.complete&&BG.naturalWidth)ctx.drawImage(BG,0,0,WW,WH);else{ctx.fillStyle="#e8edf5";ctx.fillRect(0,0,WW,WH);}
+  /* zones */
+  ZONES.forEach(z=>{const open=zoneOpen(z);
+    if(!open){ctx.fillStyle="rgba(10,15,30,.72)";ctx.fillRect(z.x,z.y,z.w,z.h);
+      ctx.fillStyle="#9aa7cc";ctx.font="800 22px Outfit";ctx.textAlign="center";ctx.fillText(z.n,z.x+z.w/2,z.y+z.h/2-6);ctx.font="700 16px Outfit";ctx.fillText("Ouverture semaine "+z.wk,z.x+z.w/2,z.y+z.h/2+18);}
+    else{ctx.strokeStyle="rgba(255,198,26,.55)";ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.strokeRect(z.x,z.y,z.w,z.h);ctx.setLineDash([]);
+      ctx.font="900 17px Outfit";ctx.textAlign="left";const w=ctx.measureText(z.n).width;ctx.fillStyle="rgba(14,20,36,.85)";rr(z.x+8,z.y+8,w+20,28,8);ctx.fill();ctx.fillStyle="#ffc61a";ctx.fillText(z.n,z.x+18,z.y+28);}
+  });
+  ctx.textAlign="center";
+  /* portée wifi */
+  G.nodes.filter(n=>n.t==="ap").forEach(a=>{ctx.fillStyle=portsUsed(a)?"rgba(59,130,246,.10)":"rgba(239,68,68,.08)";ctx.strokeStyle=portsUsed(a)?"rgba(59,130,246,.55)":"rgba(239,68,68,.5)";ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(a.x,a.y,DEV.ap.radius,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);});
+  /* liaisons wifi */
+  G.nodes.filter(n=>n.ap).forEach(n=>{const a=node(n.ap);if(!a)return;ctx.strokeStyle="rgba(96,165,250,.7)";ctx.lineWidth=2;ctx.setLineDash([3,6]);ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(a.x,a.y);ctx.stroke();ctx.setLineDash([]);});
+  /* câbles */
+  G.links.forEach(l=>{const a=node(l.a),b=node(l.b);if(!a||!b)return;const ld=load(l)/cap(l);
+    const col=l.broken?"#64748b":l.fibre?(ld>.85?"#ef4444":"#67e8f9"):ld>.85?"#ef4444":ld>.5?"#f59e0b":"#9fe870";
+    ctx.lineCap="round";ctx.strokeStyle="rgba(10,15,30,.75)";ctx.lineWidth=l.fibre?11:10;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle=col;ctx.lineWidth=l.fibre?6:5;if(l.broken)ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+    if(l.broken){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(mx,my,11,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 15px Outfit";ctx.fillText("!",mx,my+5);}
+  });
+  /* câble en cours */
+  if(drag){const a=node(drag.from);const ok=drag.ok;ctx.strokeStyle=ok?"#ffc61a":"#ef4444";ctx.lineWidth=5;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(drag.x,drag.y);ctx.stroke();ctx.setLineDash([]);
+    const m=Math.round(Math.hypot(drag.x-a.x,drag.y-a.y)/PXM);ctx.font="900 16px Outfit";const txt=m+" m · "+m+" crédits";const w=ctx.measureText(txt).width+16;ctx.fillStyle="rgba(14,20,36,.9)";rr(drag.x+14,drag.y-30,w,26,8);ctx.fill();ctx.fillStyle=G.cr>=m?"#ffc61a":"#ef4444";ctx.textAlign="left";ctx.fillText(txt,drag.x+22,drag.y-12);ctx.textAlign="center";}
+  /* paquets */
+  G.pk.forEach(p=>{let x,y;if(p.moving){const a=node(p.from),b=node(p.to);if(!a||!b)return;x=a.x+(b.x-a.x)*p.u;y=a.y+(b.y-a.y)*p.u;}else{const n=node(p.at);if(!n)return;const k=(p.id%7)/7*6.28;x=n.x+Math.cos(k+G.t)*30;y=n.y+Math.sin(k+G.t)*30;}
+    const r=PK[p.type].w>1?8:6;ctx.fillStyle=p.junk?"#64748b":PK[p.type].c;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=p.moving?10:0;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+    if(!p.moving&&p.blocked){ctx.strokeStyle="#ef4444";ctx.lineWidth=2;ctx.stroke();}});
+  /* appareils */
+  G.nodes.forEach(n=>drawNode(n));
+  if(hover&&tool!=="cable"&&tool!=="del"&&tool!=="fibre"){const z=zoneAt(hover.x,hover.y);const ok=zoneOpen(z)||!z;ctx.globalAlpha=.6;drawIcon(DEV[tool].img,hover.x,hover.y,44);ctx.globalAlpha=1;
+    if(tool==="ap"){ctx.strokeStyle=ok?"#3b82f6":"#ef4444";ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(hover.x,hover.y,DEV.ap.radius,0,7);ctx.stroke();ctx.setLineDash([]);}}
 }
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawIcon(k,x,y,sz){const im=ICONS[k];if(im&&im.complete&&im.naturalWidth){const r=Math.min(sz/im.naturalWidth,sz/im.naturalHeight);ctx.drawImage(im,x-im.naturalWidth*r/2,y-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);}else{ctx.fillStyle="#3b82f6";ctx.fillRect(x-sz/3,y-sz/3,sz/1.5,sz/1.5);}}
+function drawNode(n){const d=DEV[n.t],big=d.infra,R=big?30:27,sc=1+(n.pop||0)*.6;
+  ctx.save();ctx.translate(n.x,n.y);ctx.scale(sc,sc);
+  const conn=d.infra||n.connOk;const mood=n.mood;const ring=n.off>0?"#64748b":!conn?"#ef4444":mood>.6?"#22c55e":mood>.3?"#f59e0b":"#ef4444";
+  ctx.fillStyle="rgba(10,15,30,.35)";ctx.beginPath();ctx.ellipse(0,R-2,R*.9,7,0,0,7);ctx.fill();
+  ctx.fillStyle="#fff";rr(-R,-R,R*2,R*2,12);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=d.infra?"#1d2846":ring;ctx.stroke();
+  if(n.flash){ctx.strokeStyle="#ffc61a";ctx.lineWidth=6;ctx.globalAlpha=n.flash/.35;ctx.stroke();ctx.globalAlpha=1;n.flash=Math.max(0,n.flash-.016);}
+  drawIcon(d.img,0,0,R*1.65);
+  if(d.ports>1){const u=portsUsed(n);for(let i=0;i<d.ports;i++){ctx.fillStyle=i<u?"#22c55e":"#cbd5e1";ctx.beginPath();ctx.arc(-R+6+i*((R*2-12)/(d.ports-1)),R+9,3.5,0,7);ctx.fill();}}
+  if(n.t==="ap"){ctx.fillStyle="#1d2846";rr(R-10,-R-10,26,20,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 12px Outfit";ctx.fillText((n.cl||0)+"/"+d.clients,R+3,-R+4);}
+  const wq=G.pk.filter(p=>!p.moving&&p.at===n.id&&p.src===n.id).length;
+  if(n.off>0){ctx.fillStyle="#64748b";rr(-R,-R-24,R*2,18,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 11px Outfit";ctx.fillText("Hors ligne",0,-R-11);}
+  else if(n.virus){ctx.fillStyle="#a855f7";rr(-R,-R-24,R*2,18,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 11px Outfit";ctx.fillText("Virus",0,-R-11);}
+  else if(!conn&&d.gen){ctx.fillStyle="#ef4444";rr(-R-6,-R-24,R*2+12,18,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 11px Outfit";ctx.fillText(d.wifi?"Pas de Wi-Fi":"Non raccordé",0,-R-11);}
+  else if(n.err>0){ctx.globalAlpha=Math.min(1,n.err);ctx.fillStyle="#ef4444";rr(-R-4,-R-24,R*2+8,18,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 11px Outfit";ctx.fillText(n.errTxt,0,-R-11);ctx.globalAlpha=1;n.err-=.016;}
+  if(n.t==="box"&&G.storm>0){ctx.fillStyle="#ef4444";rr(-R-6,-R-24,R*2+12,18,6);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 11px Outfit";ctx.fillText("Redémarrage",0,-R-11);}
+  ctx.restore();}
+let connT=0;
+function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  if(G&&!G.over&&!G.paused){step(dt);connT-=dt;if(connT<=0){connT=.5;G.nodes.forEach(n=>{if(!DEV[n.t].infra)n.connOk=n.t==="printer"?!!route(n,"box")||G.nodes.some(m=>DEV[m.t].gen&&route(m,"printer")):n.t==="server"?!!route(n,"box")||G.nodes.some(m=>DEV[m.t].gen&&route(m,"server")):connected(n);});}updHUD();}
+  if(G)draw();}
+
+/* ---------- interface ---------- */
+function updHUD(){$("cr").textContent=Math.floor(G.cr);$("sc").textContent=G.sc;$("wk").textContent=G.week;$("wbar").style.width=(100*G.wt/G.WEEK)+"%";$("satb").style.width=G.sat+"%";
+  document.querySelectorAll(".tool[data-c]").forEach(b=>b.disabled=G.cr<+b.dataset.c);}
+function renderTools(){
+  const T=[["cable","Câble","d-switch","1 crédit / m"],["switch","Switch","d-switch",COST.switch+" crédits"],["ap","Borne Wi-Fi","d-ap",COST.ap+" crédits"],["fibre","Fibre","d-cloud","+"+COST.fibre+" / m"],["del","Retirer","","Rembourse 50 %"]];
+  $("tools").innerHTML=T.map(([k,n,im,c])=>'<button class="tool'+(tool===k?" on":"")+'" data-act="tool" data-k="'+k+'"'+(k==="switch"?' data-c="'+COST.switch+'"':k==="ap"?' data-c="'+COST.ap+'"':'')+'>'+(k==="cable"?'<svg width="36" height="36" viewBox="0 0 36 36"><path d="M6 28C14 28 12 8 30 8" fill="none" stroke="#9fe870" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="28" r="4" fill="#fff"/><circle cx="30" cy="8" r="4" fill="#fff"/></svg>':k==="del"?'<svg width="36" height="36" viewBox="0 0 36 36"><path d="M9 9l18 18M27 9L9 27" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/></svg>':(IMG[im]?'<img src="'+IMG[im]+'" alt="">':''))+'<span>'+n+'<small>'+c+'</small></span></button>').join("");
+}
+function renderSide(){
+  $("alerts").innerHTML=G.alerts.map(a=>'<button class="alert" data-act="fix" data-id="'+a.id+'">Panne : '+esc(a.n)+'<small>'+esc(a.d)+' Clique pour réparer ('+Math.ceil(a.t)+' s).</small></button>').join("");
+  const L=OBJ[G.week]||[{t:"Garde le réseau en vie le plus longtemps possible",k:"sat",n:1}];
+  $("objs").innerHTML=L.map((o,i)=>{const done=G.objDone[G.week+"-"+i],p=done?1:objProgress(o);return '<div class="obj'+(done?" done":"")+'">'+esc(o.t)+'<small>'+(done?"Réussi : +60 crédits":Math.round(p*100)+" %")+'</small><div class="pb"><i style="width:'+(p*100)+'%"></i></div></div>';}).join("");
+}
+let bT=0;function banner(t,ms){$("banner").textContent=t;$("banner").classList.remove("hide");clearTimeout(bT);bT=setTimeout(()=>$("banner").classList.add("hide"),ms||2500);}
+function nodeAt(p){return G.nodes.find(n=>dist(n,p)<34);}
+function linkAt(p){let best=null,bd=14;G.links.forEach(l=>{const a=node(l.a),b=node(l.b);const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let u=((p.x-a.x)*dx+(p.y-a.y)*dy)/L;u=Math.max(0,Math.min(1,u));const dd=Math.hypot(a.x+u*dx-p.x,a.y+u*dy-p.y);if(dd<bd){bd=dd;best=l;}});return best;}
+function canLink(a,b){
+  const da=DEV[a.t],db=DEV[b.t];
+  if(da.wifi||db.wifi)return "Les tablettes et smartphones se connectent en Wi-Fi : installe une borne à proximité.";
+  if(!da.infra&&!db.infra)return "Un "+da.n.toLowerCase()+" n’a qu’une prise réseau : relie-le à un switch ou à la box.";
+  if(linkBetween(a.id,b.id))return "Ces deux appareils sont déjà reliés.";
+  if(portsUsed(a)>=da.ports)return da.n+" : tous les ports sont pris"+(a.t==="box"?" (4). Ajoute un switch.":".");
+  if(portsUsed(b)>=db.ports)return db.n+" : tous les ports sont pris"+(b.t==="box"?" (4). Ajoute un switch.":".");
+  if(meters(a,b)>110)return "Câble trop long (plus de 100 m) : le signal s’affaiblit. Ajoute un switch entre les deux.";
+  return "";}
+cv.addEventListener("pointerdown",e=>{
+  if(!G||G.over||!$("ov").classList.contains("hide"))return;const p=toWorld(e),n=nodeAt(p);
+  if(tool==="switch"||tool==="ap"){const z=zoneAt(p.x,p.y);if(z&&!zoneOpen(z)){banner("Cette zone n’est pas encore ouverte.");return;}if(n){banner("Place-le sur un espace libre.");return;}
+    const c=COST[tool];if(G.cr<c){banner("Pas assez de crédits.");return;}G.cr-=c;const m=addNode(tool,p.x,p.y);m.pop=1;banner(DEV[tool].n+" installé. Relie-le au réseau avec un câble.",2500);tool="cable";renderTools();return;}
+  if(tool==="del"){if(n&&!n.fixed){G.links=G.links.filter(l=>{if(l.a===n.id||l.b===n.id){G.cr+=l.m*.5;return false;}return true;});G.nodes.splice(G.nodes.indexOf(n),1);G.cr+=COST[n.t]*.5;banner(DEV[n.t].n+" retiré.");return;}
+    const l=linkAt(p);if(l){G.links.splice(G.links.indexOf(l),1);G.cr+=l.m*.5*(l.fibre?1+COST.fibre:1);banner("Câble retiré.");}return;}
+  if(tool==="fibre"){const l=linkAt(p);if(!l){banner("Clique sur un câble pour le passer en fibre.");return;}if(l.fibre)return;const c=Math.ceil(l.m*COST.fibre);if(G.cr<c){banner("Il faut "+c+" crédits.");return;}G.cr-=c;l.fibre=1;banner("Fibre optique posée : 7 paquets à la fois au lieu de 3.",2600);return;}
+  if(n){drag={from:n.id,x:p.x,y:p.y,ok:true};cv.setPointerCapture(e.pointerId);}
+});
+cv.addEventListener("pointermove",e=>{if(!G)return;const p=toWorld(e);hover=p;
+  if(drag){drag.x=p.x;drag.y=p.y;const t=nodeAt(p);drag.ok=!t||t.id===drag.from||!canLink(node(drag.from),t);$("tip").classList.add("hide");return;}
+  const n=nodeAt(p),l=!n&&linkAt(p);const tip=$("tip");
+  if(n){const d=DEV[n.t];tip.innerHTML='<b>'+d.n+'</b>'+(d.ports>0?'Ports : '+portsUsed(n)+' / '+d.ports+'<br>':'')+(d.wifi?(n.ap?'Connecté en Wi-Fi':'Aucune borne Wi-Fi à portée')+'<br>':'')+(d.gen?'Humeur : '+(n.mood>.6?'contente':n.mood>.3?'agacée':'furieuse'):'')+(d.target?'Reçoit les paquets « '+PK[d.target].n+' »':'');}
+  else if(l){tip.innerHTML='<b>Câble '+(l.fibre?'fibre':'cuivre')+'</b>'+l.m+' m · charge '+load(l)+' / '+cap(l)+(l.fibre?'':'<br>Passe-le en fibre s’il sature.');}
+  if(n||l){tip.classList.remove("hide");tip.style.left=Math.min(innerWidth-270,e.clientX+14)+"px";tip.style.top=(e.clientY+14)+"px";}else tip.classList.add("hide");
+});
+cv.addEventListener("pointerleave",()=>{hover=null;$("tip").classList.add("hide");});
+cv.addEventListener("pointerup",e=>{if(!drag)return;const p=toWorld(e),n=nodeAt(p),a=node(drag.from);drag=null;
+  if(!n||n.id===a.id)return;const why=canLink(a,n);if(why){banner(why,3200);return;}
+  const m=meters(a,n);if(G.cr<m){banner("Il faut "+m+" crédits pour ce câble.");return;}G.cr-=m;G.links.push({id:"l"+uid++,a:a.id,b:n.id,m,fibre:0});});
+
+/* ---------- écrans ---------- */
 function showOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
 function closeOv(){$("ov").classList.add("hide");}
-function howSVG(k){
-  if(k===0)return '<svg viewBox="0 0 200 56"><line x1="40" y1="28" x2="160" y2="28" stroke="#2364d2" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="28" r="14" fill="#fff" stroke="#2364d2" stroke-width="5"/><rect x="146" y="14" width="28" height="28" fill="#fff" stroke="#e08a00" stroke-width="5"/><path d="M80 18 L100 28 L80 38" fill="none" stroke="#1b1d23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  if(k===1)return '<svg viewBox="0 0 200 56"><line x1="30" y1="28" x2="170" y2="28" stroke="#1b9e5a" stroke-width="8" stroke-linecap="round"/><rect x="88" y="20" width="16" height="16" fill="#e08a00"/><rect x="156" y="14" width="28" height="28" fill="#fff" stroke="#e08a00" stroke-width="5"/><circle cx="30" cy="28" r="14" fill="#fff" stroke="#2364d2" stroke-width="5"/></svg>';
-  return '<svg viewBox="0 0 200 56"><circle cx="70" cy="28" r="14" fill="#fff" stroke="#2364d2" stroke-width="5"/><path d="M70 6 A22 22 0 1 1 48 28" fill="none" stroke="#e63946" stroke-width="6"/>'+[0,1,2,3,4,5,6].map(i=>'<circle cx="'+(100+i*12)+'" cy="22" r="5" fill="'+(i>5?"#e63946":"#9b3fd4")+'"/>').join("")+'</svg>';
-}
-function menu(){
-  if(G)G.over=true;
-  showOv('<h2>Réseau Express</h2><p class="sub">Relie les appareils pour que les paquets de données arrivent à destination.</p><div class="how">'+
-   '<div>'+howSVG(0)+'<b>Pose des câbles</b>Glisse d’un appareil à un autre. Clic sur un câble : tu le récupères.</div>'+
-   '<div>'+howSVG(1)+'<b>Les paquets voyagent</b>Un carré orange va vers un serveur, par le chemin le plus court.</div>'+
-   '<div>'+howSVG(2)+'<b>Évite la saturation</b>Plus de 6 paquets en attente : le cercle rouge se remplit.</div></div>'+
-   '<p class="sub">Chaque fin de semaine : 2 questions. Une bonne réponse = une amélioration du réseau.</p>'+
-   setupHTML()+'<div class="row"><button class="btn" data-act="start">Lancer le réseau</button></div>');
-}
+function gameOver(){G.over=true;const best=Math.max(G.sc,+(localStorage.getItem("re-best")||0));try{localStorage.setItem("re-best",best);}catch(e){}
+  showOv('<h2>Réseau <b>en panne</b></h2><p class="sub">Les utilisateurs ont perdu patience à la semaine '+G.week+'.</p><div class="score"><div>Paquets livrés<b>'+G.sc+'</b></div><div>Semaines<b>'+G.week+'</b></div><div>Bonnes réponses<b>'+G.ok+'/'+G.tot+'</b></div><div>Record<b>'+best+'</b></div></div><div class="row"><button class="btn" data-act="start">Rejouer</button><button class="btn alt" data-act="menu">Menu</button></div>');}
+function menu(){if(G)G.over=true;
+  const ic=k=>IMG[k]?'<img src="'+IMG[k]+'" alt="">':'';
+  showOv((IMG.map?'<img class="hero" src="'+IMG.map+'" alt="">':'')+'<h2>Réseau <b>Express</b></h2><p class="sub">Tu es l’administrateur réseau du collège. Raccorde chaque salle, fais circuler les données sans embouteillage.</p><div class="how">'+
+   '<div>'+ic("d-switch")+'<b>Switchs et box</b>Un ordinateur n’a qu’une prise. Passe par des switchs (8 ports) jusqu’à la box Internet.</div>'+
+   '<div>'+ic("d-ap")+'<b>Wi-Fi</b>Tablettes et smartphones ont besoin d’une borne Wi-Fi à portée, reliée au réseau.</div>'+
+   '<div>'+ic("d-server")+'<b>Débit</b>Un câble cuivre transporte 3 paquets à la fois. S’il vire au rouge, passe-le en fibre.</div></div>'+
+   '<p class="sub">Les câbles se paient au mètre. Les pannes se réparent en répondant à une question. Chaque semaine, une nouvelle zone s’ouvre.</p>'+
+   '<div class="row"><button class="btn" data-act="start">Prendre son poste</button></div>');}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==="start")newGame(readSetup($("box")));
+  if(a==="start")newGame();
   else if(a==="ans")answer(+b.dataset.i);
   else if(a==="qnext")afterQ();
-  else if(a==="bon")bonus(b.dataset.k);
-  else if(a==="again")newGame(G.f);
+  else if(a==="resume"){closeOv();G.paused=false;renderSide();}
   else if(a==="menu")menu();
+  else if(a==="tool"){tool=tool===b.dataset.k&&b.dataset.k!=="cable"?"cable":b.dataset.k;renderTools();banner({cable:"Glisse d’un appareil à un autre pour poser un câble.",switch:"Clique sur un espace libre pour poser le switch.",ap:"Clique pour poser la borne : elle couvre le cercle bleu.",fibre:"Clique sur un câble pour le passer en fibre.",del:"Clique sur un câble ou un équipement à retirer."}[tool],2500);}
+  else if(a==="fix"){const al=G.alerts.find(x=>x.id===+b.dataset.id);if(al&&!al.asking){al.asking=1;askQ("Réparation : "+al.n,ok=>{fixAlert(al,ok);banner(ok?"Panne réparée !":"Mauvaise réponse : la réparation prendra du temps.",2600);if(!ok)G.sat=Math.max(0,G.sat-4);});}}
+  else if(a==="side")$("side").classList.toggle("open");
   else if(a==="pause"&&G&&!G.over&&$("ov").classList.contains("hide")){G.paused=!G.paused;$("pbtn").textContent=G.paused?"Reprendre":"Pause";banner(G.paused?"En pause":"C’est reparti",1200);}
 });
 document.addEventListener("keydown",e=>{
-  if(wq&&wq.q&&/^[1-4]$/.test(e.key)){answer(+e.key-1);}
-  if(e.key===" "&&G&&!G.over&&$("ov").classList.contains("hide")){e.preventDefault();$("pbtn").click();}
+  if(curQ&&!curQ.done&&/^[1-4]$/.test(e.key))answer(+e.key-1);
+  else if(curQ&&curQ.done&&e.key==="Enter"){e.preventDefault();afterQ();}
+  else if(e.key===" "&&G&&!G.over&&$("ov").classList.contains("hide")){e.preventDefault();$("pbtn").click();}
+  else if(G&&$("ov").classList.contains("hide")){const m={c:"cable",s:"switch",w:"ap",f:"fibre",r:"del",Escape:"cable"}[e.key];if(m){tool=m;renderTools();}}
 });
-window.__net=()=>G&&{nodes:G.nodes.map(n=>({x:n.x,y:n.y,t:n.t,q:n.q.length})),links:G.links.length,score:G.score,view};
-bindChips($("box"));
+setInterval(()=>{if(G&&!G.over&&!G.paused)renderSide();},1000);
+window.__net=()=>G;
 resize();menu();
 }
 </script>

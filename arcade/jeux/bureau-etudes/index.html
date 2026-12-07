@@ -104,6 +104,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <div class="overlay" id="ov"><div class="box" id="box"></div></div>
 
+
+<style>
+/* refonte graphique : décors et portraits illustrés */
+body{background:radial-gradient(circle at 50% 35%,#ff9a62,var(--bg) 55%,light-dark(#c9481c,#2e1209))}
+.gauges{background:linear-gradient(#2a2733,#1d1b22);border:3px solid #ffffff22}
+.scene .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene .tint{position:absolute;inset:0;pointer-events:none}
+.scene .pt.pimg{object-fit:contain;filter:drop-shadow(0 6px 0 #1d1b2255);bottom:-8px;width:210px;height:210px}
+.scene .pt.pimg{animation:enter .45s cubic-bezier(.2,1.4,.4,1)}@keyframes enter{from{transform:translate(-50%,40px) scale(.9);opacity:0}}
+img.mini.pimg{object-fit:contain;border-radius:50%;background:light-dark(#fff1d6,#33302a);border:3px solid var(--frame)}
+.lore img{width:120px;height:120px;object-fit:contain;border-radius:50%;background:light-dark(#fff1d6,#33302a);border:3px solid #1d1b22}
+.card{background:linear-gradient(light-dark(#fffdf8,#23252d),light-dark(#f6efe2,#1c1e25))}
+.hero{width:100%;height:210px;object-fit:cover;object-position:50% 62%;border-radius:16px;border:3px solid #1d1b22;margin:8px 0 4px}
+@media(max-width:600px){.lore img{width:80px;height:80px}.scene .pt.pimg{width:180px;height:180px}}
+</style>
 <script>/* Banque commune — Technologie Cycle 4 + révisions brevet
    Format : [thème, brevet(0/1), question, bonne réponse, faux1, faux2, faux3, explication] */
 const THEMES={M:"Matériaux",E:"Énergie",I:"Information et réseaux",P:"Programmation",O:"Objets et conception"};
@@ -245,6 +260,23 @@ function bindChips(root){
 <script>
 {
 const $=id=>document.getElementById(id);
+const BEI={"p-odette":"img/p-odette.webp",
+"p-dg":"img/p-dg.webp",
+"p-ing":"img/p-ing.webp",
+"p-com":"img/p-com.webp",
+"p-eco":"img/p-eco.webp",
+"p-tech":"img/p-tech.webp",
+"p-info":"img/p-info.webp",
+"p-cli":"img/p-cli.webp",
+"p-sta":"img/p-sta.webp",
+"bg-bureau":"img/bg-bureau.webp",
+"bg-atelier":"img/bg-atelier.webp",
+"bg-labo":"img/bg-labo.webp",
+"bg-usine":"img/bg-usine.webp",
+"bg-magasin":"img/bg-magasin.webp",
+"bg-banque":"img/bg-banque.webp",
+"bg-recyclerie":"img/bg-recyclerie.webp",
+"bg-produit":"img/bg-produit.webp"};
 const GA=[{k:"b",n:"Budget",c:"#ffc61a"},{k:"p",n:"Planète",c:"#2bb673"},{k:"c",n:"Clients",c:"#3a8dff"},{k:"e",n:"Équipe",c:"#ff5a7a"}];
 const ICON={
  b:'<circle cx="26" cy="26" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M31 18c-2-2-9-2-10 2s9 4 9 8-8 4-10 2M26 14v4M26 34v4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
@@ -314,6 +346,7 @@ let G=null,picker=null,cur=null,phase="front";
 
 /* --- Dessins --- */
 function portrait(p,cls){
+  if(BEI['p-'+p])return '<img class="'+(cls||"pt")+' pimg" src="'+BEI['p-'+p]+'" alt="">';
   const P=PEOPLE[p];let back="",front="",hair="";
   const H=P.hair;
   if(P.style==="bun"){back='<circle cx="80" cy="26" r="16" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';hair='<path d="M44 66c-2-26 14-40 36-40s38 14 36 40c-6-14-18-22-36-22s-30 8-36 22z" fill="'+H+'" stroke="#1d1b22" stroke-width="3"/>';}
@@ -344,6 +377,7 @@ function portrait(p,cls){
    '<path d="M70 96q10 8 20 0" stroke="#1d1b22" stroke-width="3" fill="none" stroke-linecap="round"/>'+front+'</svg>';
 }
 function scene(k,c){
+  if(BEI['bg-'+k])return '<img class="bgimg" src="'+BEI['bg-'+k]+'" alt=""><div class="tint" style="background:linear-gradient(transparent 45%,'+c+'66)"></div>';
   const sky='<rect width="320" height="200" fill="'+c+'" opacity=".22"/>';
   const S={
   bureau:'<rect width="320" height="200" fill="#f7efe2"/><rect x="200" y="22" width="96" height="72" rx="4" fill="#bfe3ff" stroke="#1d1b22" stroke-width="3"/><path d="M200 70l20-14 16 10 24-22 36 30v20h-96z" fill="#8fc7a0"/><path d="M248 22v72M200 58h96" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="26" width="70" height="52" rx="3" fill="#fff" stroke="#1d1b22" stroke-width="3"/><path d="M34 66l14-12 12 6 20-18" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/><rect y="150" width="320" height="50" fill="#c98b54"/><rect y="146" width="320" height="8" fill="#a8703f"/><path d="M28 146v-20c0-10 18-10 18 0v20" fill="#2bb673" stroke="#1d1b22" stroke-width="3"/><rect x="24" y="132" width="26" height="16" fill="#e07a45" stroke="#1d1b22" stroke-width="3"/>',
@@ -425,7 +459,7 @@ function choose(side){
   const chips=Object.entries(fx).map(([k,v])=>'<span class="'+(v>0?"up":"dn")+'">'+GA.find(g=>g.k===k).n+(v>0?" ▲":" ▼")+(Math.abs(v)>=10?(v>0?"▲":"▼"):"")+'</span>').join("");
   const k=$("card");k.classList.remove("flip");void k.offsetWidth;k.classList.add("flip");
   setTimeout(()=>{
-    $("cbody").innerHTML=frame(cur.ch,"Conséquence")+'<div class="back">'+portrait(cur.p,"mini").replace('class="mini"','class="mini" style="width:96px;height:96px;align-self:center"')+
+    $("cbody").innerHTML=frame(cur.ch,"Conséquence")+'<div class="back">'+portrait(cur.p,"mini").replace('class="mini','style="width:96px;height:96px;align-self:center" class="mini')+
      '<h3>'+esc(title)+'</h3><p class="cons">'+esc(cons)+'</p><div class="fx">'+chips+'</div>'+
      (learn?'<div class="learn"><small>À retenir</small><p>'+esc(learn)+'</p></div>':'')+
      '<button class="next" data-act="next">Mois suivant →</button></div>';
@@ -461,7 +495,7 @@ card.addEventListener("pointercancel",()=>{down=false;card.classList.remove("dra
 function showOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
 function closeOv(){$("ov").classList.add("hide");}
 function menu(){
-  showOv('<h2>Le Bureau d’Études</h2><div class="lore">'+portrait("odette","x")+'<p>À Valmont, Odette, inventrice, prend sa retraite. Elle te confie son atelier et une mission : concevoir <b>la Libellule</b>, une trottinette électrique pour aller au collège.</p></div>'+
+  showOv('<h2>Le Bureau d’Études</h2>'+(BEI['bg-produit']?'<img class="hero" src="'+BEI['bg-produit']+'" alt="">':'')+'<div class="lore">'+portrait("odette","x")+'<p>À Valmont, Odette, inventrice, prend sa retraite. Elle te confie son atelier et une mission : concevoir <b>la Libellule</b>, une trottinette électrique pour aller au collège.</p></div>'+
    '<div class="chaps">'+CH.map((c,i)=>'<div style="background:'+c.c+'">'+(i+1)+'. '+c.n+'</div>').join("")+'</div>'+
    '<p class="sub">Chaque mois, une décision. Au dos de la carte : la conséquence et ce qu’il faut retenir. Garde les 4 jauges en équilibre pendant '+GOAL+' mois.</p>'+
    setupHTML()+'<div class="row"><button class="btn" data-act="start">Entrer dans l’atelier</button></div>');
