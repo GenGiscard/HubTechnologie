@@ -102,9 +102,28 @@ L.demo=(c,k,T,cx,cy,s=1,o={})=>{ c.save(); c.translate(cx,cy); c.scale(s,s); con
  if(k==='ap'||k==='sp'||k==='cp'){ const P=L.iso(0,10,62); plan(c,P,CA);
   if(k==='ap') L.cube(c,P,0,0,.45,.9,{t:[.9*Math.sin(T*.8),.6*Math.cos(T*.7),0],r:[0,0,T*.7],col:CB});
   if(k==='sp'){ const x=1.3*Math.sin(T*.8), y=.9*Math.cos(T*.6), q=P(x,y,.5); ball(c,q[0],q[1],30,CB,T*2.5); }
-  if(k==='cp'){ const x=.8*Math.sin(T*.5), y=.9*Math.sin(T*.9), r=.45, a=y/r, A=P(x-1.2,y,r), B=P(x+1.2,y,r), R=r*62; c.lineCap='butt'; c.strokeStyle=lin(c,0,A[1]-R,0,A[1]+R,[[0,shade(CB,.6)],[.5,CB],[1,shade(CB,-.35)]]); c.lineWidth=2*R; c.beginPath(); c.moveTo(A[0],A[1]); c.lineTo(B[0],B[1]); c.stroke();
-   for(let j=0;j<4;j++){ const b=a+j*PI/2; if(Math.cos(b)<=.05) continue; const off=R*Math.sin(b)*.9; c.strokeStyle=`rgba(255,255,255,${.85*Math.cos(b)})`; c.lineWidth=3; c.beginPath(); c.moveTo(A[0],A[1]+off); c.lineTo(B[0],B[1]+off); c.stroke(); }
-   c.fillStyle=shade(CB,.25); c.beginPath(); c.ellipse(B[0],B[1],R*.55,R,-.5,0,7); c.fill(); c.strokeStyle='rgba(15,23,42,.6)'; c.lineWidth=1.5; c.stroke(); }
+  if(k==='cp'){ const x=.8*Math.sin(T*.5), y=.9*Math.sin(T*.9), r=.42, a=y/r, S=62;
+   /* cylindre d'axe x posé sur le plan (z = r), projeté en iso : cercles d'extrémité dans le plan (y,z) */
+   const cerc=(xx,rr,n=40)=>[...Array(n)].map((_,i)=>{ const b=i/n*2*PI; return P(xx,y+rr*Math.cos(b),r+rr*Math.sin(b)); });
+   const env=pts=>{ const p=pts.slice().sort((u,v)=>u[0]-v[0]||u[1]-v[1]), cr=(o,u,v)=>(u[0]-o[0])*(v[1]-o[1])-(u[1]-o[1])*(v[0]-o[0]), lo=[], hi=[];
+    for(const q of p){ while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
+    for(const q of p.slice().reverse()){ while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],q)<=0) hi.pop(); hi.push(q); } return lo.slice(0,-1).concat(hi.slice(0,-1)); };
+   const poly=pts=>{ c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); };
+   const ux=.5, uy=-.866; // perpendiculaire à l'axe x à l'écran
+   const tronc=(x0,x1,rr,col)=>{ const A=cerc(x0,rr), B=cerc(x1,rr), m=P((x0+x1)/2,y,r), R=rr*S;
+    c.fillStyle=lin(c,m[0]+ux*R,m[1]+uy*R,m[0]-ux*R,m[1]-uy*R,[[0,shade(col,.55)],[.45,col],[1,shade(col,-.45)]]); poly(env(A.concat(B))); c.fill(); c.strokeStyle='rgba(15,23,42,.55)'; c.lineWidth=1.5; c.stroke();
+    return B; };
+   // ombre de contact sur la table
+   const o1=P(x-1.35,y,0), o2=P(x+1.35,y,0); c.strokeStyle='rgba(15,23,42,.28)'; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(o1[0],o1[1]); c.lineTo(o2[0],o2[1]); c.stroke();
+   tronc(x-1.75,x-1.15,.13,shade(CB,-.15));
+   const B=tronc(x-1.15,x+1.15,r,CB);
+   // génératrices tournantes (montrent Rx) : seulement sur la face visible (normale vers l'observateur)
+   for(let j=0;j<6;j++){ const b=a+j*PI/3, vis=Math.cos(b)+Math.sin(b); if(vis<=.15) continue; const p1=P(x-1.15,y+r*Math.cos(b),r+r*Math.sin(b)), p2=P(x+1.15,y+r*Math.cos(b),r+r*Math.sin(b));
+    c.strokeStyle=`rgba(255,255,255,${Math.min(.8,vis*.55)})`; c.lineWidth=2.5; c.beginPath(); c.moveTo(p1[0],p1[1]); c.lineTo(p2[0],p2[1]); c.stroke(); }
+   // face d'extrémité visible (x+)
+   c.fillStyle=shade(CB,.3); poly(B); c.fill(); c.strokeStyle='rgba(15,23,42,.55)'; c.lineWidth=1.5; c.stroke();
+   for(let j=0;j<3;j++){ const b=a+j*2*PI/3, q=P(x+1.15,y+r*.8*Math.cos(b),r+r*.8*Math.sin(b)), m=P(x+1.15,y,r); c.strokeStyle=shade(CB,-.2); c.lineWidth=2; c.beginPath(); c.moveTo(m[0],m[1]); c.lineTo(q[0],q[1]); c.stroke(); }
+   const Bp=tronc(x+1.15,x+1.75,.13,shade(CB,-.15)); c.fillStyle=shade(CB,.15); poly(Bp); c.fill(); c.strokeStyle='rgba(15,23,42,.55)'; c.lineWidth=1.2; c.stroke(); }
   if(f) D.pastille(c,{ap:'Tx, Ty, Rz',sp:'Tx, Ty, Rx, Ry, Rz',cp:'Tx, Ty, Rx, Rz'}[k],0,150,'#dc2626',{s:13}); }
  if(k==='sc'){ const tx=120*sn; c.fillStyle='rgba(37,99,235,.10)'; c.fillRect(-215,-44,430,88); rectP(c,-215,-64,430,20,CA); rectP(c,-215,44,430,20,CA); ball(c,tx,0,43,CB,T*2.2);
   if(f){ flH(c,-120,120,110,'#dc2626','Tx'); D.pastille(c,'+ Rx, Ry, Rz',0,-96,'#dc2626',{s:13}); } }
