@@ -88,9 +88,19 @@ L.demo=(c,k,T,cx,cy,s=1,o={})=>{ c.save(); c.translate(cx,cy); c.scale(s,s); con
  if(k==='piv'||k==='pg'){ const tx=k==='pg'?55*sn:0, a=T*3; rectP(c,-90,-80,180,48,CA); rectP(c,-90,32,180,48,CA); cylH(c,-210+tx,210+tx,0,30,CB,a);
   if(k==='piv') for(const x of [-104,104]) cylH(c,x-10,x+10,0,44,CB,a);
   if(f){ rotX(c,232+tx,0,50,'#dc2626','Rx'); if(k==='pg') flH(c,-120,120,120,'#dc2626','Tx'); else D.pastille(c,'épaulements : pas de translation',0,120,'#334155',{s:12}); } }
- if(k==='glis'){ const tx=110*sn; rectP(c,-215,20,430,46,CA); rectP(c,-70+tx,-46,140,66,CB);
-  c.save(); c.translate(150,-112); c.scale(1.45,1.45); c.fillStyle='#fff'; c.strokeStyle='#cbd5e1'; c.lineWidth=1.5; D.boite(c,-60,-34,120,74,10); c.fill(); c.stroke(); c.fillStyle=CA; c.beginPath(); c.moveTo(-48,26); c.lineTo(48,26); c.lineTo(48,-4); c.lineTo(22,-4); c.lineTo(30,-22); c.lineTo(-30,-22); c.lineTo(-22,-4); c.lineTo(-48,-4); c.closePath(); c.fill(); c.fillStyle=CB; c.beginPath(); c.moveTo(-26,-26); c.lineTo(26,-26); c.lineTo(19,-8); c.lineTo(-19,-8); c.closePath(); c.fill(); c.fillRect(-26,-32,52,7); D.t(c,'vue en bout',0,52,{s:11,c:'#475569',w:800}); c.restore();
-  if(f) flH(c,-110,110,110,'#dc2626','Tx'); }
+ if(k==='glis'){ const P=L.iso(-10,0,58), tx=1.15*sn;
+  /* prisme d'axe x : profil [y,z] extrudé de x0 à x1, faces cachées éliminées (vue iso depuis (1,1,1)) */
+  const prisme=(pr,x0,x1,col,cache)=>{ let A=0; pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length]; A+=p[0]*q[1]-q[0]*p[1]; }); const sg=A>0?1:-1, faces=[];
+   pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length], ny=sg*(q[1]-p[1]), nz=-sg*(q[0]-p[0]), v=(ny+nz)/Math.hypot(ny,nz); if(v<=0.02) return; if(cache&&cache(p,q)) return;
+    faces.push({d:(p[0]+q[0])/2+(p[1]+q[1])/2,v,pts:[P(x0,...p),P(x1,...p),P(x1,...q),P(x0,...q)]}); });
+   faces.sort((a,b)=>a.d-b.d).forEach(f2=>{ c.fillStyle=shade(col,-.35+.6*f2.v); c.beginPath(); f2.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.5)'; c.lineWidth=1.3; c.stroke(); });
+   c.fillStyle=shade(col,.32); c.beginPath(); pr.forEach((p,i)=>{ const q=P(x1,...p); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.6)'; c.lineWidth=1.5; c.stroke(); };
+  // rail en queue d'aronde (bleu)
+  prisme([[-1.25,0],[1.25,0],[1.25,.32],[.45,.32],[.72,.8],[-.72,.8],[-.45,.32],[-1.25,.32]],-2.5,2.5,CA);
+  // coulisseau (orange) avec la rainure de même forme
+  prisme([[-1.05,.34],[-.47,.34],[-.74,.82],[.74,.82],[.47,.34],[1.05,.34],[1.05,1.35],[-1.05,1.35]],tx-.75,tx+.75,CB,(p,q)=>Math.abs(p[0]+q[0])/2<.9&&(p[1]+q[1])/2<.83);
+  if(f){ const a=P(-1.3,1.75,0), b=P(1.3,1.75,0), m=P(0,1.75,0); D.fl(c,m[0],m[1],b[0],b[1],'#dc2626',3.5,14); D.fl(c,m[0],m[1],a[0],a[1],'#dc2626',3.5,14); D.pastille(c,'Tx',m[0]+16,m[1]+22,'#dc2626',{s:12});
+   const e=P(-2.3,0,.8); D.pastille(c,'rail en queue d’aronde',e[0]-10,e[1]-26,'#475569',{s:11}); } }
  if(k==='hel'){ const u=Math.sin(T*.9), tx=60*u, a=tx/14*PI; cylH(c,-190+tx,190+tx,0,24,CB); c.strokeStyle='rgba(124,45,18,.5)'; c.lineWidth=2; for(let x=-186;x<186;x+=14){ c.beginPath(); c.moveTo(x+tx,-24); c.lineTo(x+tx+9,24); c.stroke(); }
   c.fillStyle='#334155'; c.fillRect(186+tx,-34,10,68);
   rectP(c,-42,-50,84,100,CA); [-24,0,24].forEach(x=>{ c.strokeStyle='rgba(30,58,138,.55)'; c.lineWidth=2; c.beginPath(); c.moveTo(x,-50); c.lineTo(x,50); c.stroke(); });
