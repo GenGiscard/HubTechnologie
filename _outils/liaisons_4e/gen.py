@@ -6,7 +6,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/hubtechnologie'
 CSS = open(os.path.join(ICI, 'runtime.css'), encoding='utf-8').read()
-JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, '..', 'commun', 'eval_hub.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'arcade.js'), encoding='utf-8').read()
+JS = open(os.path.join(ICI, 'runtime.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'support.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, '..', 'commun', 'eval_hub.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, '..', 'commun', 'atelier.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ICI, 'arcade.js'), encoding='utf-8').read()
 
 # ---------- aides de mise en forme mathématique ----------
 def fr(n, d): return f'<span class="fr"><span>{n}</span><span>{d}</span></span>'
@@ -143,6 +143,9 @@ def figs_js(missions, prefixe):
 
 def page_tp(S):
     T = S['tp']
+    import ateliers
+    if S['k'] in ateliers.DEFIS and not any(m.get('atelier') for m in T['missions']):
+        T = dict(T, missions=T['missions'] + [ateliers.mission(S['k'])])
     miss = ''.join(mission_html(m) for m in T['missions'])
     f = fichiers(S['k'])
     corps = f'''<div class="prog"><b>0 / {len(T["missions"])}</b><div class="barre"><i></i></div><button class="btn g" id="razTP">Remettre à zéro</button></div>
@@ -151,6 +154,11 @@ def page_tp(S):
 <div class="suite"><a class="btn s" href="{f["cours"]}">Revoir le cours</a><a class="btn p" href="{f["jeu"]}">Passer au jeu {svg("jeu", 16)}</a></div>'''
     anims = ''.join(f'K.anim("{aid}",{code});\n' for aid, code in T.get('anims', {}).items())
     anims += figs_js(T['missions'], '')
+    import json as _js
+    for m in T['missions']:
+        if m.get('atelier'):
+            cfg = dict(m['atelier'], cle='tp-' + S['k'] + '-' + m['id'])
+            anims += f'ATELIER.monter("at_{m["id"]}",{_js.dumps(cfg, ensure_ascii=False)},()=>document.dispatchEvent(new CustomEvent("atelier-ok",{{detail:"{m["id"]}"}})));\n'
     scripts = anims + f'K.tp("tp-{S["k"]}");' + '\n' + open(os.path.join(ICI, '..', 'commun', 'calc_sci.js'), encoding='utf-8').read()
     h = hero(S, f'Technologie 4e · {S["court"]} · TP', T['titre'], T['sous'], [f'<b>{len(T["missions"])}</b> missions', 'Mini-cours intégrés', 'Corrections détaillées'])
     return shell(S, 'tp', f'TP — {S["titre"]}', h, corps, scripts)

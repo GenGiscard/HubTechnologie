@@ -144,6 +144,7 @@ K.tp=(cle)=>{
    else { ret.className='retour ko'; ret.textContent=m.dataset.aide||'Pas encore : observe bien la figure, ouvre le mini-cours, puis réessaie.'; m.querySelector('.mc').classList.remove('shake'); void m.offsetWidth; m.querySelector('.mc').classList.add('shake'); }
    prog(); };
  });
+ document.addEventListener('atelier-ok',e=>{ const m=document.getElementById(e.detail); if(m){ etat[m.id]=1; m.classList.add('ok'); const ret=m.querySelector('.retour'); if(ret){ ret.className='retour ok'; ret.textContent='Défi réussi ! Relis la correction et recopie ton graphe.'; } prog(); } });
  const raz=document.getElementById('razTP'); if(raz) raz.onclick=()=>{ Object.keys(etat).forEach(k=>delete etat[k]); missions.forEach(m=>m.classList.remove('ok')); prog(); };
  prog();
 };
