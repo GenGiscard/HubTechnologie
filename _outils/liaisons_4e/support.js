@@ -92,16 +92,18 @@ L.demo=(c,k,T,cx,cy,s=1,o={})=>{ c.save(); c.translate(cx,cy); c.scale(s,s); con
   /* perspective cavalière : la vue de face (y,z) est en vraie grandeur, l'axe x (glissement) part en profondeur vers le haut à droite */
   const P=(x,y,z)=>[ (y+x*kc)*S, (-z-x*ks)*S+70 ];
   const vis=(nx,ny,nz)=>nx-kc*ny-ks*nz<-.02, prof=(x,y,z)=>x-kc*y-ks*z;
-  const cotes=(pr,x0,x1,col,cache)=>{ let A=0; pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length]; A+=p[0]*q[1]-q[0]*p[1]; }); const sg=A>0?1:-1, F=[];
+  const cotes=(pr,x0,x1,col,cache,b0=true,b1=true)=>{ let A=0; pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length]; A+=p[0]*q[1]-q[0]*p[1]; }); const sg=A>0?1:-1, F=[];
    pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length], ny=sg*(q[1]-p[1]), nz=-sg*(q[0]-p[0]), n=Math.hypot(ny,nz); if(!vis(0,ny/n,nz/n)) return; if(cache&&cache(p,q)) return;
     F.push({d:prof((x0+x1)/2,(p[0]+q[0])/2,(p[1]+q[1])/2),l:.5+.5*(nz/n)-.2*(ny/n),pts:[P(x0,...p),P(x1,...p),P(x1,...q),P(x0,...q)]}); });
-   F.sort((a,b)=>b.d-a.d).forEach(f2=>{ c.fillStyle=shade(col,-.4+.6*f2.l); c.beginPath(); f2.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.5)'; c.lineWidth=1.3; c.stroke(); }); };
+   const seg=(u,v)=>{ c.moveTo(u[0],u[1]); c.lineTo(v[0],v[1]); };
+   F.sort((a,b)=>b.d-a.d).forEach(f2=>{ c.fillStyle=shade(col,-.4+.6*f2.l); c.beginPath(); f2.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill(); const [a0,a1,b1p,b0p]=f2.pts; c.beginPath(); seg(a0,a1); seg(b0p,b1p); if(b0) seg(a0,b0p); if(b1) seg(a1,b1p); c.strokeStyle='rgba(15,23,42,.5)'; c.lineWidth=1.3; c.stroke(); }); };
   const face=(pr,x,col)=>{ c.fillStyle=shade(col,.12); c.beginPath(); pr.forEach((p,i)=>{ const q=P(x,...p); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.65)'; c.lineWidth=1.6; c.stroke(); };
   const rail=[[-1.25,0],[1.25,0],[1.25,.32],[.45,.32],[.72,.8],[-.72,.8],[-.45,.32],[-1.25,.32]];
   const cou=[[-1.05,.34],[-.47,.34],[-.74,.82],[.74,.82],[.47,.34],[1.05,.34],[1.05,1.35],[-1.05,1.35]];
-  cotes(rail,-2.4,2.4,CA);
+  // ordre du peintre : partie du rail derrière le coulisseau, coulisseau, puis partie du rail devant lui
+  cotes(rail,tx-.76,2.4,CA,null,false,true);
   cotes(cou,tx-.7,tx+.7,CB,(p,q)=>Math.abs(p[0]+q[0])/2<.9&&(p[1]+q[1])/2<.83); face(cou,tx-.7,CB);
-  face(rail,-2.4,CA);
+  cotes(rail,-2.4,tx-.7,CA,null,true,false); face(rail,-2.4,CA);
   if(f){ const a=P(-1.6,-1.15,1.75), b=P(1.6,-1.15,1.75), m=P(0,-1.15,1.75); D.fl(c,m[0],m[1],b[0],b[1],'#dc2626',3.5,14); D.fl(c,m[0],m[1],a[0],a[1],'#dc2626',3.5,14); D.pastille(c,'Tx',m[0]-14,m[1]-20,'#dc2626',{s:12});
    const e=P(-2.4,0,0); D.pastille(c,'rail en queue d’aronde, vu de face',e[0],e[1]+26,'#475569',{s:11}); } }
  if(k==='hel'){ const u=Math.sin(T*.9), tx=60*u, a=tx/14*PI; cylH(c,-190+tx,190+tx,0,24,CB); c.strokeStyle='rgba(124,45,18,.5)'; c.lineWidth=2; for(let x=-186;x<186;x+=14){ c.beginPath(); c.moveTo(x+tx,-24); c.lineTo(x+tx+9,24); c.stroke(); }
