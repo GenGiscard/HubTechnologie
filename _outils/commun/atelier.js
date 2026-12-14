@@ -20,7 +20,7 @@ const CSS=`.atl{border:2px solid #c7d2fe;border-radius:16px;background:#f8faff;p
 .atl .atl-bas button{font:inherit;font-weight:800;border-radius:10px;padding:8px 14px;cursor:pointer;border:0}
 .atl .atl-ok{background:#4f46e5;color:#fff}.atl .atl-raz{background:#e2e8f0;color:#0f172a}.atl .atl-sup{background:#fee2e2;color:#991b1b}
 .atl .atl-msg{font-weight:700;font-size:14px;color:#334155;flex:1 1 220px}
-.atl .atl-msg.ok{color:#15803d}.atl .atl-msg.ko{color:#b91c1c}
+.atl .atl-msg.atl-bien{color:#15803d}.atl .atl-msg.atl-mal{color:#b91c1c}
 .atl-types{position:absolute;z-index:50;background:#fff;border:2px solid #4f46e5;border-radius:12px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:5px;min-width:170px}
 .atl-types b{font-size:12px;color:#475569}
 .atl-types button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #c7d2fe;background:#f8faff;border-radius:8px;padding:5px 8px;cursor:pointer;text-align:left}
@@ -52,9 +52,67 @@ function dessinerNoeud(g,n,sel,etat){ const s=taille(n),x=-s.w/2,y=-s.h/2,f=n.fo
   else if(f==='bloc'||f==='part'){ el('rect',{x,y,width:s.w,height:s.h,fill:fond,stroke:col,'stroke-width':lw},g); if(f==='bloc'){ const t=el('text',{x:0,y:y+14,'text-anchor':'middle','font-size':10,fill:'#475569','font-style':'italic','font-family':'system-ui,sans-serif'},g); t.textContent='«block»'; } const L=lignes(n.txt,18); txt(L,(f==='bloc'?9:5)-(L.length-1)*8.5,13); }
   else { el('rect',{x,y,width:s.w,height:s.h,rx:4,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5); }
 }
+
+/* ---------- mode « séquence » : lignes de vie + messages dans l'ordre ---------- */
+function popup(ev,titre,groupes,fini){ const box=document.createElement('div'); box.className='atl-types'; let choix={};
+  groupes.forEach((g,gi)=>{ const b=document.createElement('b'); b.textContent=g.titre; box.appendChild(b);
+    g.items.forEach(it=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=it.lab; bt.onclick=()=>{ choix[gi]=it.k; [...bt.parentNode.querySelectorAll('button')].filter(x=>x.dataset.g==gi).forEach(x=>x.style.background=''); bt.style.background='#c7d2fe';
+      if(Object.keys(choix).length===groupes.length){ box.remove(); fini(groupes.map((g,i)=>choix[i])); } }; bt.dataset.g=gi; box.appendChild(bt); }); });
+  const an=document.createElement('button'); an.type='button'; an.textContent='Annuler'; an.style.background='#f1f5f9'; an.onclick=()=>box.remove(); box.appendChild(an);
+  document.body.appendChild(box); const r=box.getBoundingClientRect(); box.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,ev.clientX-r.width/2))+window.scrollX+'px'; box.style.top=Math.max(8,Math.min(window.innerHeight-r.height-8,ev.clientY+10))+window.scrollY+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!box.contains(e.target)){ box.remove(); document.removeEventListener('pointerdown',f,true);} },true),0); }
+function monterSeq(H0,hote,cfg,siReussi){
+  const CLE='atelier:'+(cfg.cle||hote), N={}; cfg.vies.forEach(n=>N[n.id]=n); const T={}; cfg.types.forEach(t=>T[t.k]=t); const LB={}; cfg.messages.forEach(m=>LB[m.k]=m.lab);
+  let E={vies:[],msgs:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.vies) E=s; }catch(e){}
+  const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(E)); }catch(e){} };
+  let sel=null, selM=-1, marques=null; const HS=Math.max(H, 150+ (cfg.attendu.msgs.length+2)*50);
+  H0.innerHTML=`<div class="atl"><div class="atl-haut"><b style="font-size:13px;color:#334155">Lignes de vie :</b><div class="atl-pal"></div></div><svg viewBox="0 0 ${W} ${HS}"></svg>
+   <div class="atl-bas"><button class="atl-ok">Vérifier mon diagramme</button><button class="atl-sup" hidden>Supprimer la sélection</button><button class="atl-raz">Tout effacer</button><span class="atl-msg"></span></div></div>`;
+  const R=H0.querySelector('.atl'), pal=R.querySelector('.atl-pal'), sv=R.querySelector('svg'), msg=R.querySelector('.atl-msg'), bSup=R.querySelector('.atl-sup');
+  const aide='Pose les lignes de vie utiles. Puis clique l’émetteur, puis le récepteur : le message s’ajoute en bas.';
+  const message=(t,k)=>{ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }; message(aide);
+  const defs=el('defs',{},sv);
+  [['p','#0f172a'],['pr','#dc2626'],['pv','#16a34a'],['ps','#4f46e5']].forEach(([id,c])=>{ const m=el('marker',{id:hote+'s'+id,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:9,markerHeight:9,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10 z',fill:c},m);
+    const o=el('marker',{id:hote+'o'+id,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10',fill:'none',stroke:c,'stroke-width':1.6},o); });
+  const X=i=>{ const n=E.vies.length; return W*(i+0.5)/n; };
+  function palette(){ pal.innerHTML=''; cfg.vies.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.textContent=n.txt; b.disabled=E.vies.includes(n.id); b.onclick=()=>{ if(E.vies.length>=5){ message('Cinq lignes de vie au maximum.','ko'); return; } E.vies.push(n.id); marques=null; sauver(); palette(); rendu(); }; pal.appendChild(b); }); }
+  function rendu(){ [...sv.childNodes].forEach(c=>{ if(c!==defs) c.remove(); });
+    E.vies.forEach((id,i)=>{ const x=X(i), n=N[id], mk=marques?marques.vies[id]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':sel===id?'#4f46e5':'#1e3a8a';
+      const g=el('g',{style:'cursor:pointer'},sv); const w=Math.min(170,W/E.vies.length-16);
+      el('rect',{x:x-w/2,y:18,width:w,height:50,rx:6,fill:mk==='ko'?'#fef2f2':'#fff',stroke:col,'stroke-width':sel===id?3.5:2.2},g);
+      const L=lignes(n.txt,16); L.forEach((l,k)=>{ const t=el('text',{x,y:47-(L.length-1)*8+k*16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#0f172a','font-family':'system-ui,sans-serif'},g); t.textContent=l; });
+      el('line',{x1:x,y1:68,x2:x,y2:HS-14,stroke:col,'stroke-width':1.8,'stroke-dasharray':'7 6'},g);
+      el('rect',{x:x-26,y:68,width:52,height:HS-82,fill:'transparent'},g);
+      g.addEventListener('click',ev=>{ ev.stopPropagation(); selM=-1;
+        if(sel&&sel!==id){ const a=sel; sel=null; rendu(); popup(ev,'',[{titre:'Message',items:cfg.messages},{titre:'Type de message',items:cfg.types}],([lab,ty])=>{ E.msgs.push([a,id,lab,ty]); marques=null; sauver(); rendu(); }); }
+        else { sel=sel===id?null:id; bSup.hidden=!sel; rendu(); if(sel) message('Émetteur choisi : clique maintenant le récepteur.'); } }); });
+    E.msgs.forEach((m,i)=>{ const ia=E.vies.indexOf(m[0]), ib=E.vies.indexOf(m[1]); if(ia<0||ib<0) return; const y=112+i*50, x1=X(ia), x2=X(ib), d=x2>x1?1:-1;
+      const mk=marques?marques.msgs[i]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':i===selM?'#4f46e5':'#0f172a', suf=mk==='ko'?'pr':mk==='ok'?'pv':i===selM?'ps':'p', t=T[m[3]]||{};
+      const g=el('g',{style:'cursor:pointer'},sv);
+      el('line',{x1,y1:y,x2,y2:y,stroke:'transparent','stroke-width':18},g);
+      el('line',{x1:x1+d*4,y1:y,x2:x2-d*4,y2:y,stroke:col,'stroke-width':2.4,'stroke-dasharray':t.trait==='tirets'?'8 6':'none','marker-end':`url(#${hote}${t.bout==='ouverte'?'o':'s'}${suf})`},g);
+      const tx=el('text',{x:(x1+x2)/2,y:y-8,'text-anchor':'middle','font-size':13,'font-weight':700,fill:col,'font-family':'system-ui,sans-serif'},g); tx.textContent=(i+1)+'. '+(LB[m[2]]||m[2]);
+      g.addEventListener('click',ev=>{ ev.stopPropagation(); selM=i; sel=null; bSup.hidden=false; rendu(); }); });
+  }
+  sv.addEventListener('click',()=>{ sel=null; selM=-1; bSup.hidden=true; rendu(); });
+  bSup.onclick=()=>{ if(selM>=0){ E.msgs.splice(selM,1); selM=-1; } else if(sel){ E.vies=E.vies.filter(v=>v!==sel); E.msgs=E.msgs.filter(m=>m[0]!==sel&&m[1]!==sel); sel=null; } bSup.hidden=true; marques=null; sauver(); palette(); rendu(); };
+  R.querySelector('.atl-raz').onclick=()=>{ E={vies:[],msgs:[],reussi:false}; sel=null; selM=-1; marques=null; sauver(); palette(); rendu(); message(aide); };
+  R.querySelector('.atl-ok').onclick=()=>{ const A=cfg.attendu, utiles=new Set(A.vies); const mq={vies:{},msgs:[]};
+    let intrus=0; E.vies.forEach(v=>{ mq.vies[v]=utiles.has(v)?'ok':'ko'; if(!utiles.has(v)) intrus++; }); const manq=A.vies.filter(v=>!E.vies.includes(v)).length;
+    let bons=0, premierFaux=-1; E.msgs.forEach((m,i)=>{ const a=A.msgs[i], ok=a&&a.every((v,k)=>v===m[k]); mq.msgs[i]=ok?'ok':'ko'; if(ok&&premierFaux<0) bons++; else if(premierFaux<0) premierFaux=i; });
+    marques=mq; rendu();
+    if(!intrus&&!manq&&bons===A.msgs.length&&E.msgs.length===A.msgs.length){ E.reussi=true; sauver(); message(cfg.bravo||'Bravo : ton diagramme de séquence est complet et juste !','ok'); if(siReussi) siReussi(); return; }
+    const d=[]; if(manq) d.push(manq+' ligne'+(manq>1?'s':'')+' de vie manquante'+(manq>1?'s':'')); if(intrus) d.push(intrus+' intrus à retirer');
+    if(premierFaux>=0){ const a=A.msgs[premierFaux], m=E.msgs[premierFaux]; let p='le message '+(premierFaux+1)+' est faux';
+      if(a){ if(a[2]!==m[2]) p+=' (ce n’est pas le bon message à cet endroit)'; else if(a[0]!==m[0]||a[1]!==m[1]) p+=' (émetteur ou récepteur)'; else p+=' (type de flèche)'; } else p='message '+(premierFaux+1)+' en trop'; d.push(p); }
+    else if(E.msgs.length<A.msgs.length) d.push((A.msgs.length-E.msgs.length)+' message'+(A.msgs.length-E.msgs.length>1?'s':'')+' à ajouter à la suite');
+    message('Pas encore : '+d.join(', ')+'.','ko'); };
+  palette(); rendu(); if(E.reussi){ message(cfg.bravo||'Diagramme déjà réussi.','ok'); if(siReussi) siReussi(); }
+}
 window.ATELIER={ monter(hote,cfg,siReussi){
   const H0=document.getElementById(hote); if(!H0) return;
   if(!cssMis){ const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); cssMis=true; }
+  if(cfg.mode==='seq') return monterSeq(H0,hote,cfg,siReussi);
   const CLE='atelier:'+(cfg.cle||hote), N={}; cfg.noeuds.forEach(n=>N[n.id]=n);
   const T={}; cfg.types.forEach(t=>T[t.k]=t);
   let E={pos:{},liens:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.pos) E=s; }catch(e){}
@@ -64,9 +122,10 @@ window.ATELIER={ monter(hote,cfg,siReussi){
    <div class="atl-bas"><button class="atl-ok">Vérifier mon diagramme</button><button class="atl-sup" hidden>Supprimer la sélection</button><button class="atl-raz">Tout effacer</button><span class="atl-msg">${cfg.aide||'Clique un élément pour le poser. Glisse pour le déplacer. Clique un élément puis un autre pour les relier.'}</span></div></div>`;
   const R=H0.querySelector('.atl'), pal=R.querySelector('.atl-pal'), sv=R.querySelector('svg'), msg=R.querySelector('.atl-msg'), bSup=R.querySelector('.atl-sup');
   const defs=el('defs',{},sv);
-  [['fl','M0 0 L10 5 L0 10 z','#0f172a',1],['ouv','M0 0 L10 5 L0 10','none',0],['flk','M0 0 L10 5 L0 10 z','#dc2626',1],['flv','M0 0 L10 5 L0 10 z','#16a34a',1]].forEach(([id,d,f,pl])=>{ const m=el('marker',{id:hote+id,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse'},defs); el('path',{d,fill:f,stroke:id==='ouv'?'#0f172a':f,'stroke-width':pl?0:1.6},m); });
+  [['','#0f172a'],['k','#dc2626'],['v','#16a34a'],['s','#4f46e5']].forEach(([suf,c])=>{ const m=el('marker',{id:hote+'fl'+suf,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:9,markerHeight:9,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10 z',fill:c},m);
+    const o=el('marker',{id:hote+'ouv'+suf,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10',fill:'none',stroke:c,'stroke-width':1.6},o); });
   const gl=el('g',{},sv), gn=el('g',{},sv);
-  function message(t,k){ msg.textContent=t; msg.className='atl-msg'+(k?' '+k:''); }
+  function message(t,k){ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }
   function palette(){ pal.innerHTML=''; cfg.noeuds.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(n.titre?n.titre+' : ':'')+(n.forme==='init'?'état initial':n.txt); b.disabled=!!E.pos[n.id];
     b.onclick=()=>{ const k=Object.keys(E.pos).length; E.pos[n.id]={x:130+(k%4)*230,y:90+Math.floor(k/4)*150%(H-120)}; marques=null; sauver(); palette(); rendu(); }; pal.appendChild(b); }); }
   function pt(ev){ const r=sv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height}; }
@@ -82,8 +141,8 @@ window.ATELIER={ monter(hote,cfg,siReussi){
       const g=el('g',{style:'cursor:pointer'},gl);
       el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'transparent','stroke-width':16},g);
       const ln=el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:col,'stroke-width':i===selLien?3.5:2.4,'stroke-dasharray':t.trait==='tirets'?'8 6':'none'},g);
-      const id=mk==='ko'?'flk':mk==='ok'?'flv':'fl';
-      if(t.bout==='fleche') ln.setAttribute('marker-end',`url(#${hote}${id})`); else if(t.bout==='ouverte') ln.setAttribute('marker-end',`url(#${hote}ouv)`);
+      const suf=mk==='ko'?'k':mk==='ok'?'v':i===selLien?'s':'';
+      if(t.bout==='fleche') ln.setAttribute('marker-end',`url(#${hote}fl${suf})`); else if(t.bout==='ouverte') ln.setAttribute('marker-end',`url(#${hote}ouv${suf})`);
       const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x);
       if(t.bout==='losange'){ const q=(d)=>[p1.x+Math.cos(ang)*d,p1.y+Math.sin(ang)*d], n=[-Math.sin(ang)*7,Math.cos(ang)*7], a1=q(0),m=q(11),z=q(22); el('path',{d:`M${a1[0]} ${a1[1]} L${m[0]+n[0]} ${m[1]+n[1]} L${z[0]} ${z[1]} L${m[0]-n[0]} ${m[1]-n[1]} Z`,fill:col},g); }
       if(t.bout==='contient'){ const cx=p1.x+Math.cos(ang)*9, cy=p1.y+Math.sin(ang)*9; el('circle',{cx,cy,r:9,fill:'#fff',stroke:col,'stroke-width':2},g); el('path',{d:`M${cx-6} ${cy} H${cx+6} M${cx} ${cy-6} V${cy+6}`,stroke:col,'stroke-width':2},g); }

@@ -98,6 +98,7 @@ const TYPES={
   init(); },
  erreur(zone,m,fin){ const M=MODELES[m.modele]; const {cv,c}=canvasModele(zone,M); let err=0; peindre(c,M,{remplis:m.remplis});
   cv.onclick=ev=>{ const id=cible(cv,M,ev); if(!id) return; if(id===m.cible){ cv.onclick=null; peindre(c,M,{remplis:m.remplis,faux:[id]}); fb(zone,true,'Trouvé ! '+m.expl); fin(err===0); } else { err++; peindre(c,M,{remplis:m.remplis,faux:[id]}); setTimeout(()=>peindre(c,M,{remplis:m.remplis}),600); fb(zone,false,'Ce n’est pas là. Cherche l’élément qui n’a pas sa place.'); } }; },
+ atelier(zone,m,fin){ const h=el('div',{id:'atl_'+T.cle},zone); let fait=false; ATELIER.monter(h.id,m.cfg,()=>{ if(fait) return; fait=true; const c=el('div',{class:'cahiernote'},zone,'CORRECTION — '+m.corr); fin(true); }); },
  quiz(zone,m,fin){ const tirer=()=>{ zone.querySelectorAll('.ligneC,.btns.q,.fb').forEach(x=>x.remove()); const Q=melange(m.pool).slice(0,6); const rep={};
    Q.forEach((q,i)=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,(i+1)+'. '+q[0]); const ch=el('div',{class:'choix'},l); melange(q[1].map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},ch,t); b.onclick=()=>{ ch.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); rep[i]=j; b.style.borderColor='var(--c)'; ch.querySelectorAll('button').forEach(x=>{ if(x!==b) x.style.borderColor=''; }); v.disabled=Object.keys(rep).length<6; }; }); });
    const bb=el('div',{class:'btns q'},zone), v=el('button',{class:'btn'},bb,'Valider le bilan'); v.disabled=true;
@@ -116,6 +117,8 @@ if(etat.fait.includes(MISSIONS.length-1)) $('#codefinal').classList.add('on');
 document.fonts&&document.fonts.ready&&document.fonts.ready.then(()=>{ /* redessine les canvas avec la bonne police */ ouvrir(courante); });
 '''
 
+import sys as _s; _s.path.insert(0, D); import ateliers
+ATL = open(os.path.join(D, '..', 'commun', 'atelier.js'), encoding='utf-8').read()
 for S in SEQ:
     X = EXTRA[S['cle']]
     C2 = 'Pour chaque élément, clique la bonne famille. Un point par bonne réponse du premier coup.'
@@ -139,6 +142,7 @@ for S in SEQ:
      dict(type='completer', titre='Complète l’arrosage automatique', consigne='4 cases à remplir et 2 intrus : clique une étiquette, puis sa case.', **X['completer3']),
      dict(type='erreur', titre='Trouve l’erreur', consigne='Un élément de ce diagramme est faux. Clique-le.', **X['erreur3']),
      dict(type='ordre', titre='Remets dans l’ordre', consigne=X['ordre2']['consigne']+' Clique les étiquettes une par une.', items=X['ordre2']['items']),
+     ateliers.mission(S['cle']),
      dict(type='quiz', titre='Bilan', consigne='Réponds aux 6 questions puis valide. Il faut au moins 5 bonnes réponses pour obtenir le code.', pool=S['qcm']),
     ]
     for m in missions:
@@ -150,12 +154,13 @@ for S in SEQ:
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><div class="copy">© ESTIC — Tous droits réservés</div></div>
-<header><span class="eyebrow">TP · 3ème · SysML · {S['sigle']}</span><h1>{E(S['titre'])}</h1><p>{len(missions)} missions sur 3 objets pour lire, compléter et corriger des diagrammes. Le code des mini-jeux t’attend à la fin.</p></header>
+<header><span class="eyebrow">TP · 3ème · SysML · {S['sigle']}</span><h1>{E(S['titre'])}</h1><p>{len(missions)} missions : lire, compléter et corriger des diagrammes, puis construire le tien de A à Z. Le code des mini-jeux t’attend à la fin.</p></header>
 <nav class="etapes" id="etapes" aria-label="Missions"></nav>
 <main><div class="mission" id="mission"></div>
 <div class="codefinal" id="codefinal">Diagramme maîtrisé ! Voici le code des mini-jeux :<div class="code">{S['code_jeux']}</div>
 <div>Entre-le dans <a href="03_jeu_sysml_{S['cle']}.html">SysML Blaster</a> et <a href="03b_jeu_sysml_{S['cle']}.html">Atelier express</a>.</div></div></main>
 <script>{LIB}
+{ATL}
 {MOD}
 const T={json.dumps(T, ensure_ascii=False)};
 {JS}</script>
