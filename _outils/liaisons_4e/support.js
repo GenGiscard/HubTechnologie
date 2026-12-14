@@ -56,7 +56,7 @@ L.tableau=(c,x,y,m,o={})=>{ const w=o.w||54, h=o.h||38; c.save(); c.font="800 15
 L.sym=(c,t,x,y,s=1,o={})=>{ const A=o.A||L.COL.A, B=o.B||L.COL.B, lw=3.2; c.save(); c.translate(x,y); c.rotate(o.a||0); c.scale(s,s); c.lineCap='round'; c.lineJoin='round';
  const ln=(col,pts,w=lw)=>{ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b)); c.stroke(); };
  const rect=(col,x0,y0,w,h)=>{ c.strokeStyle=col; c.lineWidth=lw; c.strokeRect(x0,y0,w,h); };
- if(t==='enc'){ ln(A,[[-60,0],[-6,0]]); ln(A,[[-6,-18],[-6,18]]); ln(B,[[6,0],[60,0]]); ln(B,[[6,-18],[6,18]]); c.fillStyle='#0f172a'; c.beginPath(); c.moveTo(-6,-10); c.lineTo(6,0); c.lineTo(-6,10); c.closePath(); c.fill(); c.beginPath(); c.moveTo(6,-10); c.lineTo(-6,0); c.lineTo(6,10); c.closePath(); c.fill(); }
+ if(t==='enc'){ /* symbole normalisé : les deux pièces soudées, triangle noir plein dans l'angle */ ln(A,[[-60,0],[60,0]]); ln(B,[[0,0],[0,-52]]); c.fillStyle='#0f172a'; c.beginPath(); c.moveTo(0,0); c.lineTo(18,0); c.lineTo(0,-18); c.closePath(); c.fill(); }
  if(t==='piv'){ rect(A,-24,-14,48,28); ln(A,[[0,14],[0,40]]); ln(B,[[-64,0],[64,0]]); ln(B,[[-32,-12],[-32,12]]); ln(B,[[32,-12],[32,12]]); }
  if(t==='pg'){ rect(A,-24,-14,48,28); ln(A,[[0,14],[0,40]]); ln(B,[[-64,0],[64,0]]); }
  if(t==='glis'){ c.strokeStyle=A; c.lineWidth=lw; c.strokeRect(-64,-7,128,14); rect(B,-26,-18,52,36); ln(B,[[0,18],[0,42]]); }
@@ -88,19 +88,22 @@ L.demo=(c,k,T,cx,cy,s=1,o={})=>{ c.save(); c.translate(cx,cy); c.scale(s,s); con
  if(k==='piv'||k==='pg'){ const tx=k==='pg'?55*sn:0, a=T*3; rectP(c,-90,-80,180,48,CA); rectP(c,-90,32,180,48,CA); cylH(c,-210+tx,210+tx,0,30,CB,a);
   if(k==='piv') for(const x of [-104,104]) cylH(c,x-10,x+10,0,44,CB,a);
   if(f){ rotX(c,232+tx,0,50,'#dc2626','Rx'); if(k==='pg') flH(c,-120,120,120,'#dc2626','Tx'); else D.pastille(c,'épaulements : pas de translation',0,120,'#334155',{s:12}); } }
- if(k==='glis'){ const P=L.iso(-10,0,58), tx=1.15*sn;
-  /* prisme d'axe x : profil [y,z] extrudé de x0 à x1, faces cachées éliminées (vue iso depuis (1,1,1)) */
-  const prisme=(pr,x0,x1,col,cache)=>{ let A=0; pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length]; A+=p[0]*q[1]-q[0]*p[1]; }); const sg=A>0?1:-1, faces=[];
-   pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length], ny=sg*(q[1]-p[1]), nz=-sg*(q[0]-p[0]), v=(ny+nz)/Math.hypot(ny,nz); if(v<=0.02) return; if(cache&&cache(p,q)) return;
-    faces.push({d:(p[0]+q[0])/2+(p[1]+q[1])/2,v,pts:[P(x0,...p),P(x1,...p),P(x1,...q),P(x0,...q)]}); });
-   faces.sort((a,b)=>a.d-b.d).forEach(f2=>{ c.fillStyle=shade(col,-.35+.6*f2.v); c.beginPath(); f2.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.5)'; c.lineWidth=1.3; c.stroke(); });
-   c.fillStyle=shade(col,.32); c.beginPath(); pr.forEach((p,i)=>{ const q=P(x1,...p); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.6)'; c.lineWidth=1.5; c.stroke(); };
-  // rail en queue d'aronde (bleu)
-  prisme([[-1.25,0],[1.25,0],[1.25,.32],[.45,.32],[.72,.8],[-.72,.8],[-.45,.32],[-1.25,.32]],-2.5,2.5,CA);
-  // coulisseau (orange) avec la rainure de même forme
-  prisme([[-1.05,.34],[-.47,.34],[-.74,.82],[.74,.82],[.47,.34],[1.05,.34],[1.05,1.35],[-1.05,1.35]],tx-.75,tx+.75,CB,(p,q)=>Math.abs(p[0]+q[0])/2<.9&&(p[1]+q[1])/2<.83);
-  if(f){ const a=P(-1.3,1.75,0), b=P(1.3,1.75,0), m=P(0,1.75,0); D.fl(c,m[0],m[1],b[0],b[1],'#dc2626',3.5,14); D.fl(c,m[0],m[1],a[0],a[1],'#dc2626',3.5,14); D.pastille(c,'Tx',m[0]+16,m[1]+22,'#dc2626',{s:12});
-   const e=P(-2.3,0,.8); D.pastille(c,'rail en queue d’aronde',e[0]-10,e[1]-26,'#475569',{s:11}); } }
+ if(k==='glis'){ const S=74, kc=.5*Math.cos(.6), ks=.5*Math.sin(.6), tx=1.1*sn;
+  /* perspective cavalière : la vue de face (y,z) est en vraie grandeur, l'axe x (glissement) part en profondeur vers le haut à droite */
+  const P=(x,y,z)=>[ (y+x*kc)*S, (-z-x*ks)*S+70 ];
+  const vis=(nx,ny,nz)=>nx-kc*ny-ks*nz<-.02, prof=(x,y,z)=>x-kc*y-ks*z;
+  const cotes=(pr,x0,x1,col,cache)=>{ let A=0; pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length]; A+=p[0]*q[1]-q[0]*p[1]; }); const sg=A>0?1:-1, F=[];
+   pr.forEach((p,i)=>{ const q=pr[(i+1)%pr.length], ny=sg*(q[1]-p[1]), nz=-sg*(q[0]-p[0]), n=Math.hypot(ny,nz); if(!vis(0,ny/n,nz/n)) return; if(cache&&cache(p,q)) return;
+    F.push({d:prof((x0+x1)/2,(p[0]+q[0])/2,(p[1]+q[1])/2),l:.5+.5*(nz/n)-.2*(ny/n),pts:[P(x0,...p),P(x1,...p),P(x1,...q),P(x0,...q)]}); });
+   F.sort((a,b)=>b.d-a.d).forEach(f2=>{ c.fillStyle=shade(col,-.4+.6*f2.l); c.beginPath(); f2.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.5)'; c.lineWidth=1.3; c.stroke(); }); };
+  const face=(pr,x,col)=>{ c.fillStyle=shade(col,.12); c.beginPath(); pr.forEach((p,i)=>{ const q=P(x,...p); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }); c.closePath(); c.fill(); c.strokeStyle='rgba(15,23,42,.65)'; c.lineWidth=1.6; c.stroke(); };
+  const rail=[[-1.25,0],[1.25,0],[1.25,.32],[.45,.32],[.72,.8],[-.72,.8],[-.45,.32],[-1.25,.32]];
+  const cou=[[-1.05,.34],[-.47,.34],[-.74,.82],[.74,.82],[.47,.34],[1.05,.34],[1.05,1.35],[-1.05,1.35]];
+  cotes(rail,-2.4,2.4,CA);
+  cotes(cou,tx-.7,tx+.7,CB,(p,q)=>Math.abs(p[0]+q[0])/2<.9&&(p[1]+q[1])/2<.83); face(cou,tx-.7,CB);
+  face(rail,-2.4,CA);
+  if(f){ const a=P(-1.6,-1.15,1.75), b=P(1.6,-1.15,1.75), m=P(0,-1.15,1.75); D.fl(c,m[0],m[1],b[0],b[1],'#dc2626',3.5,14); D.fl(c,m[0],m[1],a[0],a[1],'#dc2626',3.5,14); D.pastille(c,'Tx',m[0]-14,m[1]-20,'#dc2626',{s:12});
+   const e=P(-2.4,0,0); D.pastille(c,'rail en queue d’aronde, vu de face',e[0],e[1]+26,'#475569',{s:11}); } }
  if(k==='hel'){ const u=Math.sin(T*.9), tx=60*u, a=tx/14*PI; cylH(c,-190+tx,190+tx,0,24,CB); c.strokeStyle='rgba(124,45,18,.5)'; c.lineWidth=2; for(let x=-186;x<186;x+=14){ c.beginPath(); c.moveTo(x+tx,-24); c.lineTo(x+tx+9,24); c.stroke(); }
   c.fillStyle='#334155'; c.fillRect(186+tx,-34,10,68);
   rectP(c,-42,-50,84,100,CA); [-24,0,24].forEach(x=>{ c.strokeStyle='rgba(30,58,138,.55)'; c.lineWidth=2; c.beginPath(); c.moveTo(x,-50); c.lineTo(x,50); c.stroke(); });
