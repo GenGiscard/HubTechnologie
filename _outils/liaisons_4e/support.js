@@ -59,7 +59,9 @@ L.sym=(c,t,x,y,s=1,o={})=>{ const A=o.A||L.COL.A, B=o.B||L.COL.B, lw=3.2; c.save
  if(t==='enc'){ /* symbole normalisé : les deux pièces soudées, triangle noir plein dans l'angle */ ln(A,[[-60,0],[60,0]]); ln(B,[[0,0],[0,-52]]); c.fillStyle='#0f172a'; c.beginPath(); c.moveTo(0,0); c.lineTo(18,0); c.lineTo(0,-18); c.closePath(); c.fill(); }
  if(t==='piv'){ rect(A,-24,-14,48,28); ln(A,[[0,14],[0,40]]); ln(B,[[-64,0],[64,0]]); ln(B,[[-32,-12],[-32,12]]); ln(B,[[32,-12],[32,12]]); }
  if(t==='pg'){ rect(A,-24,-14,48,28); ln(A,[[0,14],[0,40]]); ln(B,[[-64,0],[64,0]]); }
- if(t==='glis'){ c.strokeStyle=A; c.lineWidth=lw; c.strokeRect(-64,-7,128,14); rect(B,-26,-18,52,36); ln(B,[[0,18],[0,42]]); }
+ if(t==='glis'){ /* symbole normalisé : coulisseau (rectangle) traversé par la pièce guide, tige du coulisseau vers le haut ; vue en bout : carré barré d'une croix */
+   ln(A,[[-66,0],[-27,0]]); ln(A,[[27,0],[66,0]]); c.fillStyle='#fff'; c.fillRect(-27,-15,54,30); rect(B,-27,-15,54,30); ln(B,[[0,-15],[0,-44]]);
+   if(o.bout){ const X=o.bout; ln(A,[[X,15],[X,46]]); c.fillStyle='#fff'; c.fillRect(X-15,-15,30,30); rect(B,X-15,-15,30,30); ln(B,[[X-15,-15],[X+15,15]]); ln(B,[[X+15,-15],[X-15,15]]); ln(B,[[X,-15],[X,-44]]); } }
  if(t==='hel'){ rect(A,-24,-14,48,28); ln(A,[[0,14],[0,40]]); ln(A,[[-16,14],[-4,-14]]); ln(A,[[4,14],[16,-14]]); ln(B,[[-64,0],[64,0]]); }
  if(t==='rot'){ c.strokeStyle=A; c.lineWidth=lw; c.beginPath(); c.arc(0,0,22,PI*.35,PI*1.65,false); c.stroke(); ln(A,[[-22,0],[-58,0]]); c.strokeStyle=B; c.beginPath(); c.arc(0,0,13,0,7); c.stroke(); ln(B,[[9,-9],[40,-40]]); }
  if(t==='ap'){ ln(A,[[-46,5],[46,5]],4); ln(A,[[0,5],[0,40]]); ln(B,[[-34,-5],[34,-5]],4); ln(B,[[0,-5],[0,-40]]); }
@@ -167,7 +169,7 @@ L.etau=(c,T,ox,oy,sc=1,mode='couleur',o={})=>{ c.save(); c.translate(ox,oy); c.s
 // schéma cinématique de l'étau
 L.schemaEtau=(c,T,ox,oy,sc=1,o={})=>{ c.save(); c.translate(ox,oy); c.scale(sc,sc); const dx=o.fixe?0:26*Math.sin(T*.7);
  L.seg(c,[[20,0],[20,170],[400,170]],CA); L.seg(c,[[340,170],[340,104]],CA); L.sol(c,210,184,300,CA);
- L.sym(c,'glis',160+dx,170,.75,{B:CB,A:CA,a:PI});
+ L.sym(c,'glis',160+dx,170,.75,{B:CB,A:CA});
  L.seg(c,[[160+dx,139],[160+dx,20]],CB); L.seg(c,[[160+dx,124],[240+dx,124],[240+dx,104]],CB);
  L.sym(c,'piv',240+dx,80,.6,{A:CB,B:CC,a:0}); L.sym(c,'hel',340,80,.6,{A:CA,B:CC});
  L.seg(c,[[200+dx,80],[440+dx,80]],CC); const hl=34*Math.cos(dx/26*3); L.seg(c,[[440+dx,80-hl],[440+dx,80+hl]],CC);
@@ -187,7 +189,7 @@ L.bm=(c,T,ox,oy,sc=1,mode='reel',o={})=>{ c.save(); c.translate(ox,oy); c.scale(
   rectP(c,Bx-30,-48,90,96,CD); L.axe(c,0,0,10); L.axe(c,Ax,Ay,8); L.axe(c,Bx,0,8);
   if(o.noms){ D.pastille(c,'bâti',330,-90,CA,{s:13}); D.pastille(c,'manivelle',-10,-120,CB,{s:13}); D.pastille(c,'bielle',(Ax+Bx)/2,Ay/2+40,CC,{s:13}); D.pastille(c,'piston',Bx+15,80,CD,{s:13}); } }
  else { L.sol(c,0,40,90,CA); L.seg(c,[[0,40],[0,18]],CA,3.2); L.seg(c,[[Bx-60,40],[Bx+120,40]],CA,3.2); L.sol(c,Bx+30,54,180,CA);
-  L.seg(c,[[0,0],[Ax,Ay]],CB); L.seg(c,[[Ax,Ay],[Bx,0]],CC); L.sym(c,'glis',Bx+20,40,.6,{B:CD,A:CA,a:PI}); L.seg(c,[[Bx,0],[Bx+20,0],[Bx+20,18]],CD);
+  L.seg(c,[[0,0],[Ax,Ay]],CB); L.seg(c,[[Ax,Ay],[Bx,0]],CC); L.sym(c,'glis',Bx+20,40,.6,{B:CD,A:CA}); L.seg(c,[[Bx,0],[Bx+20,0],[Bx+20,18]],CD);
   L.pivz(c,0,0,CB,CA); L.pivz(c,Ax,Ay,CC,CB,{berceau:false}); L.pivz(c,Bx,0,CC,CD,{berceau:false});
   if(o.noms){ D.pastille(c,'pivot',-50,-30,'#0f172a',{s:12}); D.pastille(c,'glissière',Bx+20,90,'#0f172a',{s:12}); } }
  c.restore(); };

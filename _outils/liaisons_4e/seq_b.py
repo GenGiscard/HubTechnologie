@@ -13,7 +13,7 @@ def demo_anim(phases):
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#eff6ff'); const k=%s[ph], L=LIA.LIAISONS[k]; const nb=k==='hel'?1:LIA.NB(k);
   LIA.demo(c,k,T,290,290,.95);
   D.carte(c,600,34,330,62,'#0f4c81',{f:'#0f4c81'}); D.t(c,L.nom.replace(' (sphérique)',''),765,66,{s:23,c:'#ffffff',w:900});
-  D.carte(c,600,110,330,150,'#cbd5e1',{f:'#fff'}); D.t(c,'symbole',628,128,{s:11,c:'#94a3b8',w:800}); LIA.sym(c,k,765,190,1.05);
+  D.carte(c,600,110,330,150,'#cbd5e1',{f:'#fff'}); D.t(c,'symbole',628,128,{s:11,c:'#94a3b8',w:800}); LIA.sym(c,k,k==='glis'?735:765,190,1.05,k==='glis'?{bout:110}:{});
   LIA.tableau(c,606,280,L.m,{w:53});
   D.carte(c,600,378,330,62,'#16a34a',{f:'#f0fdf4',actif:true}); D.t(c,nb+' degré'+(nb>1?'s':'')+' de liberté'+(k==='hel'?' (Tx et Rx liés)':''),765,410,{s:k==='hel'?16:20,c:'#166534',w:900});
   D.t(c,'Exemple : '+L.ex,765,470,{s:14,c:'#475569',w:700});
