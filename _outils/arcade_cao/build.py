@@ -24,7 +24,8 @@ def cfg_js(cfg):
     s = json.dumps(c, ensure_ascii=False)
     for i, f in enumerate(fns):
         s = s.replace('"__FN%d__"' % i, '(T=>{' + f + '})')
-    return 'const CFG = ' + s + ';'
+    import patch_defi_arcade as _d
+    return 'const CFG = ' + s + ';' + _d.MARK + _d.SNIP
 
 _BUNDLE = None
 def build(cfg, out):

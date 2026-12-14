@@ -1,6 +1,6 @@
 import os, sys, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, seq5e, seq4e, seq3e, cao, cao2, cours, projet, hubs, tuto, cao_guide
+import patch_defi_cao, build, seq5e, seq4e, seq3e, cao, cao2, cours, projet, hubs, tuto, cao_guide
 sys.path.insert(0, '/home/claude/anim3d'); import build3d
 D = sys.argv[1]
 J = lambda f: os.path.join(D, f)
@@ -14,9 +14,12 @@ for niv, mod in (('5e', seq5e), ('4e', seq4e), ('3e', seq3e)):
         out.append(build.build(getattr(mod, 'TP%d' % k), J('02_tp_arcade_%s_%d.html' % (niv, k))))
     out.append(build.build(getattr(mod, 'EV' + niv[0]), J('04_evaluation_arcade_%s.html' % niv)))
 # tutoriels CAO illustrés (vues de la pièce après chaque fonction)
+for _n, _f in [('T5_2', '02_tp_cao_5e_2'), ('T5_3', '02_tp_cao_5e_3'), ('T5_4', '02_tp_cao_5e_4'), ('T4_1', '02_tp_cao_4e_1'), ('T4_2', '02_tp_cao_4e_2'), ('T4_3', '02_tp_cao_4e_3'), ('T4_4', '02_tp_cao_4e_4'),
+               ('T3_1', '02_tp_cao_3e_1'), ('T3_2', '02_tp_cao_3e_2'), ('T3_3', '02_tp_cao_3e_3'), ('T3_4', '02_tp_cao_3e_4')]: patch_defi_cao.ajouter(getattr(cao, _n), _f + '.html')
+for _n, _f in [('T4_5', '02_tp_cao_4e_5'), ('T3_5', '02_tp_cao_3e_5'), ('TSI_1', '02_tp_cao_si_1')]: patch_defi_cao.ajouter(getattr(cao2, _n), _f + '.html')
 CAOS = [cao.T5_2, cao.T5_3, cao.T5_4, cao.T4_1, cao.T4_2, cao.T4_3, cao.T4_4, cao.T3_1, cao.T3_2, cao.T3_3, cao.T3_4, cao2.T4_5, cao2.T3_5, cao2.TSI_1]
 eng = open(cao.ENGINE, encoding='utf-8').read(); i = eng.index('\nconst CFG = ') + 13; j = eng.index('\n', i)
-C1 = json.loads(eng[i:j].rstrip().rstrip(';'))
+C1 = patch_defi_cao.ajouter(json.loads(eng[i:j].rstrip().rstrip(';')), '02_tp_cao.html')
 print(cao_guide.attach(CAOS + [C1], cao.ENGINE, hide_ids=('tp_cao4_1',)), 'vues CAO')
 eng = eng[:i] + json.dumps(C1, ensure_ascii=False) + ';' + eng[j:]; open(cao.ENGINE, 'w', encoding='utf-8').write(eng); out.append(cao.ENGINE)
 for name, f in [('T5_2', '02_tp_cao_5e_2'), ('T5_3', '02_tp_cao_5e_3'), ('T5_4', '02_tp_cao_5e_4'), ('T4_1', '02_tp_cao_4e_1'), ('T4_2', '02_tp_cao_4e_2'), ('T4_3', '02_tp_cao_4e_3'), ('T4_4', '02_tp_cao_4e_4'),
