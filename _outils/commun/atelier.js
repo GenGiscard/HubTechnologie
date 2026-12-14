@@ -109,10 +109,60 @@ function monterSeq(H0,hote,cfg,siReussi){
     message('Pas encore : '+d.join(', ')+'.','ko'); };
   palette(); rendu(); if(E.reussi){ message(cfg.bravo||'Diagramme déjà réussi.','ok'); if(siReussi) siReussi(); }
 }
+/* ---------- mode « programme » : instructions dans l'ordre, blocs imbriqués ---------- */
+const CSS_PROG=`.atl .atl-prog{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.atl .atl-prog{grid-template-columns:1fr}}
+.atl .atl-code{background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;min-height:260px}
+.atl .atl-code .ln{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}
+.atl .atl-code .num{width:22px;text-align:right;font-size:11px;color:#94a3b8;font-weight:700;flex:none}
+.atl .atl-code .bk{padding:6px 11px;border-radius:8px;color:#fff;font-weight:800;font-size:13.5px;border:2.5px solid transparent;box-shadow:0 2px 0 #0002}
+.atl .atl-code .ln.sel .bk{border-color:#0f172a}
+.atl .atl-code .ln.ok .bk{outline:3px solid #16a34a;outline-offset:1px}.atl .atl-code .ln.ko .bk{outline:3px solid #dc2626;outline-offset:1px}
+.atl .atl-code .vide{color:#94a3b8;font-weight:700;padding:30px 6px;text-align:center}
+.atl .atl-blocs{display:flex;flex-direction:column;gap:6px}
+.atl .atl-blocs button{font:inherit;font-weight:800;font-size:13.5px;color:#fff;border:0;border-radius:8px;padding:7px 11px;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0002}
+.atl .atl-blocs button:hover{filter:brightness(1.1)}
+.atl .atl-outils{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.atl .atl-outils button{font:inherit;font-weight:800;font-size:13px;border-radius:9px;padding:6px 11px;cursor:pointer;border:1.5px solid #94a3b8;background:#fff;color:#0f172a}`;
+let cssProg=false;
+const COUL={ins:'#4f46e5',ouvre:'#d97706',milieu:'#d97706',ferme:'#d97706',evt:'#0e7490',var:'#db2777',fin:'#475569'};
+function monterProg(H0,hote,cfg,siReussi){
+  if(!cssProg){ const st=document.createElement('style'); st.textContent=CSS_PROG; document.head.appendChild(st); cssProg=true; }
+  const CLE='atelier:'+(cfg.cle||hote), B={}; cfg.blocs.forEach(b=>B[b.k]=b);
+  let E={lignes:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.lignes) E=s; }catch(e){}
+  const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(E)); }catch(e){} };
+  let sel=-1, marques=null;
+  const aide=cfg.aide||'Clique les blocs à droite pour écrire le programme. Un bloc s’ajoute sous la ligne sélectionnée.';
+  H0.innerHTML=`<div class="atl"><div class="atl-prog"><div><div class="atl-code"></div><div class="atl-outils"><button data-a="haut">Monter</button><button data-a="bas">Descendre</button><button data-a="sup">Supprimer la ligne</button></div></div>
+   <div><b style="font-size:13px;color:#334155">${cfg.titreBlocs||'Blocs disponibles'}</b><div class="atl-blocs" style="margin-top:6px"></div></div></div>
+   <div class="atl-bas"><button class="atl-ok">Vérifier mon programme</button><button class="atl-raz">Tout effacer</button><span class="atl-msg"></span></div></div>`;
+  const R=H0.querySelector('.atl'), code=R.querySelector('.atl-code'), pal=R.querySelector('.atl-blocs'), msg=R.querySelector('.atl-msg');
+  const message=(t,k)=>{ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }; message(aide);
+  cfg.blocs.forEach(b=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=b.txt; bt.style.background=b.coul||COUL[b.type||'ins']; bt.onclick=()=>{ E.lignes.splice(sel+1,0,b.k); sel=sel+1; marques=null; sauver(); rendu(); }; pal.appendChild(bt); });
+  function rendu(){ code.innerHTML=''; if(!E.lignes.length){ code.innerHTML='<div class="vide">Ton programme est vide : clique un bloc.</div>'; return; }
+    let d=0; E.lignes.forEach((k,i)=>{ const b=B[k]||{txt:k}; const t=b.type||'ins'; if(t==='ferme'||t==='milieu') d=Math.max(0,d-1);
+      const ln=document.createElement('div'); ln.className='ln'+(i===sel?' sel':'')+(marques&&marques[i]?' '+marques[i]:'');
+      ln.innerHTML='<span class="num">'+(i+1)+'</span>'; ln.style.paddingLeft=(d*26)+'px'; const bk=document.createElement('span'); bk.className='bk'; bk.textContent=b.txt; bk.style.background=b.coul||COUL[t]; ln.appendChild(bk);
+      ln.onclick=()=>{ sel=sel===i?-1:i; rendu(); }; code.appendChild(ln); if(t==='ouvre'||t==='milieu') d++; }); }
+  R.querySelector('.atl-outils').onclick=e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a||sel<0) return; const L=E.lignes;
+    if(a==='haut'&&sel>0){ [L[sel-1],L[sel]]=[L[sel],L[sel-1]]; sel--; } else if(a==='bas'&&sel<L.length-1){ [L[sel+1],L[sel]]=[L[sel],L[sel+1]]; sel++; } else if(a==='sup'){ L.splice(sel,1); sel=Math.min(sel,L.length-1); }
+    marques=null; sauver(); rendu(); };
+  R.querySelector('.atl-raz').onclick=()=>{ E={lignes:[],reussi:false}; sel=-1; marques=null; sauver(); rendu(); message(aide); };
+  R.querySelector('.atl-ok').onclick=()=>{ const alts=[cfg.attendu.prog].concat(cfg.attendu.alts||[]); let meil=null, best=-1;
+    alts.forEach(a=>{ let k=0; while(k<a.length&&k<E.lignes.length&&a[k]===E.lignes[k]) k++; if(k>best){ best=k; meil=a; } });
+    const ok=meil.length===E.lignes.length&&best===meil.length; marques=E.lignes.map((x,i)=>i<best?'ok':i===best?'ko':''); rendu();
+    if(ok){ E.reussi=true; sauver(); message(cfg.bravo||'Bravo : ton programme est complet et juste !','ok'); if(siReussi) siReussi(); return; }
+    const intrus=E.lignes.filter(k=>B[k]&&B[k].intrus).length;
+    let t=best+' ligne'+(best>1?'s':'')+' juste'+(best>1?'s':'')+' depuis le début.';
+    if(best<E.lignes.length) t+=' La ligne '+(best+1)+' ne va pas.'; else t+=' Il manque la suite du programme.';
+    if(intrus) t+=' Attention : un bloc utilisé ne sert pas ici.'; message(t,'ko'); };
+  rendu(); if(E.reussi){ message(cfg.bravo||'Programme déjà réussi.','ok'); if(siReussi) siReussi(); }
+}
 window.ATELIER={ monter(hote,cfg,siReussi){
   const H0=document.getElementById(hote); if(!H0) return;
   if(!cssMis){ const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); cssMis=true; }
   if(cfg.mode==='seq') return monterSeq(H0,hote,cfg,siReussi);
+  if(cfg.mode==='prog') return monterProg(H0,hote,cfg,siReussi);
   const CLE='atelier:'+(cfg.cle||hote), N={}; cfg.noeuds.forEach(n=>N[n.id]=n);
   const T={}; cfg.types.forEach(t=>T[t.k]=t);
   let E={pos:{},liens:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.pos) E=s; }catch(e){}
@@ -130,14 +180,16 @@ window.ATELIER={ monter(hote,cfg,siReussi){
     b.onclick=()=>{ const k=Object.keys(E.pos).length; E.pos[n.id]={x:130+(k%4)*230,y:90+Math.floor(k/4)*150%(H-120)}; marques=null; sauver(); palette(); rendu(); }; pal.appendChild(b); }); }
   function pt(ev){ const r=sv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height}; }
   function choixType(a,b,ev){ const box=document.createElement('div'); box.className='atl-types'; box.innerHTML='<b>Type de lien</b>';
-    cfg.types.forEach(t=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=t.lab; bt.onclick=()=>{ E.liens=E.liens.filter(l=>!((l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a))); E.liens.push([a,b,t.k]); box.remove(); marques=null; sauver(); rendu(); }; box.appendChild(bt); });
+    cfg.types.forEach(t=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=t.lab; bt.onclick=()=>{ E.liens=E.liens.filter(l=>!(l[2]===t.k&&((l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a)))); if(!cfg.multi) E.liens=E.liens.filter(l=>!((l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a))); E.liens.push([a,b,t.k]); box.remove(); marques=null; sauver(); rendu(); }; box.appendChild(bt); });
     const an=document.createElement('button'); an.type='button'; an.textContent='Annuler'; an.style.background='#f1f5f9'; an.onclick=()=>box.remove(); box.appendChild(an);
     document.body.appendChild(box); const r=box.getBoundingClientRect(); box.style.left=Math.min(window.innerWidth-r.width-8,ev.clientX+window.scrollX+8)+'px'; box.style.top=(ev.clientY+window.scrollY+8)+'px';
     setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!box.contains(e.target)){ box.remove(); document.removeEventListener('pointerdown',f,true);} },true),0); }
   function rendu(){ dessinerLiens(); dessinerNoeuds(); }
   function dessinerLiens(){ gl.innerHTML='';
     E.liens.forEach((l,i)=>{ const A=N[l[0]],B=N[l[1]],pa=E.pos[l[0]],pb=E.pos[l[1]]; if(!A||!B||!pa||!pb) return; const t=T[l[2]]||{lab:l[2]};
-      const p1=bord(A,pa,pb.x,pb.y), p2=bord(B,pb,pa.x,pa.y), mk=marques?marques.liens[i]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':i===selLien?'#4f46e5':'#0f172a';
+      const grp=E.liens.filter(m=>(m[0]===l[0]&&m[1]===l[1])||(m[0]===l[1]&&m[1]===l[0])), gi=grp.indexOf(l), dec=(gi-(grp.length-1)/2)*30;
+      const ux=pb.x-pa.x, uy=pb.y-pa.y, un=Math.hypot(ux,uy)||1, sg=(l[0]<l[1])?1:-1, ox=-uy/un*dec*sg, oy=ux/un*dec*sg;
+      const q1=bord(A,pa,pb.x+ox,pb.y+oy), q2=bord(B,pb,pa.x+ox,pa.y+oy), p1={x:q1.x+ox*(dec?0.6:0),y:q1.y+oy*(dec?0.6:0)}, p2={x:q2.x+ox*(dec?0.6:0),y:q2.y+oy*(dec?0.6:0)}, mk=marques?marques.liens[i]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':i===selLien?'#4f46e5':'#0f172a';
       const g=el('g',{style:'cursor:pointer'},gl);
       el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'transparent','stroke-width':16},g);
       const ln=el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:col,'stroke-width':i===selLien?3.5:2.4,'stroke-dasharray':t.trait==='tirets'?'8 6':'none'},g);

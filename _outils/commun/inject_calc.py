@@ -25,3 +25,6 @@ for f in sorted(glob.glob(os.path.join(REPO, '02_tp_*.html')) + glob.glob(os.pat
     if s2 != s:
         open(f, 'w', encoding='utf-8').write(s2); n += 1
 print(n, 'pages de TP mises à jour')
+# Défi final des TP (exercice de construction de A à Z)
+import inject_defis
+inject_defis.main(REPO)
