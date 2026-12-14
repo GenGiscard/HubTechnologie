@@ -192,6 +192,14 @@ window.SCFOND=function(c,W,H){var g=c.createLinearGradient(0,0,0,H);g.addColorSt
  <div class="boite">
   <h2><span class="badge">4</span>Torsion du même arbre</h2>
   <div class="consigne">L’arbre de <b>30 mm</b> retenu en mission 2 transmet un moment de torsion de <b>150 N·m</b>. On prend τ<sub>adm</sub> = 0,5 × Re ÷ 3.</div>
+  <div class="explic-tau" style="margin:10px 0 4px;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.55">
+   <div style="font-weight:800;color:#5b21b6;margin-bottom:4px">D’où vient τ<sub>adm</sub> = 0,5 × Re ÷ 3 ?</div>
+   <div><b>Re</b> (335 MPa) : limite élastique mesurée à l’essai de <b>traction</b>.</div>
+   <div><b>× 0,5</b> : en torsion, les couches de métal glissent entre elles. L’acier cède deux fois plus tôt.</div>
+   <div><b>÷ 3</b> : coefficient de sécurité s = 3, pour les chocs, les défauts et les approximations du calcul.</div>
+   <div style="margin-top:4px">Exemple avec un acier S235 (Re = 235 MPa) : 0,5 × 235 = 117,5 MPa, puis ÷ 3 : <b>τ<sub>adm</sub> = 39,2 MPa</b>. À toi avec Re = 335 MPa.</div>
+   <button type="button" onclick="window.MINICOURS&&window.MINICOURS.ouvrir('tauadm')" style="margin-top:8px;font:800 14px Segoe UI,system-ui;background:#7c3aed;color:#fff;border:0;border-radius:9px;padding:7px 13px;cursor:pointer">Voir l’animation</button>
+  </div>
   <div id="champs4"></div>
   <div class="btnrow"><button class="btn" id="verif4">Valider</button></div>
   <div id="verd4"></div>
@@ -2367,7 +2375,7 @@ DETAILS({
    '<b>Hypothèse.</b> La contrainte de torsion croît linéairement du centre (0) à la périphérie (τ<sub>max</sub>).',
    '<b>Module de torsion.</b> I<sub>0</sub>/ρ = π d³ / 16 = π × 30³ / 16 = <b>5 301 mm³</b>, double du module de flexion.',
    '<b>Contrainte maximale.</b> τ = M<sub>t</sub> / (I<sub>0</sub>/ρ) = 150 000 / 5 301 = <b>28,3 MPa</b>.',
-   '<b>Contrainte admissible.</b> τ<sub>adm</sub> = 0,5 R<sub>e</sub> / s = 0,5 × 335 / 3 = <b>55,8 MPa</b>.',
+   '<b>Contrainte admissible.</b> En cisaillement, l’acier cède vers la moitié de sa limite en traction : 0,5 × 335 = 167,5 MPa. On divise par s = 3 : τ<sub>adm</sub> = <b>55,8 MPa</b>.',
    '<b>Conclure.</b> 28,3 ≤ 55,8 MPa : l’arbre résiste à la torsion, avec un coefficient d’utilisation d’environ 50 %.'],
   anim:{h:300, titre:'Torsion : τ croît du centre vers la périphérie', draw:function(c,t){
    var cx=150, cy=130, r=80, k=Math.min(1,t/2);
@@ -2380,7 +2388,7 @@ DETAILS({
   }},
   verif:'I<sub>0</sub>/ρ = 2 × I/v = 2 × 2 651 = 5 302 mm³ : on retrouve la valeur à l’arrondi près.',
   piege:'utiliser π d³ / 32 pour la torsion : la contrainte serait doublée, 56,6 MPa, et l’arbre déclaré non conforme.',
-  mc:'moduleflexion'
+  mc:'tauadm'
  },
  '5': {
   etapes:[
@@ -2475,6 +2483,35 @@ DETAILS({
   mc:'concentration'
  }
 },{
+ tauadm:{
+  titre:'D’où vient τ adm = 0,5 × Re ÷ s ?',
+  formules:['limite au glissement : τ_e ≈ 0,5 × Re','τ_adm = τ_e ÷ s     exemple S235 : 0,5 × 235 ÷ 3 = 39,2 MPa'],
+  texte:['Re vient de l’essai de traction : au-delà, l’acier reste déformé pour toujours.',
+         'En torsion, la matière ne s’allonge pas : ses couches glissent les unes sur les autres.',
+         'Le glissement commence plus tôt : vers la moitié de Re pour un acier.',
+         'On divise ensuite par le coefficient de sécurité s = 3 : marge pour les chocs, les défauts, les approximations.',
+         'On vérifie enfin : τ calculé ≤ τ adm. Sinon, on augmente le diamètre.'],
+  dessin:function(c,t){
+   t=t%11;
+   var base=250, haut=190, max=260, Y=function(v){return base-haut*v/max;}, e=function(a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)));};
+   SC.SEG(c,80,base,680,base,'#334155',2);
+   [0,100,200].forEach(function(v){ SC.TIRETS(c,80,Y(v),680,Y(v),'#e2e8f0',1); SC.T(c,v+' MPa',74,Y(v)+4,11,'#94a3b8','right',false); });
+   function barre(x,v,coul,lab,sous){ c.fillStyle=coul; c.fillRect(x-45,Y(v),90,base-Y(v)); SC.T(c,lab,x,Y(v)-10,14,coul); SC.T(c,sous,x,base+22,12,'#475569',null,false); }
+   // 1 : Re
+   var v1=235*e(0,1.2); barre(170,v1,'#2563eb',t>1.2?'Re = 235':'', 'essai de traction');
+   // 2 : x 0,5
+   if(t>1.8){ var v2=235-117.5*e(2.2,3.6); barre(375,v2,'#7c3aed',t>3.6?'117,5':'', 'glissement (torsion)');
+     SC.FL(c,225,110,315,110,2.5,'#7c3aed'); SC.T(c,'× 0,5',270,100,15,'#7c3aed'); }
+   // 3 : / 3
+   if(t>4.2){ var v3=117.5-78.3*e(4.6,6); 
+     c.fillStyle='rgba(22,163,74,.12)'; c.fillRect(535,Y(117.5),90,Y(v3)-Y(117.5)); c.strokeStyle='#16a34a'; c.setLineDash([5,4]); c.strokeRect(535,Y(117.5),90,Y(v3)-Y(117.5)); c.setLineDash([]);
+     barre(580,v3,'#16a34a',t>6?'τ adm = 39,2':'', 'admissible');
+     SC.FL(c,430,150,525,150,2.5,'#16a34a'); SC.T(c,'÷ 3',477,140,15,'#16a34a');
+     if(t>6) SC.T(c,'réserve de sécurité',580,Y(82),12,'#16a34a',null,false); }
+   // 4 : contrainte calculée
+   if(t>7){ var k=e(7,8); c.fillStyle='rgba(220,38,38,.10)'; c.fillRect(530,Y(39.2),100,(base-Y(39.2))*k);
+     if(t>8) SC.T(c,'τ calculé doit rester sous τ adm',380,40,16,'#16a34a'); }
+  }},
  sollicitations:{
   titre:'Les quatre sollicitations simples',
   formules:['traction : σ = N / S   ·   cisaillement : τ = T / S','flexion : σ = M_f / (I/v)   ·   torsion : τ = M_t / (I₀/ρ)'],
