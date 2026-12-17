@@ -1,491 +1,572 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cours — La serrure à goupilles · ESTIC</title><style>
-:root{--acc:#b45309;--accf:#7c2d12;--fond:#FBF7F0;--carte:#fff;--encre:#3f3a34}
+<title>Cours — La serrure à goupilles · Comment ça marche ? · ESTIC</title>
+<style>
+:root{ --ink:#1e3a5f; --niv:#d97706; --niv-fonce:#b45309; --orange:#ea580c;
+ --papier:#f8fafc; --gris:#64748b; --vert:#16a34a; --rouge:#dc2626; --bleu:#1d4ed8;
+ --ombre:0 4px 14px rgba(30,58,95,.10);}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--fond);color:var(--encre)}
-
-.estic-bar{width:100%;display:flex;align-items:center;gap:14px;background:#1e293b;border-bottom:3px solid var(--neon);padding:8px 20px}
-
-.estic-bar img{height:36px}
-
-.estic-bar .id b{color:var(--neon);font-size:14px}
-
-.estic-bar .id span{display:block;font-size:11px;color:#94a3b8}
-
-.estic-bar .copy{margin-left:auto;font-size:11px;color:#94a3b8}
-.appli{display:flex;max-width:1180px;margin:0 auto}
-nav{position:sticky;top:0;align-self:flex-start;width:200px;padding:16px 10px;height:100vh;overflow:auto;flex:none}
-nav h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#8a8378;margin-bottom:8px;padding-left:8px}
-nav a{display:block;padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--encre);font-size:13.5px;font-weight:700;margin-bottom:3px;border-left:4px solid transparent}
-nav a:hover{background:#f1e8d8}nav a.actif{background:#fef3c7;border-left-color:var(--acc);color:var(--accf)}
-main{flex:1;padding:10px 18px 60px;min-width:0}
-h1{font-size:26px;color:var(--accf);text-align:center;margin:12px 0 4px}
-.sous{text-align:center;color:#8a8378;font-size:14px;margin-bottom:18px}
-section{background:var(--carte);border:1px solid #eee4d0;border-radius:18px;padding:22px;margin-bottom:22px;scroll-margin-top:12px}
-section h2{font-size:21px;color:var(--accf);margin-bottom:10px;border-bottom:3px solid #fef3c7;padding-bottom:6px}
-p,li{font-size:15.5px;line-height:1.75}ul{margin-left:20px;margin-top:6px}
-canvas{width:100%;display:block;border-radius:12px;background:#fdfcfa;border:1px solid #e2d9c8;margin-top:8px}
-.cmd{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center}
-.cmd button{border:2px solid #e2d9c8;background:#fff;border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:800;cursor:pointer;color:var(--encre);font-family:inherit}
-.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:#fef3c7}
-.legende{font-size:13.5px;color:#5b544a;background:#faf6ec;border-left:4px solid var(--acc);border-radius:8px;padding:9px 12px;margin-top:10px;min-height:46px;line-height:1.6}
-.enigme{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.75;margin:10px 0}
-.enigme b{color:#c2410c}
-.retenir{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px;line-height:1.75}
-.retenir b{color:var(--accf)}
-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
-th,td{border:1px solid #e2d9c8;padding:7px 9px;text-align:left}
-th{background:#f3ecdd;color:var(--accf)}td:first-child{font-weight:800}
-</style><script id="hidpi-shim">
-/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
-   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
-(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
- const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
- P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
-  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
-  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
-  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
-  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
-  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
-  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
-  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
-  appl(); return c; };
-})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-<style id="theme-nav">
-:root{--acc:#b45309;--accf:#92400e;--ct:color-mix(in srgb,#b45309 10%,#fff);--ink:#1b2f4b;--ligne:#e3e9f2;--ombre:0 16px 36px -18px color-mix(in srgb,#b45309 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
-body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,#b45309 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,#b45309 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
-.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
-.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span,.estic-bar .copy{color:#64748b}
-.appli{max-width:1240px;gap:18px;padding:0 14px}
-nav{top:70px;height:auto;max-height:calc(100vh - 90px);margin-top:20px;width:220px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre);padding:14px 10px}
-nav h2{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--accf)}
-nav a{font-weight:800;color:#5b6b80;border-left:0;border-radius:12px}
-nav a:hover{background:var(--ct);color:var(--accf)}
-nav a.actif{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff}
-main{padding:20px 6px 60px}
-.tete-nav{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin:10px 0 26px}
-.tete-nav:has(.tete-txt:only-child){grid-template-columns:1fr}
-.tete-txt h1{text-align:left;font-size:clamp(34px,4vw,50px);line-height:1.05;color:var(--ink);font-weight:900;margin:0 0 10px;text-wrap:balance}
-.tete-txt .sous{text-align:left;font-size:17.5px;color:#3b4d66;line-height:1.55}
-.tete-img{width:100%;border-radius:26px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre)}
-section{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:24px;box-shadow:var(--ombre);padding:26px 28px}
-section h2{font-size:clamp(22px,2.4vw,28px);color:var(--ink);font-weight:900;border-bottom:0;padding-bottom:0}
-section h2::after{content:"";display:block;width:52px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 40%,#fff));margin-top:10px}
-p,li{color:#334155} p b,li b{color:var(--accf)}
-canvas{border-radius:16px;border:1px solid var(--ligne);background:#fff}
-#sObj{border-left-color:var(--acc)!important;border-radius:22px!important;box-shadow:var(--ombre);border-color:#fff!important}
-.cmd button{border-radius:999px;border:1.5px solid var(--ligne);font-weight:800;min-height:42px}
-.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:var(--ct);color:var(--accf)}
-.legende{font-size:15px;font-weight:700;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
-.enigme{border-radius:18px}
-.retenir{border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre)}
-table{border-radius:14px;overflow:hidden} th{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff} th,td{border-color:var(--ligne)}
-button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-@media(max-width:900px){.tete-nav{grid-template-columns:1fr}nav{display:none}}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--papier);color:var(--ink)}
+.estic-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:3px solid var(--niv);padding:8px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.estic-bar img{height:38px}
+.estic-bar .id b{color:var(--niv-fonce);font-size:14px}
+.estic-bar .id span{display:block;font-size:11px;color:var(--gris)}
+.estic-bar .copy{margin-left:auto;font-size:11px;color:var(--gris)}
+.layout{display:flex}
+nav.side{position:fixed;left:0;top:64px;bottom:0;width:230px;background:#fff;border-right:1px solid #e2e8f0;padding:18px 10px;overflow-y:auto}
+nav.side a{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:2px 0;border-radius:9px;text-decoration:none;color:var(--gris);font-size:13.5px;font-weight:600;transition:.15s}
+nav.side a .dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex-shrink:0;transition:.15s}
+nav.side a:hover{background:#fffbeb;color:var(--niv-fonce)}
+nav.side a.actif{background:#fef3c7;color:var(--niv-fonce)}
+nav.side a.actif .dot{background:var(--orange);transform:scale(1.3)}
+nav.side .aide{margin-top:18px;padding:10px 12px;font-size:11.5px;color:var(--gris);background:#f1f5f9;border-radius:9px;line-height:1.5}
+main{margin-left:230px;flex:1}
+section.slide{min-height:calc(100vh - 64px);padding:52px 56px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px dashed #dbe3ee}
+.eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:800;margin-bottom:8px}
+h1{font-size:52px;color:var(--niv-fonce)}
+h2{font-size:36px;color:var(--niv-fonce);margin-bottom:22px}
+.sous{font-size:19px;color:var(--gris);max-width:740px;line-height:1.5}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:26px}
+.carte .gm + .ic{display:none}
+.gm{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#f1f5f9}
+.carte{background:#fff;border-radius:14px;box-shadow:var(--ombre);padding:18px;border-top:4px solid var(--accent,var(--niv))}
+.carte .ic{font-size:32px}
+.carte h3{font-size:16px;margin:8px 0 6px;color:var(--accent,var(--niv))}
+.carte p{font-size:13.5px;color:var(--gris);line-height:1.5}
+.carte .ex{display:inline-block;margin-top:8px;font-size:12px;background:#f1f5f9;border-radius:14px;padding:3px 10px;color:var(--ink)}
+.animbox{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:18px;max-width:860px}
+.animbox canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fdfdfd;border:1px solid #eef2f7}
+.legende{display:flex;align-items:center;gap:14px;margin-top:12px}
+.legende .caption{flex:1;font-size:16.5px;font-weight:600;color:var(--niv-fonce);background:#fffbeb;border-left:4px solid var(--orange);padding:10px 14px;border-radius:0 10px 10px 0;min-height:46px;display:flex;align-items:center}
+.legende button{border:none;background:var(--niv);color:#fff;font-size:14px;font-weight:700;border-radius:9px;padding:10px 16px;cursor:pointer}
+.legende button:hover{background:var(--niv-fonce)}
+.phasepts{display:flex;gap:6px;margin-top:9px;justify-content:center}
+.phasepts span{width:26px;height:6px;border-radius:3px;background:#e2e8f0;transition:.2s}
+.phasepts span.on{background:var(--orange)}
+.anavig{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.anavig .phasepts{margin-top:0}
+.navbtn{border:none;background:var(--niv);color:#fff;font-size:15px;font-weight:800;border-radius:10px;padding:11px 22px;cursor:pointer;transition:.15s}
+.navbtn:hover:not(:disabled){background:var(--niv-fonce)}
+.navbtn:disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.rejbtn{border:2px solid var(--niv);background:#fff;color:var(--niv-fonce);font-size:13px;font-weight:700;border-radius:10px;padding:9px 15px;cursor:pointer;transition:.15s}
+.rejbtn:hover{background:#f1f5f9}
+table.mat{border-collapse:collapse;width:100%;max-width:860px;margin-top:24px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--ombre)}
+table.mat th{background:var(--niv-fonce);color:#fff;padding:12px 14px;font-size:15px;text-align:left}
+table.mat td{padding:11px 14px;font-size:14.5px;border-bottom:1px solid #eef2f7}
+table.mat tr:nth-child(even) td{background:#f8fafc}
+.retenir{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:26px;max-width:840px;border-left:6px solid var(--vert)}
+.retenir li{margin:10px 0 10px 22px;font-size:17px;line-height:1.5}
+.retenir b{color:var(--niv-fonce)}
+.kbd{font-size:12px;background:#e2e8f0;border-radius:5px;padding:2px 7px;font-family:monospace}
+@media (max-width:900px){nav.side{display:none}main{margin-left:0}section.slide{padding:36px 22px}h1{font-size:36px}h2{font-size:27px}}
 </style>
-</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-moderne">/* THEME-MODERNE */
+:root{--c:#16a34a;--cf:#15803d;--ct:color-mix(in srgb,var(--c) 10%,#fff);--ink:#1b2f4b;--gris:#5b6b80;--ligne:#e3e9f2;--ombre-c:0 14px 34px -16px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,var(--c) 13%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);box-shadow:none;padding:10px 22px}
+.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span{font-size:12.5px}
+.estic-bar .copy{font-size:12px}
+nav.side{top:76px;left:14px;bottom:14px;width:236px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:14px 10px}
+nav.side a{font-size:14px;font-weight:800;color:var(--gris);border-radius:12px;padding:10px 12px}
+nav.side a .dot{width:8px;height:8px;background:#cbd5e1}
+nav.side a:hover{background:var(--ct);color:var(--cf)}
+nav.side a.actif{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;box-shadow:0 8px 18px -10px var(--c)}
+nav.side a.actif .dot{background:#fff;transform:none}
+nav.side .aide{background:var(--ct);border-radius:12px;font-size:12px}
+main{margin-left:264px}
+section.slide,#sObj:not(div),#sTrace{padding:56px clamp(22px,4vw,64px);border-bottom:0;max-width:1120px}
+#sObj:not(div),#sTrace{min-height:auto}
+.eyebrow{display:inline-block;align-self:flex-start;letter-spacing:0;text-transform:none;font-size:14px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+h1{font-size:clamp(38px,4.6vw,58px);line-height:1.04;color:var(--ink);font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.1;color:var(--ink);font-weight:900;margin-bottom:22px;text-wrap:balance}
+h2::after{content:"";display:block;width:56px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));margin-top:12px}
+.sous{font-size:18.5px;color:#3b4d66;line-height:1.55}
+.sous b,.retenir b,.carte p b{color:var(--cf)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.intro-txt{display:flex;flex-direction:column}
+.intro-img{width:100%;border-radius:28px;box-shadow:var(--ombre-c);aspect-ratio:16/10;object-fit:cover}
+.cartes{gap:20px}
+.carte{border-top:0;border-radius:22px;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 14px 30px -18px color-mix(in srgb,var(--accent,var(--c)) 55%,transparent),0 2px 6px rgba(15,23,42,.05);padding:22px;transition:transform .2s}
+.carte:hover{transform:translateY(-3px)}
+.carte .ic{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--accent,var(--c));background:color-mix(in srgb,var(--accent,var(--c)) 13%,#fff);font-size:20px;font-weight:900;margin-bottom:6px}
+.carte .ic:empty{display:none}.carte .ic svg{width:46px;height:46px}
+.carte h3{font-size:19px;font-weight:900;color:var(--ink)}
+.carte p{font-size:15px}
+.carte .ex{font-size:13px;font-weight:800;background:color-mix(in srgb,var(--accent,var(--c)) 10%,#fff);color:color-mix(in srgb,var(--accent,var(--c)) 75%,#0f172a);border-radius:10px;padding:4px 12px}
+.animbox,.encart,.formule,.retenir,table.mat{border-radius:24px;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:var(--ombre-c)}
+.animbox{padding:20px}
+.animbox canvas{border-radius:16px;border:1px solid var(--ligne)}
+.legende .caption{font-size:17px;font-weight:800;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
+.navbtn,.legende button{border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900;min-height:44px;padding:0 22px;box-shadow:0 8px 18px -10px var(--c)}
+.navbtn:hover:not(:disabled),.legende button:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--c),var(--cf))}
+.navbtn:disabled{box-shadow:none}
+.rejbtn{border-radius:999px;border:1.5px solid var(--ligne);color:var(--ink);min-height:44px;font-weight:800}
+.rejbtn:hover{border-color:var(--c);background:#fff}
+.phasepts span{height:8px;border-radius:99px}.phasepts span.on{background:var(--c)}
+.formule{border-left:0}.formule .f{color:var(--cf)}
+table.mat{overflow:hidden}
+@media (max-width:900px){table.mat{display:block;overflow-x:auto}}
+main{min-width:0}
+table.mat th{background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900}
+table.mat td{font-size:15px;border-bottom:1px solid var(--ligne)}
+table.mat tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 4%,#fff)}
+.plus,.moins{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800}
+.plus{background:#dcfce7;color:#166534}.moins{background:#fee2e2;color:#991b1b}
+.encart{padding:22px}.encart h3{color:var(--ink);font-weight:900}
+.retenir{border-left:0;padding:26px 28px}
+.retenir ul{list-style:none}
+.retenir li{position:relative;margin:12px 0;padding-left:38px;font-size:17.5px}
+.retenir li::before{content:"";position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.obj-bloc{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:20px 24px;margin:0 0 14px;max-width:900px}
+div#sObj.obj-bloc{margin-top:28px}
+.obj-t{font-size:13px;font-weight:900;color:var(--cf);background:var(--ct);display:inline-block;border-radius:999px;padding:4px 12px;margin:4px 0 10px}
+.obj-bloc ul{margin:0 0 10px 22px;line-height:1.75;font-size:15.5px}
+.obj-bloc li::marker{color:var(--c)}
+.obj-bloc table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.55}
+.obj-bloc td{padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+.obj-bloc tr:last-child td{border-bottom:0}
+.obj-code{white-space:nowrap;font-weight:900;color:var(--cf)}
+.obj-rep{margin-top:10px;font-size:14px;color:var(--gris)}
+#sTrace{position:relative}
+#sTrace .tr-consigne{font-size:15px;color:var(--gris);font-weight:700;margin-bottom:12px}
+#sTrace .tr-schema{width:100%;display:block;border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre-c)}
+#sTrace .tr-liste{margin-top:16px;background:#fff;border-radius:20px;box-shadow:var(--ombre-c);padding:16px 22px 16px 44px;line-height:2;font-size:16px;background-image:repeating-linear-gradient(transparent 0 31px,#e8eef7 31px 32px);background-position:0 14px}
+.kbd{border-radius:6px;background:#fff;border:1px solid var(--ligne)}
+button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media (max-width:900px){main{margin-left:0}.intro{grid-template-columns:1fr}.intro-img{max-width:520px}section.slide,#sObj:not(div),#sTrace{padding:36px 20px}}
+@media (prefers-reduced-motion:reduce){.carte{transition:none}}
+</style>
+<style id="cm-css">
+:root{--c:#b45309;--cf:#92400e}
+.enigme{background:#fff;border-radius:24px;padding:26px 30px;box-shadow:var(--ombre-c);border-left:8px solid var(--c);font-size:21px;font-weight:800;line-height:1.4}
+.enigme small{display:block;margin-top:10px;font-size:15.5px;font-weight:700;color:var(--gris)}
+.cahier{margin-top:18px;display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px dashed #f59e0b;border-radius:16px;padding:12px 16px;font-weight:800;color:#92400e}
+.cahier svg{flex:none}
+.simbox{background:#fff;border-radius:24px;box-shadow:var(--ombre-c);padding:18px}
+.simbox canvas{width:100%;height:auto;display:block;border-radius:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin-top:14px;font-weight:800}
+.ctrl input[type=range]{width:130px;accent-color:var(--c)}
+.ctrl .val{min-width:64px;display:inline-block;color:var(--cf)}
+.cbtn{border:0;border-radius:999px;padding:10px 18px;font:800 15px Nunito,sans-serif;background:var(--ct);color:var(--cf);cursor:pointer}
+.cbtn.on,.cbtn:hover{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}
+.simmsg{margin-top:12px;text-align:center;font-weight:800;font-size:16.5px;color:#334155;min-height:24px}
+.ail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.ail .carte h3{margin:6px 0 6px;font-size:18px}.ail .carte p{margin:0;color:#475569;font-size:15.5px;line-height:1.45}
+.ail .tag{display:inline-block;font-size:12.5px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:3px 10px}
+.qz{display:flex;flex-direction:column;gap:14px}
+.q{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 8px 22px -16px rgba(15,23,42,.35);border:2px solid transparent}
+.q.ok{border-color:#16a34a}.q.ko{border-color:#dc2626}
+.q .qt{font-weight:800;font-size:16.5px;margin-bottom:10px}.q .qt b{color:var(--cf)}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts label{border:2px solid #e2e8f0;border-radius:12px;padding:7px 14px;font-weight:700;cursor:pointer;background:#f8fafc}
+.q .opts input{display:none}.q .opts label:has(input:checked){border-color:var(--c);background:var(--ct);color:var(--cf)}
+.q input.num{font:800 16px Nunito,sans-serif;width:120px;padding:7px 10px;border:2px solid #e2e8f0;border-radius:12px}
+.q .u{font-weight:800;margin-left:6px;color:var(--gris)}
+.q .fb{margin-top:8px;font-weight:800;font-size:14.5px}.q.ok .fb{color:#15803d}.q.ko .fb{color:#b91c1c}
+.qbar{display:flex;gap:14px;align-items:center;margin-top:6px}
+.qscore{font-weight:900;font-size:18px;color:var(--cf)}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
 <div class="estic-bar">
-  <img alt="Logo ESTIC" src="logo_estic.png">
-  <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
-  <div class="copy">© ESTIC — Tous droits réservés</div>
+ <img alt="Logo ESTIC" src="logo_estic.png">
+ <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
+ <div class="copy">© ESTIC — Tous droits réservés</div>
 </div>
-<div class="appli">
-<nav><h2>Sommaire</h2>
- <a href="#s0" class="actif">0 · Où ça se passe</a>
- <a href="#s1">1 · L’énigme</a>
- <a href="#s2">2 · Dedans</a>
- <a href="#s3">3 · Essaie les clés</a>
- <a href="#s4">4 · Le codage</a>
- <a href="#s5">5 · Ailleurs</a>
- <a href="#s6">6 · Exercices</a>
- <a href="#s7">7 · À retenir</a>
+<div class="layout">
+<nav class="side" id="menu">
+ <a href="#s1"><span class="dot"></span>La serrure</a>
+ <a href="#s2"><span class="dot"></span>L’énigme</a>
+ <a href="#s3"><span class="dot"></span>Dedans (animation)</a>
+ <a href="#s4"><span class="dot"></span>La bonne clé (animation)</a>
+ <a href="#s5"><span class="dot"></span>Simulateur</a>
+ <a href="#s6"><span class="dot"></span>Le codage (animation)</a>
+ <a href="#s7"><span class="dot"></span>Ailleurs</a>
+ <a href="#s8"><span class="dot"></span>Exercices</a>
+ <a href="#s9"><span class="dot"></span>À retenir</a>
+ <div class="aide">Navigation : molette ou touches <span class="kbd">↑</span> <span class="kbd">↓</span></div>
 </nav>
 <main>
-<div class="tete-nav"><div class="tete-txt"><h1>La serrure à goupilles</h1>
-</div><img class="tete-img" src="img/portail/cm-serrure.webp" alt="" onerror="this.remove()"></div><div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:6px">OBJECTIFS DE LA SÉQUENCE</div>
-<ul style="margin:0 0 14px 20px;line-height:1.85"><li>Décrire la position des goupilles avant et après l’introduction de la bonne clé.</li><li>Expliquer pourquoi une clé mal taillée bloque la rotation du barillet.</li><li>Relier la forme du panneton de la clé à la hauteur de chaque goupille.</li></ul>
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:5px">COMPÉTENCES TRAVAILLÉES</div>
-<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T2 · C4</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Décrire et caractériser l’organisation interne d’un objet ou d’un système technique et ses échanges avec son environnement</td></tr><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T2 · C5</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Identifier un dysfonctionnement d’un objet technique et y remédier</td></tr><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T1 · C3</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Caractériser et choisir un objet ou un système technique selon différents critères</td></tr></table>
-<div style="margin-top:10px;font-size:13.5px;color:#64748b"><b>Repère de progressivité :</b> Cycle 4 — analyser le fonctionnement interne d’un objet technique et expliquer le rôle de chaque pièce.</div>
+<section class="slide" id="s1">
+ <div class="intro"><div class="intro-txt"><div class="eyebrow">Comment ça marche ? · Cycle 4</div>
+ <h1>La serrure<br>à goupilles</h1>
+ <p class="sous" style="margin-top:16px">Dix clés se ressemblent. Une seule ouvre ta porte. Et la serrure ne contient <b>aucune électronique</b>.</p></div><img class="intro-img" src="img/portail/cm-serrure.webp" alt=""></div>
+ <div id="sObj" class="obj-bloc">
+  <div class="obj-t">OBJECTIFS DE LA SÉQUENCE</div>
+  <ul><li>Décrire les pièces d’une serrure à goupilles et leur rôle.</li><li>Expliquer pourquoi une clé mal taillée bloque le barillet.</li><li>Calculer le nombre de clés différentes possibles.</li></ul>
+  <div class="obj-t">COMPÉTENCES TRAVAILLÉES — BO n° 9 du 29 février 2024</div>
+  <table><tr><td class="obj-code">T2 · C4</td><td>Décrire et caractériser l’organisation interne d’un objet ou d’un système technique et ses échanges avec son environnement</td></tr><tr><td class="obj-code">T2 · C5</td><td>Identifier un dysfonctionnement d’un objet technique et y remédier</td></tr><tr><td class="obj-code">T1 · C3</td><td>Caractériser et choisir un objet ou un système technique selon différents critères</td></tr></table>
+ </div>
+</section>
+<section class="slide" id="s2">
+ <h2>L’énigme</h2>
+ <div class="enigme">Ni pile, ni puce, ni capteur. Comment la serrure reconnaît-elle la bonne clé ?<small>Rien ne « lit » la clé. Pourtant une seule fait tourner le barillet.</small></div>
+ <div class="cahier"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/></svg><span>Sur ton cahier : écris ton hypothèse avant de continuer.</span></div>
+</section>
+<section class="slide" id="s3">
+ <h2>Ce qu’il y a dedans</h2>
+ <div class="animbox">
+ <canvas id="cvDedans" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capDedans"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="dedans">◀ Précédent</button>
+ <div class="phasepts" id="ptsDedans"></div>
+ <button class="navbtn" data-next="dedans">Suivant ▶</button>
+ <button class="rejbtn" data-anim="dedans">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s4">
+ <h2>La bonne clé aligne tout</h2>
+ <div class="animbox">
+ <canvas id="cvCle" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capCle"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="cle">◀ Précédent</button>
+ <div class="phasepts" id="ptsCle"></div>
+ <button class="navbtn" data-next="cle">Suivant ▶</button>
+ <button class="rejbtn" data-anim="cle">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s5">
+ <h2>Trouve le code de la serrure</h2>
+ <p class="sous" style="margin-bottom:16px">Règle la hauteur des 5 dents, puis essaie de tourner. Une vraie serrure ne t’aide pas : ici, elle compte les goupilles alignées.</p>
+ <div class="simbox"><canvas id="cvSim" width="820" height="380"></canvas><div class="ctrl"><label>Dent 1 <input class="dent" type="range" min="1" max="6" value="1"><span class="val"></span></label><label>Dent 2 <input class="dent" type="range" min="1" max="6" value="1"><span class="val"></span></label><label>Dent 3 <input class="dent" type="range" min="1" max="6" value="1"><span class="val"></span></label><label>Dent 4 <input class="dent" type="range" min="1" max="6" value="1"><span class="val"></span></label><label>Dent 5 <input class="dent" type="range" min="1" max="6" value="1"><span class="val"></span></label><button class="cbtn on" id="tourner">Essayer de tourner</button></div><div class="simmsg" id="simMsg"></div></div>
+</section>
+<section class="slide" id="s6">
+ <h2>Combien de clés différentes ?</h2>
+ <div class="animbox">
+ <canvas id="cvCode" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capCode"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="code">◀ Précédent</button>
+ <div class="phasepts" id="ptsCode"></div>
+ <button class="navbtn" data-next="code">Suivant ▶</button>
+ <button class="rejbtn" data-anim="code">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s7">
+ <h2>Le même principe ailleurs</h2>
+ <div class="ail"><div class="carte"><span class="tag">Mécanique</span><h3>Cadenas à molettes</h3><p>4 molettes de 10 chiffres : 10 000 codes.</p></div><div class="carte"><span class="tag">Numérique</span><h3>Code de carte bancaire</h3><p>4 chiffres : 10 000 codes, 3 essais seulement.</p></div><div class="carte"><span class="tag">Numérique</span><h3>Mot de passe</h3><p>Chaque caractère ajouté multiplie les possibilités.</p></div><div class="carte"><span class="tag">Mixte</span><h3>Clé de voiture</h3><p>Une forme taillée et une puce qui envoie un code.</p></div></div>
+ <p class="sous" style="margin-top:20px">Partout, la sécurité vient du <b>nombre de combinaisons</b>.</p>
+</section>
+<section class="slide" id="s8">
+ <h2>Exercices</h2>
+ <p class="sous" style="margin-bottom:14px">Calculs sur le cahier, puis valide.</p>
+ <div class="qz" id="qz"></div>
+</section>
+<section class="slide" id="s9">
+ <h2>À retenir</h2>
+ <div id="sTrace" class="trace-bloc">
+  <h2>Trace écrite</h2><p class="tr-consigne">À recopier sur le cahier, schéma compris.</p>
+  <canvas id="cvTrace" width="860" height="200" class="tr-schema"></canvas>
+  <ul class="tr-liste"><li>Chaque <b>goupille</b> est coupée en deux à une hauteur différente.</li><li>La bonne clé aligne toutes les coupures sur la <b>ligne de césure</b>.</li><li>Une seule goupille mal placée <b>bloque</b> le barillet.</li><li>Nombre de clés = <b>produit</b> des hauteurs possibles de chaque goupille.</li></ul>
+ </div>
+</section>
+</main>
 </div>
-
-<div class="sous">Pourquoi une clé, et une seule, fait-elle tourner le barillet ?</div>
-
-<section id="s0"><h2>0 · Où ça se passe</h2>
-<p>Avant de regarder les goupilles, il faut savoir <b>où</b> elles se trouvent. Une serrure de porte comporte trois
-ensembles : le <b>cylindre</b> (la partie où l’on insère la clé, souvent appelée « barillet »), le <b>coffre</b> qui
-contient le mécanisme, et le <b>pêne</b>, ce pavé métallique qui sort dans la gâche du montant et bloque la porte.</p>
-<canvas id="cv0" width="860" height="290"></canvas>
-<div class="cmd">
- <button data-c0="0" class="actif">Porte fermée, clé retirée</button>
- <button data-c0="1">Clé insérée</button>
- <button data-c0="2">Clé tournée : le pêne sort</button>
-</div>
-<div class="legende" id="l0">Le pêne est rentré : la porte s’ouvre librement. Tout le mécanisme attend dans le cylindre.</div>
-<div class="retenir"><b>Ce que fait la clé :</b> elle ne pousse pas le pêne elle-même. Elle <b>autorise</b> la rotation du
-barillet, et c’est cette rotation qui entraîne le pêne. Tourner la clé, c’est franchir une <b>autorisation</b> —
-exactement ce que fait un mot de passe avant d’ouvrir une session.</div>
-<div class="retenir" style="background:#f8fafc;border-color:#cbd5e1"><b>Un peu d’histoire :</b> ce mécanisme est breveté
-par l’Américain Linus Yale en 1861. Plus de 160 ans plus tard, il équipe encore l’immense majorité des portes du monde —
-parce qu’il est simple, peu coûteux et qu’il n’a besoin d’aucune énergie.</div>
-</section>
-
-<section id="s1"><h2>1 · L’énigme</h2>
-<div class="enigme">Un trousseau contient dix clés qui se ressemblent. Une seule ouvre ta porte.
-La serrure ne contient <b>ni pile, ni puce, ni ressort électrique</b> — rien qui puisse « lire » la clé.
-<br><br><b>Comment fait-elle la différence ?</b></div>
-<p>Note ton hypothèse sur le cahier avant de continuer.</p>
-</section>
-
-<section id="s2"><h2>2 · Ce qu’il y a dedans</h2>
-<p>Une serrure comporte un <b>cylindre fixe</b> et, à l’intérieur, un <b>barillet</b> qui doit tourner.
-Cinq trous les traversent tous les deux. Dans chaque trou : deux goupilles superposées, poussées vers le bas par un ressort.</p>
-<canvas id="cv1" width="860" height="300"></canvas>
-<div class="legende" id="l1">Au repos, les goupilles du bas dépassent dans le cylindre : elles bloquent le barillet, qui ne peut pas tourner.</div>
-<div class="retenir"><b>La ligne de césure</b> est la frontière entre le barillet et le cylindre. Le barillet ne peut tourner
-que si <b>aucune goupille ne la traverse</b> — donc si les cinq jonctions se trouvent exactement dessus, en même temps.</div>
-</section>
-
-<section id="s3"><h2>3 · Essaie les trois clés</h2>
-<p>Chaque dent de la clé pousse une goupille à une hauteur précise. Choisis une clé et regarde la ligne de césure.</p>
-<canvas id="cv2" width="860" height="320"></canvas>
-<div class="cmd">
- <button data-k="0" class="actif">Aucune clé</button>
- <button data-k="1">Clé A</button>
- <button data-k="2">Clé B (la bonne)</button>
- <button data-k="3">Clé C</button>
- <button id="tourner">Essayer de tourner</button>
-</div>
-<div class="legende" id="l2">Sans clé, les cinq goupilles traversent la ligne de césure. Le barillet est bloqué.</div>
-<div class="retenir"><b>Tout ou rien :</b> il suffit qu’<b>une seule</b> goupille dépasse pour que la serrure reste fermée.
-Une clé « presque bonne » n’ouvre pas mieux qu’une clé totalement fausse.</div>
-</section>
-
-<section id="s4"><h2>4 · Le codage : combien de clés différentes ?</h2>
-<p>Chaque goupille peut être taillée à plusieurs hauteurs. Le nombre de clés possibles est le produit
-des possibilités de chaque goupille.</p>
-<canvas id="cv3" width="860" height="230"></canvas>
-<div class="cmd">
- <span style="font-size:13.5px;font-weight:800">nombre de goupilles</span>
- <input type="range" id="sl" min="2" max="7" step="1" value="5">
- <span id="vg" style="font-weight:800;min-width:26px">5</span>
- <span style="font-size:13.5px;font-weight:800">hauteurs possibles</span>
- <input type="range" id="sh" min="2" max="8" step="1" value="6">
- <span id="vh" style="font-weight:800;min-width:26px">6</span>
-</div>
-<div class="legende" id="l3"></div>
-<div class="retenir"><b>C’est un codage mécanique :</b> l’information « bonne clé » n’est écrite nulle part,
-elle est <b>portée par la forme</b> des pièces. Ajouter une goupille multiplie les combinaisons, exactement comme
-ajouter un chiffre à un code.</div>
-</section>
-
-<section id="s5"><h2>5 · Le même principe ailleurs</h2>
-<table>
-<tr><th>Système</th><th>Ce qui code l’information</th></tr>
-<tr><td>Serrure à goupilles</td><td>la hauteur des cinq goupilles</td></tr>
-<tr><td>Code d’un cadenas</td><td>la position de quatre molettes</td></tr>
-<tr><td>Carte bancaire</td><td>un code à quatre chiffres, soit 10 000 combinaisons</td></tr>
-<tr><td>Clé de voiture moderne</td><td>la forme mécanique <b>et</b> une puce à code tournant</td></tr>
-<tr><td>Mot de passe</td><td>la suite de caractères choisis parmi un alphabet</td></tr>
-</table>
-<div class="retenir"><b>Dans tous les cas :</b> la sécurité vient du <b>nombre de combinaisons</b>, pas du secret du mécanisme.
-Tout le monde sait comment fonctionne une serrure à goupilles — cela ne permet pas pour autant de l’ouvrir.</div>
-</section>
-
-<section id="s6"><h2>6 · Exercices</h2>
-<p>Réponds aux quatre questions, puis valide. Rien n’est corrigé avant : pose tes calculs sur le cahier.</p>
-<div id="exos"></div>
-<div class="cmd"><button id="valExo" style="background:#b45309;color:#fff;border-color:#b45309">Valider mes réponses</button></div>
-<div class="legende" id="lex"></div>
-<div id="corrExo"></div>
-</section>
-
-<section id="s7"><h2>7 · À retenir</h2>
-<table>
-<tr><th>Question</th><th>Réponse</th></tr>
-<tr><td>Ce qui bloque le barillet</td><td>les goupilles qui traversent la <b>ligne de césure</b></td></tr>
-<tr><td>Rôle des ressorts</td><td>ramener les goupilles vers le bas quand la clé sort</td></tr>
-<tr><td>Rôle des dents de la clé</td><td>pousser chaque goupille à la <b>hauteur exacte</b></td></tr>
-<tr><td>Condition d’ouverture</td><td>les <b>cinq</b> jonctions alignées sur la césure <b>en même temps</b></td></tr>
-<tr><td>Nombre de combinaisons</td><td>hauteurs <b>puissance</b> nombre de goupilles</td></tr>
-<tr><td>Concept général</td><td>un <b>codage mécanique</b> : l’information est portée par la forme</td></tr>
-</table>
-</section>
-</main></div>
 <script>
-'use strict';
-const liens=[...document.querySelectorAll('nav a')];
-const secs=liens.map(a=>document.querySelector(a.getAttribute('href')));
-new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
- const i=secs.indexOf(e.target); liens.forEach((l,k)=>l.classList.toggle('actif',k===i));}});},
- {rootMargin:'-15% 0px -70% 0px'}).observe&&secs.forEach(s=>{});
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
- const i=secs.indexOf(e.target); liens.forEach((l,k)=>l.classList.toggle('actif',k===i));}});},
- {rootMargin:'-15% 0px -70% 0px'});
-secs.forEach(s=>io.observe(s));
-function txt(c,s,x,y,t,coul,al){c.font='bold '+(t||13)+'px Segoe UI';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
-const BON=[3,5,2,6,4];                  // hauteurs de la bonne clé
-const CLES=[null,[3,5,2,4,4],BON,[6,2,5,1,3]];
-const NOM=['aucune clé','clé A','clé B','clé C'];
-/* dessin commun d'une serrure : hauteurs = tableau de 0..7 (0 = pas de clé) */
-function dessineSerrure(c,W,H,haut,angle,montrerCle){
- c.clearRect(0,0,W,H);
- c.fillStyle='#fdfcfa'; c.fillRect(0,0,W,H);
- const x0=180, pas=76, yCes=140, yBas=yCes+78;
- // cylindre fixe (au-dessus de la césure)
- c.fillStyle='#cbd5e1'; c.fillRect(120,34,600,yCes-34);
- /* Barillet, EN COUPE LONGITUDINALE : il ne bascule pas.
-    Son axe de rotation est horizontal, dans le sens de la clé : vu dans cette
-    coupe, une rotation ne fait pas pivoter le rectangle. L'ancienne version le
-    faisait basculer autour d'un point, ce qui ne correspond à aucun mouvement
-    réel. La rotation est désormais montrée par la vue de FACE dessinée à droite. */
- c.save();
- c.fillStyle='#94a3b8'; c.fillRect(120,yCes,600,96);
- for(let i=0;i<5;i++){ c.fillStyle='#fdfcfa'; c.fillRect(x0+i*pas-10,yCes,20,yBas-yCes); }
- if(montrerCle){
-  c.fillStyle='#b45309';
-  c.beginPath(); c.moveTo(126,yBas+30);
-  for(let i=0;i<5;i++){ const y=yBas - (haut[i]||0)*4;
-   c.lineTo(x0+i*pas-26,yBas+30); c.lineTo(x0+i*pas-13,y); c.lineTo(x0+i*pas+13,y); c.lineTo(x0+i*pas+26,yBas+30); }
-  c.lineTo(714,yBas+30); c.lineTo(714,yBas+42); c.lineTo(126,yBas+42); c.closePath(); c.fill();
+/* ============================================================
+ MOTEUR D'ANIMATIONS PÉDAGOGIQUES EN PHASES (version illustrée)
+ Chaque animation = phases successives {dur, caption, draw(ctx,p,W,H,t)}
+ p : avancement de la phase (0 → 1), t : temps en secondes (décor vivant)
+ Rendu net sur écran haute définition, décor animé tant que la diapositive est visible.
+ ============================================================ */
+const ANIMS={};
+function creerAnim(nom,canvasId,capId,ptsId,phases){
+ const cv=document.getElementById(canvasId),ctx=cv.getContext('2d');
+ const W=+cv.getAttribute('width'),H=+cv.getAttribute('height'),dpr=Math.min(2,window.devicePixelRatio||1)*1.25;
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+ const cap=document.getElementById(capId),pts=document.getElementById(ptsId);
+ phases.forEach(()=>{const s=document.createElement('span');pts.appendChild(s);});
+ const etat={i:0,t0:null,raf:null,vis:false,debut:performance.now()};
+ function majPts(){[...pts.children].forEach((s,k)=>s.classList.toggle('on',k<=etat.i));}
+ function majBtns(){
+  const bp=document.querySelector('button[data-prev="'+nom+'"]'),bn=document.querySelector('button[data-next="'+nom+'"]');
+  if(bp) bp.disabled=(etat.i===0); if(bn) bn.disabled=(etat.i===phases.length-1);
  }
- c.restore();
- // goupilles : la jonction monte quand la clé pousse
- for(let i=0;i<5;i++){
-  const x=x0+i*pas;
-  const j=yCes+(BON[i]-(haut[i]||0))*10;          // position de la jonction
-  c.fillStyle='#475569'; c.fillRect(x-10,j,20,yBas-j);      // goupille basse
-  c.fillStyle='#7c2d12'; c.fillRect(x-10,j-32,20,32);       // goupille haute
-  c.strokeStyle='#94a3b8'; c.lineWidth=1.6; c.beginPath();  // ressort
-  const h0=42, h1=j-34, n=6;
-  for(let k=0;k<n;k++){ c.moveTo(x-8,h0+k*(h1-h0)/n); c.lineTo(x+8,h0+(k+0.5)*(h1-h0)/n); }
-  c.stroke();
+ function peindre(p,ts){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  phases[etat.i].draw(ctx,p,W,H,(ts-etat.debut)/1000);
  }
- // ligne de césure, tracée par-dessus
- c.strokeStyle='#dc2626'; c.lineWidth=2.4; c.setLineDash([9,6]);
- c.beginPath(); c.moveTo(100,yCes); c.lineTo(740,yCes); c.stroke(); c.setLineDash([]);
- txt(c,'ligne de césure',104,yCes-9,13,'#dc2626','left');
- txt(c,'cylindre fixe',126,54,13,'#475569','left');
- txt(c,'barillet',126,yCes+90,13,'#334155','left');
- return yCes;
+ function boucle(ts){
+  if(etat.t0===null) etat.t0=ts;
+  const p=Math.min(1,(ts-etat.t0)/phases[etat.i].dur);
+  peindre(p,ts);
+  if(p<1||etat.vis) etat.raf=requestAnimationFrame(boucle); else etat.raf=null;
+ }
+ function jouer(){
+  cancelAnimationFrame(etat.raf); etat.t0=null;
+  cap.textContent=phases[etat.i].caption; majPts(); majBtns();
+  etat.raf=requestAnimationFrame(boucle);
+ }
+ if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{
+  etat.vis=e.isIntersecting; if(etat.vis&&etat.raf===null&&etat.t0!==null){etat.t0=performance.now()-phases[etat.i].dur; etat.raf=requestAnimationFrame(boucle);} })).observe(cv);
+ ANIMS[nom]={
+  demarrer(){ etat.i=0; jouer(); }, rejouer(){ jouer(); },
+  suivant(){ if(etat.i<phases.length-1){ etat.i++; jouer(); } },
+  precedent(){ if(etat.i>0){ etat.i--; jouer(); } }
+ };
+ cap.textContent=phases[0].caption; majPts(); majBtns();
+ const go=()=>peindre(0,performance.now());
+ document.fonts&&document.fonts.ready? document.fonts.ready.then(go):go(); go();
 }
-/* ── VUE DE FACE : c'est ICI que la rotation est visible ──
-   Vu de face, l'axe du barillet est perpendiculaire à l'écran : le barillet
-   tourne alors réellement autour de son centre, et la rotation a un sens.
-   Le cylindre fixe, lui, ne bouge jamais. */
-function vueDeFace(c,cx,cy,R,angle,aligne){
- c.save();
- // cylindre fixe : couronne extérieure, immobile
- c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(cx,cy,R,0,6.284); c.fill();
- c.strokeStyle='#94a3b8'; c.lineWidth=2; c.stroke();
- // barillet : disque intérieur, il tourne autour de SON CENTRE
- c.save(); c.translate(cx,cy); c.rotate(angle);
- c.fillStyle= aligne? '#86efac' : '#94a3b8';
- c.beginPath(); c.arc(0,0,R*0.66,0,6.284); c.fill();
- c.strokeStyle='#475569'; c.lineWidth=2; c.stroke();
- // rainure de la clé, solidaire du barillet : elle rend la rotation lisible
- c.fillStyle='#334155'; c.fillRect(-R*0.10,-R*0.52,R*0.20,R*1.04);
- c.fillRect(-R*0.30,-R*0.14,R*0.60,R*0.16);
- c.restore();
- // ligne de césure : frontière entre barillet et cylindre, elle reste fixe
- c.strokeStyle='#dc2626'; c.lineWidth=2; c.setLineDash([7,5]);
- c.beginPath(); c.arc(cx,cy,R*0.66,0,6.284); c.stroke(); c.setLineDash([]);
- c.restore();
-}
-/* ═══ 2 · au repos ═══ */
-const c1=document.getElementById('cv1').getContext('2d');
-dessineSerrure(c1,860,300,[0,0,0,0,0],0,false);
-txt(c1,'ressorts',108,60,12.5,'#94a3b8','right');
-txt(c1,'goupilles hautes (brunes) et basses (grises)',420,290,13.5,'#5b544a');
-txt(c1,'au repos, les jonctions sont SOUS la césure : les goupilles hautes la traversent',420,24,14,'#dc2626');
-/* ═══ 3 · essai des clés ═══ */
-const c2=document.getElementById('cv2').getContext('2d');
-let kSel=0, angle=0, cible=0;
-function ouvre(){ const h=CLES[kSel]; return !!h && h.every((v,i)=>v===BON[i]); }
-function dess2(){
- const h=CLES[kSel]||[0,0,0,0,0];
- dessineSerrure(c2,860,320,h,angle,kSel>0);
- const bloque=!ouvre();
- for(let i=0;i<5;i++){
-  const x=180+i*76, y=140+(BON[i]-(h[i]||0))*10;
-  const bon = h[i]===BON[i];
-  c2.fillStyle= bon?'#16a34a':'#dc2626';
-  c2.beginPath(); c2.arc(x,y,5,0,6.284); c2.fill();
- }
- /* vue de face, à droite : seule cette vue tourne, autour du centre du barillet */
- vueDeFace(c2, 800, 178, 52, angle, !bloque);
- txt(c2,'vue de face',800,248,12,'#5b544a');
- txt(c2, bloque?'barillet bloqué':'barillet libre', 800, 264, 12, bloque?'#dc2626':'#16a34a');
- txt(c2, kSel===0?'aucune clé insérée':NOM[kSel], 400, 300, 15, '#7c2d12');
- txt(c2, bloque?'au moins une goupille traverse la césure':'les cinq jonctions sont sur la césure',
-  400, 24, 15, bloque?'#dc2626':'#16a34a');
-}
-function anim(){ angle+= (cible-angle)*0.12; dess2(); requestAnimationFrame(anim); }
-document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-k]').forEach(x=>x.classList.remove('actif'));
- b.classList.add('actif'); kSel=+b.dataset.k; cible=0; angle=0;
- const h=CLES[kSel];
- document.getElementById('l2').textContent = kSel===0
-  ? 'Sans clé, les cinq goupilles traversent la ligne de césure. Le barillet est bloqué.'
-  : (ouvre()
-    ? 'Clé B : chaque dent pousse sa goupille à la bonne hauteur. Les cinq jonctions arrivent exactement sur la césure — plus rien ne traverse.'
-    : 'Cette clé place correctement '+h.filter((v,i)=>v===BON[i]).length+' goupille(s) sur 5. Les autres dépassent : le barillet reste bloqué.');
- dess2();
-}));
-document.getElementById('tourner').addEventListener('click',()=>{
- if(ouvre()){ cible=0.6;
-  document.getElementById('l2').textContent='Le barillet tourne : la serrure s’ouvre. Aucune information n’a été lue — c’est la forme des pièces qui a décidé.';
- } else { cible=0.05; setTimeout(()=>{cible=0;},220);
-  document.getElementById('l2').textContent='Le barillet refuse de tourner : au moins une goupille traverse encore la césure.';
- }
-});
-anim();
-/* ═══ 4 · combinaisons ═══ */
-const c3=document.getElementById('cv3').getContext('2d');
-function dess3(){
- const g=+document.getElementById('sl').value, ht=+document.getElementById('sh').value;
- document.getElementById('vg').textContent=g;
- document.getElementById('vh').textContent=ht;
- c3.clearRect(0,0,860,230); c3.fillStyle='#fdfcfa'; c3.fillRect(0,0,860,230);
- const pas=Math.min(96,700/g), x0=430-(g-1)*pas/2;
- for(let i=0;i<g;i++){
-  const x=x0+i*pas;
-  c3.fillStyle='#e2d9c8'; c3.fillRect(x-16,50,32,ht*16);
-  for(let k=0;k<ht;k++){ c3.fillStyle= k===i%ht ? '#b45309':'#f1e8d8';
-   c3.fillRect(x-13,53+k*16,26,12); }
-  txt(c3,'g'+(i+1),x,50+ht*16+18,12.5,'#8a8378');
- }
- const tot=Math.pow(ht,g);
- txt(c3,ht+' hauteurs, '+g+' goupilles',430,32,14,'#7c2d12');
- txt(c3,tot.toLocaleString('fr-FR')+' combinaisons possibles',430,214,17,'#b45309');
- document.getElementById('l3').textContent =
-  ht+' hauteurs puissance '+g+' goupilles = '+tot.toLocaleString('fr-FR')+' clés différentes. '+
-  (tot<2000?'Peu : un cambrioleur patient pourrait toutes les essayer.'
-          :'Assez pour qu’essayer toutes les clés soit hors de portée.');
-}
-document.getElementById('sl').addEventListener('input',dess3);
-document.getElementById('sh').addEventListener('input',dess3);
-dess3();
+const lisse = p =>p<0.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+const rebond = p => p<1 ? 1-Math.pow(1-p,3)*Math.cos(p*9)*(1-p) : 1;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const sous=(p,a,b)=>clamp((p-a)/(b-a));   // avancement entre a et b
+const POLICE='Nunito, Segoe UI, sans-serif';
 
-/* ═══ 0 · contexte : la porte ═══ */
-const c0=document.getElementById('cv0').getContext('2d');
-let etat0=0, tCle=0;
-function dess0(){
- c0.clearRect(0,0,860,290); c0.fillStyle='#fdfcfa'; c0.fillRect(0,0,860,290);
- // montant et porte
- c0.fillStyle='#e7d9c3'; c0.fillRect(120,30,340,230);
- c0.strokeStyle='#a1866a'; c0.lineWidth=3; c0.strokeRect(120,30,340,230);
- c0.fillStyle='#cbb89b'; c0.fillRect(470,30,120,230);
- c0.strokeStyle='#8a6f52'; c0.strokeRect(470,30,120,230);
- txt(c0,'porte',290,52,13.5,'#7c5a3a'); txt(c0,'montant',530,52,13.5,'#7c5a3a');
- // gâche
- c0.fillStyle='#fdfcfa'; c0.fillRect(470,128,26,44);
- c0.strokeStyle='#8a6f52'; c0.lineWidth=2; c0.strokeRect(470,128,26,44);
- txt(c0,'gâche',530,158,12.5,'#8a6f52');
- // coffre
- c0.fillStyle='#94a3b8'; c0.fillRect(380,110,86,80);
- txt(c0,'coffre',423,102,12.5,'#64748b');
- // pêne : sort à l'étape 2
- const sortie = etat0>=2 ? 26 : 0;
- c0.fillStyle='#64748b'; c0.fillRect(466,134,sortie+6,32);
- txt(c0,'pêne',492,120,12.5,'#475569');
- // cylindre
- c0.fillStyle='#b45309'; c0.beginPath(); c0.arc(408,150,26,0,6.284); c0.fill();
- c0.fillStyle='#fdfcfa'; c0.save(); c0.translate(408,150); c0.rotate(etat0>=2?0.9:0);
- c0.fillRect(-4,-16,8,32); c0.restore();
- txt(c0,'cylindre',372,150,12.5,'#7c2d12','right');
+/* ---------- Bibliothèque de dessin ---------- */
+const G={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; G.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; G.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; G.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; G.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; G.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; G.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+
+
+
+/* ---------- Outils de dessin communs aux cours Cycle 4 refaits ---------- */
+const X={
+ rgba(col,a){ const n=parseInt(col.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; },
+ fond(c,W,H,haut='#eef6ff',bas='#fbfdff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ // carte blanche ombrée avec liseré coloré
+ carte(c,x,y,w,h,col,actif=false,r=16,fond='#fff'){ c.save(); c.shadowColor=actif?X.rgba(col,.55):'rgba(15,23,42,.13)'; c.shadowBlur=actif?20:12; c.shadowOffsetY=4; c.fillStyle=fond; G.boite(c,x,y,w,h,r); c.fill(); c.restore();
+  c.strokeStyle=col; c.lineWidth=actif?3:2; G.boite(c,x,y,w,h,r); c.stroke(); },
+ // pastille numérotée
+ puce(c,x,y,txt,col,r=12){ c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.font=`900 ${Math.round(r*1.05)}px ${POLICE}`; c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ // coche / croix vectorielles dans un disque
+ verdict(c,x,y,ok,r=13){ c.fillStyle=ok?'#16a34a':'#dc2626'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=r*.26; c.lineCap='round'; c.lineJoin='round'; c.beginPath();
+  if(ok){ c.moveTo(x-r*.45,y); c.lineTo(x-r*.1,y+r*.38); c.lineTo(x+r*.5,y-r*.38); } else { c.moveTo(x-r*.4,y-r*.4); c.lineTo(x+r*.4,y+r*.4); c.moveTo(x+r*.4,y-r*.4); c.lineTo(x-r*.4,y+r*.4); } c.stroke(); },
+ // jauge horizontale arrondie
+ jauge(c,x,y,w,h,val,col,label,valTxt){ c.fillStyle='#e2e8f0'; G.boite(c,x,y,w,h,h/2); c.fill(); if(val>0){ const g=c.createLinearGradient(x,0,x+w,0); g.addColorStop(0,X.rgba(col,.75)); g.addColorStop(1,col); c.fillStyle=g; G.boite(c,x,y,Math.max(h,w*clamp(val)),h,h/2); c.fill(); }
+  if(label) G.texte(c,label,x,y-8,'#475569',13,'left'); if(valTxt) G.texte(c,valTxt,x+w,y-8,col,13,'right'); },
+ // polyligne
+ trace(c,pts,col,ep=3,dash){ c.strokeStyle=col; c.lineWidth=ep; c.lineCap='round'; c.lineJoin='round'; if(dash) c.setLineDash(dash); c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); c.setLineDash([]); },
+ // position le long d'une polyligne (f de 0 à 1)
+ le_long(pts,f){ const L=[]; let tot=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); L.push(d); tot+=d; }
+  let s=clamp(f)*tot, i=0; while(i<L.length-1&&s>L[i]){ s-=L[i]; i++; } const k=L[i]?s/L[i]:0; return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k, pts[i][1]+(pts[i+1][1]-pts[i][1])*k]; },
+ // particules qui circulent le long d'un trajet
+ flux(c,pts,avance,n,col,r=4.5){ for(let k=0;k<n;k++){ const q=X.le_long(pts,((avance+k/n)%1+1)%1); G.halo(c,q[0],q[1],r*2.4,X.rgba(col,.55)); c.fillStyle=col; c.beginPath(); c.arc(q[0],q[1],r,0,7); c.fill(); } },
+ // personnage stylisé (vue de face) : tête + buste arrondi
+ perso(c,x,y,s,col,peau='#f2c7a5',cheveux='#3f2a1d'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(15,23,42,.14)'; c.beginPath(); c.ellipse(0,2,30,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-58,0,0); g.addColorStop(0,col); g.addColorStop(1,X.rgba(col,.8)); c.fillStyle=g; c.beginPath(); c.moveTo(-26,0); c.quadraticCurveTo(-28,-50,0,-52); c.quadraticCurveTo(28,-50,26,0); c.closePath(); c.fill();
+  c.fillStyle=peau; c.beginPath(); c.arc(0,-70,17,0,7); c.fill(); c.fillStyle=cheveux; c.beginPath(); c.arc(0,-73,17.5,Math.PI*1.05,Math.PI*1.95); c.quadraticCurveTo(10,-80,-16,-74); c.fill();
+  c.fillStyle='#1f2937'; c.beginPath(); c.arc(-6,-69,1.9,0,7); c.arc(6,-69,1.9,0,7); c.fill(); c.strokeStyle='#9a3412'; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.arc(0,-65,5,.3,Math.PI-.3); c.stroke();
+  c.restore(); },
+ // bulle de dialogue
+ bulle(c,x,y,w,h,txt,col,taille=13.5,queue='bas'){ c.save(); c.shadowColor='rgba(15,23,42,.15)'; c.shadowBlur=10; c.shadowOffsetY=3; c.fillStyle='#fff'; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill();
+  c.beginPath(); if(queue==='bas'){ c.moveTo(x-8,y+h/2-2); c.lineTo(x,y+h/2+10); c.lineTo(x+8,y+h/2-2); } c.fill(); c.restore(); c.strokeStyle=col; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke(); G.texte(c,txt,x,y+5,col,taille); },
+ // tampon incliné (verdict)
+ tampon(c,x,y,txt,col,a,rot=-.12,taille=26){ if(a<=0) return; c.save(); c.globalAlpha=clamp(a); c.translate(x,y); c.rotate(rot); const sc=1+(1-clamp(a))*.6; c.scale(sc,sc); c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+34;
+  c.strokeStyle=col; c.lineWidth=4; G.boite(c,-w/2,-taille*.95,w,taille*1.9,10); c.stroke(); c.lineWidth=1.5; G.boite(c,-w/2+5,-taille*.95+5,w-10,taille*1.9-10,7); c.stroke(); c.fillStyle=col; c.textAlign='center'; c.fillText(txt,0,taille*.35); c.restore(); },
+ // cadran à aiguille
+ cadran(c,x,y,r,val,col,min,max,unite,grad=5){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=12; c.shadowOffsetY=4; c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.restore();
+  c.strokeStyle='#cbd5e1'; c.lineWidth=3; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); const a0=Math.PI*.75, a1=Math.PI*2.25;
+  for(let k=0;k<=grad*4;k++){ const a=a0+(a1-a0)*k/(grad*4), l=k%4?6:11; c.strokeStyle=k%4?'#94a3b8':'#334155'; c.lineWidth=k%4?1.4:2.4; c.beginPath(); c.moveTo(x+(r-4)*Math.cos(a),y+(r-4)*Math.sin(a)); c.lineTo(x+(r-4-l)*Math.cos(a),y+(r-4-l)*Math.sin(a)); c.stroke(); }
+  const a=a0+(a1-a0)*clamp((val-min)/(max-min)); c.strokeStyle=col; c.lineWidth=4; c.lineCap='round'; c.beginPath(); c.moveTo(x-10*Math.cos(a),y-10*Math.sin(a)); c.lineTo(x+(r-16)*Math.cos(a),y+(r-16)*Math.sin(a)); c.stroke();
+  c.fillStyle='#334155'; c.beginPath(); c.arc(x,y,6,0,7); c.fill(); if(unite) G.texte(c,unite,x,y+r*.55,'#64748b',11.5); },
+ // horloge qui tourne
+ horloge(c,x,y,r,f){ c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#334155'; c.lineWidth=2.5; c.stroke(); for(let k=0;k<12;k++){ const a=k*Math.PI/6; c.beginPath(); c.moveTo(x+(r-3)*Math.cos(a),y+(r-3)*Math.sin(a)); c.lineTo(x+(r-7)*Math.cos(a),y+(r-7)*Math.sin(a)); c.stroke(); }
+  c.lineCap='round'; const am=-Math.PI/2+f*Math.PI*2, ah=-Math.PI/2+f*Math.PI/6; c.lineWidth=3; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.48*Math.cos(ah),y+r*.48*Math.sin(ah)); c.stroke(); c.strokeStyle='#dc2626'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.75*Math.cos(am),y+r*.75*Math.sin(am)); c.stroke(); },
+ // texte sur plusieurs lignes centrées
+ lignes(c,txts,x,y,col,taille=13,ecart=18){ txts.forEach((t,i)=>G.texte(c,t,x,y+i*ecart,col,taille)); },
+ // flèche fine à pointe pleine (trait arrêté à la base de la pointe)
+ fl(c,x1,y1,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); },
+ // flèche courbe (quadratique) : pointe orientée selon la tangente finale
+ flc(c,x1,y1,cx,cy,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-cy,x2-cx), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.quadraticCurveTo(cx,cy,bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); }
+};
+
+window.CM_QZ=[{"q": "Une serrure a <b>5 goupilles</b> à <b>6 hauteurs</b>. Combien de clés différentes ?", "a": 7776, "u": "clés", "ex": "6 × 6 × 6 × 6 × 6 = 7 776."}, {"q": "Une clé aligne <b>4 goupilles sur 5</b>. Que se passe-t-il ?", "opts": ["La porte s’ouvre", "Le barillet reste bloqué", "La porte s’ouvre à moitié"], "a": 1, "ex": "C’est tout ou rien."}, {"q": "On ajoute une 6e goupille à 6 hauteurs. Le nombre de clés est multiplié par :", "a": 6, "ex": "Chaque goupille multiplie par 6."}, {"q": "Au repos, qu’est-ce qui bloque le barillet ?", "opts": ["Le pêne", "Les goupilles qui traversent la ligne de césure", "La poignée"], "a": 1}, {"q": "Un cadenas a <b>3 molettes</b> de 10 chiffres. Combien de codes ?", "a": 1000, "u": "codes", "ex": "10 × 10 × 10 = 1 000."}];
+window.CM_TR={"t": "LA SERRURE À GOUPILLES", "b": [["LA CLÉ", "dents taillées"], ["LES GOUPILLES", "poussées à leur hauteur"], ["LA CÉSURE", "toutes alignées ?"], ["LE BARILLET", "tourne : le pêne sort"]], "bas": "une seule goupille mal placée suffit à bloquer : c’est tout ou rien"};
+/* ====== LA SERRURE À GOUPILLES ====== */
+const SR={c:'#b45309',f:'#92400e',lai:'#d9a441',acier:'#94a3b8',bloc:'#dc2626',ok:'#16a34a',corps:'#cbd5e1',bar:'#e7edf5'};
+const CODE=[3,5,1,4,2];
+const SX=i=>262+i*84, YC=170, YF=284;          // axe des goupilles, ligne de césure, fond du canal
+const LK=k=>26+k*12;                            // longueur goupille basse selon le code
+function ressort(c,x,y1,y2){ c.strokeStyle='#64748b'; c.lineWidth=2; c.beginPath(); const n=7; for(let k=0;k<=n*2;k++){ const y=y1+(y2-y1)*k/(n*2); c.lineTo(x+(k%2?-9:9)*(k===0||k===n*2?0:1),y); } c.stroke(); }
+function goupille(c,x,y1,y2,col){ const g=c.createLinearGradient(x-13,0,x+13,0); g.addColorStop(0,X.rgba(col,.75)); g.addColorStop(.45,col); g.addColorStop(1,X.rgba(col,.8)); c.fillStyle=g; G.boite(c,x-13,y1,26,y2-y1,7); c.fill(); c.strokeStyle='rgba(15,23,42,.35)'; c.lineWidth=1.2; G.boite(c,x-13,y1,26,y2-y1,7); c.stroke(); }
+/* lev[i] : hauteur de la dent sous la goupille i (null = pas de clé) ; ins : clé insérée (0→1) ; lift : levée (0→1) */
+function serrure(c,W,H,t,o){ X.fond(c,W,H,'#fff7ed','#ffffff'); const lev=o.lev, lift=o.lift??1;
+ // corps fixe et barillet
+ c.save(); c.shadowColor='rgba(15,23,42,.15)'; c.shadowBlur=14; c.shadowOffsetY=4; c.fillStyle=SR.corps; G.boite(c,180,44,500,YC-44,18); c.fill(); c.restore();
+ const gb=c.createLinearGradient(0,YC,0,300); gb.addColorStop(0,'#fde7c2'); gb.addColorStop(1,'#f6d29a'); c.fillStyle=gb; G.boite(c,180,YC,500,128,18); c.fill();
+ c.strokeStyle='#475569'; c.lineWidth=2; G.boite(c,180,44,500,254,18); c.stroke();
+ G.texte(c,'CORPS',100,104,'#475569',13); G.texte(c,'fixe',100,121,'#64748b',11.5); G.texte(c,'BARILLET',100,232,SR.f,13); G.texte(c,'doit tourner',100,249,SR.f,11.5);
+ let bloque=false, nbOk=0;
+ for(let i=0;i<5;i++){ const x=SX(i), L=LK(CODE[i]);
+  c.fillStyle='#f8fafc'; c.fillRect(x-15,52,30,YF-52); c.strokeStyle='#cbd5e1'; c.lineWidth=1; c.strokeRect(x-15,52,30,YF-52);
+  const yRepos=YF; const yDent=lev&&lev[i]!=null? YC+LK(lev[i]) : yRepos;
+  const yb=yRepos+(Math.min(yDent,yRepos)-yRepos)*clamp(lift);          // bas de la goupille basse
+  const yk=yb-L, yd=yk-78;                                                // haut goupille basse, haut goupille haute
+  ressort(c,x,54,yd); goupille(c,x,yd,yk,'#64748b'); goupille(c,x,yk,yb,SR.lai);
+  const ok=Math.abs(yk-YC)<1.5; if(ok) nbOk++; else bloque=true;
+  if(o.marque){ X.verdict(c,x,30,ok,10); }
+ }
+ // ligne de césure
+ c.strokeStyle=o.marque?(bloque?SR.bloc:SR.ok):'#dc2626'; c.lineWidth=2.5; c.setLineDash([10,6]); c.beginPath(); c.moveTo(150,YC); c.lineTo(700,YC); c.stroke(); c.setLineDash([]);
+ if(o.cesure) G.pastille(c,'ligne de césure',100,YC+5,'#dc2626',12.5);
  // clé
- if(etat0>=1){
-  c0.save(); c0.translate(408,150); c0.rotate(etat0>=2?0.9:0);
-  c0.fillStyle='#b45309'; c0.fillRect(-2,-14,4,60);
-  c0.beginPath(); c0.arc(0,58,15,0,6.284); c0.fill();
-  c0.fillStyle='#fdfcfa'; c0.beginPath(); c0.arc(0,58,6,0,6.284); c0.fill();
-  c0.restore();
- }
- // poignée
- c0.strokeStyle='#94a3b8'; c0.lineWidth=9; c0.lineCap='round';
- c0.beginPath(); c0.moveTo(408,206); c0.lineTo(340,214); c0.stroke(); c0.lineCap='butt';
- txt(c0, ['porte déverrouillée','clé insérée : les goupilles se placent','clé tournée : le pêne bloque la porte'][etat0],
-  290, 282, 15, etat0===2?'#16a34a':'#7c2d12');
-}
-const L0=['Le pêne est rentré : la porte s’ouvre librement. Tout le mécanisme attend dans le cylindre.',
- 'La clé entre dans le cylindre et pousse chaque goupille. Si elle est la bonne, le barillet devient libre.',
- 'La rotation du barillet entraîne le pêne, qui sort dans la gâche du montant : la porte est verrouillée.'];
-document.querySelectorAll('[data-c0]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-c0]').forEach(x=>x.classList.remove('actif'));
- b.classList.add('actif'); etat0=+b.dataset.c0;
- document.getElementById('l0').textContent=L0[etat0]; dess0();
-}));
-dess0();
-/* ═══ 6 · exercices ═══ */
-const EX=[
- {q:'Une serrure a 5 goupilles et 6 hauteurs possibles. Combien de clés différentes existe-t-il ?',
-  rep:7776,tol:0,u:'clés',
-  c:'6 hauteurs pour chacune des 5 goupilles : 6 × 6 × 6 × 6 × 6 = <b>6⁵ = 7 776</b> combinaisons.'},
- {q:'Le serrurier ajoute une sixième goupille (toujours 6 hauteurs). Par combien le nombre de clés est-il multiplié ?',
-  rep:6,tol:0,u:'fois',
-  c:'On passe de 6⁵ à 6⁶ : le total est multiplié par <b>6</b>. Chaque goupille ajoutée multiplie par le nombre de hauteurs — c’est une croissance <b>exponentielle</b>.'},
- {q:'Un cambrioleur teste une clé toutes les 4 secondes, sans jamais s’arrêter. Combien d’heures lui faudrait-il pour essayer les 7 776 clés ?',
-  rep:8.64,tol:0.3,u:'h',
-  c:'7 776 × 4 = 31 104 s, soit 31 104 ÷ 3 600 ≈ <b>8,6 heures</b>. Peu, en réalité — c’est pourquoi les serrures modernes ont davantage de goupilles et des profils de clé brevetés.'},
- {q:'Sur les 5 goupilles, une clé en place correctement 4. Combien de goupilles traversent encore la césure ?',
-  rep:1,tol:0,u:'goupille',
-  c:'<b>Une seule</b> — et cela suffit à bloquer le barillet. Une serrure fonctionne en <b>tout ou rien</b> : il n’existe pas de « presque ouvert ».'}];
-const zEx=document.getElementById('exos');
-EX.forEach((e,i)=>{
- const d=document.createElement('div');
- d.style.cssText='margin:12px 0;padding:12px 14px;background:#faf6ec;border-radius:10px';
- d.innerHTML='<div style="font-size:15px;line-height:1.7"><b>'+(i+1)+'.</b> '+e.q+'</div>'+
-  '<div style="margin-top:8px"><input id="ex'+i+'" autocomplete="off" style="width:130px;padding:8px;'+
-  'border:1px solid #d8cdb4;border-radius:8px;font-size:15px;text-align:center;font-weight:700;font-family:inherit"> '+
-  '<span style="color:#8a8378;font-size:14px">'+e.u+'</span></div>';
- zEx.appendChild(d);
-});
-document.getElementById('valExo').addEventListener('click',()=>{
- let bons=0, html='';
- EX.forEach((e,i)=>{
-  const v=parseFloat((document.getElementById('ex'+i).value||'').replace(',','.'));
-  const ok=isFinite(v)&&Math.abs(v-e.rep)<=e.tol;
-  if(ok)bons++;
-  html+='<div class="retenir" style="background:'+(ok?'#f0fdf4':'#fff7ed')+';border-color:'+(ok?'#bbf7d0':'#fed7aa')+'">'+
-   '<b>'+(i+1)+'.</b> '+(ok?'Juste. ':'')+e.c+'</div>';
- });
- document.getElementById('lex').textContent=bons+' bonne(s) réponse(s) sur '+EX.length+
-  (bons===EX.length?' — parfait.':' — compare avec le corrigé ci-dessous.');
- document.getElementById('corrExo').innerHTML=html;
- document.getElementById('valExo').disabled=true;
-});
-</script>
-<div id="sTrace" style="max-width:900px;margin:34px auto;text-align:left">
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:8px">TRACE ÉCRITE — À RECOPIER SUR LE CAHIER</div>
-<canvas id="cvTrace" width="860" height="200" style="width:100%;max-width:860px;height:auto;display:block;margin:0 auto 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px"></canvas>
-<ul style="margin:0 0 0 20px;line-height:1.95;font-size:16px"><li>Chaque paire de <b>goupilles</b> est coupée à une hauteur différente : c’est ce qui fait l’unicité de la clé.</li><li>La bonne clé aligne toutes les coupures sur la <b>ligne de césure</b>, entre barillet et corps.</li><li>Une seule goupille mal alignée suffit à <b>bloquer</b> la rotation : la sécurité est un ET logique.</li><li>La <b>forme du panneton</b> code directement la hauteur à donner à chaque goupille.</li></ul>
-</div>
-<script>
-(function(){
-  var cv=document.getElementById("cvTrace"); if(!cv) return;
-  var c=cv.getContext("2d");
-  function T(s,x,y,t,co){c.font="bold "+(t||13)+"px Segoe UI";c.fillStyle=co||"#3f3a34";c.textAlign="center";c.fillText(s,x,y);}
-  var B=[["LA CLÉ", "elle pousse"], ["LES GOUPILLES", "elles montent"], ["LA LIGNE", "elles s’alignent"], ["LE BARILLET", "il tourne"]], A="#0e7490", F="#155e75";
-  c.fillStyle="#fff"; c.fillRect(0,0,860,200);
-  T("LA SERRURE À GOUPILLES",430,28,14.5,F);
-  var n=B.length, m=24, e=18, w=Math.floor((860-2*m-(n-1)*e)/n);
-  B.forEach(function(b,i){
-    var x=m+i*(w+e);
-    c.fillStyle="#fff"; c.strokeStyle=A; c.lineWidth=2.4;
-    c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-    T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,"#5b544a");
-    if(i<n-1){
-      c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3; c.lineCap="butt";
-      c.beginPath(); c.moveTo(x+w+2,92); c.lineTo(x+w+e-9,92); c.stroke();
-      c.beginPath(); c.moveTo(x+w+e,92); c.lineTo(x+w+e-9,86); c.lineTo(x+w+e-9,98); c.closePath(); c.fill();
-    }
-  });
-  T("clé → goupilles → ligne de césure → barillet : une seule erreur et tout se bloque",430,168,13.5,"#5b544a");
+ if(lev){ const dx=(1-clamp(o.ins??1))*-420; c.save(); c.translate(dx,0);
+  const pts=[[60,300]]; for(let i=0;i<5;i++){ const x=SX(i), y=YC+LK(lev[i]); pts.push([x-26,Math.min(300,y+16)],[x-8,y],[x+8,y],[x+26,Math.min(300,y+16)]); } pts.push([600,280],[630,300]);
+  const g=c.createLinearGradient(0,200,0,300); g.addColorStop(0,'#e5e7eb'); g.addColorStop(1,'#9ca3af'); c.fillStyle=g; c.beginPath(); c.moveTo(60,300); pts.forEach(q=>c.lineTo(q[0],q[1])); c.lineTo(630,300); c.lineTo(630,318); c.lineTo(60,318); c.closePath(); c.fill(); c.strokeStyle='#4b5563'; c.lineWidth=1.6; c.stroke();
+  c.fillStyle='#9ca3af'; G.boite(c,-10,282,80,56,14); c.fill(); c.stroke(); c.fillStyle='#fff7ed'; c.beginPath(); c.arc(18,310,9,0,7); c.fill();
+  c.restore(); }
+ return {bloque,nbOk}; }
+function vueFace(c,x,y,rot,ouvert){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=12; c.fillStyle='#fff'; G.boite(c,x-60,y-62,120,140,18); c.fill(); c.restore();
+ c.fillStyle=SR.corps; c.beginPath(); c.arc(x-8,y,38,0,7); c.fill(); c.fillStyle='#fde7c2'; c.beginPath(); c.arc(x-8,y,27,0,7); c.fill();
+ c.save(); c.translate(x-8,y); c.rotate(rot*Math.PI/2); c.fillStyle='#475569'; G.boite(c,-4,-19,8,38,3); c.fill(); c.restore();
+ c.fillStyle=ouvert?SR.ok:SR.bloc; G.boite(c,x+28,y-7,12+rot*16,14,4); c.fill(); G.texte(c,'pêne',x+40,y+26,'#475569',11);
+ G.texte(c,'vue de face',x,y+64,'#64748b',11); }
+creerAnim('dedans','cvDedans','capDedans','ptsDedans',[
+ {dur:3600,caption:'Un corps fixe, un barillet qui doit tourner. Cinq trous les traversent.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:null}); }},
+ {dur:4200,caption:'Dans chaque trou : goupille haute, goupille basse, ressort qui pousse vers le bas.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:null}); const i=Math.min(4,Math.floor(p*6)); c.strokeStyle=SR.c; c.lineWidth=3; G.boite(c,SX(i)-20,50,40,236,10); c.stroke(); }},
+ {dur:4600,caption:'Au repos, les goupilles traversent la ligne de césure : le barillet est bloqué.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:null,cesure:true,marque:p>.3}); X.tampon(c,740,330,'BLOQUÉ',SR.bloc,sous(p,.4,.7)); }},
+]);
+creerAnim('cle','cvCle','capCle','ptsCle',[
+ {dur:5200,caption:'Une clé fausse : certaines goupilles dépassent encore la ligne. Toujours bloqué.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:[3,5,1,4,6],ins:lisse(sous(p,0,.45)),lift:lisse(sous(p,.45,.75)),cesure:true,marque:p>.78}); }},
+ {dur:5200,caption:'La bonne clé : chaque dent pousse sa goupille pile sur la ligne de césure.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:CODE,ins:lisse(sous(p,0,.45)),lift:lisse(sous(p,.45,.75)),cesure:true,marque:p>.78}); }},
+ {dur:4800,caption:'Plus rien ne traverse la ligne : le barillet tourne et entraîne le pêne.',
+  draw(c,p,W,H,t){ serrure(c,W,H,t,{lev:CODE,cesure:true,marque:true}); vueFace(c,750,120,lisse(sous(p,.15,.8)),true); X.tampon(c,740,330,'OUVERT',SR.ok,sous(p,.6,.9)); }},
+]);
+/* combinaisons */
+function sceneCode(c,W,H,t,n,p){ X.fond(c,W,H,'#fff7ed','#ffffff'); const tot=Math.pow(6,n);
+ for(let i=0;i<5;i++){ const x=150+i*130, on=i<n; X.carte(c,x-50,50,100,190,on?SR.c:'#e2e8f0',false,16,on?'#fff':'#f8fafc');
+  for(let k=1;k<=6;k++){ const y=226-k*26; c.fillStyle=on?X.rgba(SR.c,.15+.1*k):'#eef2f7'; G.boite(c,x-30,y,60,20,6); c.fill(); if(on) G.texte(c,String(k),x,y+15,SR.f,12); }
+  G.texte(c,'goupille '+(i+1),x,262,on?SR.f:'#94a3b8',13); if(i<n-1&&i<4) G.texte(c,'×',x+65,150,SR.f,24); }
+ const v=Math.round(tot*clamp(p*1.3)); X.carte(c,250,290,320,64,SR.c,true,18); G.texte(c,(n>1?'6'+'×6'.repeat(n-1)+' = ':'')+v.toLocaleString('fr-FR')+' clés',410,331,SR.f,22); }
+creerAnim('code','cvCode','capCode','ptsCode',[
+ {dur:3400,caption:'Une goupille, six hauteurs possibles : six clés différentes.',draw(c,p,W,H,t){ sceneCode(c,W,H,t,1,p); }},
+ {dur:3800,caption:'Deux goupilles : 6 × 6 = 36 clés. On multiplie.',draw(c,p,W,H,t){ sceneCode(c,W,H,t,2,p); }},
+ {dur:4600,caption:'Cinq goupilles : 6 × 6 × 6 × 6 × 6 = 7 776 clés différentes.',draw(c,p,W,H,t){ sceneCode(c,W,H,t,5,p); }},
+]);
+/* ====== SIMULATEUR : trouve le code ====== */
+(function(){ const cv=document.getElementById('cvSim'); const W=820,H=380,dpr=Math.min(2,devicePixelRatio||1)*1.25; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d');
+ const ins=[...document.querySelectorAll('.dent')], msg=document.getElementById('simMsg'); let rot=0, essai=0, r=null;
+ function lev(){ return ins.map(i=>+i.value); }
+ function draw(){ c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H); r=serrure(c,W,H,0,{lev:lev(),cesure:true,marque:true}); vueFace(c,750,120,rot,rot>0); ins.forEach((i,k)=>i.nextElementSibling.textContent=i.value); }
+ ins.forEach(i=>i.addEventListener('input',()=>{ rot=0; msg.textContent=''; draw(); }));
+ document.getElementById('tourner').addEventListener('click',()=>{ essai++; draw();
+  if(r.bloque){ msg.textContent=`Essai ${essai} : ${r.nbOk} goupille${r.nbOk>1?'s':''} sur 5 alignée${r.nbOk>1?'s':''}. Le barillet ne tourne pas.`; msg.style.color='#b91c1c'; }
+  else { const t0=performance.now(); (function a(ts){ rot=clamp((ts-t0)/700); draw(); if(rot<1) requestAnimationFrame(a); })(t0); msg.textContent=`Ouvert en ${essai} essai${essai>1?'s':''} ! Code : ${lev().join(' ')}`; msg.style.color='#15803d'; } });
+ draw(); document.fonts&&document.fonts.ready.then(draw); })();
+
+/* ====== EXERCICES : réponses vérifiables ====== */
+(function(){ const Z=document.getElementById('qz'); if(!Z) return; const Q=window.CM_QZ;
+ const norm=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+ Z.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">${i+1}. ${q.q}</div>`+(q.opts?`<div class="opts">${q.opts.map((o,k)=>`<label><input type="radio" name="r${i}" value="${k}">${o}</label>`).join('')}</div>`:`<input class="num" inputmode="decimal" id="n${i}" autocomplete="off"><span class="u">${q.u||''}</span>`)+`<div class="fb"></div></div>`).join('')+
+  `<div class="qbar"><button class="cbtn on" id="qv">Valider mes réponses</button><span class="qscore" id="qs"></span></div>`;
+ document.getElementById('qv').addEventListener('click',()=>{ let ok=0;
+  Q.forEach((q,i)=>{ const el=document.getElementById('q'+i); let bon;
+   if(q.opts){ const r=el.querySelector('input:checked'); bon=r&&+r.value===q.a; }
+   else { const v=norm(document.getElementById('n'+i).value); bon=!isNaN(v)&&Math.abs(v-q.a)<=(q.tol||0)+1e-9; }
+   el.classList.toggle('ok',!!bon); el.classList.toggle('ko',!bon); el.querySelector('.fb').textContent=bon?'Juste. '+(q.ex||''):'Pas encore. '+(q.aide||'Relis l’animation correspondante.');
+   if(bon) ok++; });
+  document.getElementById('qs').textContent=ok+' / '+Q.length; });
 })();
+
+/* ====== TRACE ÉCRITE ====== */
+(function(){ const cv=document.getElementById('cvTrace'); if(!cv) return; const W=860,H=200,dpr=2.5; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+ const B=window.CM_TR.b, A='#b45309', F='#92400e';
+ const dessin=()=>{ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H); G.texte(c,window.CM_TR.t,430,28,F,14.5);
+  const n=B.length, m=24, e=30, w=Math.floor((W-2*m-(n-1)*e)/n);
+  B.forEach((b,i)=>{ const x=m+i*(w+e); c.save(); c.shadowColor='rgba(180,83,9,.18)'; c.shadowBlur=10; c.shadowOffsetY=3; const g=c.createLinearGradient(0,58,0,126); g.addColorStop(0,'#fffbeb'); g.addColorStop(1,'#fde9c8'); c.fillStyle=g; G.boite(c,x,58,w,68,14); c.fill(); c.restore();
+   c.strokeStyle=A; c.lineWidth=2; G.boite(c,x,58,w,68,14); c.stroke(); G.texte(c,b[0],x+w/2,88,F,13); G.texte(c,b[1],x+w/2,108,'#6b5a45',11.5);
+   if(i<n-1) X.fl(c,x+w+4,92,x+w+e-4,92,A,2.6,10); });
+  G.texte(c,window.CM_TR.bas,430,168,'#475569',13.5); };
+ dessin(); document.fonts&&document.fonts.ready&&document.fonts.ready.then(dessin); })();
+
+/* ---------- Boutons + menu + clavier ---------- */
+document.querySelectorAll('button[data-prev]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.prev].precedent()));
+document.querySelectorAll('button[data-next]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.next].suivant()));
+document.querySelectorAll('button[data-anim]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.anim].rejouer()));
+const slideAnim = {"s3": "dedans", "s4": "cle", "s6": "code"};
+const obsAnim = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting && slideAnim[en.target.id]) ANIMS[slideAnim[en.target.id]].demarrer(); }); }, { threshold: 0.5 });
+Object.keys(slideAnim).forEach(id => obsAnim.observe(document.getElementById(id)));
+const liens = [...document.querySelectorAll('#menu a')];
+const obsMenu = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) liens.forEach(a => a.classList.toggle('actif', a.getAttribute('href') === '#' + en.target.id)); }); }, { threshold: 0.5 });
+document.querySelectorAll('section.slide').forEach(s => obsMenu.observe(s));
+const slides = [...document.querySelectorAll('section.slide')];
+function slideCourante() { const y = window.scrollY + window.innerHeight / 2; let best = 0; slides.forEach((s, i) => { if (s.offsetTop < y) best = i; }); return best; }
+document.addEventListener('keydown', e => { if (e.target.closest('input')) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); slides[Math.min(slides.length - 1, slideCourante() + 1)].scrollIntoView({ behavior: 'smooth' }); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); slides[Math.max(0, slideCourante() - 1)].scrollIntoView({ behavior: 'smooth' }); }
+});
 </script>
-</body></html>
+</body>
+</html>

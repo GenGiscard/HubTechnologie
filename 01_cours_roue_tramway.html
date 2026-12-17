@@ -1,514 +1,597 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cours — La roue de tramway · ESTIC</title><style>
-:root{--acc:#b45309;--accf:#7c2d12;--fond:#FBF7F0;--carte:#fff;--encre:#3f3a34}
+<title>Cours — La roue de tramway · Comment ça marche ? · ESTIC</title>
+<style>
+:root{ --ink:#1e3a5f; --niv:#d97706; --niv-fonce:#b45309; --orange:#ea580c;
+ --papier:#f8fafc; --gris:#64748b; --vert:#16a34a; --rouge:#dc2626; --bleu:#1d4ed8;
+ --ombre:0 4px 14px rgba(30,58,95,.10);}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--fond);color:var(--encre)}
-
-.estic-bar{width:100%;display:flex;align-items:center;gap:14px;background:#1e293b;border-bottom:3px solid var(--neon);padding:8px 20px}
-
-.estic-bar img{height:36px}
-
-.estic-bar .id b{color:var(--neon);font-size:14px}
-
-.estic-bar .id span{display:block;font-size:11px;color:#94a3b8}
-
-.estic-bar .copy{margin-left:auto;font-size:11px;color:#94a3b8}
-.appli{display:flex;max-width:1240px;margin:0 auto}
-nav{position:sticky;top:0;align-self:flex-start;width:210px;padding:16px 10px;height:100vh;overflow:auto;flex:none}
-nav h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#8a8378;margin-bottom:8px;padding-left:8px}
-nav a{display:block;padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--encre);font-size:13.5px;font-weight:700;margin-bottom:3px;border-left:4px solid transparent}
-nav a:hover{background:#f1e8d8}nav a.actif{background:#fef3c7;border-left-color:var(--acc);color:var(--accf)}
-main{flex:1;padding:10px 18px 60px;min-width:0}
-h1{font-size:26px;color:var(--accf);text-align:center;margin:12px 0 4px}
-.sous{text-align:center;color:#8a8378;font-size:14px;margin-bottom:18px}
-section{background:var(--carte);border:1px solid #eee4d0;border-radius:18px;padding:22px;margin-bottom:22px;scroll-margin-top:12px}
-section h2{font-size:21px;color:var(--accf);margin-bottom:10px;border-bottom:3px solid #fef3c7;padding-bottom:6px}
-p,li{font-size:15.5px;line-height:1.75}ul,ol{margin-left:20px;margin-top:6px}
-canvas{width:100%;display:block;border-radius:12px;background:#fdfcfa;border:1px solid #e2d9c8;margin-top:8px}
-.cmd{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center}
-.cmd button{border:2px solid #e2d9c8;background:#fff;border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:800;cursor:pointer;color:var(--encre);font-family:inherit}
-.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:#fef3c7}
-.cmd input[type=range]{width:min(360px,70%)}
-.legende{font-size:13.5px;color:#5b544a;background:#faf6ec;border-left:4px solid var(--acc);border-radius:8px;padding:9px 12px;margin-top:10px;min-height:46px;line-height:1.6}
-.enigme{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.75;margin:10px 0}
-.enigme b{color:#c2410c}
-.retenir{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px;line-height:1.75}
-.retenir b{color:var(--accf)}
-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
-th,td{border:1px solid #e2d9c8;padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#f3ecdd;color:var(--accf)}td:first-child{font-weight:800}
-.video{margin:12px 0}
-.cartevid{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;
-  background:#1e293b;border-radius:14px;padding:16px 18px;transition:transform .12s}
-.cartevid:hover{transform:translateY(-2px);background:#273449}
-.cartevid .play{flex:none;width:62px;height:62px;border-radius:50%;background:#dc2626;
-  display:flex;align-items:center;justify-content:center}
-.cartevid .play svg{width:24px;height:24px;margin-left:4px}
-.cartevid .txt{min-width:0}
-.cartevid .titre{color:#f8fafc;font-size:16.5px;font-weight:800;line-height:1.35;margin-bottom:4px}
-.cartevid .meta{color:#94a3b8;font-size:13px;line-height:1.5}
-.cartevid .ouvrir{color:#fca5a5;font-size:12.5px;font-weight:800;margin-top:5px}
-.video .src{font-size:12.5px;color:#8a8378;margin-top:6px;line-height:1.5}
-.video .src a{color:var(--acc)}
-.horsligne{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:13px;color:#475569;margin-top:8px;line-height:1.6}
-.liens{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.liens a{font-size:13px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:7px 14px;text-decoration:none}
-.liens a:hover{background:#fde68a}
-</style><script id="hidpi-shim">
-/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
-   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
-(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
- const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
- P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
-  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
-  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
-  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
-  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
-  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
-  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
-  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
-  appl(); return c; };
-})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-<style id="theme-nav">
-:root{--acc:#b45309;--accf:#92400e;--ct:color-mix(in srgb,#b45309 10%,#fff);--ink:#1b2f4b;--ligne:#e3e9f2;--ombre:0 16px 36px -18px color-mix(in srgb,#b45309 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
-body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,#b45309 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,#b45309 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
-.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
-.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span,.estic-bar .copy{color:#64748b}
-.appli{max-width:1240px;gap:18px;padding:0 14px}
-nav{top:70px;height:auto;max-height:calc(100vh - 90px);margin-top:20px;width:220px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre);padding:14px 10px}
-nav h2{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--accf)}
-nav a{font-weight:800;color:#5b6b80;border-left:0;border-radius:12px}
-nav a:hover{background:var(--ct);color:var(--accf)}
-nav a.actif{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff}
-main{padding:20px 6px 60px}
-.tete-nav{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin:10px 0 26px}
-.tete-nav:has(.tete-txt:only-child){grid-template-columns:1fr}
-.tete-txt h1{text-align:left;font-size:clamp(34px,4vw,50px);line-height:1.05;color:var(--ink);font-weight:900;margin:0 0 10px;text-wrap:balance}
-.tete-txt .sous{text-align:left;font-size:17.5px;color:#3b4d66;line-height:1.55}
-.tete-img{width:100%;border-radius:26px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre)}
-section{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:24px;box-shadow:var(--ombre);padding:26px 28px}
-section h2{font-size:clamp(22px,2.4vw,28px);color:var(--ink);font-weight:900;border-bottom:0;padding-bottom:0}
-section h2::after{content:"";display:block;width:52px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 40%,#fff));margin-top:10px}
-p,li{color:#334155} p b,li b{color:var(--accf)}
-canvas{border-radius:16px;border:1px solid var(--ligne);background:#fff}
-#sObj{border-left-color:var(--acc)!important;border-radius:22px!important;box-shadow:var(--ombre);border-color:#fff!important}
-.cmd button{border-radius:999px;border:1.5px solid var(--ligne);font-weight:800;min-height:42px}
-.cmd button.actif,.cmd button:hover{border-color:var(--acc);background:var(--ct);color:var(--accf)}
-.legende{font-size:15px;font-weight:700;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
-.enigme{border-radius:18px}
-.retenir{border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre)}
-table{border-radius:14px;overflow:hidden} th{background:linear-gradient(135deg,var(--acc),var(--accf));color:#fff} th,td{border-color:var(--ligne)}
-button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-@media(max-width:900px){.tete-nav{grid-template-columns:1fr}nav{display:none}}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--papier);color:var(--ink)}
+.estic-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:3px solid var(--niv);padding:8px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.estic-bar img{height:38px}
+.estic-bar .id b{color:var(--niv-fonce);font-size:14px}
+.estic-bar .id span{display:block;font-size:11px;color:var(--gris)}
+.estic-bar .copy{margin-left:auto;font-size:11px;color:var(--gris)}
+.layout{display:flex}
+nav.side{position:fixed;left:0;top:64px;bottom:0;width:230px;background:#fff;border-right:1px solid #e2e8f0;padding:18px 10px;overflow-y:auto}
+nav.side a{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:2px 0;border-radius:9px;text-decoration:none;color:var(--gris);font-size:13.5px;font-weight:600;transition:.15s}
+nav.side a .dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex-shrink:0;transition:.15s}
+nav.side a:hover{background:#fffbeb;color:var(--niv-fonce)}
+nav.side a.actif{background:#fef3c7;color:var(--niv-fonce)}
+nav.side a.actif .dot{background:var(--orange);transform:scale(1.3)}
+nav.side .aide{margin-top:18px;padding:10px 12px;font-size:11.5px;color:var(--gris);background:#f1f5f9;border-radius:9px;line-height:1.5}
+main{margin-left:230px;flex:1}
+section.slide{min-height:calc(100vh - 64px);padding:52px 56px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px dashed #dbe3ee}
+.eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:800;margin-bottom:8px}
+h1{font-size:52px;color:var(--niv-fonce)}
+h2{font-size:36px;color:var(--niv-fonce);margin-bottom:22px}
+.sous{font-size:19px;color:var(--gris);max-width:740px;line-height:1.5}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:26px}
+.carte .gm + .ic{display:none}
+.gm{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#f1f5f9}
+.carte{background:#fff;border-radius:14px;box-shadow:var(--ombre);padding:18px;border-top:4px solid var(--accent,var(--niv))}
+.carte .ic{font-size:32px}
+.carte h3{font-size:16px;margin:8px 0 6px;color:var(--accent,var(--niv))}
+.carte p{font-size:13.5px;color:var(--gris);line-height:1.5}
+.carte .ex{display:inline-block;margin-top:8px;font-size:12px;background:#f1f5f9;border-radius:14px;padding:3px 10px;color:var(--ink)}
+.animbox{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:18px;max-width:860px}
+.animbox canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fdfdfd;border:1px solid #eef2f7}
+.legende{display:flex;align-items:center;gap:14px;margin-top:12px}
+.legende .caption{flex:1;font-size:16.5px;font-weight:600;color:var(--niv-fonce);background:#fffbeb;border-left:4px solid var(--orange);padding:10px 14px;border-radius:0 10px 10px 0;min-height:46px;display:flex;align-items:center}
+.legende button{border:none;background:var(--niv);color:#fff;font-size:14px;font-weight:700;border-radius:9px;padding:10px 16px;cursor:pointer}
+.legende button:hover{background:var(--niv-fonce)}
+.phasepts{display:flex;gap:6px;margin-top:9px;justify-content:center}
+.phasepts span{width:26px;height:6px;border-radius:3px;background:#e2e8f0;transition:.2s}
+.phasepts span.on{background:var(--orange)}
+.anavig{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.anavig .phasepts{margin-top:0}
+.navbtn{border:none;background:var(--niv);color:#fff;font-size:15px;font-weight:800;border-radius:10px;padding:11px 22px;cursor:pointer;transition:.15s}
+.navbtn:hover:not(:disabled){background:var(--niv-fonce)}
+.navbtn:disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.rejbtn{border:2px solid var(--niv);background:#fff;color:var(--niv-fonce);font-size:13px;font-weight:700;border-radius:10px;padding:9px 15px;cursor:pointer;transition:.15s}
+.rejbtn:hover{background:#f1f5f9}
+table.mat{border-collapse:collapse;width:100%;max-width:860px;margin-top:24px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--ombre)}
+table.mat th{background:var(--niv-fonce);color:#fff;padding:12px 14px;font-size:15px;text-align:left}
+table.mat td{padding:11px 14px;font-size:14.5px;border-bottom:1px solid #eef2f7}
+table.mat tr:nth-child(even) td{background:#f8fafc}
+.retenir{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:26px;max-width:840px;border-left:6px solid var(--vert)}
+.retenir li{margin:10px 0 10px 22px;font-size:17px;line-height:1.5}
+.retenir b{color:var(--niv-fonce)}
+.kbd{font-size:12px;background:#e2e8f0;border-radius:5px;padding:2px 7px;font-family:monospace}
+@media (max-width:900px){nav.side{display:none}main{margin-left:0}section.slide{padding:36px 22px}h1{font-size:36px}h2{font-size:27px}}
 </style>
-</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style id="theme-moderne">/* THEME-MODERNE */
+:root{--c:#16a34a;--cf:#15803d;--ct:color-mix(in srgb,var(--c) 10%,#fff);--ink:#1b2f4b;--gris:#5b6b80;--ligne:#e3e9f2;--ombre-c:0 14px 34px -16px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,var(--c) 13%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);box-shadow:none;padding:10px 22px}
+.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span{font-size:12.5px}
+.estic-bar .copy{font-size:12px}
+nav.side{top:76px;left:14px;bottom:14px;width:236px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:14px 10px}
+nav.side a{font-size:14px;font-weight:800;color:var(--gris);border-radius:12px;padding:10px 12px}
+nav.side a .dot{width:8px;height:8px;background:#cbd5e1}
+nav.side a:hover{background:var(--ct);color:var(--cf)}
+nav.side a.actif{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;box-shadow:0 8px 18px -10px var(--c)}
+nav.side a.actif .dot{background:#fff;transform:none}
+nav.side .aide{background:var(--ct);border-radius:12px;font-size:12px}
+main{margin-left:264px}
+section.slide,#sObj:not(div),#sTrace{padding:56px clamp(22px,4vw,64px);border-bottom:0;max-width:1120px}
+#sObj:not(div),#sTrace{min-height:auto}
+.eyebrow{display:inline-block;align-self:flex-start;letter-spacing:0;text-transform:none;font-size:14px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+h1{font-size:clamp(38px,4.6vw,58px);line-height:1.04;color:var(--ink);font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.1;color:var(--ink);font-weight:900;margin-bottom:22px;text-wrap:balance}
+h2::after{content:"";display:block;width:56px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));margin-top:12px}
+.sous{font-size:18.5px;color:#3b4d66;line-height:1.55}
+.sous b,.retenir b,.carte p b{color:var(--cf)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.intro-txt{display:flex;flex-direction:column}
+.intro-img{width:100%;border-radius:28px;box-shadow:var(--ombre-c);aspect-ratio:16/10;object-fit:cover}
+.cartes{gap:20px}
+.carte{border-top:0;border-radius:22px;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 14px 30px -18px color-mix(in srgb,var(--accent,var(--c)) 55%,transparent),0 2px 6px rgba(15,23,42,.05);padding:22px;transition:transform .2s}
+.carte:hover{transform:translateY(-3px)}
+.carte .ic{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--accent,var(--c));background:color-mix(in srgb,var(--accent,var(--c)) 13%,#fff);font-size:20px;font-weight:900;margin-bottom:6px}
+.carte .ic:empty{display:none}.carte .ic svg{width:46px;height:46px}
+.carte h3{font-size:19px;font-weight:900;color:var(--ink)}
+.carte p{font-size:15px}
+.carte .ex{font-size:13px;font-weight:800;background:color-mix(in srgb,var(--accent,var(--c)) 10%,#fff);color:color-mix(in srgb,var(--accent,var(--c)) 75%,#0f172a);border-radius:10px;padding:4px 12px}
+.animbox,.encart,.formule,.retenir,table.mat{border-radius:24px;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:var(--ombre-c)}
+.animbox{padding:20px}
+.animbox canvas{border-radius:16px;border:1px solid var(--ligne)}
+.legende .caption{font-size:17px;font-weight:800;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
+.navbtn,.legende button{border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900;min-height:44px;padding:0 22px;box-shadow:0 8px 18px -10px var(--c)}
+.navbtn:hover:not(:disabled),.legende button:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--c),var(--cf))}
+.navbtn:disabled{box-shadow:none}
+.rejbtn{border-radius:999px;border:1.5px solid var(--ligne);color:var(--ink);min-height:44px;font-weight:800}
+.rejbtn:hover{border-color:var(--c);background:#fff}
+.phasepts span{height:8px;border-radius:99px}.phasepts span.on{background:var(--c)}
+.formule{border-left:0}.formule .f{color:var(--cf)}
+table.mat{overflow:hidden}
+@media (max-width:900px){table.mat{display:block;overflow-x:auto}}
+main{min-width:0}
+table.mat th{background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900}
+table.mat td{font-size:15px;border-bottom:1px solid var(--ligne)}
+table.mat tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 4%,#fff)}
+.plus,.moins{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800}
+.plus{background:#dcfce7;color:#166534}.moins{background:#fee2e2;color:#991b1b}
+.encart{padding:22px}.encart h3{color:var(--ink);font-weight:900}
+.retenir{border-left:0;padding:26px 28px}
+.retenir ul{list-style:none}
+.retenir li{position:relative;margin:12px 0;padding-left:38px;font-size:17.5px}
+.retenir li::before{content:"";position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.obj-bloc{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:20px 24px;margin:0 0 14px;max-width:900px}
+div#sObj.obj-bloc{margin-top:28px}
+.obj-t{font-size:13px;font-weight:900;color:var(--cf);background:var(--ct);display:inline-block;border-radius:999px;padding:4px 12px;margin:4px 0 10px}
+.obj-bloc ul{margin:0 0 10px 22px;line-height:1.75;font-size:15.5px}
+.obj-bloc li::marker{color:var(--c)}
+.obj-bloc table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.55}
+.obj-bloc td{padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+.obj-bloc tr:last-child td{border-bottom:0}
+.obj-code{white-space:nowrap;font-weight:900;color:var(--cf)}
+.obj-rep{margin-top:10px;font-size:14px;color:var(--gris)}
+#sTrace{position:relative}
+#sTrace .tr-consigne{font-size:15px;color:var(--gris);font-weight:700;margin-bottom:12px}
+#sTrace .tr-schema{width:100%;display:block;border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre-c)}
+#sTrace .tr-liste{margin-top:16px;background:#fff;border-radius:20px;box-shadow:var(--ombre-c);padding:16px 22px 16px 44px;line-height:2;font-size:16px;background-image:repeating-linear-gradient(transparent 0 31px,#e8eef7 31px 32px);background-position:0 14px}
+.kbd{border-radius:6px;background:#fff;border:1px solid var(--ligne)}
+button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media (max-width:900px){main{margin-left:0}.intro{grid-template-columns:1fr}.intro-img{max-width:520px}section.slide,#sObj:not(div),#sTrace{padding:36px 20px}}
+@media (prefers-reduced-motion:reduce){.carte{transition:none}}
+</style>
+<style id="cm-css">
+:root{--c:#b45309;--cf:#92400e}
+.enigme{background:#fff;border-radius:24px;padding:26px 30px;box-shadow:var(--ombre-c);border-left:8px solid var(--c);font-size:21px;font-weight:800;line-height:1.4}
+.enigme small{display:block;margin-top:10px;font-size:15.5px;font-weight:700;color:var(--gris)}
+.cahier{margin-top:18px;display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px dashed #f59e0b;border-radius:16px;padding:12px 16px;font-weight:800;color:#92400e}
+.cahier svg{flex:none}
+.simbox{background:#fff;border-radius:24px;box-shadow:var(--ombre-c);padding:18px}
+.simbox canvas{width:100%;height:auto;display:block;border-radius:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin-top:14px;font-weight:800}
+.ctrl input[type=range]{width:130px;accent-color:var(--c)}
+.ctrl .val{min-width:64px;display:inline-block;color:var(--cf)}
+.cbtn{border:0;border-radius:999px;padding:10px 18px;font:800 15px Nunito,sans-serif;background:var(--ct);color:var(--cf);cursor:pointer}
+.cbtn.on,.cbtn:hover{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}
+.simmsg{margin-top:12px;text-align:center;font-weight:800;font-size:16.5px;color:#334155;min-height:24px}
+.ail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.ail .carte h3{margin:6px 0 6px;font-size:18px}.ail .carte p{margin:0;color:#475569;font-size:15.5px;line-height:1.45}
+.ail .tag{display:inline-block;font-size:12.5px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:3px 10px}
+.qz{display:flex;flex-direction:column;gap:14px}
+.q{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 8px 22px -16px rgba(15,23,42,.35);border:2px solid transparent}
+.q.ok{border-color:#16a34a}.q.ko{border-color:#dc2626}
+.q .qt{font-weight:800;font-size:16.5px;margin-bottom:10px}.q .qt b{color:var(--cf)}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts label{border:2px solid #e2e8f0;border-radius:12px;padding:7px 14px;font-weight:700;cursor:pointer;background:#f8fafc}
+.q .opts input{display:none}.q .opts label:has(input:checked){border-color:var(--c);background:var(--ct);color:var(--cf)}
+.q input.num{font:800 16px Nunito,sans-serif;width:120px;padding:7px 10px;border:2px solid #e2e8f0;border-radius:12px}
+.q .u{font-weight:800;margin-left:6px;color:var(--gris)}
+.q .fb{margin-top:8px;font-weight:800;font-size:14.5px}.q.ok .fb{color:#15803d}.q.ko .fb{color:#b91c1c}
+.qbar{display:flex;gap:14px;align-items:center;margin-top:6px}
+.qscore{font-weight:900;font-size:18px;color:var(--cf)}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
 <div class="estic-bar">
-  <img alt="Logo ESTIC" src="logo_estic.png">
-  <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
-  <div class="copy">© ESTIC — Tous droits réservés</div>
+ <img alt="Logo ESTIC" src="logo_estic.png">
+ <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
+ <div class="copy">© ESTIC — Tous droits réservés</div>
 </div>
-<div class="appli">
-<nav><h2>Sommaire</h2>
- <a href="#s1" class="actif">1 · L’énigme</a>
- <a href="#s2">2 · La roue conique</a>
- <a href="#s3">3 · Le virage</a>
- <a href="#s4">4 · L’auto-centrage</a>
- <a href="#s5">5 · Le boudin</a>
- <a href="#s6">6 · Ailleurs</a>
- <a href="#s7">7 · À retenir</a>
+<div class="layout">
+<nav class="side" id="menu">
+ <a href="#s1"><span class="dot"></span>La roue de tramway</a>
+ <a href="#s2"><span class="dot"></span>L’énigme</a>
+ <a href="#s3"><span class="dot"></span>La roue conique (animation)</a>
+ <a href="#s4"><span class="dot"></span>Le virage (animation)</a>
+ <a href="#s5"><span class="dot"></span>Simulateur</a>
+ <a href="#s6"><span class="dot"></span>Le boudin (animation)</a>
+ <a href="#s7"><span class="dot"></span>Ailleurs</a>
+ <a href="#s8"><span class="dot"></span>Exercices</a>
+ <a href="#s9"><span class="dot"></span>À retenir</a>
+ <div class="aide">Navigation : molette ou touches <span class="kbd">↑</span> <span class="kbd">↓</span></div>
 </nav>
 <main>
-<div class="tete-nav"><div class="tete-txt"><h1>La roue de tramway</h1>
-</div><img class="tete-img" src="img/portail/la-roue-de-tramway-cm.webp" alt="" onerror="this.remove()"></div><div id="sObj" style="background:#fff;border:1px solid #e2e8f0;border-left:6px solid #0e7490;border-radius:16px;padding:16px 20px;margin:18px 0;font-size:15px;line-height:1.7;text-align:left">
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:6px">OBJECTIFS DE LA SÉQUENCE</div>
-<ul style="margin:0 0 14px 20px;line-height:1.85"><li>Expliquer comment une roue reste guidée sur son rail sans jamais en sortir.</li><li>Justifier la présence d’une pièce souple entre la jante et le moyeu.</li><li>Relier une solution technique au besoin qui l’a fait naître.</li></ul>
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:5px">COMPÉTENCES TRAVAILLÉES</div>
-<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T2 · C4</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Décrire et caractériser l’organisation interne d’un objet ou d’un système technique et ses échanges avec son environnement</td></tr><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T1 · C3</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Caractériser et choisir un objet ou un système technique selon différents critères</td></tr><tr><td style="white-space:nowrap;font-weight:800;color:#0e7490;padding:5px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top">T1 · C1</td><td style="padding:5px 9px;border-bottom:1px solid #e2e8f0">Décrire les liens entre usages et évolutions technologiques des objets et des systèmes techniques</td></tr></table>
-<div style="margin-top:10px;font-size:13.5px;color:#64748b"><b>Repère de progressivité :</b> Cycle 4 — associer une solution technique à la fonction qu’elle assure et au besoin qui l’a suscitée.</div>
-</div>
-
-<div class="sous">Comment un train tient-il sur ses rails sans volant ni capteur ?</div>
-
-<section id="s1"><h2>1 · L’énigme</h2>
-<div class="enigme">Une voiture tourne parce qu’un conducteur braque ses roues. Un tramway, lui, n’a
-<b>ni volant, ni direction, ni capteur</b> : ses roues sont fixées rigidement sur leur essieu, et cet essieu ne pivote pas.
-Et pourtant il prend les virages, ne déraille pas, et revient tout seul au milieu de la voie.
-<br><br><b>Comment est-ce possible ?</b></div>
-<p>Note ton <b>hypothèse</b> sur le cahier avant d’aller plus loin. Les réponses spontanées — le boudin, le glissement,
-la voie inclinée — sont presque toutes fausses.</p>
-<div class="video">
-  <a class="cartevid" href="https://www.youtube.com/watch?v=P1ww1IXRfTA" target="_blank" rel="noopener">
-    <span class="play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 2 L22 12 L4 22 Z"/></svg></span>
-    <span class="txt">
-      <span class="titre">Richard Feynman explique pourquoi un train ne déraille pas</span>
-      <span class="meta">Fun to Imagine, BBC (1983) · environ 3 minutes · il pose exactement la même énigme</span>
-      <span class="ouvrir">Ouvrir la vidéo sur YouTube (nouvel onglet)</span>
-    </span>
-  </a>
-  <div class="src">Vidéo hébergée par son auteur : elle s’ouvre dans un onglet séparé, sans être copiée ici.</div>
-</div>
-<div class="horsligne">Les vidéos s’ouvrent sur YouTube dans un onglet séparé — elles ne sont pas intégrées à la page,
-car leurs auteurs en interdisent la lecture embarquée. Si le réseau du collège les bloque, le cours reste complet :
-toutes les démonstrations ci-dessous sont autonomes et fonctionnent hors-ligne.</div>
-<canvas id="cv1" width="880" height="260"></canvas>
-<div class="legende">Un essieu de tramway : deux roues, un axe, aucune pièce mobile entre elles. Tout le secret est dans la forme.</div>
+<section class="slide" id="s1">
+ <div class="intro"><div class="intro-txt"><div class="eyebrow">Comment ça marche ? · Cycle 4</div>
+ <h1>La roue<br>de tramway</h1>
+ <p class="sous" style="margin-top:16px">Pas de volant, pas de capteur. Pourtant le tramway prend les virages et <b>revient seul au centre</b> de la voie.</p></div><img class="intro-img" src="img/portail/la-roue-de-tramway-cm.webp" alt=""></div>
+ <div id="sObj" class="obj-bloc">
+  <div class="obj-t">OBJECTIFS DE LA SÉQUENCE</div>
+  <ul><li>Décrire la forme réelle d’une roue de tramway.</li><li>Expliquer comment un essieu rigide prend un virage.</li><li>Distinguer le rôle de la forme conique et celui du boudin.</li></ul>
+  <div class="obj-t">COMPÉTENCES TRAVAILLÉES — BO n° 9 du 29 février 2024</div>
+  <table><tr><td class="obj-code">T2 · C4</td><td>Décrire et caractériser l’organisation interne d’un objet ou d’un système technique et ses échanges avec son environnement</td></tr><tr><td class="obj-code">T1 · C3</td><td>Caractériser et choisir un objet ou un système technique selon différents critères</td></tr><tr><td class="obj-code">T1 · C1</td><td>Décrire les liens entre usages et évolutions technologiques des objets et des systèmes techniques</td></tr></table>
+ </div>
 </section>
-
-<section id="s2"><h2>2 · La roue n’est pas cylindrique : elle est conique</h2>
-<p>Vue de loin, une roue de train paraît cylindrique. En réalité sa table de roulement est <b>conique</b> :
-pente d’environ 1 pour 20, quelques millimètres invisibles à l’œil — et tout est là.</p>
-<canvas id="cv2" width="880" height="270"></canvas>
-<div class="cmd">
- <button data-c2="0" class="actif">Roue cylindrique</button>
- <button data-c2="1">Roue conique (la vraie)</button>
+<section class="slide" id="s2">
+ <h2>L’énigme</h2>
+ <div class="enigme">Les roues sont soudées à l’essieu et rien ne braque. Comment le tramway tourne-t-il ?<small>Indice : les réponses « le boudin » ou « les rails inclinés » sont fausses.</small></div>
+ <div class="cahier"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/></svg><span>Sur ton cahier : écris ton hypothèse avant de continuer.</span></div>
+</section>
+<section class="slide" id="s3">
+ <h2>La roue n’est pas cylindrique</h2>
+ <div class="animbox">
+ <canvas id="cvConique" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capConique"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="conique">◀ Précédent</button>
+ <div class="phasepts" id="ptsConique"></div>
+ <button class="navbtn" data-next="conique">Suivant ▶</button>
+ <button class="rejbtn" data-anim="conique">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s4">
+ <h2>Ce qui se passe en virage</h2>
+ <div class="animbox">
+ <canvas id="cvVirage" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capVirage"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="virage">◀ Précédent</button>
+ <div class="phasepts" id="ptsVirage"></div>
+ <button class="navbtn" data-next="virage">Suivant ▶</button>
+ <button class="rejbtn" data-anim="virage">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s5">
+ <h2>L’essieu revient seul au centre</h2>
+ <p class="sous" style="margin-bottom:16px">Décale l’essieu, puis compare roues coniques et roues cylindriques.</p>
+ <div class="simbox"><canvas id="cvSim" width="820" height="380"></canvas><div class="ctrl"><button class="cbtn on" id="bCon">Roues coniques</button><button class="cbtn" id="bCyl">Roues cylindriques</button><button class="cbtn on" id="bDec">Décaler l’essieu</button></div><div class="simmsg" id="simMsg"></div></div>
+</section>
+<section class="slide" id="s6">
+ <h2>Alors, à quoi sert le boudin ?</h2>
+ <div class="animbox">
+ <canvas id="cvBoudin" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capBoudin"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="boudin">◀ Précédent</button>
+ <div class="phasepts" id="ptsBoudin"></div>
+ <button class="navbtn" data-next="boudin">Suivant ▶</button>
+ <button class="rejbtn" data-anim="boudin">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s7">
+ <h2>Le même concept ailleurs</h2>
+ <div class="ail"><div class="carte"><span class="tag">Régulation mécanique</span><h3>La chasse d’eau</h3><p>Le flotteur ferme l’arrivée d’eau tout seul.</p></div><div class="carte"><span class="tag">Régulation mécanique</span><h3>Le régulateur de Watt</h3><p>Des boules qui s’écartent freinent la machine à vapeur.</p></div><div class="carte"><span class="tag">Forme</span><h3>Le culbuto</h3><p>Un jouet lesté qui se redresse toujours.</p></div><div class="carte"><span class="tag">Forme</span><h3>La roue avant du vélo</h3><p>Sa géométrie la ramène droite quand on lâche le guidon.</p></div></div>
+ <p class="sous" style="margin-top:20px">Dans chaque cas, <b>la forme de la pièce</b> corrige l’écart, sans capteur ni énergie.</p>
+</section>
+<section class="slide" id="s8">
+ <h2>Exercices</h2>
+ <p class="sous" style="margin-bottom:14px">Calculs sur le cahier, puis valide.</p>
+ <div class="qz" id="qz"></div>
+</section>
+<section class="slide" id="s9">
+ <h2>À retenir</h2>
+ <div id="sTrace" class="trace-bloc">
+  <h2>Trace écrite</h2><p class="tr-consigne">À recopier sur le cahier, schéma compris.</p>
+  <canvas id="cvTrace" width="860" height="200" class="tr-schema"></canvas>
+  <ul class="tr-liste"><li>La table de roulement est <b>conique</b> : plus large côté boudin.</li><li>Les deux roues tournent <b>à la même vitesse</b>, mais sur des diamètres différents.</li><li>L’essieu décalé revient seul au centre : c’est une <b>régulation mécanique</b>.</li><li>Le <b>boudin</b> est une sécurité, il ne guide pas en temps normal.</li></ul>
+ </div>
+</section>
+</main>
 </div>
-<div class="legende" id="l2">Une roue cylindrique : même diamètre partout. C’est ce que tout le monde imagine — et c’est faux.</div>
-<div class="retenir"><b>Le point clé :</b> comme les deux roues sont <b>soudées au même essieu</b>, elles tournent
-forcément à la même vitesse de rotation. Si leurs diamètres de contact diffèrent, elles ne parcourent pas la même distance.</div>
-</section>
-
-<section id="s3"><h2>3 · Ce qui se passe en virage</h2>
-<p>En virage, le rail extérieur est plus long que l’intérieur. Une voiture a un différentiel ; le train n’a rien.
-Décale l’essieu au curseur et observe les deux rayons de contact.</p>
-<canvas id="cv3" width="880" height="300"></canvas>
-<div class="cmd">
- <span style="font-size:13.5px;font-weight:800">décalage latéral</span>
- <input type="range" id="sl3" min="-8" max="8" step="0.5" value="0">
- <span id="v3" style="font-weight:800;min-width:70px">0 mm</span>
-</div>
-<div class="legende" id="l3">Essieu centré : les deux roues touchent le rail au même diamètre, elles parcourent la même distance. Le train va tout droit.</div>
-<div class="video">
-  <a class="cartevid" href="https://www.youtube.com/watch?v=vkzgcJGdUnA" target="_blank" rel="noopener">
-    <span class="play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 2 L22 12 L4 22 Z"/></svg></span>
-    <span class="txt">
-      <span class="titre">Démonstration réelle : un essieu conique s’inscrit seul dans la courbe</span>
-      <span class="meta">Maquette à conicité très exagérée · l’effet devient visible à l’œil nu</span>
-      <span class="ouvrir">Ouvrir la vidéo sur YouTube (nouvel onglet)</span>
-    </span>
-  </a>
-  <div class="src">À projeter juste après avoir manipulé le curseur ci-dessus : la maquette confirme la simulation.</div>
-</div>
-<div class="retenir"><b>En virage,</b> la force centrifuge décale légèrement l’essieu vers l’extérieur.
-La roue extérieure roule alors sur un <b>plus grand diamètre</b>, la roue intérieure sur un plus petit :
-à vitesse de rotation identique, l’extérieure parcourt naturellement plus de chemin. Le train <b>s’inscrit tout seul dans la courbe</b>.</div>
-</section>
-
-<section id="s4"><h2>4 · L’auto-centrage : une régulation sans électronique</h2>
-<p>Second effet, encore plus élégant : en ligne droite, un essieu décalé se remet seul au centre —
-il dépasse, revient, oscille, se stabilise. Teste-le ci-dessous.</p>
-<canvas id="cv4" width="880" height="290"></canvas>
-<div class="cmd">
- <button id="perturber">Décaler l’essieu</button>
- <button data-c4="conique" class="actif">Roues coniques</button>
- <button data-c4="cyl">Roues cylindriques</button>
-</div>
-<div class="legende" id="l4">Appuie sur « décaler l’essieu » et observe : avec des roues coniques, l’essieu revient tout seul au milieu.</div>
-<div class="retenir"><b>C’est une boucle de régulation entièrement mécanique.</b> L’écart au centre est l’erreur,
-la différence de diamètre est la correction, et le retour au centre est le résultat. Aucun capteur, aucun calculateur,
-aucune énergie supplémentaire : la <b>forme de la pièce</b> fait le travail. Ce mouvement d’oscillation porte un nom :
-le <b>mouvement de lacet</b>.</div>
-</section>
-
-<section id="s5"><h2>5 · Alors, à quoi sert le boudin ?</h2>
-<p>Le rebord saillant côté intérieur du rail. On croit qu’il guide le train :
-en réalité <b>il ne touche presque jamais le rail</b>.</p>
-<canvas id="cv5" width="880" height="240"></canvas>
-<div class="legende">En fonctionnement normal, un jeu de plusieurs millimètres sépare le boudin du rail. Il n’entre en contact
-qu’en cas de virage très serré ou de défaut — et ce contact s’entend : c’est le crissement caractéristique des tramways en ville.</div>
-<div class="retenir"><b>Deux fonctions, deux organes :</b> la conicité assure le <b>guidage normal</b>,
-le boudin assure la <b>sécurité en cas de défaillance</b>. Confondre les deux, c’est confondre le volant et la glissière de sécurité.</div>
-</section>
-
-<section id="s6"><h2>6 · Le même concept, ailleurs</h2>
-<p>Le même principe partout : un système qui <b>se corrige par sa forme</b>, sans capteur ni commande.</p>
-<table>
- <tr><th>Objet</th><th>Ce qui se régule tout seul</th></tr>
- <tr><td>Roue de tramway</td><td>la position latérale, par la conicité</td></tr>
- <tr><td>Fourche de vélo</td><td>la direction : l’angle de chasse ramène la roue dans l’axe quand on lâche le guidon</td></tr>
- <tr><td>Flèche d’une girouette</td><td>l’orientation : l’empennage arrière la place face au vent</td></tr>
- <tr><td>Quille d’un voilier</td><td>le redressement : le lest ramène le bateau à la verticale</td></tr>
- <tr><td>Chasse d’eau</td><td>le niveau : le flotteur ferme l’arrivée d’eau au bon moment</td></tr>
-</table>
-<div class="retenir"><b>Question à se poser devant tout mécanisme :</b> qui corrige les écarts ?
-Si la réponse n’est ni un capteur, ni un calculateur, ni un humain, alors c’est la <b>géométrie de la pièce</b> —
-et c’est presque toujours la solution la plus robuste, parce qu’elle ne tombe jamais en panne.</div>
-<div class="liens">
-  <a href="https://commons.wikimedia.org/wiki/Category:Railway_wheelsets" target="_blank" rel="noopener">Photos libres d’essieux (Wikimedia Commons)</a>
-  <a href="https://commons.wikimedia.org/wiki/Category:Rail_profiles" target="_blank" rel="noopener">Profils de rails et de roues</a>
-  <a href="https://fr.wikipedia.org/wiki/Mouvement_de_lacet" target="_blank" rel="noopener">Le mouvement de lacet</a>
-</div>
-</section>
-
-<section id="s7"><h2>7 · À retenir</h2>
-<table>
- <tr><th>Question</th><th>Réponse</th></tr>
- <tr><td>Forme de la table de roulement</td><td><b>conique</b>, pente d’environ 1/20</td></tr>
- <tr><td>Liaison roue-essieu</td><td><b>encastrement</b> : les deux roues tournent à la même vitesse</td></tr>
- <tr><td>Comment le train s’inscrit en courbe</td><td>l’essieu se décale, la roue extérieure roule sur un plus grand diamètre et parcourt plus de chemin</td></tr>
- <tr><td>Comment il revient au centre</td><td>le même effet, en sens inverse : c’est l’<b>auto-centrage</b></td></tr>
- <tr><td>Nom de l’oscillation</td><td>le <b>mouvement de lacet</b></td></tr>
- <tr><td>Rôle du boudin</td><td><b>sécurité</b> uniquement, pas guidage</td></tr>
- <tr><td>Concept général</td><td>une <b>régulation mécanique par la forme</b>, sans capteur ni énergie</td></tr>
-</table>
-</section>
-</main></div>
 <script>
-'use strict';
-const liens=[...document.querySelectorAll('nav a')];
-const secs=liens.map(a=>document.querySelector(a.getAttribute('href')));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
- const i=secs.indexOf(e.target); liens.forEach((l,k)=>l.classList.toggle('actif',k===i));}});},
- {rootMargin:'-15% 0px -70% 0px'});
-secs.forEach(s=>io.observe(s));
-function txt(c,s,x,y,t,coul,al){c.font='bold '+(t||13)+'px Segoe UI';c.fillStyle=coul||'#3f3a34';c.textAlign=al||'center';c.fillText(s,x,y);}
-function rail(c,x,y,w){ c.fillStyle='#94a3b8'; c.fillRect(x,y,w,7); c.fillRect(x+w/2-4,y+7,8,16); }
-/* ═══ 1 : l'essieu ═══ */
-const c1=document.getElementById('cv1').getContext('2d');
-(function boucle1(){
- const t=Date.now()/1000;
- c1.clearRect(0,0,880,260); c1.fillStyle='#fdfcfa'; c1.fillRect(0,0,880,260);
- c1.strokeStyle='#475569'; c1.lineWidth=13;
- c1.beginPath(); c1.moveTo(300,130); c1.lineTo(580,130); c1.stroke();
- [300,580].forEach((x,i)=>{
-  c1.save(); c1.translate(x,130); c1.rotate(t*1.6);
-  c1.fillStyle='#334155'; c1.beginPath(); c1.arc(0,0,66,0,6.284); c1.fill();
-  c1.strokeStyle='#94a3b8'; c1.lineWidth=3;
-  for(let k=0;k<6;k++){c1.rotate(Math.PI/3); c1.beginPath(); c1.moveTo(0,0); c1.lineTo(60,0); c1.stroke();}
-  c1.restore();
-  c1.fillStyle='#64748b'; c1.beginPath(); c1.arc(x,130,14,0,6.284); c1.fill();
- });
- txt(c1,'les deux roues sont SOUDÉES sur le même essieu',440,232,15,'#7c2d12');
- txt(c1,'aucune pièce mobile entre elles',440,252,13,'#8a8378');
- requestAnimationFrame(boucle1);
-})();
-/* ═══ 2 : cylindrique vs conique ═══ */
-const c2=document.getElementById('cv2').getContext('2d');
-let mode2=0;
-function fleche(c,x1,y1,x2,y2,coul){
- c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=1.6;
- c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
- const a=Math.atan2(y2-y1,x2-x1);
- [[x1,y1,a],[x2,y2,a+Math.PI]].forEach(([x,y,an])=>{
-  c.beginPath(); c.moveTo(x,y);
-  c.lineTo(x-11*Math.cos(an+2.7),y-11*Math.sin(an+2.7));
-  c.lineTo(x-11*Math.cos(an-2.7),y-11*Math.sin(an-2.7));
-  c.closePath(); c.fill(); });
+/* ============================================================
+ MOTEUR D'ANIMATIONS PÉDAGOGIQUES EN PHASES (version illustrée)
+ Chaque animation = phases successives {dur, caption, draw(ctx,p,W,H,t)}
+ p : avancement de la phase (0 → 1), t : temps en secondes (décor vivant)
+ Rendu net sur écran haute définition, décor animé tant que la diapositive est visible.
+ ============================================================ */
+const ANIMS={};
+function creerAnim(nom,canvasId,capId,ptsId,phases){
+ const cv=document.getElementById(canvasId),ctx=cv.getContext('2d');
+ const W=+cv.getAttribute('width'),H=+cv.getAttribute('height'),dpr=Math.min(2,window.devicePixelRatio||1)*1.25;
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+ const cap=document.getElementById(capId),pts=document.getElementById(ptsId);
+ phases.forEach(()=>{const s=document.createElement('span');pts.appendChild(s);});
+ const etat={i:0,t0:null,raf:null,vis:false,debut:performance.now()};
+ function majPts(){[...pts.children].forEach((s,k)=>s.classList.toggle('on',k<=etat.i));}
+ function majBtns(){
+  const bp=document.querySelector('button[data-prev="'+nom+'"]'),bn=document.querySelector('button[data-next="'+nom+'"]');
+  if(bp) bp.disabled=(etat.i===0); if(bn) bn.disabled=(etat.i===phases.length-1);
+ }
+ function peindre(p,ts){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  phases[etat.i].draw(ctx,p,W,H,(ts-etat.debut)/1000);
+ }
+ function boucle(ts){
+  if(etat.t0===null) etat.t0=ts;
+  const p=Math.min(1,(ts-etat.t0)/phases[etat.i].dur);
+  peindre(p,ts);
+  if(p<1||etat.vis) etat.raf=requestAnimationFrame(boucle); else etat.raf=null;
+ }
+ function jouer(){
+  cancelAnimationFrame(etat.raf); etat.t0=null;
+  cap.textContent=phases[etat.i].caption; majPts(); majBtns();
+  etat.raf=requestAnimationFrame(boucle);
+ }
+ if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{
+  etat.vis=e.isIntersecting; if(etat.vis&&etat.raf===null&&etat.t0!==null){etat.t0=performance.now()-phases[etat.i].dur; etat.raf=requestAnimationFrame(boucle);} })).observe(cv);
+ ANIMS[nom]={
+  demarrer(){ etat.i=0; jouer(); }, rejouer(){ jouer(); },
+  suivant(){ if(etat.i<phases.length-1){ etat.i++; jouer(); } },
+  precedent(){ if(etat.i>0){ etat.i--; jouer(); } }
+ };
+ cap.textContent=phases[0].caption; majPts(); majBtns();
+ const go=()=>peindre(0,performance.now());
+ document.fonts&&document.fonts.ready? document.fonts.ready.then(go):go(); go();
 }
-function flecheS(c,x1,y1,x2,y2,coul){
- c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=2;
- c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
- const a=Math.atan2(y2-y1,x2-x1);
- c.beginPath(); c.moveTo(x2,y2);
- c.lineTo(x2-13*Math.cos(a-0.42),y2-13*Math.sin(a-0.42));
- c.lineTo(x2-13*Math.cos(a+0.42),y2-13*Math.sin(a+0.42));
- c.closePath(); c.fill();
-}
-function dess2(){
- c2.clearRect(0,0,880,270); c2.fillStyle='#fdfcfa'; c2.fillRect(0,0,880,270);
- const xg=320, xd=610, yh=86, axe=34;
- const yG = mode2? 208 : 200, yD = mode2? 192 : 200;   // conique : plus grand rayon côté intérieur
- // axe de l'essieu
- c2.strokeStyle='#94a3b8'; c2.lineWidth=1.4; c2.setLineDash([22,4,4,4]);
- c2.beginPath(); c2.moveTo(180,axe); c2.lineTo(760,axe); c2.stroke(); c2.setLineDash([]);
- txt(c2,'axe de l’essieu',180,axe-9,12.5,'#8a8378','left');
- // jante : bloc dont le bas est la table de roulement
- c2.fillStyle='#475569';
- c2.beginPath(); c2.moveTo(xg,yh); c2.lineTo(xd,yh); c2.lineTo(xd,yD); c2.lineTo(xg,yG); c2.closePath(); c2.fill();
- // boudin, côté intérieur de la voie (à gauche)
- c2.beginPath(); c2.moveTo(xg,yh); c2.lineTo(xg,yG); c2.lineTo(xg-6,240); c2.lineTo(xg-30,238);
- c2.lineTo(xg-26,yh); c2.closePath(); c2.fill();
- // rail sous la table
- c2.fillStyle='#94a3b8';
- c2.fillRect(xg+16,Math.max(yG,yD)+2,250,10); c2.fillRect(xg+120,Math.max(yG,yD)+12,40,26);
- // rayons cotés
- fleche(c2,xg+60,axe,xg+60,yG-((yG-yD)*(60/(xd-xg))),'#dc2626');
- fleche(c2,xd-60,axe,xd-60,yD+((yG-yD)*(60/(xd-xg))),'#dc2626');
- txt(c2,'r intérieur',xg+60,axe-16,13,'#dc2626');
- txt(c2,'r extérieur',xd-60,axe-16,13,'#dc2626');
- txt(c2, mode2? 'r intérieur > r extérieur' : 'r intérieur = r extérieur', 465, 264, 15, mode2?'#b45309':'#8a8378');
- txt(c2,'intérieur de la voie',xg-30,72,12.5,'#7c2d12','left');
- txt(c2,'extérieur',xd,72,12.5,'#7c2d12','right');
- txt(c2,'boudin',xg-18,255,12,'#8a8378');
- txt(c2,'rail',xg+240,Math.max(yG,yD)+28,12,'#8a8378');
-}
-document.querySelectorAll('[data-c2]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-c2]').forEach(x=>x.classList.remove('actif'));
- b.classList.add('actif'); mode2=+b.dataset.c2;
- document.getElementById('l2').textContent= mode2
-  ? 'La vraie roue : conique. Le diamètre est plus grand du côté intérieur de la voie, plus petit vers l’extérieur.'
-  : 'Une roue cylindrique : même diamètre partout. C’est ce que tout le monde imagine — et c’est faux.';
- dess2();
-}));
-dess2();
-/* ═══ 3 : le virage ═══ */
-const c3=document.getElementById('cv3').getContext('2d');
-let dec=0;
-function dess3(){
- c3.clearRect(0,0,880,300); c3.fillStyle='#fdfcfa'; c3.fillRect(0,0,880,300);
- const yRail=214, axe=120, demiVoie=170, cx=440, k=2.2;
- // rails fixes
- c3.fillStyle='#94a3b8';
- [cx-demiVoie,cx+demiVoie].forEach(x=>{ c3.fillRect(x-46,yRail,92,11); c3.fillRect(x-9,yRail+11,18,30); });
- txt(c3,'rail gauche',cx-demiVoie,yRail+62,12.5,'#8a8378');
- txt(c3,'rail droit',cx+demiVoie,yRail+62,12.5,'#8a8378');
- // essieu décalé
- const dx=dec*k;
- c3.save(); c3.translate(dx,0);
- // roues : bloc dont le bas est la table conique (plus grand rayon côté intérieur)
- [[-1,cx-demiVoie],[1,cx+demiVoie]].forEach(([sg,x])=>{
-  const yHaut=128, yInt=yRail+4, yExt=yRail-6;   // pente très légère, exagérée pour être visible
-  c3.fillStyle='#475569';
-  c3.beginPath();
-  c3.moveTo(x-52,yHaut); c3.lineTo(x+52,yHaut);
-  if(sg<0){ c3.lineTo(x+52,yInt); c3.lineTo(x-52,yExt); }   // intérieur = côté droit
-  else    { c3.lineTo(x+52,yExt); c3.lineTo(x-52,yInt); }   // intérieur = côté gauche
-  c3.closePath(); c3.fill();
-  // boudin, côté intérieur, descendant sous la table
-  const bx = sg<0 ? x+42 : x-52;
-  c3.fillRect(bx,yHaut,10,yRail+26-yHaut);
- });
+const lisse = p =>p<0.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+const rebond = p => p<1 ? 1-Math.pow(1-p,3)*Math.cos(p*9)*(1-p) : 1;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const sous=(p,a,b)=>clamp((p-a)/(b-a));   // avancement entre a et b
+const POLICE='Nunito, Segoe UI, sans-serif';
+
+/* ---------- Bibliothèque de dessin ---------- */
+const G={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; G.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; G.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; G.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; G.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; G.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; G.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+
+
+
+/* ---------- Outils de dessin communs aux cours Cycle 4 refaits ---------- */
+const X={
+ rgba(col,a){ const n=parseInt(col.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; },
+ fond(c,W,H,haut='#eef6ff',bas='#fbfdff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ // carte blanche ombrée avec liseré coloré
+ carte(c,x,y,w,h,col,actif=false,r=16,fond='#fff'){ c.save(); c.shadowColor=actif?X.rgba(col,.55):'rgba(15,23,42,.13)'; c.shadowBlur=actif?20:12; c.shadowOffsetY=4; c.fillStyle=fond; G.boite(c,x,y,w,h,r); c.fill(); c.restore();
+  c.strokeStyle=col; c.lineWidth=actif?3:2; G.boite(c,x,y,w,h,r); c.stroke(); },
+ // pastille numérotée
+ puce(c,x,y,txt,col,r=12){ c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.font=`900 ${Math.round(r*1.05)}px ${POLICE}`; c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ // coche / croix vectorielles dans un disque
+ verdict(c,x,y,ok,r=13){ c.fillStyle=ok?'#16a34a':'#dc2626'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=r*.26; c.lineCap='round'; c.lineJoin='round'; c.beginPath();
+  if(ok){ c.moveTo(x-r*.45,y); c.lineTo(x-r*.1,y+r*.38); c.lineTo(x+r*.5,y-r*.38); } else { c.moveTo(x-r*.4,y-r*.4); c.lineTo(x+r*.4,y+r*.4); c.moveTo(x+r*.4,y-r*.4); c.lineTo(x-r*.4,y+r*.4); } c.stroke(); },
+ // jauge horizontale arrondie
+ jauge(c,x,y,w,h,val,col,label,valTxt){ c.fillStyle='#e2e8f0'; G.boite(c,x,y,w,h,h/2); c.fill(); if(val>0){ const g=c.createLinearGradient(x,0,x+w,0); g.addColorStop(0,X.rgba(col,.75)); g.addColorStop(1,col); c.fillStyle=g; G.boite(c,x,y,Math.max(h,w*clamp(val)),h,h/2); c.fill(); }
+  if(label) G.texte(c,label,x,y-8,'#475569',13,'left'); if(valTxt) G.texte(c,valTxt,x+w,y-8,col,13,'right'); },
+ // polyligne
+ trace(c,pts,col,ep=3,dash){ c.strokeStyle=col; c.lineWidth=ep; c.lineCap='round'; c.lineJoin='round'; if(dash) c.setLineDash(dash); c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); c.setLineDash([]); },
+ // position le long d'une polyligne (f de 0 à 1)
+ le_long(pts,f){ const L=[]; let tot=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); L.push(d); tot+=d; }
+  let s=clamp(f)*tot, i=0; while(i<L.length-1&&s>L[i]){ s-=L[i]; i++; } const k=L[i]?s/L[i]:0; return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k, pts[i][1]+(pts[i+1][1]-pts[i][1])*k]; },
+ // particules qui circulent le long d'un trajet
+ flux(c,pts,avance,n,col,r=4.5){ for(let k=0;k<n;k++){ const q=X.le_long(pts,((avance+k/n)%1+1)%1); G.halo(c,q[0],q[1],r*2.4,X.rgba(col,.55)); c.fillStyle=col; c.beginPath(); c.arc(q[0],q[1],r,0,7); c.fill(); } },
+ // personnage stylisé (vue de face) : tête + buste arrondi
+ perso(c,x,y,s,col,peau='#f2c7a5',cheveux='#3f2a1d'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(15,23,42,.14)'; c.beginPath(); c.ellipse(0,2,30,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-58,0,0); g.addColorStop(0,col); g.addColorStop(1,X.rgba(col,.8)); c.fillStyle=g; c.beginPath(); c.moveTo(-26,0); c.quadraticCurveTo(-28,-50,0,-52); c.quadraticCurveTo(28,-50,26,0); c.closePath(); c.fill();
+  c.fillStyle=peau; c.beginPath(); c.arc(0,-70,17,0,7); c.fill(); c.fillStyle=cheveux; c.beginPath(); c.arc(0,-73,17.5,Math.PI*1.05,Math.PI*1.95); c.quadraticCurveTo(10,-80,-16,-74); c.fill();
+  c.fillStyle='#1f2937'; c.beginPath(); c.arc(-6,-69,1.9,0,7); c.arc(6,-69,1.9,0,7); c.fill(); c.strokeStyle='#9a3412'; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.arc(0,-65,5,.3,Math.PI-.3); c.stroke();
+  c.restore(); },
+ // bulle de dialogue
+ bulle(c,x,y,w,h,txt,col,taille=13.5,queue='bas'){ c.save(); c.shadowColor='rgba(15,23,42,.15)'; c.shadowBlur=10; c.shadowOffsetY=3; c.fillStyle='#fff'; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill();
+  c.beginPath(); if(queue==='bas'){ c.moveTo(x-8,y+h/2-2); c.lineTo(x,y+h/2+10); c.lineTo(x+8,y+h/2-2); } c.fill(); c.restore(); c.strokeStyle=col; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke(); G.texte(c,txt,x,y+5,col,taille); },
+ // tampon incliné (verdict)
+ tampon(c,x,y,txt,col,a,rot=-.12,taille=26){ if(a<=0) return; c.save(); c.globalAlpha=clamp(a); c.translate(x,y); c.rotate(rot); const sc=1+(1-clamp(a))*.6; c.scale(sc,sc); c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+34;
+  c.strokeStyle=col; c.lineWidth=4; G.boite(c,-w/2,-taille*.95,w,taille*1.9,10); c.stroke(); c.lineWidth=1.5; G.boite(c,-w/2+5,-taille*.95+5,w-10,taille*1.9-10,7); c.stroke(); c.fillStyle=col; c.textAlign='center'; c.fillText(txt,0,taille*.35); c.restore(); },
+ // cadran à aiguille
+ cadran(c,x,y,r,val,col,min,max,unite,grad=5){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=12; c.shadowOffsetY=4; c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.restore();
+  c.strokeStyle='#cbd5e1'; c.lineWidth=3; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); const a0=Math.PI*.75, a1=Math.PI*2.25;
+  for(let k=0;k<=grad*4;k++){ const a=a0+(a1-a0)*k/(grad*4), l=k%4?6:11; c.strokeStyle=k%4?'#94a3b8':'#334155'; c.lineWidth=k%4?1.4:2.4; c.beginPath(); c.moveTo(x+(r-4)*Math.cos(a),y+(r-4)*Math.sin(a)); c.lineTo(x+(r-4-l)*Math.cos(a),y+(r-4-l)*Math.sin(a)); c.stroke(); }
+  const a=a0+(a1-a0)*clamp((val-min)/(max-min)); c.strokeStyle=col; c.lineWidth=4; c.lineCap='round'; c.beginPath(); c.moveTo(x-10*Math.cos(a),y-10*Math.sin(a)); c.lineTo(x+(r-16)*Math.cos(a),y+(r-16)*Math.sin(a)); c.stroke();
+  c.fillStyle='#334155'; c.beginPath(); c.arc(x,y,6,0,7); c.fill(); if(unite) G.texte(c,unite,x,y+r*.55,'#64748b',11.5); },
+ // horloge qui tourne
+ horloge(c,x,y,r,f){ c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#334155'; c.lineWidth=2.5; c.stroke(); for(let k=0;k<12;k++){ const a=k*Math.PI/6; c.beginPath(); c.moveTo(x+(r-3)*Math.cos(a),y+(r-3)*Math.sin(a)); c.lineTo(x+(r-7)*Math.cos(a),y+(r-7)*Math.sin(a)); c.stroke(); }
+  c.lineCap='round'; const am=-Math.PI/2+f*Math.PI*2, ah=-Math.PI/2+f*Math.PI/6; c.lineWidth=3; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.48*Math.cos(ah),y+r*.48*Math.sin(ah)); c.stroke(); c.strokeStyle='#dc2626'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.75*Math.cos(am),y+r*.75*Math.sin(am)); c.stroke(); },
+ // texte sur plusieurs lignes centrées
+ lignes(c,txts,x,y,col,taille=13,ecart=18){ txts.forEach((t,i)=>G.texte(c,t,x,y+i*ecart,col,taille)); },
+ // flèche fine à pointe pleine (trait arrêté à la base de la pointe)
+ fl(c,x1,y1,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); },
+ // flèche courbe (quadratique) : pointe orientée selon la tangente finale
+ flc(c,x1,y1,cx,cy,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-cy,x2-cx), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.quadraticCurveTo(cx,cy,bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); }
+};
+
+window.CM_QZ=[{"q": "Les deux roues d’un même essieu tournent :", "opts": ["à la même vitesse de rotation", "à des vitesses différentes", "chacune à son rythme"], "a": 0, "ex": "Elles sont soudées au même axe."}, {"q": "En virage, l’essieu se décale vers :", "opts": ["l’intérieur du virage", "l’extérieur du virage"], "a": 1}, {"q": "Longueur d’un quart de cercle = 3,14 × R ÷ 2. Rail extérieur : R = <b>50 m</b>. Longueur ?", "a": 78.5, "tol": 0.2, "u": "m", "ex": "3,14 × 50 ÷ 2 = 78,5 m."}, {"q": "Rail intérieur : R = <b>48,5 m</b>. Combien de mètres de moins que le rail extérieur ?", "a": 2.4, "tol": 0.1, "u": "m", "ex": "78,5 − 76,1 ≈ 2,4 m."}, {"q": "Le boudin sert à :", "opts": ["guider la roue en permanence", "retenir la roue en cas de gros écart", "freiner le tramway"], "a": 1, "ex": "C’est une sécurité."}];
+window.CM_TR={"t": "LA ROUE CONIQUE SE GUIDE SEULE", "b": [["DÉCALAGE", "l’essieu s’écarte"], ["DIAMÈTRES", "un grand, un petit"], ["DISTANCES", "parcourues différentes"], ["RETOUR", "au centre, tout seul"]], "bas": "la forme de la roue fait le travail : une régulation sans capteur ni électronique"};
+/* ====== LA ROUE DE TRAMWAY ====== */
+const TR={c:'#b45309',f:'#92400e',rail:'#64748b',roue:'#94a3b8',big:'#dc2626',small:'#2563eb',ok:'#16a34a'};
+/* vue de face d'un essieu : dx = décalage latéral (px), k = conicité (0 cylindrique → 1 conique exagérée) */
+function essieu(c,W,H,t,o){ const k=o.k??1, dx=o.dx||0, Y=300, xr=[262,558], r0=62, kk=26*k;
+ X.fond(c,W,H,'#f0f9ff','#ffffff'); c.fillStyle='#e7e5e4'; c.fillRect(0,Y+22,W,H-Y-22); c.fillStyle='#a8a29e'; for(let x=20;x<W;x+=60) G.boite(c,x,Y+22,40,10,3),c.fill();
+ xr.forEach(x=>{ const g=c.createLinearGradient(0,Y,0,Y+22); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#64748b'); c.fillStyle=g; G.boite(c,x-16,Y,32,22,4); c.fill(); });
+ // contact : position u (0 bord extérieur → 1 bord intérieur, côté boudin)
+ const rr=[]; const ws=[[218,285,1],[535,602,-1]]; // gauche : intérieur à droite ; droite : intérieur à gauche
+ ws.forEach(([a,b,s],i)=>{ const xc=xr[i]-dx; const u=s>0?(xc-a)/(b-a):(b-xc)/(b-a); rr.push(r0+kk*(u-.5)); });
+ const yc=rr.map(r=>Y-r);
  // essieu
- c3.fillStyle='#475569'; c3.fillRect(cx-demiVoie,axe-6,demiVoie*2,16);
- c3.restore();
- // points de contact et rayons
- const rG=430-dec*3, rD=430+dec*3;
- [[cx-demiVoie,rG,-1],[cx+demiVoie,rD,1]].forEach(([x,r,sg])=>{
-  const xc=x+dx;
-  c3.fillStyle='#dc2626'; c3.beginPath(); c3.arc(xc,yRail,5,0,6.284); c3.fill();
-  const xf=x+sg*88;
-  fleche(c3,xf,132,xf,yRail,'#dc2626');
-  c3.strokeStyle='#dc2626'; c3.lineWidth=1; c3.setLineDash([4,4]);
-  c3.beginPath(); c3.moveTo(xc,yRail); c3.lineTo(xf,yRail); c3.stroke();
-  c3.beginPath(); c3.moveTo(xc,132); c3.lineTo(xf,132); c3.stroke(); c3.setLineDash([]);
-  txt(c3,(r/1000).toFixed(3).replace('.',',')+' m',xf+sg*38,176,13.5,'#dc2626');
+ c.strokeStyle='#475569'; c.lineWidth=12; c.lineCap='round'; c.beginPath(); c.moveTo(252+dx,yc[0]); c.lineTo(568+dx,yc[1]); c.stroke();
+ ws.forEach(([a,b,s],i)=>{ const A=a+dx,B=b+dx, yC=yc[i], ro=r0-kk/2, ri=r0+kk/2; const xo=s>0?A:B, xi=s>0?B:A;
+  const g=c.createLinearGradient(A,0,B,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(.5,'#e2e8f0'); g.addColorStop(1,'#94a3b8'); c.fillStyle=g;
+  c.beginPath(); c.moveTo(xo,yC-ro); c.lineTo(xi,yC-ri); c.lineTo(xi,yC+ri); c.lineTo(xo,yC+ro); c.closePath(); c.fill(); c.strokeStyle='#475569'; c.lineWidth=2; c.stroke();
+  // boudin
+  c.fillStyle='#64748b'; const fw=12; G.boite(c,s>0?xi:xi-fw,yC-ri-14,fw,2*ri+28,4); c.fill();
+  if(o.rayons){ const xcn=xr[i]; const col=rr[i]>=rr[1-i]+.5?TR.big:rr[i]<=rr[1-i]-.5?TR.small:TR.ok; c.strokeStyle=col; c.lineWidth=4; c.beginPath(); c.moveTo(xcn,yC); c.lineTo(xcn,Y); c.stroke(); c.fillStyle=col; c.beginPath(); c.arc(xcn,Y,6,0,7); c.fill();
+   G.pastille(c,rr[i]>=rr[1-i]+.5?'grand rayon':rr[i]<=rr[1-i]-.5?'petit rayon':'rayon égal',i?710:110,yC,col,13); }
+  if(o.tour){ const ang=t*2.2; c.save(); c.translate((A+B)/2,yC); c.fillStyle='#dc2626'; c.beginPath(); c.arc(0,-Math.cos(ang)*(r0-10),6,0,7); c.fill(); c.restore(); }
  });
- txt(c3,'roue gauche',cx-demiVoie,112,12.5,'#8a8378');
- txt(c3,'roue droite',cx+demiVoie,112,12.5,'#8a8378');
- const ecart=Math.abs(rD-rG);
- txt(c3, ecart<2? 'rayons égaux : les deux roues parcourent la même distance'
-  : 'la roue '+(dec>0?'droite':'gauche')+' parcourt '+(ecart*6.28/1000).toFixed(1).replace('.',',')+' cm de plus par tour',
-  cx,36,15.5,ecart<2?'#16a34a':'#b45309');
- if(Math.abs(dec)>0.6){
-  const sens = dec>0? 1 : -1;
-  flecheS(c3,cx+sens*70,74,cx-sens*70,74,'#16a34a');
-  txt(c3,'l’essieu pivote vers la '+(dec>0?'gauche':'droite'),cx,64,13,'#16a34a');
- }
+ if(o.labels){ G.pastille(c,'côté boudin : grand diamètre',410,110,TR.big,13); G.pastille(c,'côté extérieur : petit diamètre',410,150,TR.small,13); }
+ return rr; }
+creerAnim('conique','cvConique','capConique','ptsConique',[
+ {dur:3600,caption:'Ce que tout le monde imagine : une roue cylindrique, même diamètre partout.',
+  draw(c,p,W,H,t){ essieu(c,W,H,t,{k:0}); }},
+ {dur:4600,caption:'La vraie roue est conique : plus large côté boudin. Ici, la pente est exagérée.',
+  draw(c,p,W,H,t){ essieu(c,W,H,t,{k:lisse(sous(p,.1,.7)),labels:p>.7}); }},
+ {dur:5200,caption:'Les deux roues sont soudées au même essieu : elles tournent toujours ensemble.',
+  draw(c,p,W,H,t){ essieu(c,W,H,t,{k:1,tour:true}); G.pastille(c,'même vitesse de rotation',410,120,TR.f,15); }},
+ {dur:6400,caption:'Si l’essieu se décale, une roue roule sur un grand rayon, l’autre sur un petit.',
+  draw(c,p,W,H,t){ const d=Math.sin(lisse(sous(p,.05,.5))*Math.PI/2)*22; essieu(c,W,H,t,{k:1,dx:d,rayons:true}); X.fl(c,410,110,410+Math.sign(d||1)*60,110,TR.f,3,12); G.texte(c,'décalage',410,96,TR.f,13); }},
+]);
+/* vue de dessus du virage */
+function dessEssieu(c,cx,cy,Ri,Re,o){ const a=Math.PI*(1.22+.56*o.essieu), d=o.dec||0; const ca=Math.cos(a), sa=Math.sin(a);
+  const p1=[cx+(Ri+d)*ca,cy+(Ri+d)*sa], p2=[cx+(Re+d)*ca,cy+(Re+d)*sa]; c.strokeStyle='#334155'; c.lineWidth=7; c.beginPath(); c.moveTo(...p1); c.lineTo(...p2); c.stroke();
+  [p1,p2].forEach((q,i)=>{ c.save(); c.translate(q[0],q[1]); c.rotate(a+Math.PI/2); c.fillStyle=i?(o.dec?TR.big:'#64748b'):(o.dec?TR.small:'#64748b'); G.boite(c,-22,-8,44,16,5); c.fill(); c.restore(); });
+  if(o.dec&&!o.fantome){ X.fl(c,(p1[0]+p2[0])/2-ca*-6,(p1[1]+p2[1])/2,(p1[0]+p2[0])/2+ca*46,(p1[1]+p2[1])/2+sa*46,TR.f,3,12); } }
+
+function virage(c,W,H,t,o){ const cx=410, cy=760, Ri=520, Re=600; if(o.fantome){ dessEssieu(c,cx,cy,Ri,Re,o); return; } X.fond(c,W,H,'#f0fdf4','#ffffff');
+ c.lineWidth=40; c.strokeStyle='#e7e5e4'; c.beginPath(); c.arc(cx,cy,(Ri+Re)/2,Math.PI*1.18,Math.PI*1.82); c.stroke();
+ for(let a=1.19;a<1.82;a+=.025){ const ca=Math.cos(a*Math.PI), sa=Math.sin(a*Math.PI); c.strokeStyle='#a8a29e'; c.lineWidth=6; c.beginPath(); c.moveTo(cx+(Ri-14)*ca,cy+(Ri-14)*sa); c.lineTo(cx+(Re+14)*ca,cy+(Re+14)*sa); c.stroke(); }
+ [[Ri,o.hl?TR.small:'#64748b'],[Re,o.hl?TR.big:'#64748b']].forEach(([R,col])=>{ c.strokeStyle=col; c.lineWidth=o.hl?6:4; c.beginPath(); c.arc(cx,cy,R,Math.PI*1.18,Math.PI*1.82); c.stroke(); });
+ if(o.hl){ G.pastille(c,'rail extérieur : plus long',650,110,TR.big,13.5); G.pastille(c,'rail intérieur : plus court',410,330,TR.small,13.5); }
+ if(o.essieu!=null) dessEssieu(c,cx,cy,Ri,Re,o);
 }
-document.getElementById('sl3').addEventListener('input',function(){
- dec=+this.value;
- document.getElementById('v3').textContent=dec.toFixed(1).replace('.',',')+' mm';
- document.getElementById('l3').textContent = Math.abs(dec)<0.6
-  ? 'Essieu centré : les deux roues touchent le rail au même diamètre, elles parcourent la même distance. Le train va tout droit.'
-  : 'Essieu décalé de '+Math.abs(dec).toFixed(1).replace('.',',')+' mm vers la '+(dec>0?'droite':'gauche')+
-    ' : la roue '+(dec>0?'droite':'gauche')+' roule sur un plus grand diamètre et avance davantage à chaque tour. L’essieu pivote donc vers la '+
-    (dec>0?'gauche':'droite')+' — exactement ce qu’il faut pour prendre un virage.';
- dess3();
+creerAnim('virage','cvVirage','capVirage','ptsVirage',[
+ {dur:4200,caption:'En virage, le rail extérieur est plus long que le rail intérieur.',
+  draw(c,p,W,H,t){ virage(c,W,H,t,{hl:p>.25}); }},
+ {dur:5600,caption:'L’essieu glisse un peu vers l’extérieur : roue extérieure sur un grand diamètre.',
+  draw(c,p,W,H,t){ const d=lisse(sous(p,.2,.6)); virage(c,W,H,t,{hl:true,essieu:.5,dec:d*12}); }},
+ {dur:6400,caption:'À vitesse de rotation égale, la grande roue va plus loin : l’essieu suit la courbe.',
+  draw(c,p,W,H,t){ const e=.12+.62*lisse(p); for(let g=.12;g<e-.05;g+=.12) { c.globalAlpha=.25; virage(c,W,H,t,{hl:true,essieu:g,dec:12,fantome:true}); } c.globalAlpha=1; virage(c,W,H,t,{hl:true,essieu:e,dec:12,traces:e}); }},
+]);
+/* boudin : coupe d'une roue sur son rail (dx < 0 : la roue va vers l'extérieur) */
+function boudin(c,W,H,t,dx,sans){ X.fond(c,W,H,'#f8fafc','#ffffff');
+ c.fillStyle='#e7e5e4'; c.fillRect(0,342,W,H);
+ const gr=c.createLinearGradient(0,250,0,282); gr.addColorStop(0,'#e2e8f0'); gr.addColorStop(1,'#64748b'); c.fillStyle=gr; G.boite(c,380,250,60,32,8); c.fill(); c.fillStyle='#94a3b8'; c.fillRect(401,280,18,52); G.boite(c,356,328,108,14,4); c.fill();
+ const sort=sans&&dx<-150; const dy=sort?Math.min(80,(-150-dx)*1.4):0, rot=sort?Math.min(.35,(-150-dx)*.006):0;
+ c.save(); c.translate(dx,dy); c.translate(370,250); c.rotate(-rot); c.translate(-370,-250);
+ c.fillStyle='#94a3b8'; c.fillRect(508,112,340,20);  // essieu
+ const pts=[[250,80],[250,242],[466,250]]; if(!sans) pts.push([470,282],[480,304],[500,304],[508,276],[508,80]); else pts.push([508,250],[508,80]);
+ const g=c.createLinearGradient(250,0,510,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#f1f5f9'); c.fillStyle=g; c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.fill();
+ c.save(); c.clip(); c.strokeStyle='rgba(71,85,105,.25)'; c.lineWidth=1.2; for(let k=-300;k<400;k+=14){ c.beginPath(); c.moveTo(250+k,80); c.lineTo(250+k+220,300); c.stroke(); } c.restore();
+ c.strokeStyle='#334155'; c.lineWidth=2.4; c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); c.stroke();
+ G.texte(c,'roue (coupe)',330,140,'#334155',14); if(!sans) G.texte(c,'boudin',580,300,'#475569',13.5,'left');
+ if(!sans){ c.strokeStyle='#475569'; c.lineWidth=1.5; c.beginPath(); c.moveTo(576,296); c.lineTo(504,296); c.stroke(); }
+ c.restore();
+ G.texte(c,'rail',410,370,'#334155',14);
+ if(!sans){ const jeu=466+dx-440; if(jeu>3){ const m=(440+466+dx)/2; X.fl(c,m,262,440,262,TR.ok,2.2,8); X.fl(c,m,262,466+dx,262,TR.ok,2.2,8); G.texte(c,'jeu',m,252,TR.ok,12); G.pastille(c,'jeu : le boudin ne touche pas le rail',410,40,TR.ok,14); }
+  else { G.halo(c,446,272,34,'rgba(251,146,60,.85)'); G.pastille(c,'le boudin touche : il retient la roue',410,40,TR.big,14); } }
+ if(sans) G.pastille(c,'roue sans boudin',410,40,'#475569',14);
+ X.fl(c,150,200,90,200,'#64748b',2.4,10); G.texte(c,'extérieur',120,186,'#64748b',12); X.fl(c,690,330,760,330,'#64748b',2.4,10); G.texte(c,'centre de la voie',725,316,'#64748b',12); }
+creerAnim('boudin','cvBoudin','capBoudin','ptsBoudin',[
+ {dur:3800,caption:'En temps normal, le boudin ne touche pas le rail : c’est la forme conique qui guide.',
+  draw(c,p,W,H,t){ boudin(c,W,H,t,0); }},
+ {dur:4600,caption:'Choc, aiguillage, coup de vent : l’écart devient trop grand. Le boudin retient la roue.',
+  draw(c,p,W,H,t){ boudin(c,W,H,t,-lisse(sous(p,.1,.5))*26); }},
+ {dur:4800,caption:'Sans boudin, la roue glisserait hors du rail : le boudin est une sécurité.',
+  draw(c,p,W,H,t){ const d=lisse(sous(p,.1,.8)); boudin(c,W,H,t,-d*230,true); X.tampon(c,640,190,'DÉRAILLEMENT',TR.big,sous(p,.6,.85),-.1,22); }},
+]);
+/* ====== SIMULATEUR : l'auto-centrage ====== */
+(function(){ const cv=document.getElementById('cvSim'); const W=820,H=380,dpr=Math.min(2,devicePixelRatio||1)*1.25; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d');
+ const msg=document.getElementById('simMsg'); let conique=true, y=0, v=0, hist=[], last=performance.now(), off=0;
+ const bC=document.getElementById('bCon'), bY=document.getElementById('bCyl');
+ function mode(m){ conique=m; bC.classList.toggle('on',m); bY.classList.toggle('on',!m); hist=[]; y=0; v=0; msg.textContent=m?'Roues coniques : décale l’essieu et observe.':'Roues cylindriques : décale l’essieu et observe.'; }
+ bC.addEventListener('click',()=>mode(true)); bY.addEventListener('click',()=>mode(false));
+ document.getElementById('bDec').addEventListener('click',()=>{ y=38; v=0; msg.textContent=conique?'Il oscille puis revient au centre : c’est le mouvement de lacet.':'Rien ne le ramène : il reste décalé jusqu’au boudin.'; });
+ function frame(ts){ const dt=Math.min(.05,(ts-last)/1000); last=ts; off=(off+dt*160)%60;
+  if(conique){ v+=(-3.2*y-.55*v)*dt; } else { v+=(y>0?1:-1)*.6*dt*(Math.abs(y)>.5?1:0); } y+=v*dt*6; if(Math.abs(y)>44){ y=44*Math.sign(y); v=0; }
+  hist.push(y); if(hist.length>220) hist.shift();
+  c.setTransform(dpr,0,0,dpr,0,0); X.fond(c,W,H,'#f8fafc','#ffffff');
+  const yc=190; c.fillStyle='#e7e5e4'; c.fillRect(0,yc-90,W,180); for(let x=-off;x<W;x+=60){ c.fillStyle='#a8a29e'; G.boite(c,x,yc-80,22,160,4); c.fill(); }
+  c.fillStyle='#64748b'; c.fillRect(0,yc-62,W,10); c.fillRect(0,yc+52,W,10);
+  c.strokeStyle='rgba(22,163,74,.6)'; c.lineWidth=1.5; c.setLineDash([8,6]); c.beginPath(); c.moveTo(0,yc); c.lineTo(W,yc); c.stroke(); c.setLineDash([]);
+  c.strokeStyle=TR.c; c.lineWidth=3.5; c.beginPath(); hist.forEach((h,i)=>{ const x=560-(hist.length-1-i)*2.4; i?c.lineTo(x,yc+h):c.moveTo(x,yc+h); }); c.stroke();
+  const ay=yc+y; c.strokeStyle='#334155'; c.lineWidth=8; c.beginPath(); c.moveTo(560,ay-70); c.lineTo(560,ay+70); c.stroke();
+  [-1,1].forEach(s=>{ c.fillStyle=conique?'#94a3b8':'#cbd5e1'; G.boite(c,540,ay+s*57-8,40,16,5); c.fill(); c.strokeStyle='#475569'; c.lineWidth=1.5; c.stroke(); });
+  G.texte(c,'vue de dessus',90,40,'#64748b',13); G.texte(c,'trajet du centre de l’essieu',330,350,TR.f,13); G.texte(c,'centre de la voie',700,yc-8,TR.ok,12);
+  requestAnimationFrame(frame); }
+ mode(true); requestAnimationFrame(frame); })();
+
+/* ====== EXERCICES : réponses vérifiables ====== */
+(function(){ const Z=document.getElementById('qz'); if(!Z) return; const Q=window.CM_QZ;
+ const norm=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+ Z.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">${i+1}. ${q.q}</div>`+(q.opts?`<div class="opts">${q.opts.map((o,k)=>`<label><input type="radio" name="r${i}" value="${k}">${o}</label>`).join('')}</div>`:`<input class="num" inputmode="decimal" id="n${i}" autocomplete="off"><span class="u">${q.u||''}</span>`)+`<div class="fb"></div></div>`).join('')+
+  `<div class="qbar"><button class="cbtn on" id="qv">Valider mes réponses</button><span class="qscore" id="qs"></span></div>`;
+ document.getElementById('qv').addEventListener('click',()=>{ let ok=0;
+  Q.forEach((q,i)=>{ const el=document.getElementById('q'+i); let bon;
+   if(q.opts){ const r=el.querySelector('input:checked'); bon=r&&+r.value===q.a; }
+   else { const v=norm(document.getElementById('n'+i).value); bon=!isNaN(v)&&Math.abs(v-q.a)<=(q.tol||0)+1e-9; }
+   el.classList.toggle('ok',!!bon); el.classList.toggle('ko',!bon); el.querySelector('.fb').textContent=bon?'Juste. '+(q.ex||''):'Pas encore. '+(q.aide||'Relis l’animation correspondante.');
+   if(bon) ok++; });
+  document.getElementById('qs').textContent=ok+' / '+Q.length; });
+})();
+
+/* ====== TRACE ÉCRITE ====== */
+(function(){ const cv=document.getElementById('cvTrace'); if(!cv) return; const W=860,H=200,dpr=2.5; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+ const B=window.CM_TR.b, A='#b45309', F='#92400e';
+ const dessin=()=>{ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H); G.texte(c,window.CM_TR.t,430,28,F,14.5);
+  const n=B.length, m=24, e=30, w=Math.floor((W-2*m-(n-1)*e)/n);
+  B.forEach((b,i)=>{ const x=m+i*(w+e); c.save(); c.shadowColor='rgba(180,83,9,.18)'; c.shadowBlur=10; c.shadowOffsetY=3; const g=c.createLinearGradient(0,58,0,126); g.addColorStop(0,'#fffbeb'); g.addColorStop(1,'#fde9c8'); c.fillStyle=g; G.boite(c,x,58,w,68,14); c.fill(); c.restore();
+   c.strokeStyle=A; c.lineWidth=2; G.boite(c,x,58,w,68,14); c.stroke(); G.texte(c,b[0],x+w/2,88,F,13); G.texte(c,b[1],x+w/2,108,'#6b5a45',11.5);
+   if(i<n-1) X.fl(c,x+w+4,92,x+w+e-4,92,A,2.6,10); });
+  G.texte(c,window.CM_TR.bas,430,168,'#475569',13.5); };
+ dessin(); document.fonts&&document.fonts.ready&&document.fonts.ready.then(dessin); })();
+
+/* ---------- Boutons + menu + clavier ---------- */
+document.querySelectorAll('button[data-prev]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.prev].precedent()));
+document.querySelectorAll('button[data-next]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.next].suivant()));
+document.querySelectorAll('button[data-anim]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.anim].rejouer()));
+const slideAnim = {"s3": "conique", "s4": "virage", "s6": "boudin"};
+const obsAnim = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting && slideAnim[en.target.id]) ANIMS[slideAnim[en.target.id]].demarrer(); }); }, { threshold: 0.5 });
+Object.keys(slideAnim).forEach(id => obsAnim.observe(document.getElementById(id)));
+const liens = [...document.querySelectorAll('#menu a')];
+const obsMenu = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) liens.forEach(a => a.classList.toggle('actif', a.getAttribute('href') === '#' + en.target.id)); }); }, { threshold: 0.5 });
+document.querySelectorAll('section.slide').forEach(s => obsMenu.observe(s));
+const slides = [...document.querySelectorAll('section.slide')];
+function slideCourante() { const y = window.scrollY + window.innerHeight / 2; let best = 0; slides.forEach((s, i) => { if (s.offsetTop < y) best = i; }); return best; }
+document.addEventListener('keydown', e => { if (e.target.closest('input')) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); slides[Math.min(slides.length - 1, slideCourante() + 1)].scrollIntoView({ behavior: 'smooth' }); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); slides[Math.max(0, slideCourante() - 1)].scrollIntoView({ behavior: 'smooth' }); }
 });
-dess3();
-/* ═══ 4 : auto-centrage ═══ */
-const c4=document.getElementById('cv4').getContext('2d');
-let x4=0, v4=0, conique=true, trace=[];
-document.getElementById('perturber').addEventListener('click',()=>{ x4=7; v4=0; trace=[]; });
-document.querySelectorAll('[data-c4]').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('[data-c4]').forEach(x=>x.classList.remove('actif'));
- b.classList.add('actif'); conique=b.dataset.c4==='conique'; x4=7; v4=0; trace=[];
- document.getElementById('l4').textContent= conique
-  ? 'Roues coniques : l’essieu oscille de part et d’autre du centre, puis se stabilise au milieu. C’est le mouvement de lacet.'
-  : 'Roues cylindriques : rien ne ramène l’essieu. Il reste décalé et finit par appuyer sur le boudin — usure et bruit garantis.';
-}));
-(function boucle4(){
- if(conique){ v4+=-x4*0.012; v4*=0.985; x4+=v4; }
- trace.push(x4); if(trace.length>430)trace.shift();
- c4.clearRect(0,0,880,290); c4.fillStyle='#fdfcfa'; c4.fillRect(0,0,880,290);
- const yG=64, yD=136, cx=440, dy=x4*3.4;
- // rails vus de dessus
- c4.fillStyle='#94a3b8'; c4.fillRect(30,yG-5,820,10); c4.fillRect(30,yD-5,820,10);
- txt(c4,'sens de la marche',760,34,12.5,'#8a8378');
- flecheS(c4,690,44,762,44,'#94a3b8');
- // essieu : translation latérale + pivot (lacet)
- const yaw=-v4*0.06;
- c4.save(); c4.translate(cx,(yG+yD)/2+dy); c4.rotate(yaw);
- c4.fillStyle='#475569'; c4.fillRect(-7,-(yD-yG)/2,14,yD-yG);
- c4.fillStyle='#334155';
- c4.fillRect(-26,-(yD-yG)/2-13,52,26); c4.fillRect(-26,(yD-yG)/2-13,52,26);
- c4.restore();
- txt(c4,'essieu vu de dessus',cx,26,13,'#7c2d12');
- // écart au centre
- c4.strokeStyle='#cbd5e1'; c4.setLineDash([5,5]); c4.lineWidth=1.2;
- c4.beginPath(); c4.moveTo(30,(yG+yD)/2); c4.lineTo(850,(yG+yD)/2); c4.stroke(); c4.setLineDash([]);
- if(Math.abs(dy)>1.5){
-  fleche(c4,180,(yG+yD)/2,180,(yG+yD)/2+dy,'#dc2626');
-  txt(c4,'écart '+Math.abs(x4).toFixed(1).replace('.',',')+' mm',126,(yG+yD)/2+dy/2+4,12.5,'#dc2626','right');
- }
- // courbe position/temps
- c4.fillStyle='#f8fafc'; c4.fillRect(30,186,820,84);
- c4.strokeStyle='#cbd5e1'; c4.setLineDash([5,5]); c4.lineWidth=1.2;
- c4.beginPath(); c4.moveTo(30,228); c4.lineTo(850,228); c4.stroke(); c4.setLineDash([]);
- c4.strokeStyle='#b45309'; c4.lineWidth=2.2; c4.beginPath();
- trace.forEach((v,i)=>{ const px=850-(trace.length-i)*1.9, py=228+v*4.2;
-  if(i===0)c4.moveTo(px,py); else c4.lineTo(px,py); });
- c4.stroke();
- txt(c4,'position latérale au cours du temps',cx,282,13,'#5b544a');
- txt(c4,'centre de la voie',36,224,12,'#8a8378','left');
- requestAnimationFrame(boucle4);
-})();
-/* ═══ 5 : le boudin ═══ */
-const c5=document.getElementById('cv5').getContext('2d');
-(function boucle5(){
- const t=Date.now()/1000, j=3+2.4*Math.sin(t*0.8);
- c5.clearRect(0,0,880,240); c5.fillStyle='#fdfcfa'; c5.fillRect(0,0,880,240);
- const xg=300, xd=650, yh=56, yTG=150, yTD=140;
- // jante, table de roulement légèrement conique
- c5.fillStyle='#475569';
- c5.beginPath(); c5.moveTo(xg,yh); c5.lineTo(xd,yh); c5.lineTo(xd,yTD); c5.lineTo(xg,yTG); c5.closePath(); c5.fill();
- // boudin : large tab qui descend nettement sous la table
- c5.beginPath(); c5.moveTo(xg-34,yh); c5.lineTo(xg,yh); c5.lineTo(xg,yTG);
- c5.lineTo(xg-6,198); c5.lineTo(xg-30,194); c5.closePath(); c5.fill();
- // rail : sa face intérieure est à distance "jeu" du boudin
- const xr=xg+j*3.6;
- c5.fillStyle='#94a3b8';
- c5.fillRect(xr,yTG,240,13); c5.fillRect(xr+100,yTG+13,44,40);
- // cote du jeu
- fleche(c5,xg,176,xr,176,'#dc2626');
- txt(c5,'jeu : '+j.toFixed(1).replace('.',',')+' mm',(xg+xr)/2,168,13,'#dc2626');
- // repères
- txt(c5,'BOUDIN',xg-17,44,13.5,'#7c2d12');
- txt(c5,'table de roulement (conique)',(xg+xd)/2+30,44,13.5,'#7c2d12');
- txt(c5,'RAIL',xr+262,yTG+10,13,'#8a8378','left');
- txt(c5,'intérieur de la voie',xg-40,214,12.5,'#8a8378','right');
- txt(c5,'en marche normale, le boudin ne touche jamais le rail',480,232,15,'#b45309');
- requestAnimationFrame(boucle5);
-})();
 </script>
-<div id="sTrace" style="max-width:900px;margin:34px auto;text-align:left">
-<div style="font-size:12.5px;font-weight:900;letter-spacing:1px;color:#64748b;margin-bottom:8px">TRACE ÉCRITE — À RECOPIER SUR LE CAHIER</div>
-<canvas id="cvTrace" width="860" height="200" style="width:100%;max-width:860px;height:auto;display:block;margin:0 auto 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px"></canvas>
-<ul style="margin:0 0 0 20px;line-height:1.95;font-size:16px"><li>La roue n’est pas plate : un <b>boudin</b> déborde vers l’intérieur du rail et empêche le déraillement.</li><li>Le guidage est <b>permanent</b> : il ne demande ni capteur, ni énergie, ni commande.</li><li>Un anneau d’<b>élastomère</b> entre jante et moyeu absorbe les chocs et amortit le bruit.</li><li>Une solution technique répond toujours à un <b>besoin</b> : ici, rouler en ville sans réveiller les riverains.</li></ul>
-</div>
-<script>
-(function(){
-  var cv=document.getElementById("cvTrace"); if(!cv) return;
-  var c=cv.getContext("2d");
-  function T(s,x,y,t,co){c.font="bold "+(t||13)+"px Segoe UI";c.fillStyle=co||"#3f3a34";c.textAlign="center";c.fillText(s,x,y);}
-  var B=[["LE RAIL", "il porte et guide"], ["LE BOUDIN", "il empêche le déraillement"], ["L’ÉLASTOMÈRE", "il absorbe les chocs"], ["LE CONFORT", "moins de bruit"]], A="#0e7490", F="#155e75";
-  c.fillStyle="#fff"; c.fillRect(0,0,860,200);
-  T("LA ROUE DE TRAMWAY",430,28,14.5,F);
-  var n=B.length, m=24, e=18, w=Math.floor((860-2*m-(n-1)*e)/n);
-  B.forEach(function(b,i){
-    var x=m+i*(w+e);
-    c.fillStyle="#fff"; c.strokeStyle=A; c.lineWidth=2.4;
-    c.beginPath(); c.roundRect(x,58,w,68,12); c.fill(); c.stroke();
-    T(b[0],x+w/2,88,13,F); T(b[1],x+w/2,108,11.5,"#5b544a");
-    if(i<n-1){
-      c.strokeStyle=A; c.fillStyle=A; c.lineWidth=3; c.lineCap="butt";
-      c.beginPath(); c.moveTo(x+w+2,92); c.lineTo(x+w+e-9,92); c.stroke();
-      c.beginPath(); c.moveTo(x+w+e,92); c.lineTo(x+w+e-9,86); c.lineTo(x+w+e-9,98); c.closePath(); c.fill();
-    }
-  });
-  T("rail → boudin → élastomère → confort : guider sans énergie, amortir sans commande",430,168,13.5,"#5b544a");
-})();
-</script>
-</body></html>
+</body>
+</html>

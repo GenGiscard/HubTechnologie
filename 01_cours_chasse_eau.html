@@ -3,409 +3,558 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cours — La chasse d'eau · ESTIC</title>
+<title>Cours — La chasse d’eau · Comment ça marche ? · ESTIC</title>
 <style>
-:root{--ink:#1e3a5f;--acc:#0e7490;--accf:#155e75;--or:#ea580c;--vert:#16a34a;
-      --rouge:#dc2626;--gris:#64748b;--fond:#fdf9f0;--bord:#e9e2d4}
+:root{ --ink:#1e3a5f; --niv:#d97706; --niv-fonce:#b45309; --orange:#ea580c;
+ --papier:#f8fafc; --gris:#64748b; --vert:#16a34a; --rouge:#dc2626; --bleu:#1d4ed8;
+ --ombre:0 4px 14px rgba(30,58,95,.10);}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--fond);color:#3f3a34;line-height:1.65}
-.estic-bar{display:flex;align-items:center;gap:14px;background:#fff;border-bottom:3px solid var(--acc);padding:8px 20px}
-.estic-bar img{height:36px}
-.estic-bar b{color:var(--accf);font-size:14px}
-.estic-bar span{display:block;font-size:11px;color:var(--gris)}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--papier);color:var(--ink)}
+.estic-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:3px solid var(--niv);padding:8px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.estic-bar img{height:38px}
+.estic-bar .id b{color:var(--niv-fonce);font-size:14px}
+.estic-bar .id span{display:block;font-size:11px;color:var(--gris)}
 .estic-bar .copy{margin-left:auto;font-size:11px;color:var(--gris)}
-header.cours{max-width:900px;margin:0 auto;padding:28px 20px 4px;text-align:center}
-.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--or);font-weight:800}
-h1{font-size:36px;color:var(--accf);margin:6px 0 10px;line-height:1.2}
-.sous{font-size:16.5px;color:#5b544a;max-width:720px;margin:0 auto}
-section.bloc{max-width:900px;margin:24px auto;background:#fff;border:1px solid var(--bord);
- border-radius:18px;padding:22px 26px}
-h2{font-size:23px;color:var(--accf);margin-bottom:4px}
-h2 .num{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;
- padding:1px 10px;font-size:17px;margin-right:9px}
-.chapo{color:var(--gris);font-size:14.5px;margin-bottom:14px}
-p{margin:9px 0;font-size:16px}
-canvas{display:block;width:100%;max-width:860px;height:auto;margin:14px auto;
- background:#fff;border:1px solid var(--bord);border-radius:12px}
-.retenir{background:#ecfeff;border-left:5px solid var(--acc);border-radius:10px;
- padding:11px 16px;margin:12px 0;font-size:15.5px}
-.cahier{background:#fff7ed;border:2px dashed #fb923c;border-radius:12px;
- padding:11px 16px;margin:12px 0;font-size:15.5px}
-.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 16px;
- font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.btn.sec{background:#fff;color:var(--accf);border:2px solid var(--acc)}
-.rep button{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid var(--bord);
- border-radius:10px;padding:10px 14px;margin:6px 0;font-size:15.5px;font-family:inherit;cursor:pointer;color:#3f3a34}
-.rep button:hover{border-color:var(--acc)}
-.rep button.bon{border-color:var(--vert);background:#f0fdf4}
-.rep button.faux{border-color:var(--rouge);background:#fef2f2}
-.verdict{margin-top:10px;font-size:15px;padding:9px 13px;border-radius:9px}
-.verdict.ok{background:#f0fdf4;color:#166534}
-.verdict.ko{background:#fef2f2;color:#991b1b}
-table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
-th,td{border:1px solid var(--bord);padding:7px 10px;text-align:left}
-th{background:#f8fafc;color:var(--accf)}
-footer{text-align:center;padding:22px;font-size:12px;color:var(--gris)}
+.layout{display:flex}
+nav.side{position:fixed;left:0;top:64px;bottom:0;width:230px;background:#fff;border-right:1px solid #e2e8f0;padding:18px 10px;overflow-y:auto}
+nav.side a{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:2px 0;border-radius:9px;text-decoration:none;color:var(--gris);font-size:13.5px;font-weight:600;transition:.15s}
+nav.side a .dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex-shrink:0;transition:.15s}
+nav.side a:hover{background:#fffbeb;color:var(--niv-fonce)}
+nav.side a.actif{background:#fef3c7;color:var(--niv-fonce)}
+nav.side a.actif .dot{background:var(--orange);transform:scale(1.3)}
+nav.side .aide{margin-top:18px;padding:10px 12px;font-size:11.5px;color:var(--gris);background:#f1f5f9;border-radius:9px;line-height:1.5}
+main{margin-left:230px;flex:1}
+section.slide{min-height:calc(100vh - 64px);padding:52px 56px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px dashed #dbe3ee}
+.eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:800;margin-bottom:8px}
+h1{font-size:52px;color:var(--niv-fonce)}
+h2{font-size:36px;color:var(--niv-fonce);margin-bottom:22px}
+.sous{font-size:19px;color:var(--gris);max-width:740px;line-height:1.5}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:26px}
+.carte .gm + .ic{display:none}
+.gm{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#f1f5f9}
+.carte{background:#fff;border-radius:14px;box-shadow:var(--ombre);padding:18px;border-top:4px solid var(--accent,var(--niv))}
+.carte .ic{font-size:32px}
+.carte h3{font-size:16px;margin:8px 0 6px;color:var(--accent,var(--niv))}
+.carte p{font-size:13.5px;color:var(--gris);line-height:1.5}
+.carte .ex{display:inline-block;margin-top:8px;font-size:12px;background:#f1f5f9;border-radius:14px;padding:3px 10px;color:var(--ink)}
+.animbox{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:18px;max-width:860px}
+.animbox canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fdfdfd;border:1px solid #eef2f7}
+.legende{display:flex;align-items:center;gap:14px;margin-top:12px}
+.legende .caption{flex:1;font-size:16.5px;font-weight:600;color:var(--niv-fonce);background:#fffbeb;border-left:4px solid var(--orange);padding:10px 14px;border-radius:0 10px 10px 0;min-height:46px;display:flex;align-items:center}
+.legende button{border:none;background:var(--niv);color:#fff;font-size:14px;font-weight:700;border-radius:9px;padding:10px 16px;cursor:pointer}
+.legende button:hover{background:var(--niv-fonce)}
+.phasepts{display:flex;gap:6px;margin-top:9px;justify-content:center}
+.phasepts span{width:26px;height:6px;border-radius:3px;background:#e2e8f0;transition:.2s}
+.phasepts span.on{background:var(--orange)}
+.anavig{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.anavig .phasepts{margin-top:0}
+.navbtn{border:none;background:var(--niv);color:#fff;font-size:15px;font-weight:800;border-radius:10px;padding:11px 22px;cursor:pointer;transition:.15s}
+.navbtn:hover:not(:disabled){background:var(--niv-fonce)}
+.navbtn:disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.rejbtn{border:2px solid var(--niv);background:#fff;color:var(--niv-fonce);font-size:13px;font-weight:700;border-radius:10px;padding:9px 15px;cursor:pointer;transition:.15s}
+.rejbtn:hover{background:#f1f5f9}
+table.mat{border-collapse:collapse;width:100%;max-width:860px;margin-top:24px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--ombre)}
+table.mat th{background:var(--niv-fonce);color:#fff;padding:12px 14px;font-size:15px;text-align:left}
+table.mat td{padding:11px 14px;font-size:14.5px;border-bottom:1px solid #eef2f7}
+table.mat tr:nth-child(even) td{background:#f8fafc}
+.retenir{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:26px;max-width:840px;border-left:6px solid var(--vert)}
+.retenir li{margin:10px 0 10px 22px;font-size:17px;line-height:1.5}
+.retenir b{color:var(--niv-fonce)}
+.kbd{font-size:12px;background:#e2e8f0;border-radius:5px;padding:2px 7px;font-family:monospace}
+@media (max-width:900px){nav.side{display:none}main{margin-left:0}section.slide{padding:36px 22px}h1{font-size:36px}h2{font-size:27px}}
 </style>
-<script id="hidpi-shim">
-/* Rendu net sur écran haute définition : le canvas garde ses dimensions logiques
-   (width/height lus et écrits par les scripts), la mémoire d'image est agrandie. */
-(function(){ const P=HTMLCanvasElement.prototype, gc=P.getContext, dW=Object.getOwnPropertyDescriptor(P,'width'), dH=Object.getOwnPropertyDescriptor(P,'height');
- const R=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5));
- P.getContext=function(t,o){ const c=gc.call(this,t,o); if(t!=='2d'||this.__hd) return c; const cv=this; cv.__hd=1;
-  let lw=dW.get.call(cv), lh=dH.get.call(cv); const cw=cv.isConnected?getComputedStyle(cv).width:''; if(!cv.style.width&&(!cw||cw===lw+'px'||cw==='auto')){ cv.style.width=lw+'px'; cv.style.maxWidth=cv.style.maxWidth||'100%'; } cv.style.height='auto';
-  const st=c.setTransform.bind(c), rt=c.resetTransform?c.resetTransform.bind(c):null;
-  const appl=()=>{ dW.set.call(cv,Math.round(lw*R)); dH.set.call(cv,Math.round(lh*R)); st(R,0,0,R,0,0); };
-  Object.defineProperty(cv,'width',{get:()=>lw,set:v=>{ lw=+v; appl(); },configurable:true});
-  Object.defineProperty(cv,'height',{get:()=>lh,set:v=>{ lh=+v; appl(); },configurable:true});
-  c.setTransform=function(a,b,cc,d,e,f){ if(typeof a==='object') return st(a); st(a*R,b*R,cc*R,d*R,e*R,f*R); };
-  if(rt) c.resetTransform=function(){ st(R,0,0,R,0,0); };
-  appl(); return c; };
-})();
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-<style id="theme-bloc">
-:root{--c:#b45309;--cf:#92400e;--ct:color-mix(in srgb,var(--c) 10%,#fff);--ink:#1b2f4b;--gris:#5b6b80;--ligne:#e3e9f2;--ombre-c:0 16px 36px -18px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
-body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,var(--c) 8%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
-.estic-bar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);padding:10px 22px}
-.estic-bar b{color:var(--ink);font-size:15px}.estic-bar span{font-size:12.5px}
-header.cours{max-width:1080px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;text-align:left;padding:40px 24px 10px}
-.cours-txt{display:flex;flex-direction:column;align-items:flex-start}
-.eyebrow{letter-spacing:0;text-transform:none;font-size:14px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:6px 14px}
-h1{font-size:clamp(36px,4.4vw,54px);line-height:1.05;color:var(--ink);font-weight:900;margin:14px 0 12px;text-wrap:balance}
-header.cours .sous{margin:0;font-size:18px;color:#3b4d66;line-height:1.55}
-.cours-img{width:100%;border-radius:28px;aspect-ratio:16/10;object-fit:cover;box-shadow:var(--ombre-c)}
-section.bloc{max-width:1080px;background:rgba(255,255,255,.86);border:1px solid #fff;border-radius:26px;box-shadow:var(--ombre-c);padding:28px 32px;margin:26px auto;scroll-margin-top:80px}
-@media(max-width:1180px){section.bloc{margin-left:16px;margin-right:16px}}
-h2{font-size:clamp(24px,2.6vw,30px);color:var(--ink);font-weight:900;margin-bottom:6px;display:flex;align-items:center;gap:12px}
-h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--c),var(--cf));font-size:20px;padding:0 10px;margin:0;box-shadow:0 8px 18px -10px var(--c)}
-h3{letter-spacing:0;text-transform:none;font-size:13px;font-weight:900;color:var(--cf);background:var(--ct);display:inline-block;border-radius:999px;padding:4px 12px}
-.chapo{font-size:16px;color:var(--gris);font-weight:700}
-p{font-size:16.5px;color:#334155} p b,li b{color:var(--cf)}
-.obj ul li::marker{color:var(--c)}
-.retenir{position:relative;background:var(--ct);border-left:0;border-radius:16px;padding:14px 18px 14px 52px;font-size:16px;font-weight:700;color:var(--ink)}
-.retenir::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
-.blk img{border:1px solid var(--ligne);border-radius:18px;box-shadow:0 10px 26px -18px rgba(15,23,42,.35)}
-.demo{background:linear-gradient(160deg,#2a2f45,#1a1d2e);border-radius:24px;padding:20px;box-shadow:0 18px 40px -20px rgba(15,23,42,.6);position:relative}
-.demo::before{content:"";position:absolute;top:12px;left:16px;width:52px;height:8px;border-radius:99px;background:linear-gradient(90deg,#f87171 0 30%,transparent 30% 38%,#fbbf24 38% 66%,transparent 66% 72%,#4ade80 72%)}
-.dscr{width:min(480px,100%);height:auto;aspect-ratio:4/3;border-radius:14px;box-shadow:0 0 0 6px #0f1220,0 0 0 8px #3a3f58}
-.dcap{font-size:15px;font-weight:700;color:#cbd5e1}
-.dbtn,.wbtns button{border:0;border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;font:900 14.5px Nunito,'Segoe UI',sans-serif;min-height:42px;padding:0 20px;box-shadow:0 8px 18px -10px var(--c)}
-.dbtn:hover,.wbtns button:hover{filter:brightness(1.08)}
-.wid canvas{border:1px solid var(--ligne);border-radius:18px;background:#fff;box-shadow:0 10px 26px -18px rgba(15,23,42,.3)}
-.wlab{font-size:16px;font-weight:800}
-.lst{gap:10px;flex-wrap:wrap;justify-content:center}
-.lst .cell{border:0;border-radius:16px;min-width:78px;padding:10px 14px;background:#fff;box-shadow:0 8px 20px -14px rgba(15,23,42,.4);transition:transform .25s,box-shadow .25s,background .25s}
-.lst .cell span{display:block;font-size:12px;font-weight:800;color:var(--gris)}.lst .cell b{font-size:26px;color:var(--ink)}
-.lst .cell.on{background:linear-gradient(135deg,var(--c),var(--cf));transform:translateY(-6px) scale(1.06);box-shadow:0 14px 26px -12px var(--c)}.lst .cell.on span,.lst .cell.on b{color:#fff}
-.vbox{border:0;border-radius:18px;background:#fff;box-shadow:var(--ombre-c)}.vname{letter-spacing:0;text-transform:none;font-weight:900}
-.sortie{border:0;border-radius:14px;background:#fff;box-shadow:0 8px 20px -14px rgba(15,23,42,.4)}.sortie .lab{letter-spacing:0;text-transform:none}
-#sTrace ul.trace{background:#fff;border-radius:20px;padding:14px 22px 14px 44px;line-height:2;font-size:16px;background-image:repeating-linear-gradient(transparent 0 31px,#e8eef7 31px 32px);background-position:0 14px;box-shadow:0 10px 26px -18px rgba(15,23,42,.3)}
-footer{color:var(--gris);font-weight:700}
-nav.sommaire{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:20px;box-shadow:var(--ombre-c);padding:10px}
-nav.sommaire a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--gris);font-weight:800;font-size:13px;border-radius:12px;padding:6px 10px;max-width:190px}
-nav.sommaire a i{font-style:normal;flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ct);color:var(--cf);font-size:12px}
-nav.sommaire a.on{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}nav.sommaire a.on i{background:#fff;color:var(--cf)}
-@media(max-width:1640px){nav.sommaire a span{display:none}}
-@media(max-width:1250px){nav.sommaire{display:none}}
-@media(max-width:800px){header.cours{grid-template-columns:1fr}.cours-img{max-width:520px}section.bloc{padding:22px 18px}}
+<style id="theme-moderne">/* THEME-MODERNE */
+:root{--c:#16a34a;--cf:#15803d;--ct:color-mix(in srgb,var(--c) 10%,#fff);--ink:#1b2f4b;--gris:#5b6b80;--ligne:#e3e9f2;--ombre-c:0 14px 34px -16px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(15,23,42,.05)}
+body{font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 100% 0%,color-mix(in srgb,var(--c) 13%,transparent),transparent 70%),radial-gradient(800px 700px at 0% 100%,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%),#f4f7fb;background-attachment:fixed}
+.estic-bar{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ligne);box-shadow:none;padding:10px 22px}
+.estic-bar .id b{color:var(--ink);font-size:15px}.estic-bar .id span{font-size:12.5px}
+.estic-bar .copy{font-size:12px}
+nav.side{top:76px;left:14px;bottom:14px;width:236px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:14px 10px}
+nav.side a{font-size:14px;font-weight:800;color:var(--gris);border-radius:12px;padding:10px 12px}
+nav.side a .dot{width:8px;height:8px;background:#cbd5e1}
+nav.side a:hover{background:var(--ct);color:var(--cf)}
+nav.side a.actif{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;box-shadow:0 8px 18px -10px var(--c)}
+nav.side a.actif .dot{background:#fff;transform:none}
+nav.side .aide{background:var(--ct);border-radius:12px;font-size:12px}
+main{margin-left:264px}
+section.slide,#sObj:not(div),#sTrace{padding:56px clamp(22px,4vw,64px);border-bottom:0;max-width:1120px}
+#sObj:not(div),#sTrace{min-height:auto}
+.eyebrow{display:inline-block;align-self:flex-start;letter-spacing:0;text-transform:none;font-size:14px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+h1{font-size:clamp(38px,4.6vw,58px);line-height:1.04;color:var(--ink);font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.1;color:var(--ink);font-weight:900;margin-bottom:22px;text-wrap:balance}
+h2::after{content:"";display:block;width:56px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));margin-top:12px}
+.sous{font-size:18.5px;color:#3b4d66;line-height:1.55}
+.sous b,.retenir b,.carte p b{color:var(--cf)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.intro-txt{display:flex;flex-direction:column}
+.intro-img{width:100%;border-radius:28px;box-shadow:var(--ombre-c);aspect-ratio:16/10;object-fit:cover}
+.cartes{gap:20px}
+.carte{border-top:0;border-radius:22px;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 14px 30px -18px color-mix(in srgb,var(--accent,var(--c)) 55%,transparent),0 2px 6px rgba(15,23,42,.05);padding:22px;transition:transform .2s}
+.carte:hover{transform:translateY(-3px)}
+.carte .ic{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--accent,var(--c));background:color-mix(in srgb,var(--accent,var(--c)) 13%,#fff);font-size:20px;font-weight:900;margin-bottom:6px}
+.carte .ic:empty{display:none}.carte .ic svg{width:46px;height:46px}
+.carte h3{font-size:19px;font-weight:900;color:var(--ink)}
+.carte p{font-size:15px}
+.carte .ex{font-size:13px;font-weight:800;background:color-mix(in srgb,var(--accent,var(--c)) 10%,#fff);color:color-mix(in srgb,var(--accent,var(--c)) 75%,#0f172a);border-radius:10px;padding:4px 12px}
+.animbox,.encart,.formule,.retenir,table.mat{border-radius:24px;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:var(--ombre-c)}
+.animbox{padding:20px}
+.animbox canvas{border-radius:16px;border:1px solid var(--ligne)}
+.legende .caption{font-size:17px;font-weight:800;color:var(--ink);background:var(--ct);border-left:0;border-radius:14px;padding:12px 16px}
+.navbtn,.legende button{border-radius:999px;background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900;min-height:44px;padding:0 22px;box-shadow:0 8px 18px -10px var(--c)}
+.navbtn:hover:not(:disabled),.legende button:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--c),var(--cf))}
+.navbtn:disabled{box-shadow:none}
+.rejbtn{border-radius:999px;border:1.5px solid var(--ligne);color:var(--ink);min-height:44px;font-weight:800}
+.rejbtn:hover{border-color:var(--c);background:#fff}
+.phasepts span{height:8px;border-radius:99px}.phasepts span.on{background:var(--c)}
+.formule{border-left:0}.formule .f{color:var(--cf)}
+table.mat{overflow:hidden}
+@media (max-width:900px){table.mat{display:block;overflow-x:auto}}
+main{min-width:0}
+table.mat th{background:linear-gradient(135deg,var(--c),var(--cf));font-weight:900}
+table.mat td{font-size:15px;border-bottom:1px solid var(--ligne)}
+table.mat tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 4%,#fff)}
+.plus,.moins{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800}
+.plus{background:#dcfce7;color:#166534}.moins{background:#fee2e2;color:#991b1b}
+.encart{padding:22px}.encart h3{color:var(--ink);font-weight:900}
+.retenir{border-left:0;padding:26px 28px}
+.retenir ul{list-style:none}
+.retenir li{position:relative;margin:12px 0;padding-left:38px;font-size:17.5px}
+.retenir li::before{content:"";position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.obj-bloc{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:22px;box-shadow:var(--ombre-c);padding:20px 24px;margin:0 0 14px;max-width:900px}
+div#sObj.obj-bloc{margin-top:28px}
+.obj-t{font-size:13px;font-weight:900;color:var(--cf);background:var(--ct);display:inline-block;border-radius:999px;padding:4px 12px;margin:4px 0 10px}
+.obj-bloc ul{margin:0 0 10px 22px;line-height:1.75;font-size:15.5px}
+.obj-bloc li::marker{color:var(--c)}
+.obj-bloc table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.55}
+.obj-bloc td{padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+.obj-bloc tr:last-child td{border-bottom:0}
+.obj-code{white-space:nowrap;font-weight:900;color:var(--cf)}
+.obj-rep{margin-top:10px;font-size:14px;color:var(--gris)}
+#sTrace{position:relative}
+#sTrace .tr-consigne{font-size:15px;color:var(--gris);font-weight:700;margin-bottom:12px}
+#sTrace .tr-schema{width:100%;display:block;border-radius:18px;background:#fff;border:1px solid var(--ligne);box-shadow:var(--ombre-c)}
+#sTrace .tr-liste{margin-top:16px;background:#fff;border-radius:20px;box-shadow:var(--ombre-c);padding:16px 22px 16px 44px;line-height:2;font-size:16px;background-image:repeating-linear-gradient(transparent 0 31px,#e8eef7 31px 32px);background-position:0 14px}
+.kbd{border-radius:6px;background:#fff;border:1px solid var(--ligne)}
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media (max-width:900px){main{margin-left:0}.intro{grid-template-columns:1fr}.intro-img{max-width:520px}section.slide,#sObj:not(div),#sTrace{padding:36px 20px}}
+@media (prefers-reduced-motion:reduce){.carte{transition:none}}
+</style>
+<style id="cm-css">
+:root{--c:#b45309;--cf:#92400e}
+.enigme{background:#fff;border-radius:24px;padding:26px 30px;box-shadow:var(--ombre-c);border-left:8px solid var(--c);font-size:21px;font-weight:800;line-height:1.4}
+.enigme small{display:block;margin-top:10px;font-size:15.5px;font-weight:700;color:var(--gris)}
+.cahier{margin-top:18px;display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px dashed #f59e0b;border-radius:16px;padding:12px 16px;font-weight:800;color:#92400e}
+.cahier svg{flex:none}
+.simbox{background:#fff;border-radius:24px;box-shadow:var(--ombre-c);padding:18px}
+.simbox canvas{width:100%;height:auto;display:block;border-radius:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin-top:14px;font-weight:800}
+.ctrl input[type=range]{width:130px;accent-color:var(--c)}
+.ctrl .val{min-width:64px;display:inline-block;color:var(--cf)}
+.cbtn{border:0;border-radius:999px;padding:10px 18px;font:800 15px Nunito,sans-serif;background:var(--ct);color:var(--cf);cursor:pointer}
+.cbtn.on,.cbtn:hover{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}
+.simmsg{margin-top:12px;text-align:center;font-weight:800;font-size:16.5px;color:#334155;min-height:24px}
+.ail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.ail .carte h3{margin:6px 0 6px;font-size:18px}.ail .carte p{margin:0;color:#475569;font-size:15.5px;line-height:1.45}
+.ail .tag{display:inline-block;font-size:12.5px;font-weight:900;color:var(--cf);background:var(--ct);border-radius:999px;padding:3px 10px}
+.qz{display:flex;flex-direction:column;gap:14px}
+.q{background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 8px 22px -16px rgba(15,23,42,.35);border:2px solid transparent}
+.q.ok{border-color:#16a34a}.q.ko{border-color:#dc2626}
+.q .qt{font-weight:800;font-size:16.5px;margin-bottom:10px}.q .qt b{color:var(--cf)}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts label{border:2px solid #e2e8f0;border-radius:12px;padding:7px 14px;font-weight:700;cursor:pointer;background:#f8fafc}
+.q .opts input{display:none}.q .opts label:has(input:checked){border-color:var(--c);background:var(--ct);color:var(--cf)}
+.q input.num{font:800 16px Nunito,sans-serif;width:120px;padding:7px 10px;border:2px solid #e2e8f0;border-radius:12px}
+.q .u{font-weight:800;margin-left:6px;color:var(--gris)}
+.q .fb{margin-top:8px;font-weight:800;font-size:14.5px}.q.ok .fb{color:#15803d}.q.ko .fb{color:#b91c1c}
+.qbar{display:flex;gap:14px;align-items:center;margin-top:6px}
+.qscore{font-weight:900;font-size:18px;color:var(--cf)}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<!-- Logo ESTIC Don Bosco -->
 <div class="estic-bar">
  <img alt="Logo ESTIC" src="logo_estic.png">
- <div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
+ <div class="id"><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div>
  <div class="copy">© ESTIC — Tous droits réservés</div>
 </div>
-
-<header class="cours"><div class="cours-txt">
- <div class="eyebrow">Comment ça marche ? · Cycle 4</div>
- <h1>La chasse d’eau</h1>
- <p class="sous">Tu tires la chasse, le réservoir se vide… puis se remplit et s’arrête
- exactement au bon niveau. Sans électricité, sans capteur électronique, sans personne pour
- surveiller. Ce mécanisme de 1775 fait pourtant, tout seul, ce qu’un thermostat ou un
- régulateur de vitesse font avec de l’électronique.</p>
-</div><img class="cours-img" src="img/portail/cm-chasse-eau.webp" alt="" onerror="this.remove()"></header>
-
-<section class="bloc">
- <h2><span class="num">1</span>L’énigme</h2>
- <div class="chapo">Une question simple, dont la réponse ne l’est pas.</div>
- <p>Le réservoir se remplit à chaque utilisation, et il s’arrête <b>toujours au même
- niveau</b>. Il ne déborde jamais. Il ne s’arrête jamais à moitié plein.</p>
- <div class="cahier"><b>SUR TON CAHIER — avant de lire la suite</b><br>
- Écris ton hypothèse : <b>qui décide</b> que le réservoir est plein, et <b>qui ferme</b>
- l’arrivée d’eau ? Une minuterie ? Un capteur de niveau ? Autre chose ?</div>
- <p>Garde ton hypothèse : tu la compareras au mécanisme réel.</p>
-</section>
-
-<section class="bloc">
- <h2><span class="num">2</span>Ce qu’il y a dedans</h2>
- <div class="chapo">Quatre pièces, pas une de plus.</div>
- <canvas id="cv1" width="860" height="350"></canvas>
- <p>Le <b>flotteur</b> est un simple corps creux qui repose sur la surface de l’eau. Il est
- fixé à une <b>tige</b> articulée sur un pivot. À l’autre extrémité de la tige, un
- <b>clapet</b> vient boucher l’arrivée d’eau. Enfin, le <b>tube de trop-plein</b> évacue
- l’excédent si jamais le clapet fuit.</p>
- <div class="retenir">Aucun de ces éléments ne « mesure » un niveau au sens électronique.
- Le flotteur <b>est</b> la mesure : sa position renseigne directement sur la hauteur d’eau.</div>
-</section>
-
-<section class="bloc">
- <h2><span class="num">3</span>Regarde-le fonctionner</h2>
- <div class="chapo">Suis le flotteur, la tige et le clapet pendant un cycle complet.</div>
- <canvas id="cv2" width="860" height="380"></canvas>
- <div class="btnrow">
-  <button class="btn" id="btnChasse" type="button">Tirer la chasse</button>
-  <button class="btn sec" id="btnPause" type="button">Pause</button>
-  <button class="btn sec" id="btnFuite" type="button">Simuler un clapet qui fuit</button>
+<div class="layout">
+<nav class="side" id="menu">
+ <a href="#s1"><span class="dot"></span>La chasse d’eau</a>
+ <a href="#s2"><span class="dot"></span>L’énigme</a>
+ <a href="#s3"><span class="dot"></span>Le mécanisme (animation)</a>
+ <a href="#s4"><span class="dot"></span>Simulateur</a>
+ <a href="#s5"><span class="dot"></span>La boucle (animation)</a>
+ <a href="#s6"><span class="dot"></span>Ailleurs</a>
+ <a href="#s7"><span class="dot"></span>Exercices</a>
+ <a href="#s8"><span class="dot"></span>À retenir</a>
+ <div class="aide">Navigation : molette ou touches <span class="kbd">↑</span> <span class="kbd">↓</span></div>
+</nav>
+<main>
+<section class="slide" id="s1">
+ <div class="intro"><div class="intro-txt"><div class="eyebrow">Comment ça marche ? · Cycle 4</div>
+ <h1>La chasse<br>d’eau</h1>
+ <p class="sous" style="margin-top:16px">Le réservoir se remplit puis s’arrête <b>exactement au bon niveau</b>. Sans électricité, sans capteur électronique.</p></div><img class="intro-img" src="img/portail/cm-chasse-eau.webp" alt=""></div>
+ <div id="sObj" class="obj-bloc">
+  <div class="obj-t">OBJECTIFS DE LA SÉQUENCE</div>
+  <ul><li>Nommer les pièces du mécanisme de remplissage.</li><li>Expliquer comment le flotteur arrête l’arrivée d’eau.</li><li>Reconnaître une boucle de régulation : mesurer, transmettre, agir.</li></ul>
+  <div class="obj-t">COMPÉTENCES TRAVAILLÉES — BO n° 9 du 29 février 2024</div>
+  <table><tr><td class="obj-code">T2 · C4</td><td>Décrire et caractériser l’organisation interne d’un objet ou d’un système technique et ses échanges avec son environnement</td></tr><tr><td class="obj-code">T2 · C5</td><td>Identifier un dysfonctionnement d’un objet technique et y remédier</td></tr><tr><td class="obj-code">T1 · C3</td><td>Caractériser et choisir un objet ou un système technique selon différents critères</td></tr></table>
  </div>
- <p>Observe le moment précis où le clapet se referme : l’eau ne s’arrête pas d’un coup.
- Plus le niveau monte, plus le clapet se ferme, et plus le débit diminue. L’arrêt est
- <b>progressif</b>, jamais brutal.</p>
 </section>
-
-<section class="bloc">
- <h2><span class="num">4</span>Le concept : la boucle de régulation</h2>
- <div class="chapo">C’est ici que la chasse d’eau rejoint le programme.</div>
- <p>Ce mécanisme réalise une <b>boucle fermée</b> : la sortie du système agit sur son
- entrée. Le niveau d’eau commande le clapet, qui commande le débit, qui fait monter le
- niveau, qui referme le clapet. Le système se corrige lui-même.</p>
- <canvas id="cv3" width="860" height="250"></canvas>
- <table>
-  <tr><th>Fonction</th><th>Dans la chasse d’eau</th><th>Dans un objet électronique</th></tr>
-  <tr><td>Mesurer (capteur)</td><td>le flotteur</td><td>une sonde, un capteur</td></tr>
-  <tr><td>Comparer, décider</td><td>la tige et son pivot</td><td>un programme, un seuil</td></tr>
-  <tr><td>Agir (actionneur)</td><td>le clapet</td><td>une vanne, un relais</td></tr>
- </table>
- <div class="retenir">Le <b>capteur</b> et l’<b>actionneur</b> existent bien ici : ils sont
- simplement <b>mécaniques</b>. Une régulation n’a pas besoin d’électronique — elle a besoin
- d’une information qui revient sur la commande.</div>
+<section class="slide" id="s2">
+ <h2>L’énigme</h2>
+ <div class="enigme">Le réservoir ne déborde jamais et ne s’arrête jamais à moitié. Qui décide qu’il est plein ?<small>Une minuterie ? Un capteur ? Autre chose ?</small></div>
+ <div class="cahier"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/></svg><span>Sur ton cahier : écris ton hypothèse avant de continuer.</span></div>
 </section>
-
-<section class="bloc">
- <h2><span class="num">5</span>Le même principe ailleurs</h2>
- <div class="chapo">Une fois la boucle repérée, on la retrouve partout.</div>
- <p>Le <b>thermostat de radiateur</b> : une cire se dilate quand la pièce chauffe et pousse
- un pointeau qui ferme le robinet. Le <b>régulateur de vitesse</b> d’une voiture compare la
- vitesse réelle à la consigne et ajuste l’accélérateur. Le <b>château d’eau</b> lui-même
- fonctionne avec des pompes commandées par le niveau de la cuve.</p>
- <div class="retenir">Trois objets très différents, un seul schéma : mesurer, comparer,
- agir — et recommencer. C’est ce schéma qu’il faut savoir reconnaître, pas le détail des pièces.</div>
+<section class="slide" id="s3">
+ <h2>Le mécanisme en action</h2>
+ <div class="animbox">
+ <canvas id="cvDedans" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capDedans"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="dedans">◀ Précédent</button>
+ <div class="phasepts" id="ptsDedans"></div>
+ <button class="navbtn" data-next="dedans">Suivant ▶</button>
+ <button class="rejbtn" data-anim="dedans">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
 </section>
-
-<section class="bloc">
- <h2><span class="num">6</span>Exercices</h2>
- <div class="chapo">Quatre questions. Une seule réponse par question.</div>
- <div id="questions"></div>
- <div class="btnrow"><button class="btn" id="verifier" type="button">Vérifier mes réponses</button></div>
- <div id="bilanQ"></div>
+<section class="slide" id="s4">
+ <h2>À toi de régler la chasse d’eau</h2>
+ <p class="sous" style="margin-bottom:16px">Règle la hauteur d’arrêt, tire la chasse, puis essaie un clapet qui fuit.</p>
+ <div class="simbox"><canvas id="cvSim" width="820" height="380"></canvas><div class="ctrl"><label>Niveau d’arrêt <input id="regl" type="range" min="14" max="22" value="20"><span class="val"></span></label><button class="cbtn on" id="bTire">Tirer la chasse</button><button class="cbtn" id="bFuite">Clapet qui fuit</button></div><div class="simmsg" id="simMsg"></div></div>
 </section>
-
-<footer>Comment ça marche ? · La chasse d’eau · Technologie · ESTIC Don Bosco</footer>
-
+<section class="slide" id="s5">
+ <h2>Le concept : la boucle de régulation</h2>
+ <div class="animbox">
+ <canvas id="cvBoucle" width="820" height="380"></canvas>
+ <div class="legende"><div class="caption" id="capBoucle"></div></div>
+ <div class="anavig">
+ <button class="navbtn" data-prev="boucle">◀ Précédent</button>
+ <div class="phasepts" id="ptsBoucle"></div>
+ <button class="navbtn" data-next="boucle">Suivant ▶</button>
+ <button class="rejbtn" data-anim="boucle">⟳ Rejouer l’étape</button>
+ </div>
+ </div>
+</section>
+<section class="slide" id="s6">
+ <h2>Le même principe ailleurs</h2>
+ <div class="ail"><div class="carte"><span class="tag">Régulation</span><h3>Le thermostat</h3><p>Il mesure la température et coupe le chauffage.</p></div><div class="carte"><span class="tag">Régulation</span><h3>Le régulateur de vitesse</h3><p>Il compare la vitesse à la consigne et dose l’accélérateur.</p></div><div class="carte"><span class="tag">Régulation</span><h3>Le château d’eau</h3><p>Le niveau de la cuve commande les pompes.</p></div><div class="carte"><span class="tag">Régulation</span><h3>Le réfrigérateur</h3><p>La sonde déclenche le compresseur.</p></div></div>
+ <p class="sous" style="margin-top:20px">Un seul schéma à reconnaître : <b>mesurer, transmettre, agir</b>, puis recommencer.</p>
+</section>
+<section class="slide" id="s7">
+ <h2>Exercices</h2>
+ <p class="sous" style="margin-bottom:14px">Calculs sur le cahier, puis valide.</p>
+ <div class="qz" id="qz"></div>
+</section>
+<section class="slide" id="s8">
+ <h2>À retenir</h2>
+ <div id="sTrace" class="trace-bloc">
+  <h2>Trace écrite</h2><p class="tr-consigne">À recopier sur le cahier, schéma compris.</p>
+  <canvas id="cvTrace" width="860" height="200" class="tr-schema"></canvas>
+  <ul class="tr-liste"><li>Le <b>flotteur</b> suit la surface de l’eau : c’est le capteur.</li><li>La <b>tige</b> et le <b>pivot</b> transmettent son mouvement au robinet.</li><li>Le robinet se ferme <b>progressivement</b> quand le niveau monte.</li><li>Le <b>trop-plein</b> évite le débordement si le robinet fuit.</li></ul>
+ </div>
+</section>
+</main>
+</div>
 <script>
-/* ═══════════ utilitaires de dessin ═══════════ */
-function T(c,s,x,y,t,co,al){ c.font='800 '+(t||14)+'px Nunito, Segoe UI, sans-serif'; c.fillStyle=co||'#334155'; c.textAlign=al||'center'; c.fillText(s,x,y); }
-/* Flèche : la pointe se place AU point d'arrivée, le trait s'arrête à sa base. */
-function FLECHE(c,x0,y0,x1,y1,ep,coul){
- const L=Math.max(12,ep*2.6), W=Math.max(10,ep*2.2);
- const dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy)||1, tx=dx/d, ty=dy/d;
- const nx=-ty, ny=tx, bx=x1-tx*L, by=y1-ty*L;
- c.strokeStyle=coul; c.fillStyle=coul; c.lineWidth=ep; c.lineCap='butt';
- c.beginPath(); c.moveTo(x0,y0); c.lineTo(bx,by); c.stroke();
- c.beginPath(); c.moveTo(x1,y1);
- c.lineTo(bx+nx*W/2,by+ny*W/2); c.lineTo(bx-nx*W/2,by-ny*W/2);
- c.closePath(); c.fill();
+/* ============================================================
+ MOTEUR D'ANIMATIONS PÉDAGOGIQUES EN PHASES (version illustrée)
+ Chaque animation = phases successives {dur, caption, draw(ctx,p,W,H,t)}
+ p : avancement de la phase (0 → 1), t : temps en secondes (décor vivant)
+ Rendu net sur écran haute définition, décor animé tant que la diapositive est visible.
+ ============================================================ */
+const ANIMS={};
+function creerAnim(nom,canvasId,capId,ptsId,phases){
+ const cv=document.getElementById(canvasId),ctx=cv.getContext('2d');
+ const W=+cv.getAttribute('width'),H=+cv.getAttribute('height'),dpr=Math.min(2,window.devicePixelRatio||1)*1.25;
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+ const cap=document.getElementById(capId),pts=document.getElementById(ptsId);
+ phases.forEach(()=>{const s=document.createElement('span');pts.appendChild(s);});
+ const etat={i:0,t0:null,raf:null,vis:false,debut:performance.now()};
+ function majPts(){[...pts.children].forEach((s,k)=>s.classList.toggle('on',k<=etat.i));}
+ function majBtns(){
+  const bp=document.querySelector('button[data-prev="'+nom+'"]'),bn=document.querySelector('button[data-next="'+nom+'"]');
+  if(bp) bp.disabled=(etat.i===0); if(bn) bn.disabled=(etat.i===phases.length-1);
+ }
+ function peindre(p,ts){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  phases[etat.i].draw(ctx,p,W,H,(ts-etat.debut)/1000);
+ }
+ function boucle(ts){
+  if(etat.t0===null) etat.t0=ts;
+  const p=Math.min(1,(ts-etat.t0)/phases[etat.i].dur);
+  peindre(p,ts);
+  if(p<1||etat.vis) etat.raf=requestAnimationFrame(boucle); else etat.raf=null;
+ }
+ function jouer(){
+  cancelAnimationFrame(etat.raf); etat.t0=null;
+  cap.textContent=phases[etat.i].caption; majPts(); majBtns();
+  etat.raf=requestAnimationFrame(boucle);
+ }
+ if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{
+  etat.vis=e.isIntersecting; if(etat.vis&&etat.raf===null&&etat.t0!==null){etat.t0=performance.now()-phases[etat.i].dur; etat.raf=requestAnimationFrame(boucle);} })).observe(cv);
+ ANIMS[nom]={
+  demarrer(){ etat.i=0; jouer(); }, rejouer(){ jouer(); },
+  suivant(){ if(etat.i<phases.length-1){ etat.i++; jouer(); } },
+  precedent(){ if(etat.i>0){ etat.i--; jouer(); } }
+ };
+ cap.textContent=phases[0].caption; majPts(); majBtns();
+ const go=()=>peindre(0,performance.now());
+ document.fonts&&document.fonts.ready? document.fonts.ready.then(go):go(); go();
 }
-function cadre(c,x,y,w,h,coul,rempli){
- c.save(); c.shadowColor='rgba(15,23,42,.14)'; c.shadowBlur=12; c.shadowOffsetY=4; c.fillStyle=rempli?coul:'#fff'; c.beginPath(); c.roundRect(x,y,w,h,12); c.fill(); c.restore();
- if(!rempli){ const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,coul+'14'); c.fillStyle=g; c.beginPath(); c.roundRect(x,y,w,h,12); c.fill(); }
- c.strokeStyle=coul; c.lineWidth=2.2; c.beginPath(); c.roundRect(x,y,w,h,12); c.stroke(); }
+const lisse = p =>p<0.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+const rebond = p => p<1 ? 1-Math.pow(1-p,3)*Math.cos(p*9)*(1-p) : 1;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const sous=(p,a,b)=>clamp((p-a)/(b-a));   // avancement entre a et b
+const POLICE='Nunito, Segoe UI, sans-serif';
 
-/* Dessine le réservoir. `niv` = 0 (vide) à 1 (plein). `ouv` = ouverture du clapet 0..1. */
-function reservoir(c,W,H,niv,ouv,legendes){
- c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H);
- const x=210, y=76, w=330, h=210, yEau=y+h-(h-16)*niv;
- // carrosserie céramique en coupe
- c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=16; c.shadowOffsetY=6; c.fillStyle='#f1f5f9'; c.beginPath(); c.roundRect(x-14,y-10,w+28,h+24,16); c.fill(); c.restore();
- const gm=c.createLinearGradient(x-14,0,x+w+14,0); gm.addColorStop(0,'#e2e8f0'); gm.addColorStop(.5,'#ffffff'); gm.addColorStop(1,'#cbd5e1'); c.fillStyle=gm; c.beginPath(); c.roundRect(x-14,y-10,w+28,h+24,16); c.fill();
- c.fillStyle='#f8fafc'; c.fillRect(x,y,w,h); // intérieur
+/* ---------- Bibliothèque de dessin ---------- */
+const G={
+ ciel(c,W,H,haut='#bfe3ff',bas='#f2f9ff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ soleil(c,x,y,r=26){ const g=c.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba(255,236,150,.9)'); g.addColorStop(.35,'rgba(255,236,150,.35)'); g.addColorStop(1,'rgba(255,236,150,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r*3,0,7); c.fill(); c.fillStyle='#ffd65a'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ nuage(c,x,y,s=1,a=.9){ c.save(); c.globalAlpha=a; c.fillStyle='#fff'; c.beginPath();
+  [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s); c.arc(x+dx*s,y+dy*s,r*s,0,7);}); c.fill(); c.restore(); },
+ nuages(c,W,t,y0=40){ [[.1,0,1],[.55,18,.8],[.85,-6,1.1]].forEach(([fx,dy,s],k)=>{ const x=((fx*W+t*(8+k*4))%(W+160))-80; G.nuage(c,x,y0+dy,s,.85); }); },
+ collines(c,W,y,coul1='#cfe8d6',coul2='#b4dcc2'){
+  c.fillStyle=coul1; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-18-14*Math.sin(x/90)-8*Math.sin(x/37)); c.lineTo(W,y); c.closePath(); c.fill();
+  c.fillStyle=coul2; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=W;x+=20) c.lineTo(x,y-6-10*Math.sin(x/70+2)); c.lineTo(W,y); c.closePath(); c.fill(); },
+ sol(c,x0,x1,y,H){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#8fcf7a'); g.addColorStop(.12,'#7cbf66'); g.addColorStop(.13,'#a0794f'); g.addColorStop(1,'#7a5a3a');
+  c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y); },
+ eau(c,x0,x1,y,H,t){ const g=c.createLinearGradient(0,y,0,H); g.addColorStop(0,'#5ab4e8'); g.addColorStop(1,'#2a7fbf'); c.fillStyle=g; c.fillRect(x0,y,x1-x0,H-y);
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.lineCap='round';
+  for(let k=0;k<9;k++){ const yy=y+10+((k*13)%(H-y-12)), xx=x0+((k*97+t*22)%(x1-x0-40)); c.beginPath(); c.moveTo(xx,yy); c.lineTo(xx+18+(k%3)*8,yy); c.stroke(); } },
+ boite(c,x,y,w,h,r=8){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ // étiquette en pastille
+ pastille(c,txt,x,y,coul,taille=15,fond='#fff'){
+  c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+taille*1.3, h=taille*1.85;
+  c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=10; c.shadowOffsetY=3;
+  c.fillStyle=fond; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.restore();
+  c.strokeStyle=coul; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke();
+  c.fillStyle=coul; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ titre(c,txt,x,y,coul='#1b2f4b',taille=22){ c.font=`900 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign='center'; c.fillText(txt,x,y); },
+ texte(c,txt,x,y,coul='#475569',taille=14,al='center'){ c.font=`800 ${taille}px ${POLICE}`; c.fillStyle=coul; c.textAlign=al; c.fillText(txt,x,y); },
+ // flèche épaisse avec liseré blanc : le trait s'arrête à la base de la pointe, la pointe va jusqu'à (x2,y2)
+ fleche(c,x1,y1,x2,y2,coul,ep=6){
+  const a=Math.atan2(y2-y1,x2-x1), L=ep*2.6+6, l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round';
+  c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=coul; tete(); c.fill(); },
+ // camion
+ camion(c,x,y,s=1,coul='#f59e0b'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0,1,40,4,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-34,0,-8); g.addColorStop(0,coul); g.addColorStop(1,'#d97706');
+  c.fillStyle=g; G.boite(c,-40,-34,50,26,4); c.fill();
+  c.fillStyle='#1e3a8a'; G.boite(c,12,-28,22,20,5); c.fill(); c.fillStyle='#bfdbfe'; G.boite(c,22,-25,9,9,2); c.fill();
+  c.fillStyle='#334155'; c.fillRect(-40,-10,74,4);
+  [-26,22].forEach(wx=>{ c.fillStyle='#1f2937'; c.beginPath(); c.arc(wx,-4,7.5,0,7); c.fill(); c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(wx,-4,3,0,7); c.fill(); });
+  c.restore(); },
+ // appui en béton avec ombre
+ appui(c,x,y){ c.fillStyle='rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x,y+38,34,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(x-26,0,x+26,0); g.addColorStop(0,'#cbd5e1'); g.addColorStop(1,'#94a3b8');
+  c.fillStyle=g; c.beginPath(); c.moveTo(x-12,y); c.lineTo(x+12,y); c.lineTo(x+26,y+36); c.lineTo(x-26,y+36); c.closePath(); c.fill();
+  c.fillStyle='#e2e8f0'; c.fillRect(x-14,y-4,28,5); },
+ // caisse en bois
+ caisse(c,x,y,w=70,h=52,coul='#c0843d'){ c.save(); c.translate(x,y);
+  const g=c.createLinearGradient(0,-h,0,0); g.addColorStop(0,'#d9a35e'); g.addColorStop(1,coul); c.fillStyle=g; G.boite(c,-w/2,-h,w,h,5); c.fill();
+  c.strokeStyle='#8a5a24'; c.lineWidth=3; G.boite(c,-w/2,-h,w,h,5); c.stroke();
+  c.beginPath(); c.moveTo(-w/2+6,-h+6); c.lineTo(w/2-6,-6); c.moveTo(w/2-6,-h+6); c.lineTo(-w/2+6,-6); c.stroke();
+  c.fillStyle='#fff'; c.font=`900 13px ${POLICE}`; c.textAlign='center'; c.restore(); },
+ boulon(c,x,y,r=9){ const g=c.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r); g.addColorStop(0,'#f8fafc'); g.addColorStop(1,'#475569');
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#1e293b'; c.lineWidth=1.5; c.stroke(); },
+ // barre métallique (deux passes + reflet)
+ barre(c,x1,y1,x2,y2,coul='#64748b',ep=14){ c.lineCap='round';
+  c.strokeStyle='rgba(15,23,42,.25)'; c.lineWidth=ep+4; c.beginPath(); c.moveTo(x1,y1+3); c.lineTo(x2,y2+3); c.stroke();
+  c.strokeStyle=coul; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=ep*.25; c.beginPath(); const a=Math.atan2(y2-y1,x2-x1), ox=Math.sin(a)*ep*.22, oy=-Math.cos(a)*ep*.22;
+  c.moveTo(x1+ox,y1+oy); c.lineTo(x2+ox,y2+oy); c.stroke(); },
+ halo(c,x,y,r,coul){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,coul); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+};
+
+
+
+/* ---------- Outils de dessin communs aux cours Cycle 4 refaits ---------- */
+const X={
+ rgba(col,a){ const n=parseInt(col.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; },
+ fond(c,W,H,haut='#eef6ff',bas='#fbfdff'){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,haut); g.addColorStop(1,bas); c.fillStyle=g; c.fillRect(0,0,W,H); },
+ // carte blanche ombrée avec liseré coloré
+ carte(c,x,y,w,h,col,actif=false,r=16,fond='#fff'){ c.save(); c.shadowColor=actif?X.rgba(col,.55):'rgba(15,23,42,.13)'; c.shadowBlur=actif?20:12; c.shadowOffsetY=4; c.fillStyle=fond; G.boite(c,x,y,w,h,r); c.fill(); c.restore();
+  c.strokeStyle=col; c.lineWidth=actif?3:2; G.boite(c,x,y,w,h,r); c.stroke(); },
+ // pastille numérotée
+ puce(c,x,y,txt,col,r=12){ c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.font=`900 ${Math.round(r*1.05)}px ${POLICE}`; c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y+1); c.textBaseline='alphabetic'; },
+ // coche / croix vectorielles dans un disque
+ verdict(c,x,y,ok,r=13){ c.fillStyle=ok?'#16a34a':'#dc2626'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=r*.26; c.lineCap='round'; c.lineJoin='round'; c.beginPath();
+  if(ok){ c.moveTo(x-r*.45,y); c.lineTo(x-r*.1,y+r*.38); c.lineTo(x+r*.5,y-r*.38); } else { c.moveTo(x-r*.4,y-r*.4); c.lineTo(x+r*.4,y+r*.4); c.moveTo(x+r*.4,y-r*.4); c.lineTo(x-r*.4,y+r*.4); } c.stroke(); },
+ // jauge horizontale arrondie
+ jauge(c,x,y,w,h,val,col,label,valTxt){ c.fillStyle='#e2e8f0'; G.boite(c,x,y,w,h,h/2); c.fill(); if(val>0){ const g=c.createLinearGradient(x,0,x+w,0); g.addColorStop(0,X.rgba(col,.75)); g.addColorStop(1,col); c.fillStyle=g; G.boite(c,x,y,Math.max(h,w*clamp(val)),h,h/2); c.fill(); }
+  if(label) G.texte(c,label,x,y-8,'#475569',13,'left'); if(valTxt) G.texte(c,valTxt,x+w,y-8,col,13,'right'); },
+ // polyligne
+ trace(c,pts,col,ep=3,dash){ c.strokeStyle=col; c.lineWidth=ep; c.lineCap='round'; c.lineJoin='round'; if(dash) c.setLineDash(dash); c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); c.setLineDash([]); },
+ // position le long d'une polyligne (f de 0 à 1)
+ le_long(pts,f){ const L=[]; let tot=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); L.push(d); tot+=d; }
+  let s=clamp(f)*tot, i=0; while(i<L.length-1&&s>L[i]){ s-=L[i]; i++; } const k=L[i]?s/L[i]:0; return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k, pts[i][1]+(pts[i+1][1]-pts[i][1])*k]; },
+ // particules qui circulent le long d'un trajet
+ flux(c,pts,avance,n,col,r=4.5){ for(let k=0;k<n;k++){ const q=X.le_long(pts,((avance+k/n)%1+1)%1); G.halo(c,q[0],q[1],r*2.4,X.rgba(col,.55)); c.fillStyle=col; c.beginPath(); c.arc(q[0],q[1],r,0,7); c.fill(); } },
+ // personnage stylisé (vue de face) : tête + buste arrondi
+ perso(c,x,y,s,col,peau='#f2c7a5',cheveux='#3f2a1d'){ c.save(); c.translate(x,y); c.scale(s,s);
+  c.fillStyle='rgba(15,23,42,.14)'; c.beginPath(); c.ellipse(0,2,30,5,0,0,7); c.fill();
+  const g=c.createLinearGradient(0,-58,0,0); g.addColorStop(0,col); g.addColorStop(1,X.rgba(col,.8)); c.fillStyle=g; c.beginPath(); c.moveTo(-26,0); c.quadraticCurveTo(-28,-50,0,-52); c.quadraticCurveTo(28,-50,26,0); c.closePath(); c.fill();
+  c.fillStyle=peau; c.beginPath(); c.arc(0,-70,17,0,7); c.fill(); c.fillStyle=cheveux; c.beginPath(); c.arc(0,-73,17.5,Math.PI*1.05,Math.PI*1.95); c.quadraticCurveTo(10,-80,-16,-74); c.fill();
+  c.fillStyle='#1f2937'; c.beginPath(); c.arc(-6,-69,1.9,0,7); c.arc(6,-69,1.9,0,7); c.fill(); c.strokeStyle='#9a3412'; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.arc(0,-65,5,.3,Math.PI-.3); c.stroke();
+  c.restore(); },
+ // bulle de dialogue
+ bulle(c,x,y,w,h,txt,col,taille=13.5,queue='bas'){ c.save(); c.shadowColor='rgba(15,23,42,.15)'; c.shadowBlur=10; c.shadowOffsetY=3; c.fillStyle='#fff'; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill();
+  c.beginPath(); if(queue==='bas'){ c.moveTo(x-8,y+h/2-2); c.lineTo(x,y+h/2+10); c.lineTo(x+8,y+h/2-2); } c.fill(); c.restore(); c.strokeStyle=col; c.lineWidth=2; G.boite(c,x-w/2,y-h/2,w,h,h/2); c.stroke(); G.texte(c,txt,x,y+5,col,taille); },
+ // tampon incliné (verdict)
+ tampon(c,x,y,txt,col,a,rot=-.12,taille=26){ if(a<=0) return; c.save(); c.globalAlpha=clamp(a); c.translate(x,y); c.rotate(rot); const sc=1+(1-clamp(a))*.6; c.scale(sc,sc); c.font=`900 ${taille}px ${POLICE}`; const w=c.measureText(txt).width+34;
+  c.strokeStyle=col; c.lineWidth=4; G.boite(c,-w/2,-taille*.95,w,taille*1.9,10); c.stroke(); c.lineWidth=1.5; G.boite(c,-w/2+5,-taille*.95+5,w-10,taille*1.9-10,7); c.stroke(); c.fillStyle=col; c.textAlign='center'; c.fillText(txt,0,taille*.35); c.restore(); },
+ // cadran à aiguille
+ cadran(c,x,y,r,val,col,min,max,unite,grad=5){ c.save(); c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=12; c.shadowOffsetY=4; c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.restore();
+  c.strokeStyle='#cbd5e1'; c.lineWidth=3; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); const a0=Math.PI*.75, a1=Math.PI*2.25;
+  for(let k=0;k<=grad*4;k++){ const a=a0+(a1-a0)*k/(grad*4), l=k%4?6:11; c.strokeStyle=k%4?'#94a3b8':'#334155'; c.lineWidth=k%4?1.4:2.4; c.beginPath(); c.moveTo(x+(r-4)*Math.cos(a),y+(r-4)*Math.sin(a)); c.lineTo(x+(r-4-l)*Math.cos(a),y+(r-4-l)*Math.sin(a)); c.stroke(); }
+  const a=a0+(a1-a0)*clamp((val-min)/(max-min)); c.strokeStyle=col; c.lineWidth=4; c.lineCap='round'; c.beginPath(); c.moveTo(x-10*Math.cos(a),y-10*Math.sin(a)); c.lineTo(x+(r-16)*Math.cos(a),y+(r-16)*Math.sin(a)); c.stroke();
+  c.fillStyle='#334155'; c.beginPath(); c.arc(x,y,6,0,7); c.fill(); if(unite) G.texte(c,unite,x,y+r*.55,'#64748b',11.5); },
+ // horloge qui tourne
+ horloge(c,x,y,r,f){ c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='#334155'; c.lineWidth=2.5; c.stroke(); for(let k=0;k<12;k++){ const a=k*Math.PI/6; c.beginPath(); c.moveTo(x+(r-3)*Math.cos(a),y+(r-3)*Math.sin(a)); c.lineTo(x+(r-7)*Math.cos(a),y+(r-7)*Math.sin(a)); c.stroke(); }
+  c.lineCap='round'; const am=-Math.PI/2+f*Math.PI*2, ah=-Math.PI/2+f*Math.PI/6; c.lineWidth=3; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.48*Math.cos(ah),y+r*.48*Math.sin(ah)); c.stroke(); c.strokeStyle='#dc2626'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+r*.75*Math.cos(am),y+r*.75*Math.sin(am)); c.stroke(); },
+ // texte sur plusieurs lignes centrées
+ lignes(c,txts,x,y,col,taille=13,ecart=18){ txts.forEach((t,i)=>G.texte(c,t,x,y+i*ecart,col,taille)); },
+ // flèche fine à pointe pleine (trait arrêté à la base de la pointe)
+ fl(c,x1,y1,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); },
+ // flèche courbe (quadratique) : pointe orientée selon la tangente finale
+ flc(c,x1,y1,cx,cy,x2,y2,col,ep=2.4,L=11){ const a=Math.atan2(y2-cy,x2-cx), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.5;
+  c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.moveTo(x1,y1); c.quadraticCurveTo(cx,cy,bx,by); c.stroke();
+  c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); }
+};
+
+window.CM_QZ=[{"q": "Quelle pièce « mesure » le niveau d’eau ?", "opts": ["Le flotteur", "Le robinet", "Le trop-plein"], "a": 0}, {"q": "Le niveau monte. Le robinet :", "opts": ["s’ouvre davantage", "se ferme peu à peu", "ne bouge pas"], "a": 1}, {"q": "Un réservoir de <b>6 L</b> se remplit en <b>40 s</b>. Débit moyen en L par minute ?", "a": 9, "u": "L/min", "ex": "6 ÷ 40 × 60 = 9 L/min."}, {"q": "Si le robinet fuit, où part l’eau en trop ?", "opts": ["Dans le trop-plein", "Dans le flotteur", "Par le robinet"], "a": 0}, {"q": "Une fuite de <b>0,2 L par minute</b> pendant une journée : combien de litres perdus ?", "a": 288, "u": "L", "ex": "0,2 × 60 × 24 = 288 L."}];
+window.CM_TR={"t": "LA CHASSE D’EAU : UNE BOUCLE DE RÉGULATION", "b": [["MESURER", "le flotteur"], ["TRANSMETTRE", "la tige et le pivot"], ["AGIR", "le robinet"], ["RÉSULTAT", "le niveau d’eau"]], "bas": "boucle fermée : le niveau commande le robinet, qui commande le niveau"};
+/* ====== LA CHASSE D'EAU ====== */
+const CE={c:'#b45309',f:'#92400e',eau:'#38bdf8',eauF:'#0284c7',ok:'#16a34a',ko:'#dc2626'};
+const TK={x0:200,x1:620,y0:60,y1:330}, PIV=[262,104], LBR=230;
+/* niveau : y de la surface ; stopY : niveau d'arrêt ; ouv : ouverture forcée (sinon calculée) */
+function reservoir(c,W,H,t,o){ X.fond(c,W,H,'#f0f9ff','#ffffff'); const lv=o.niveau, stop=o.stopY??118;
  // eau
- const ge=c.createLinearGradient(0,yEau,0,y+h); ge.addColorStop(0,'#7dd3fc'); ge.addColorStop(1,'#0284c7'); c.fillStyle=ge; c.fillRect(x,yEau,w,y+h-yEau);
- c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2; c.beginPath(); for(let k=0;k<=w;k+=6) c.lineTo(x+k,yEau+2*Math.sin(k/14+Date.now()/400)); c.stroke();
- // couvercle, bouton poussoir
- c.fillStyle='#e2e8f0'; c.beginPath(); c.roundRect(x-20,y-24,w+40,16,8); c.fill(); c.strokeStyle='#94a3b8'; c.lineWidth=1.5; c.stroke(); c.fillStyle='#cbd5e1'; c.beginPath(); c.roundRect(x+w/2-26,y-34,52,12,6); c.fill();
- // soupape de vidange au fond
- c.fillStyle='#475569'; c.fillRect(x+w/2-40,y+h-6,80,8); c.fillStyle='#334155'; c.fillRect(x+w/2-16,y+h+2,32,14);
+ const g=c.createLinearGradient(0,lv,0,TK.y1); g.addColorStop(0,'rgba(56,189,248,.55)'); g.addColorStop(1,'rgba(2,132,199,.65)'); c.fillStyle=g;
+ c.beginPath(); c.moveTo(TK.x0,TK.y1); c.lineTo(TK.x0,lv); for(let x=TK.x0;x<=TK.x1;x+=10) c.lineTo(x,lv+Math.sin(x/22+t*3)*2); c.lineTo(TK.x1,TK.y1); c.closePath(); c.fill();
+ // réservoir
+ c.strokeStyle='#334155'; c.lineWidth=5; c.beginPath(); c.moveTo(TK.x0,TK.y0); c.lineTo(TK.x0,TK.y1); c.lineTo(TK.x1,TK.y1); c.lineTo(TK.x1,TK.y0); c.stroke();
  // trop-plein
- const xt=x+w-70; c.fillStyle='#94a3b8'; c.fillRect(xt-5,y+26,10,h-26); c.fillStyle='#64748b'; c.beginPath(); c.ellipse(xt,y+26,7,3,0,0,6.284); c.fill();
- // arrivée d'eau + robinet flotteur
- const xa=x+46; const gt=c.createLinearGradient(xa-6,0,xa+6,0); gt.addColorStop(0,'#64748b'); gt.addColorStop(.5,'#cbd5e1'); gt.addColorStop(1,'#64748b'); c.fillStyle=gt; c.fillRect(xa-6,y-44,12,58);
- c.fillStyle='#334155'; c.beginPath(); c.roundRect(xa-14,y+8,28,18,5); c.fill();
- const ok=ouv>0.05; c.fillStyle=ok?'#16a34a':'#dc2626'; c.beginPath(); c.arc(xa,y+30,6,0,6.284); c.fill();
- if(ok){ const gj=c.createLinearGradient(0,y+34,0,yEau); gj.addColorStop(0,'rgba(56,189,248,.95)'); gj.addColorStop(1,'rgba(56,189,248,.4)'); c.strokeStyle=gj; c.lineWidth=2+5*ouv; c.lineCap='round'; c.beginPath(); c.moveTo(xa,y+36); c.lineTo(xa,yEau-2); c.stroke(); c.lineCap='butt';
-  c.fillStyle='rgba(255,255,255,.8)'; for(let k=0;k<4;k++){ c.beginPath(); c.arc(xa+(k-1.5)*7,yEau+4,2,0,6.284); c.fill(); } }
- // flotteur + tige articulée
- const xp=x+w-118, yf=yEau-12;
- c.strokeStyle='#92400e'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.moveTo(xa+8,y+18); c.lineTo(xp,yf); c.stroke(); c.lineCap='butt';
- c.fillStyle='#78350f'; c.beginPath(); c.arc(xa+8,y+18,5,0,6.284); c.fill(); c.fillStyle='#fde68a'; c.beginPath(); c.arc(xa+8,y+18,2,0,6.284); c.fill();
- const gf=c.createRadialGradient(xp-10,yf-8,3,xp,yf,32); gf.addColorStop(0,'#fde68a'); gf.addColorStop(1,'#f59e0b'); c.save(); c.shadowColor='rgba(15,23,42,.2)'; c.shadowBlur=8; c.fillStyle=gf; c.beginPath(); c.ellipse(xp,yf,30,17,0,0,6.284); c.fill(); c.restore(); c.strokeStyle='#b45309'; c.lineWidth=2; c.beginPath(); c.ellipse(xp,yf,30,17,0,0,6.284); c.stroke();
- if(legendes){ T(c,'flotteur',xp,yf+42,13,'#b45309'); T(c,'clapet',xa+22,y+56,13,ok?'#16a34a':'#dc2626','left'); T(c,'arrivée d’eau',xa-22,y-30,13,'#475569','right'); T(c,'tube de trop-plein',x+w-70,y+16,12,'#64748b'); T(c,'tige articulée',(xa+xp)/2,yf-26,13,'#b45309'); }
- return {x:x,y:y,w:w,h:h,yEau:yEau};
-}
+ const tpx=560; c.fillStyle='#e2e8f0'; c.fillRect(tpx-9,90,18,TK.y1-90); c.strokeStyle='#64748b'; c.lineWidth=2; c.strokeRect(tpx-9,90,18,TK.y1-90);
+ if(o.deborde){ c.fillStyle=CE.eau; for(let k=0;k<5;k++){ const yy=90+((t*120+k*40)%240); c.beginPath(); c.arc(tpx,yy,3,0,7); c.fill(); } }
+ // vidange
+ const vx=470; c.fillStyle='#94a3b8'; c.fillRect(vx-16,TK.y1,32,34); const lev=o.vidange?14:0; c.fillStyle='#475569'; G.boite(c,vx-22,TK.y1-12-lev,44,12,4); c.fill(); c.fillRect(vx-2,TK.y1-60-lev,4,48);
+ if(o.vidange){ c.fillStyle=CE.eau; for(let k=0;k<6;k++){ const yy=TK.y1+((t*200+k*12)%40); c.fillRect(vx-10+((k*7)%20),yy,4,8); } }
+ // arrivée d'eau + robinet
+ c.fillStyle='#94a3b8'; c.fillRect(140,84,80,14); c.fillStyle='#64748b'; G.boite(c,218,76,40,30,6); c.fill();
+ // flotteur : son centre suit la surface, accroché au bras de levier
+ const dy=clamp(lv-PIV[1],-LBR+10,LBR-10); const fx=PIV[0]+Math.sqrt(LBR*LBR-dy*dy), fy=PIV[1]+dy;
+ const ouv=o.ouv??clamp((lv-stop)/36)*(o.fuite?.85:1)+(o.fuite?.15:0);
+ c.strokeStyle='#475569'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.moveTo(PIV[0],PIV[1]); c.lineTo(fx,fy); c.stroke();
+ c.fillStyle='#fff'; c.beginPath(); c.arc(PIV[0],PIV[1],7,0,7); c.fill(); c.strokeStyle='#1f2937'; c.lineWidth=2.5; c.stroke();
+ const gf=c.createRadialGradient(fx-8,fy-8,4,fx,fy,28); gf.addColorStop(0,'#fde68a'); gf.addColorStop(1,'#f59e0b'); c.fillStyle=gf; c.beginPath(); c.ellipse(fx,fy,34,22,0,0,7); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.stroke();
+ // clapet (tige courte qui pousse sur le robinet)
+ c.fillStyle=ouv>.02?CE.ok:CE.ko; G.boite(c,236,106,10,8+ (1-ouv)*0,3); c.fill();
+ if(ouv>.02){ c.fillStyle='rgba(56,189,248,.85)'; const w=3+9*ouv; for(let k=0;k<8;k++){ const yy=114+((t*260+k*30)%Math.max(20,lv-114)); c.beginPath(); c.ellipse(241,yy,w/2,5,0,0,7); c.fill(); } }
+ if(o.labels){ const L=[['robinet',238,46],['pivot',PIV[0]-6,136],['tige',(PIV[0]+fx)/2,(PIV[1]+fy)/2-18],['flotteur',fx+64,fy-30],['trop-plein',660,120],['soupape de vidange',vx+120,TK.y1-28]];
+  L.forEach(([n,x,y],i)=>{ if(i<o.labels) G.pastille(c,n,x,y,CE.f,12.5); }); }
+ if(o.jauge!=null){ X.jauge(c,660,330,140,10,ouv,CE.eauF,'débit d’entrée',Math.round(ouv*100)+' %'); }
+ return {ouv,fy}; }
+creerAnim('dedans','cvDedans','capDedans','ptsDedans',[
+ {dur:5200,caption:'Quatre pièces utiles : flotteur, tige, pivot, robinet. Plus le trop-plein et la vidange.',
+  draw(c,p,W,H,t){ reservoir(c,W,H,t,{niveau:118,labels:Math.floor(p*7.5)}); }},
+ {dur:5600,caption:'On tire la chasse : le réservoir se vide, le flotteur descend, le robinet s’ouvre.',
+  draw(c,p,W,H,t){ reservoir(c,W,H,t,{niveau:118+180*lisse(sous(p,.1,.85)),vidange:p<.92,jauge:1}); }},
+ {dur:7600,caption:'L’eau remonte, le flotteur aussi : le robinet se ferme peu à peu, puis s’arrête.',
+  draw(c,p,W,H,t){ const k=1-Math.pow(1-sous(p,0,.9),2); reservoir(c,W,H,t,{niveau:298-180*k,jauge:1}); if(p>.92) G.pastille(c,'arrêt au bon niveau',410,40,CE.ok,14); }},
+]);
+/* boucle de régulation */
+function boucle(c,W,H,t,o){ X.fond(c,W,H,'#fff7ed','#ffffff');
+ const B=[['NIVEAU D’EAU','ce qu’on veut régler',410,52],['FLOTTEUR','mesurer',680,170],['TIGE + PIVOT','transmettre',410,290],['ROBINET','agir sur le débit',140,170]];
+ const E=['la grandeur réglée','capteur de niveau','programme','électrovanne'];
+ B.forEach(([a,b,x,y],i)=>{ const on=i<o.n; X.carte(c,x-105,y-30,210,60,on?CE.c:'#e2e8f0',o.hl===i,16,on?'#fff':'#f8fafc'); if(on){ G.texte(c,a,x,y-3,CE.f,15); G.texte(c,o.elec&&i?E[i]:b,x,y+18,o.elec&&i?'#2563eb':'#64748b',12.5); } });
+ const A=[[515,70,640,138],[680,202,520,282],[300,282,145,202],[140,138,300,70]];
+ A.forEach((q,i)=>{ if(i<o.n-1||(o.n>=4&&i===3)) X.fl(c,...q,CE.c,2.6,12); });
+ if(o.jeton){ const P=[[410,82],[680,140],[680,200],[410,260],[140,200],[140,140],[410,82]]; const q=X.le_long(P,(t*.25)%1); G.halo(c,q[0],q[1],22,'rgba(14,165,233,.5)'); c.fillStyle=CE.eauF; c.beginPath(); c.arc(q[0],q[1],8,0,7); c.fill(); }
+ if(o.n>=4) G.texte(c,'boucle fermée',410,176,CE.f,16); if(o.elec) G.pastille(c,'même schéma en électronique',410,354,'#2563eb',13); }
+creerAnim('boucle','cvBoucle','capBoucle','ptsBoucle',[
+ {dur:5600,caption:'Le niveau fait bouger le flotteur, qui pousse la tige, qui ferme le robinet.',
+  draw(c,p,W,H,t){ boucle(c,W,H,t,{n:1+Math.floor(sous(p,0,.85)*3.99)}); }},
+ {dur:6400,caption:'Le robinet change le niveau, qui revient au flotteur : la boucle est fermée.',
+  draw(c,p,W,H,t){ boucle(c,W,H,t,{n:4,jeton:true}); }},
+ {dur:5200,caption:'En électronique, le même schéma : capteur, programme, électrovanne.',
+  draw(c,p,W,H,t){ boucle(c,W,H,t,{n:4,elec:true}); }},
+]);
+/* ====== SIMULATEUR ====== */
+(function(){ const cv=document.getElementById('cvSim'); const W=820,H=380,dpr=Math.min(2,devicePixelRatio||1)*1.25; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d');
+ const msg=document.getElementById('simMsg'), sl=document.getElementById('regl'), bF=document.getElementById('bFuite');
+ let lv=118, vid=false, fuite=false, perdu=0, last=performance.now();
+ const cm=y=>(TK.y1-y)/270*25, litres=y=>Math.round(40*15*cm(y)/100)/10;
+ const stopY=()=>TK.y1-(+sl.value)/25*270;
+ sl.addEventListener('input',()=>{ sl.nextElementSibling.textContent=sl.value+' cm'; });
+ document.getElementById('bTire').addEventListener('click',()=>{ vid=true; });
+ bF.addEventListener('click',()=>{ fuite=!fuite; perdu=0; bF.classList.toggle('on',fuite); });
+ function frame(ts){ const dt=Math.min(.05,(ts-last)/1000); last=ts; const t=ts/1000;
+  c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+  const sY=stopY(), over=lv<=94;
+  const r=reservoir(c,W,H,t,{niveau:lv,stopY:sY,vidange:vid,fuite,deborde:over&&fuite,jauge:1});
+  let q=r.ouv*90; if(vid) q-=260; if(over) { q=Math.min(q,0); if(fuite) perdu+=r.ouv*90*dt*0.02; }
+  lv=clamp(lv-q*dt,90,TK.y1-6); if(vid&&lv>=TK.y1-8) vid=false;
+  c.strokeStyle=CE.c; c.setLineDash([6,5]); c.lineWidth=2; c.beginPath(); c.moveTo(TK.x0-30,sY); c.lineTo(TK.x0,sY); c.stroke(); c.setLineDash([]); G.texte(c,'arrêt',TK.x0-36,sY+4,CE.f,12,'right');
+  G.texte(c,litres(lv).toFixed(1).replace('.',',')+' L dans le réservoir',710,60,'#0f172a',14);
+  msg.style.color=fuite?'#b91c1c':'#334155';
+  msg.textContent=fuite?(over?'Le clapet fuit : l’eau part sans arrêt dans le trop-plein. '+perdu.toFixed(1).replace('.',',')+' L perdus.':'Le clapet fuit : il ne se ferme jamais complètement.')
+   :vid?'Vidange en cours…':r.ouv>.02?'Remplissage : le robinet se ferme à mesure que le flotteur monte.':'Arrêté à '+litres(lv).toFixed(1).replace('.',',')+' L. Règle le flotteur et recommence.';
+  requestAnimationFrame(frame); }
+ sl.dispatchEvent(new Event('input')); requestAnimationFrame(frame); })();
 
-/* ═══════════ 2 · schéma légendé ═══════════ */
-(function(){
- const c=document.getElementById('cv1').getContext('2d');
- /* reservoir() repeint le fond : le titre doit être tracé APRÈS, sinon il est effacé. */
- reservoir(c,860,350,0.82,0,true);
- /* titre a GAUCHE : centre, il touchait l'etiquette « arrivee d'eau » */
- T(c,'LES QUATRE PIÈCES DU MÉCANISME',20,26,15,'#155e75','left');
-})();
-
-/* ═══════════ 3 · animation du cycle ═══════════ */
-(function(){
- const cv=document.getElementById('cv2'), c=cv.getContext('2d');
- let niv=0.85, phase='repos', t=0, pause=false, fuite=false;
- const SEUIL=0.85;
- function ouverture(){
-  /* Le clapet se ferme PROGRESSIVEMENT : plus le niveau approche du seuil,
-     plus l'ouverture diminue. C'est ce qui évite l'arrêt brutal. */
-  const e=(SEUIL-niv)/0.35;
-  return Math.max(0,Math.min(1,e));
- }
- document.getElementById('btnChasse').addEventListener('click',function(){
-  if(phase==='repos'){ phase='vidange'; }
- });
- document.getElementById('btnPause').addEventListener('click',function(){
-  pause=!pause; this.textContent=pause?'Reprendre':'Pause';
- });
- document.getElementById('btnFuite').addEventListener('click',function(){
-  fuite=!fuite; this.textContent=fuite?'Réparer le clapet':'Simuler un clapet qui fuit';
- });
- function boucle(){
-  requestAnimationFrame(boucle);
-  if(!pause){
-   t+=0.016;
-   if(phase==='vidange'){ niv-=0.012; if(niv<=0.05){ niv=0.05; phase='remplissage'; } }
-   else { niv+=0.0035*ouverture(); if(fuite) niv+=0.0016;
-          if(niv>=SEUIL && !fuite) phase='repos'; }
-   if(niv>0.97) niv=0.97;
-  }
-  const ouv= phase==='vidange'? 0 : ouverture();
-  const g=reservoir(c,860,380,niv,ouv,false);
-  T(c,'LE CYCLE COMPLET',430,28,15,'#155e75');
-  /* bandeau d'état */
-  const etat = phase==='vidange' ? 'Vidange : le réservoir se vide'
-            : (phase==='repos' ? 'Équilibre : le clapet est fermé, plus rien ne rentre'
-                               : 'Remplissage : le clapet se referme peu à peu');
-  T(c,etat,430,356,14, phase==='repos'?'#16a34a':'#b45309');
-  /* jauge d'ouverture */
-  const bx=620, by=110;
-  T(c,'ouverture du clapet',bx+60,by-14,12,'#64748b');
-  c.fillStyle='#e2e8f0'; c.fillRect(bx,by,120,14);
-  c.fillStyle= ouv>0.05?'#16a34a':'#dc2626'; c.fillRect(bx,by,120*ouv,14);
-  T(c,Math.round(ouv*100)+' %',bx+60,by+32,13,'#334155');
-  if(fuite){
-   T(c,'CLAPET QUI FUIT : le niveau ne se stabilise plus,',bx+60,by+70,12,'#dc2626');
-   T(c,'le trop-plein évacue en continu.',bx+60,by+88,12,'#dc2626');
-  }
- }
- requestAnimationFrame(boucle);
-})();
-
-/* ═══════════ 4 · la boucle de régulation ═══════════ */
-(function(){
- const c=document.getElementById('cv3').getContext('2d');
- c.fillStyle='#fff'; c.fillRect(0,0,860,250);
- T(c,'UNE BOUCLE FERMÉE : LA SORTIE AGIT SUR L’ENTRÉE',430,28,15,'#155e75');
- const B=[['NIVEAU D’EAU','la grandeur réglée',80],
-          ['FLOTTEUR','il mesure',280],
-          ['TIGE','elle transmet',480],
-          ['CLAPET','il agit',680]];
- const w=150,h=60,y=90;
- B.forEach(function(b,i){
-  const x=b[2];
-  cadre(c,x,y,w,h,'#0e7490');
-  T(c,b[0],x+w/2,y+26,12.5,'#155e75');
-  T(c,b[1],x+w/2,y+45,11.5,'#5b544a');
-  if(i<B.length-1) FLECHE(c,x+w+3,y+h/2,x+B[i+1][2]-3,y+h/2,3,'#0e7490');
- });
- /* retour : du clapet vers le niveau */
- c.strokeStyle='#ea580c'; c.lineWidth=3; c.lineCap='butt';
- c.beginPath(); c.moveTo(680+w/2,y+h); c.lineTo(680+w/2,200); c.lineTo(80+w/2,200); c.stroke();
- FLECHE(c,80+w/2,200,80+w/2,y+h+3,3,'#ea580c');
- T(c,'le clapet règle le débit, donc le niveau : la boucle est fermée',430,224,13,'#9a3412');
+/* ====== EXERCICES : réponses vérifiables ====== */
+(function(){ const Z=document.getElementById('qz'); if(!Z) return; const Q=window.CM_QZ;
+ const norm=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+ Z.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="qt">${i+1}. ${q.q}</div>`+(q.opts?`<div class="opts">${q.opts.map((o,k)=>`<label><input type="radio" name="r${i}" value="${k}">${o}</label>`).join('')}</div>`:`<input class="num" inputmode="decimal" id="n${i}" autocomplete="off"><span class="u">${q.u||''}</span>`)+`<div class="fb"></div></div>`).join('')+
+  `<div class="qbar"><button class="cbtn on" id="qv">Valider mes réponses</button><span class="qscore" id="qs"></span></div>`;
+ document.getElementById('qv').addEventListener('click',()=>{ let ok=0;
+  Q.forEach((q,i)=>{ const el=document.getElementById('q'+i); let bon;
+   if(q.opts){ const r=el.querySelector('input:checked'); bon=r&&+r.value===q.a; }
+   else { const v=norm(document.getElementById('n'+i).value); bon=!isNaN(v)&&Math.abs(v-q.a)<=(q.tol||0)+1e-9; }
+   el.classList.toggle('ok',!!bon); el.classList.toggle('ko',!bon); el.querySelector('.fb').textContent=bon?'Juste. '+(q.ex||''):'Pas encore. '+(q.aide||'Relis l’animation correspondante.');
+   if(bon) ok++; });
+  document.getElementById('qs').textContent=ok+' / '+Q.length; });
 })();
 
-/* ═══════════ 6 · exercices ═══════════ */
-const Q=[
- {q:"Dans la chasse d’eau, quel élément joue le rôle de CAPTEUR ?",
-  r:["le clapet","le flotteur","le tube de trop-plein"],b:1,
-  ex:"Le flotteur suit la surface de l’eau : sa position renseigne directement sur le niveau. C’est un capteur mécanique."},
- {q:"Pourquoi le remplissage ralentit-il avant de s’arrêter ?",
-  r:["parce que la pression de l’eau baisse","parce que le tube de trop-plein aspire l’eau","parce que le clapet se ferme peu à peu à mesure que le flotteur monte"],b:2,
-  ex:"L’ouverture du clapet dépend de la position du flotteur. Plus le niveau monte, moins le clapet est ouvert : l’arrêt est progressif, jamais brutal."},
- {q:"Qu’appelle-t-on une boucle FERMÉE ?",
-  r:["un système où la sortie agit en retour sur la commande","un système étanche à l’eau","un système qui fonctionne en circuit d’eau fermé"],b:0,
-  ex:"Le niveau commande le clapet, qui règle le débit, qui fait monter le niveau. L’information revient sur la commande : le système se corrige tout seul."},
- {q:"À quoi sert le tube de trop-plein ?",
-  r:["à régler le niveau normal du réservoir","à évacuer l’eau si le clapet ne ferme plus","à accélérer le remplissage"],b:1,
-  ex:"C’est une sécurité, pas un organe de réglage. Si le clapet fuit, l’eau part par le trop-plein au lieu d’inonder la pièce — d’où le bruit d’écoulement permanent des chasses défectueuses."}
-];
-(function(){
- const z=document.getElementById('questions');
- const choix=new Array(Q.length).fill(-1);
- Q.forEach(function(o,i){
-  const d=document.createElement('div'); d.style.margin='14px 0';
-  const h=document.createElement('p'); h.innerHTML='<b>'+(i+1)+'.</b> '+o.q; d.appendChild(h);
-  const r=document.createElement('div'); r.className='rep';
-  o.r.forEach(function(txt,j){
-   const b=document.createElement('button'); b.type='button'; b.textContent=txt;
-   b.addEventListener('click',function(){
-    if(b.disabled) return;
-    choix[i]=j;
-    [].forEach.call(r.children,function(x){x.style.fontWeight='';});
-    b.style.fontWeight='800';
-   });
-   r.appendChild(b);
-  });
-  d.appendChild(r); z.appendChild(d);
- });
- document.getElementById('verifier').addEventListener('click',function(){
-  let n=0;
-  document.querySelectorAll('#questions .rep').forEach(function(r,i){
-   [].forEach.call(r.children,function(b,j){
-    b.disabled=true;
-    if(j===Q[i].b) b.classList.add('bon');
-    else if(choix[i]===j) b.classList.add('faux');
-   });
-   if(choix[i]===Q[i].b) n++;
-   const e=document.createElement('div');
-   e.className='verdict '+(choix[i]===Q[i].b?'ok':'ko');
-   e.textContent=Q[i].ex;
-   r.parentNode.appendChild(e);
-  });
-  const b=document.getElementById('bilanQ');
-  b.className='retenir';
-  b.innerHTML='<b>'+n+' bonne(s) réponse(s) sur '+Q.length+'.</b> '+
-   (n===Q.length ? 'Tu as reconnu la boucle de régulation : c’est ce schéma qu’il faut savoir retrouver ailleurs.'
-                 : 'Relis la partie 4 : mesurer, comparer, agir — puis recommencer.');
-  this.disabled=true;
- });
-})();
-</script>
-<script id="sommaire-js">
-(function(){ const secs=[...document.querySelectorAll('section.bloc')].filter(s=>s.querySelector('h2')); if(secs.length<3) return;
- const nav=document.createElement('nav'); nav.className='sommaire'; nav.setAttribute('aria-label','Sommaire');
- secs.forEach((s,k)=>{ if(!s.id) s.id='bloc'+k; const h=s.querySelector('h2'), n=h.querySelector('.num'); const t=h.textContent.replace(n?n.textContent:'','').trim();
-  const a=document.createElement('a'); a.href='#'+s.id; a.innerHTML='<i></i><span></span>'; a.querySelector('i').textContent=n?n.textContent:(k===0?'·':'✎'); a.querySelector('span').textContent=t; nav.appendChild(a); });
- document.body.appendChild(nav); const L=[...nav.children];
- const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const i=secs.indexOf(e.target); L.forEach((a,k)=>a.classList.toggle('on',k===i)); } }),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>io.observe(s));
-})();
+/* ====== TRACE ÉCRITE ====== */
+(function(){ const cv=document.getElementById('cvTrace'); if(!cv) return; const W=860,H=200,dpr=2.5; cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+ const B=window.CM_TR.b, A='#b45309', F='#92400e';
+ const dessin=()=>{ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H); G.texte(c,window.CM_TR.t,430,28,F,14.5);
+  const n=B.length, m=24, e=30, w=Math.floor((W-2*m-(n-1)*e)/n);
+  B.forEach((b,i)=>{ const x=m+i*(w+e); c.save(); c.shadowColor='rgba(180,83,9,.18)'; c.shadowBlur=10; c.shadowOffsetY=3; const g=c.createLinearGradient(0,58,0,126); g.addColorStop(0,'#fffbeb'); g.addColorStop(1,'#fde9c8'); c.fillStyle=g; G.boite(c,x,58,w,68,14); c.fill(); c.restore();
+   c.strokeStyle=A; c.lineWidth=2; G.boite(c,x,58,w,68,14); c.stroke(); G.texte(c,b[0],x+w/2,88,F,13); G.texte(c,b[1],x+w/2,108,'#6b5a45',11.5);
+   if(i<n-1) X.fl(c,x+w+4,92,x+w+e-4,92,A,2.6,10); });
+  G.texte(c,window.CM_TR.bas,430,168,'#475569',13.5); };
+ dessin(); document.fonts&&document.fonts.ready&&document.fonts.ready.then(dessin); })();
+
+/* ---------- Boutons + menu + clavier ---------- */
+document.querySelectorAll('button[data-prev]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.prev].precedent()));
+document.querySelectorAll('button[data-next]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.next].suivant()));
+document.querySelectorAll('button[data-anim]').forEach(b => b.addEventListener('click', () => ANIMS[b.dataset.anim].rejouer()));
+const slideAnim = {"s3": "dedans", "s5": "boucle"};
+const obsAnim = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting && slideAnim[en.target.id]) ANIMS[slideAnim[en.target.id]].demarrer(); }); }, { threshold: 0.5 });
+Object.keys(slideAnim).forEach(id => obsAnim.observe(document.getElementById(id)));
+const liens = [...document.querySelectorAll('#menu a')];
+const obsMenu = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) liens.forEach(a => a.classList.toggle('actif', a.getAttribute('href') === '#' + en.target.id)); }); }, { threshold: 0.5 });
+document.querySelectorAll('section.slide').forEach(s => obsMenu.observe(s));
+const slides = [...document.querySelectorAll('section.slide')];
+function slideCourante() { const y = window.scrollY + window.innerHeight / 2; let best = 0; slides.forEach((s, i) => { if (s.offsetTop < y) best = i; }); return best; }
+document.addEventListener('keydown', e => { if (e.target.closest('input')) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); slides[Math.min(slides.length - 1, slideCourante() + 1)].scrollIntoView({ behavior: 'smooth' }); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); slides[Math.max(0, slideCourante() - 1)].scrollIntoView({ behavior: 'smooth' }); }
+});
 </script>
 </body>
 </html>

@@ -29,7 +29,7 @@ _aut = [s for s in sections if s['name'].startswith(_AUTRES)]
 if _aut:
     _pos = sections.index(_aut[0])
     sections = [s for s in sections if s not in _aut]
-    sections.append(dict(badge='…', name='Autres', color='#475569', cards=[c for s in _aut for c in s['cards']]))
+    sections.append(dict(badge='…', name='Autres', color='#475569', cards=[dict(c, sb=s['badge']) for s in _aut for c in s['cards']]))
 prof = soup.select_one('.prof .boite')
 
 # ---------------- icônes (traits, 24×24) ----------------
@@ -143,7 +143,7 @@ def card(c):
     search = E((c['title'] + ' ' + c['desc']).lower())
     import unicodedata
     base = unicodedata.normalize('NFD', c['title'].split('—')[-1] if c['title'].startswith('CAPET') else c['title'].split('—')[0]).encode('ascii', 'ignore').decode().lower()
-    slug = re.sub(r'[^a-z0-9]+', '-', base).strip('-')[:40].strip('-') + '-' + (re.sub(r'[^a-z0-9]', '', SECNAME[1].lower()) or 'bonus')  #[1].lower()) or 'bonus'))
+    slug = re.sub(r'[^a-z0-9]+', '-', base).strip('-')[:40].strip('-') + '-' + (re.sub(r'[^a-z0-9]', '', c.get('sb', SECNAME[1]).lower()) or 'bonus')  #[1].lower()) or 'bonus'))
     while any(x[0] == slug for x in SLUGS): slug += '-b'
     SLUGS.append((slug, c['title'], c['desc'], SECNAME[0], c['accent']))
     img = next((f'img/portail/{slug}.{ext}' for ext in ('webp', 'jpg', 'png') if os.path.exists(os.path.join(REPO, f'img/portail/{slug}.{ext}'))), None)

@@ -16,6 +16,17 @@
 
 
 
+## Comment ça marche ? — refonte complète (17/12/2026)
+
+- Portail : Mathématiques, Bac Pro MFER, Entraînement quotidien et Comment ça marche regroupés dans l’onglet
+  « Autres » (fusion faite dans `_outils/index_gen.py`, qui garde le badge d’origine pour les images).
+- Les 7 cours refaits au gabarit moderne (menu latéral, animations en phases, simulateur, exercices vérifiés,
+  trace écrite) : roue de tramway, serrure, chasse d’eau, thermostat de radiateur (tête à cire), différentiel,
+  épingle à linge, fermeture éclair. Générateur `_outils/cm/build_cm.py`, contenus `_outils/cm/cm_data.py`,
+  dessins `_outils/cm/scenes/<objet>.js`. Moteur et thème repris de `01_cours_cao.html`.
+- Une page de séquence par objet (`00_hub_<objet>.html`), thème moderne des sujets DNB `05_brevet_*` et du
+  catalogue : `_outils/cm/build_hubs_dnb.py` (relançable).
+- Index : une carte par objet + le catalogue (`_outils/index_source.html`).
 
 ## Anglais 4e — le prétérit, « Mystery at the Tower » (17/12/2026)
 
