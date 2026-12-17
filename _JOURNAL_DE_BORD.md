@@ -47,6 +47,10 @@
   Paires « verbe, prétérit » enregistrées mot par mot avec 0,7 s de pause.
 - `06_exercices_projetes_preterit_anglais.html` : 12 exercices courts projetés, réponse sur copie, passage
   automatique à l'exercice suivant (3 à 10 min, 5 par défaut), mode correction.
+- `07_prononciation_preterit_anglais.html` : entraînement à la maison. Reconnaissance vocale du navigateur (SpeechRecognition,
+  en-GB, 5 alternatives) ; règles par type (-ed /t/ /d/ : syllabe en trop ou fin manquante ; /ɪd/ : syllabe manquante ;
+  irréguliers : base verbale) puis alignement lettre à lettre pour désigner la syllabe fautive. MediaRecorder pour se réécouter.
+- Habillage : dégradés clairs, cartes en verre, liseré britannique sous le bandeau (feuille `theme` ajoutée à chaque page).
 - Bandeaux au nom de Mme Torres. Sources de travail hors dépôt (build, gabarits) : fichiers à éditer directement ici.
 
 ## Arcade : portail de tous les jeux (07/12/2026)
