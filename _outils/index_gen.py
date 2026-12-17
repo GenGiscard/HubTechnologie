@@ -23,6 +23,13 @@ for sec in soup.select('section.niveau'):
         links = [(a.get_text(' ', strip=True), a.get('href', ''), a.get('target') == '_blank') for a in c.select('.ressources a, .liens a')]
         S['cards'].append(dict(title=h3.get_text(' ', strip=True), href=ta.get('href') if ta else (links[0][1] if links else '#'), desc=d.get_text(' ', strip=True) if d else '', accent=col(am.group(1) if am else S['color']), links=links))
     sections.append(S)
+# Onglets secondaires regroupés dans « Autres »
+_AUTRES = ('Mathématiques', 'Bac Pro MFER', 'Entraînement quotidien', 'Comment ça marche')
+_aut = [s for s in sections if s['name'].startswith(_AUTRES)]
+if _aut:
+    _pos = sections.index(_aut[0])
+    sections = [s for s in sections if s not in _aut]
+    sections.append(dict(badge='…', name='Autres', color='#475569', cards=[c for s in _aut for c in s['cards']]))
 prof = soup.select_one('.prof .boite')
 
 # ---------------- icônes (traits, 24×24) ----------------
@@ -150,7 +157,7 @@ def card(c):
   <a class="go" href="{E(main)}">{'Ouvrir la séquence' if hub else 'Ouvrir'}{arrow}</a></div>
 </article>'''
 
-SID = lambda i, s: 'niv-' + re.sub(r'[^a-z0-9]+', '-', s['badge'].lower()).strip('-') + ('' if s['badge'] not in ('M', '+') else str(i))
+SID = lambda i, s: 'niv-autres' if s['name'] == 'Autres' else 'niv-' + re.sub(r'[^a-z0-9]+', '-', s['badge'].lower()).strip('-') + ('' if s['badge'] not in ('M', '+') else str(i))
 nav = ''.join(f'<a href="#{SID(i, s)}" role="tab" data-tab="{SID(i, s)}" style="--a:{s["color"]}"><b>{E(s["badge"])}</b>{E(s["name"].split("—")[0].strip())}<i>{len(s["cards"])}</i></a>' for i, s in enumerate(sections))
 body = ''
 for i, s in enumerate(sections):
@@ -383,7 +390,7 @@ a:focus-visible,input:focus-visible{{outline:3px solid #f59e0b;outline-offset:2p
   if(scroll){{const n=document.querySelector('nav.niv');const y=n.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({{top:y}});}} }}
  tabs.forEach(a=>a.addEventListener('click',e=>{{e.preventDefault();if(q.value){{q.value='';q.dispatchEvent(new Event('input'));}}history.replaceState(null,'','#'+a.dataset.tab);show(a.dataset.tab,true);}}));
  window.__montrerNiveau=id=>show(id,false);
- let init=location.hash.slice(1); if(!init){{try{{init=localStorage.getItem('portail_onglet')}}catch(e){{}}}} show(init||secs[0].id,false);
+ let init=location.hash.slice(1); if(!init){{try{{init=localStorage.getItem('portail_onglet')}}catch(e){{}}}} if(/^niv-(m\\d*|bp|en|cm)$/.test(init||''))init='niv-autres'; show(init||secs[0].id,false);
  q.addEventListener('input',()=>document.body.classList.toggle('rech',!!q.value.trim()));
  addEventListener('keydown',e=>{{ if(e.key==='/'&&document.activeElement!==q){{ e.preventDefault(); q.focus(); }} }});
 }}
