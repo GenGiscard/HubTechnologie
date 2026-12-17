@@ -41,8 +41,10 @@
   (la mission 10 est déjà la construction de A à Z, sur papier).
 - Explications en français, exemples et phrases à travailler en anglais.
 - Voix : enregistrements Kokoro (voix britannique « bf_emma », modèle kokoro-onnx v1.0 téléchargé depuis GitHub),
-  MP3 intégrés en base64 (`AUDIO_EMMA`, clé = phrase exacte passée à `dire()`). Voix du navigateur en secours
-  si une phrase n'a pas d'enregistrement : toute nouvelle phrase prononcée doit être enregistrée.
+  puis quatre voix au choix (emma, isabella, george, lewis) ou aucune. MP3 en base64 dans
+  `audio_preterit_anglais_<voix>.js` (objet `AUDIO_VOIX.<voix>`, clé = phrase exacte passée à `dire()`), chargés à la demande.
+  Plus de voix du navigateur : toute nouvelle phrase prononcée doit être enregistrée dans les quatre fichiers.
+  Paires « verbe, prétérit » enregistrées mot par mot avec 0,7 s de pause.
 - `06_exercices_projetes_preterit_anglais.html` : 12 exercices courts projetés, réponse sur copie, passage
   automatique à l'exercice suivant (3 à 10 min, 5 par défaut), mode correction.
 - Bandeaux au nom de Mme Torres. Sources de travail hors dépôt (build, gabarits) : fichiers à éditer directement ici.
