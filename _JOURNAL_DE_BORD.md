@@ -50,6 +50,8 @@
 - `07_prononciation_preterit_anglais.html` : entraînement à la maison. Reconnaissance vocale du navigateur (SpeechRecognition,
   en-GB, 5 alternatives) ; règles par type (-ed /t/ /d/ : syllabe en trop ou fin manquante ; /ɪd/ : syllabe manquante ;
   irréguliers : base verbale) puis alignement lettre à lettre pour désigner la syllabe fautive. MediaRecorder pour se réécouter.
+- Illustrations générées avec Gemini (compte de Mat), même style : `img/anglais/` (tour, joyaux, suspects + portraits découpés,
+  bureau, rue). Utilisées dans l'animation d'intro du cours, les fonds de diapositives, les bannières et les cartes du TP.
 - Habillage : dégradés clairs, cartes en verre, liseré britannique sous le bandeau (feuille `theme` ajoutée à chaque page).
 - Bandeaux au nom de Mme Torres. Sources de travail hors dépôt (build, gabarits) : fichiers à éditer directement ici.
 

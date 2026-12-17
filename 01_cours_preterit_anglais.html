@@ -175,7 +175,7 @@ h2{color:#1e3a8a}
 <main>
 
 <!-- ===== 0 : INTRO ===== -->
-<section class="slide" id="s0">
+<section class="slide" id="s0" style="background:linear-gradient(90deg,rgba(248,250,255,.97) 0%,rgba(248,250,255,.9) 45%,rgba(248,250,255,.55) 100%),url(img/anglais/tour.webp) center/cover">
  <div class="eyebrow">Anglais · 4e · Le prétérit simple</div>
  <div class="duo">
   <div>
@@ -360,7 +360,7 @@ h2{color:#1e3a8a}
 </section>
 
 <!-- ===== 11 : EXERCICES ===== -->
-<section class="slide" id="s11">
+<section class="slide" id="s11" style="background:linear-gradient(180deg,rgba(248,250,255,.94),rgba(248,250,255,.9)),url(img/anglais/rue.webp) center/cover">
  <div class="titre"><span class="n">11</span><h2>Exercices</h2></div>
  <p class="chapeau">Huit questions, une seule bonne réponse par question.</p>
  <div class="qcm" id="qcm"></div>
@@ -368,7 +368,7 @@ h2{color:#1e3a8a}
 </section>
 
 <!-- ===== 12 : RETENIR ===== -->
-<section class="slide" id="s12">
+<section class="slide" id="s12" style="background:linear-gradient(180deg,rgba(255,251,240,.93),rgba(255,251,240,.88)),url(img/anglais/bureau.webp) center/cover">
  <div class="titre"><span class="n">✓</span><h2>À retenir</h2></div>
  <div class="retenir">
   <h3>Le prétérit : une action terminée, à un moment passé</h3>
@@ -507,16 +507,32 @@ function perso(c,x,y,col,prop,s=1){c.save();c.translate(x,y);c.scale(s,s);c.stro
  c.restore();}
 function gardien(c,x,y,t){perso(c,x,y,'#fecaca','');c.save();c.fillStyle='#991b1b';c.fillRect(x-14,y-56,28,8);c.fillRect(x-10,y-64,20,9);c.restore();
  c.save();c.globalAlpha=.25+.1*Math.sin(t*5);c.fillStyle='#fde047';c.beginPath();c.moveTo(x+22,y-8);c.lineTo(x+130,y-50);c.lineTo(x+130,y+30);c.closePath();c.fill();c.restore();}
+/* l'introduction utilise les illustrations (img/anglais/*.webp) ; repli sur le dessin si une image manque */
+const ILLU={};['tour','joyaux','suspects'].forEach(n=>{const im=new Image();im.src='img/anglais/'+n+'.webp';ILLU[n]=im;});
+const pret=n=>ILLU[n]&&ILLU[n].complete&&ILLU[n].naturalWidth>0;
+function couvre(c,im,W,H,zoom=1,dx=0){const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*zoom,w=im.naturalWidth*r,h=im.naturalHeight*r;c.drawImage(im,(W-w)/2+dx,(H-h)/2,w,h);}
+function diamant(c,x,y,t,a){c.save();c.globalAlpha=a;const s=1+Math.sin(t*4)*.05;c.translate(x,y);c.scale(s*1.2,s*1.2);
+ c.shadowColor='rgba(96,165,250,.9)';c.shadowBlur=22;c.fillStyle='#93c5fd';c.strokeStyle='#1d4ed8';c.lineWidth=2;
+ c.beginPath();c.moveTo(-22,-8);c.lineTo(-12,-20);c.lineTo(12,-20);c.lineTo(22,-8);c.lineTo(0,22);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+ c.beginPath();c.moveTo(-22,-8);c.lineTo(22,-8);c.moveTo(-6,-20);c.lineTo(-10,-8);c.lineTo(0,22);c.lineTo(10,-8);c.lineTo(6,-20);c.stroke();
+ c.strokeStyle='#fde047';c.lineWidth=2.5;for(let k=0;k<4;k++){const an=t*2+k*Math.PI/2;c.beginPath();c.moveTo(Math.cos(an)*30,Math.sin(an)*30);c.lineTo(Math.cos(an)*40,Math.sin(an)*40);c.stroke();}c.restore();}
 creerAnim('intro','cvIntro','capIntro','ptsIntro',[
- {dur:2600,caption:'Samedi soir, 21 h 40, à la Tour de Londres.',draw(c,p,W,H,t){ciel(c,W,H);tour(c);vitrine(c,0,t);[[160,90],[230,70],[330,96]].forEach((b,k)=>corbeau(c,b[0]+Math.sin(t+k)*10,b[1],t,k));
-  c.globalAlpha=lisse(sous(p,.2,.6));G.pastille(c,'Saturday, 9:40 pm',450,410,ENC,17);c.globalAlpha=1;}},
- {dur:3200,caption:'21 h 45 : le gardien entend un bruit. Le diamant a disparu !',dire:'The diamond disappeared!',draw(c,p,W,H,t){ciel(c,W,H);tour(c);vitrine(c,lisse(sous(p,.1,.5)),t);
-  gardien(c,mx(-40,450,lisse(sous(p,.3,.8))),330,t);c.globalAlpha=lisse(sous(p,.5,.8));G.pastille(c,'The diamond disappeared!',450,410,ROUGE,18);c.globalAlpha=1;}},
- {dur:3400,caption:'Quatre suspects. Pour savoir ce qu\'ils ont fait, il faut parler au prétérit.',draw(c,p,W,H,t){ciel(c,W,H);tour(c);vitrine(c,1,t);
-  c.fillStyle='rgba(248,250,252,.86)';c.fillRect(0,0,W,H);
-  const S=[['Mr Black','#e2e8f0','cravate'],['Miss Rose','#fce7f3','photo'],['Tom Baker','#fef3c7','toque'],['Lady Grey','#ede9fe','parapluie']];
-  S.forEach((s,k)=>{const q=lisse(sous(p,.1+k*.15,.35+k*.15));if(q<=0)return;c.globalAlpha=q;const x=150+k*200,y=mx(330,230,q);perso(c,x,y,s[1],s[2],1.5);G.texte(c,s[0],x,y+70,ENC,20);c.globalAlpha=1;});
-  const r=lisse(sous(p,.75,1));if(r>0){c.globalAlpha=r;G.pastille(c,'What did they do last Saturday?',450,410,BLEU,19);c.globalAlpha=1;}}}
+ {dur:3400,caption:'Samedi soir, 21 h 40, à la Tour de Londres.',draw(c,p,W,H,t){
+  if(pret('tour'))couvre(c,ILLU.tour,W,H,1+.06*p);else{ciel(c,W,H);tour(c);vitrine(c,0,t);}
+  c.globalAlpha=lisse(sous(p,.25,.6));G.pastille(c,'Saturday, 9:40 pm',W/2,H-36,ENC,18,'rgba(255,255,255,.92)');c.globalAlpha=1;}},
+ {dur:3600,caption:'21 h 45 : le gardien entend un bruit. Le diamant a disparu !',dire:'The diamond disappeared!',draw(c,p,W,H,t){
+  if(pret('joyaux')){couvre(c,ILLU.joyaux,W,H,1.04-.04*p);const r=Math.max(W/ILLU.joyaux.naturalWidth,H/ILLU.joyaux.naturalHeight)*(1.04-.04*p),w=ILLU.joyaux.naturalWidth*r,h=ILLU.joyaux.naturalHeight*r;
+   const x=(W-w)/2+.497*w,y=(H-h)/2+.555*h;const q=lisse(sous(p,.2,.55));diamant(c,x,y,t,1-q);
+   if(q>.6){c.globalAlpha=lisse(sous(p,.55,.75));G.texte(c,'?',x,y+18,ROUGE,72);c.globalAlpha=1;}}
+  else{ciel(c,W,H);tour(c);vitrine(c,lisse(sous(p,.1,.5)),t);}
+  c.globalAlpha=lisse(sous(p,.6,.85));G.pastille(c,'The diamond disappeared!',W/2,H-36,ROUGE,19,'rgba(255,255,255,.94)');c.globalAlpha=1;}},
+ {dur:3800,caption:'Quatre suspects. Pour savoir ce qu\'ils ont fait, il faut parler au prétérit.',draw(c,p,W,H,t){
+  if(pret('suspects')){c.fillStyle='#fbf6ea';c.fillRect(0,0,W,H);const q=lisse(sous(p,0,.4));c.globalAlpha=q;couvre(c,ILLU.suspects,W,H,1,(1-q)*60);c.globalAlpha=1;
+   const N=['Mr Black','Miss Rose','Tom Baker','Lady Grey'],X=[.15,.377,.623,.86];
+   const r=Math.max(W/ILLU.suspects.naturalWidth,H/ILLU.suspects.naturalHeight),w=ILLU.suspects.naturalWidth*r;
+   N.forEach((n,k)=>{const a=lisse(sous(p,.3+k*.1,.5+k*.1));if(a<=0)return;c.globalAlpha=a;G.pastille(c,n,(W-w)/2+X[k]*w,H-92,ENC,17,'rgba(255,255,255,.95)');c.globalAlpha=1;});}
+  else{ciel(c,W,H);}
+  const r2=lisse(sous(p,.75,1));if(r2>0){c.globalAlpha=r2;G.pastille(c,'What did they do last Saturday?',W/2,H-36,BLEU,19,'rgba(255,255,255,.95)');c.globalAlpha=1;}}}
 ]);
 
 /* ===== 1 : repères de temps ===== */
