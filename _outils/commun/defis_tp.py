@@ -339,6 +339,12 @@ D('02_tp_calcul_litteral.html', 'Défi final : développe, réduis et calcule de
          intrus=('E = 2x² − 8x + 3x − 12 − 2x − 2', 'E = 2x² − 9x − 10', 'E = 4 − 14 − 10')),
   'Double distributivité puis −2(x − 1) = −2x + 2. On réduit : 2x² − 7x − 10. Pour x = 2 : 8 − 14 − 10 = −16.')
 
+D('02_tp_equations.html', 'Défi final : résous un problème de A à Z',
+  'Cinéma : formule A à 30 € puis 5 € la séance, formule B à 8 € la séance. Pour combien de séances les deux formules coûtent-elles autant ?',
+  LIGNES('Soit x le nombre de séances', '30 + 5x = 8x', '30 = 8x − 5x', '30 = 3x', 'x = 30 ÷ 3 = 10', 'Vérification : 30 + 5 × 10 = 80 et 8 × 10 = 80',
+         intrus=('30 = 13x', 'x = 30 − 3 = 27', '35x = 8x')),
+  'On égale les deux prix : 30 + 5x = 8x. On retire 5x : 30 = 3x, donc x = 10. Les deux formules coûtent 80 € pour 10 séances.')
+
 # =================================================== BIM
 D('02_tp_bim_1_crapauduc.html', 'Défi final : écris le phasage complet de la pose',
   'Range toutes les étapes du chantier du crapauduc, de la préparation au remblai. Le réseau électrique passe dessous.',

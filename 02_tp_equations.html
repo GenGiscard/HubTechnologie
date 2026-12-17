@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP — Équations du premier et du second degré · ESTIC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+.estic-bar{display:flex;align-items:center;gap:14px;background:#fff;border-bottom:3px solid #0e7490;padding:8px 20px}
+.estic-bar img{height:36px}
+.estic-bar b{color:#155e75;font-size:14px}
+.estic-bar span{display:block;font-size:11px;color:#64748b}
+.estic-bar .copy{margin-left:auto;font-size:11px;color:#64748b}
+.btn{background:#0e7490;color:#fff;border:none;border-radius:10px;padding:9px 16px;font:700 15px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:#155e75}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#fff;color:#0e7490;border:2px solid #0e7490}
+.btn-mc{background:#faf5ff;color:#6d28d9;border:2px solid #c4b5fd;border-radius:10px;padding:8px 14px;font:700 14px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.btn-mc:hover{background:#f3e8ff}
+canvas.anim{display:block;width:100%;max-width:880px;height:auto;aspect-ratio:880/360;margin:12px auto;background:#fff;border:1px solid #e9e2d4;border-radius:12px}
+.mc-fond{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mc-fond.ouvert{display:flex}
+.mc-boite{background:#fff;border-radius:18px;max-width:920px;width:100%;max-height:96vh;overflow:auto;padding:18px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mc-tete{display:flex;align-items:center;gap:12px}
+.mc-etiq{background:#7c3aed;color:#fff;font:800 12px 'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.mc-tete h3{color:#155e75;font-size:21px}
+.mc-canvas{display:block;width:100%;height:auto;aspect-ratio:880/360;margin:12px 0;border:1px solid #e9e2d4;border-radius:12px;background:#fff}
+.mc-formule{background:#f8fafc;border-left:5px solid #7c3aed;border-radius:8px;padding:10px 14px;font:700 17px 'Cambria Math','Times New Roman',serif;color:#1f2937;text-align:center}
+.mc-pts{margin:10px 0 0 20px;font-size:15px;line-height:1.75;color:#334155}
+.mc-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+
+:root{--acc:#0e7490;--accf:#155e75;--vert:#16a34a;--rouge:#dc2626;--gris:#64748b;--bord:#e9e2d4}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#fdf9f0;color:#1f2937;line-height:1.55;padding-bottom:90px}
+header.tp{max-width:940px;margin:0 auto;padding:24px 20px 6px;text-align:center}
+header.tp h1{font-size:30px;color:var(--accf)}
+header.tp p{color:#475569;font-size:16px}
+header.tp a{color:var(--acc);font-weight:700}
+.barre{position:sticky;top:0;z-index:10;background:#fdf9f0;padding:10px 20px;border-bottom:1px solid var(--bord)}
+.barre .in{max-width:940px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.progression{display:flex;gap:5px;flex:1}
+.seg{flex:1;height:26px;border-radius:7px;background:#e7e5e4;color:#78716c;font:800 12px 'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center}
+.seg.ok{background:var(--vert);color:#fff}
+.seg.encours{background:#fde68a;color:#92400e}
+.score{font-weight:800;color:var(--accf);white-space:nowrap}
+.score b{color:#ca8a04}
+.acti{max-width:940px;margin:22px auto;padding:0 16px}
+.boite{position:relative;background:#fff;border:1px solid var(--bord);border-radius:18px;padding:20px 24px;overflow:hidden}
+.boite h2{font-size:22px;color:var(--accf);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:var(--acc);color:#fff;border-radius:8px;padding:1px 10px;font-size:17px}
+.diff{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.consigne{font-size:17px;margin:8px 0}
+.consigne b{font-family:'Cambria Math','Times New Roman',serif;font-size:19px}
+.cahiernote{background:#f8fafc;border-left:4px solid var(--gris);border-radius:8px;padding:7px 12px;margin:8px 0;font-size:14.5px;color:#334155}
+.chp{display:grid;grid-template-columns:minmax(150px,280px) 1fr;gap:10px;align-items:center;margin:8px 0}
+.chp label{font-weight:700;color:#334155;font-size:16px}
+.chp label .e{font-size:17px}
+input.math{width:100%;max-width:340px;padding:9px 12px;border:2px solid #cbd5e1;border-radius:10px;font:600 18px 'Segoe UI',sans-serif}
+input.math:focus{outline:none;border-color:var(--acc)}
+input.math.bon{border-color:var(--vert);background:#f0fdf4}
+input.math.faux{border-color:var(--rouge);background:#fef2f2}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.verdict{margin-top:12px;font-size:15.5px;padding:10px 14px;border-radius:10px}
+.verdict:empty{display:none}
+.verdict.ok{background:#f0fdf4;color:#166534}
+.verdict.ko{background:#fef2f2;color:#991b1b}
+.verdict ul{margin:4px 0 0 18px}
+.verrou{position:absolute;inset:0;background:rgba(253,249,240,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;color:#78716c;font-size:16px;z-index:2}
+.cadenas{width:30px;height:24px;background:#a8a29e;border-radius:5px;position:relative;margin-top:14px}
+.cadenas::before{content:'';position:absolute;left:6px;top:-14px;width:18px;height:18px;border:4px solid #a8a29e;border-bottom:none;border-radius:10px 10px 0 0;box-sizing:border-box}
+.fait{display:none;background:#f0fdf4;color:#166534;border-radius:9px;padding:6px 12px;font-weight:800;font-size:14px;margin-top:8px}
+.fait.vu{display:inline-block}
+canvas.fig{display:block;width:100%;max-width:880px;height:auto;aspect-ratio:880/360;margin:10px auto;border:1px solid var(--bord);border-radius:12px;background:#fff}
+.jetons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0;min-height:52px}
+.jet{border:2.5px solid #94a3b8;background:#fff;border-radius:10px;padding:7px 16px;font:800 20px 'Segoe UI',sans-serif;cursor:pointer}
+.jet.sel{border-color:var(--acc);background:#ecfeff;transform:translateY(-3px)}
+.bacs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bac{border:2.5px dashed;border-radius:14px;padding:8px;min-height:110px;cursor:pointer;text-align:center}
+.bac .t{font-weight:800;font-size:15px}
+.bac .zone{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.bac .zone span{border:2px solid;border-radius:8px;padding:3px 10px;font:800 17px 'Segoe UI',sans-serif;background:#fff}
+.bac.secoue{animation:secoue .4s}
+@keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.partie2{display:none}
+.partie2.vu{display:block}
+.cas{border:1px solid var(--bord);border-radius:12px;padding:12px 14px;margin:12px 0}
+.cas .titre{font-weight:800;color:var(--accf);margin-bottom:6px}
+.cas button.ligne{display:block;width:100%;text-align:left;background:#f8fafc;border:2px solid var(--bord);border-radius:10px;padding:8px 14px;margin:5px 0;font:700 18px 'Cambria Math','Times New Roman',serif;cursor:pointer;color:#1f2937}
+.cas button.ligne.aucune{font:700 15px 'Segoe UI',sans-serif;color:var(--gris)}
+.cas button.bon{border-color:var(--vert);background:#f0fdf4}
+.cas button.faux{border-color:var(--rouge);background:#fef2f2}
+.cas .expl{font-size:15px;color:#166534;margin-top:6px}
+.tab-bilan{width:100%;border-collapse:collapse;margin:10px 0;font-size:15.5px}
+.tab-bilan td,.tab-bilan th{border:1px solid var(--bord);padding:6px 10px;text-align:left}
+.tab-bilan th{background:#f8fafc;color:var(--accf)}
+.etoiles{color:#ca8a04;font-weight:800;letter-spacing:2px}
+.clavier{position:fixed;right:14px;bottom:14px;z-index:20;background:#fff;border:1px solid var(--bord);border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px}
+.clavier span{font-size:12px;font-weight:800;color:var(--gris);margin-right:4px}
+.clavier button{min-width:40px;height:38px;border:2px solid #cbd5e1;background:#f8fafc;border-radius:9px;font:800 18px 'Segoe UI',sans-serif;cursor:pointer}
+.clavier button:hover{border-color:var(--acc)}
+@media (max-width:700px){.chp{grid-template-columns:1fr}.bacs{grid-template-columns:1fr}.barre .in{flex-wrap:wrap}.clavier{left:8px;right:8px;justify-content:center}.clavier span{display:none}}
+
+.chp-in{display:flex;align-items:center;gap:8px}.chp-in .math{flex:1}.chp-in .unite{font-weight:800;color:#475569}
+select.math{font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #cbd5e1;background:#fff}
+select.math.bon{border-color:#16a34a}select.math.faux{border-color:#dc2626}
+</style>
+</head>
+<body>
+<!-- Logo ESTIC Don Bosco -->
+<div class="estic-bar">
+ <img alt="Logo ESTIC" src="logo_estic.png">
+ <div><b>Professeur AGOSTINI</b><span>Mathématiques · ESTIC</span></div>
+ <div class="copy">© ESTIC — Tous droits réservés</div>
+</div>
+
+<header class="tp">
+ <h1>TP — Équations du premier et du second degré</h1>
+ <p>Dix missions, de la balance au produit nul. Un mini-cours animé t’aide sur chaque type d’équation.
+ <a href="01_cours_calcul_litteral.html">Revoir le calcul littéral</a></p>
+</header>
+
+<div class="barre"><div class="in">
+ <div class="progression" id="progression"></div>
+ <div class="score">Étoiles : <b id="scoreTot">0</b> / 30</div>
+</div></div>
+
+<!-- ===================== MISSION 1 ===================== -->
+<div class="acti" id="a1"><div class="boite">
+ <h2><span class="badge">1</span>Tester une solution</h2>
+ <p class="consigne">Équation : <b>4x − 7 = 2x + 1</b>. Remplace x et compare les deux membres.</p>
+ <canvas class="fig" id="fig1"></canvas>
+ <div class="cahiernote"><b>SUR TA COPIE</b> — calcule chaque membre séparément.</div>
+ <div id="champs1"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="1">Valider</button></div>
+ <div class="verdict" id="verd1"></div><div class="fait" id="fait1"></div>
+</div></div>
+<!-- ===================== MISSION 2 ===================== -->
+<div class="acti" id="a2"><div class="boite">
+ <h2><span class="badge">2</span>La balance</h2>
+ <p class="consigne">Résous chaque équation en une seule étape.</p>
+ <canvas class="fig" id="fig2"></canvas>
+ <div class="cahiernote"><b>SUR TA COPIE</b> — écris l’opération faite des deux côtés.</div>
+ <div id="champs2"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="2">Valider</button>
+  <button type="button" class="btn-mc" data-mini="balance">Mini-cours : la balance</button></div>
+ <div class="verdict" id="verd2"></div><div class="fait" id="fait2"></div>
+</div></div>
+<!-- ===================== MISSION 3 ===================== -->
+<div class="acti" id="a3"><div class="boite">
+ <h2><span class="badge">3</span>Deux étapes</h2>
+ <p class="consigne">D’abord le nombre seul, puis le facteur devant x.</p>
+
+ <div class="cahiernote"><b>SUR TA COPIE</b> — une ligne par étape, le signe « = » bien aligné.</div>
+ <div id="champs3"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="3">Valider</button>
+  <button type="button" class="btn-mc" data-mini="balance">Mini-cours : la balance</button></div>
+ <div class="verdict" id="verd3"></div><div class="fait" id="fait3"></div>
+</div></div>
+<!-- ===================== MISSION 4 ===================== -->
+<div class="acti" id="a4"><div class="boite">
+ <h2><span class="badge">4</span>L’inconnue des deux côtés <span class="diff">difficile</span></h2>
+ <p class="consigne">Rassemble les x d’un côté et les nombres de l’autre.</p>
+
+ <div class="cahiernote"><b>SUR TA COPIE</b> — développe d’abord les parenthèses en c) et d).</div>
+ <div id="champs4"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="4">Valider</button>
+  <button type="button" class="btn-mc" data-mini="deuxcotes">Mini-cours : inconnue des deux côtés</button></div>
+ <div class="verdict" id="verd4"></div><div class="fait" id="fait4"></div>
+</div></div>
+<!-- ===================== MISSION 5 ===================== -->
+<div class="acti" id="a5"><div class="boite">
+ <h2><span class="badge">5</span>Solutions non entières</h2>
+ <p class="consigne">La solution peut être décimale ou une fraction. Écris 2/3 pour deux tiers.</p>
+
+
+ <div id="champs5"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="5">Valider</button>
+  <button type="button" class="btn-mc" data-mini="balance">Mini-cours : la balance</button></div>
+ <div class="verdict" id="verd5"></div><div class="fait" id="fait5"></div>
+</div></div>
+<!-- ===================== MISSION 6 ===================== -->
+<div class="acti" id="a6"><div class="boite">
+ <h2><span class="badge">6</span>Mettre en équation <span class="diff">difficile</span></h2>
+ <p class="consigne">a) Le triple d’un nombre, augmenté de 5, vaut 26.<br>b) Léa a 3 ans de plus que Tom. À eux deux, ils ont 41 ans.<br>c) Un rectangle a un périmètre de 36 cm. Sa longueur dépasse sa largeur de 4 cm.</p>
+ <canvas class="fig" id="fig6"></canvas>
+ <div class="cahiernote"><b>SUR TA COPIE</b> — écris d’abord ce que représente x.</div>
+ <div id="champs6"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="6">Valider</button>
+  <button type="button" class="btn-mc" data-mini="mettre">Mini-cours : mettre en équation</button></div>
+ <div class="verdict" id="verd6"></div><div class="fait" id="fait6"></div>
+</div></div>
+<!-- ===================== MISSION 7 ===================== -->
+<div class="acti" id="a7"><div class="boite">
+ <h2><span class="badge">7</span>L’équation produit nul</h2>
+ <p class="consigne">Second degré : un produit est nul si l’un de ses facteurs est nul. Sépare les solutions par « ; ».</p>
+
+ <div class="cahiernote"><b>SUR TA COPIE</b> — écris « … = 0 ou … = 0 », puis résous chacune.</div>
+ <div id="champs7"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="7">Valider</button>
+  <button type="button" class="btn-mc" data-mini="produit">Mini-cours : produit nul</button></div>
+ <div class="verdict" id="verd7"></div><div class="fait" id="fait7"></div>
+</div></div>
+<!-- ===================== MISSION 8 ===================== -->
+<div class="acti" id="a8"><div class="boite">
+ <h2><span class="badge">8</span>L’équation x² = a</h2>
+ <p class="consigne">Combien de solutions ? Écris-les toutes, ou « aucune ».</p>
+ <canvas class="fig" id="fig8"></canvas>
+
+ <div id="champs8"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="8">Valider</button>
+  <button type="button" class="btn-mc" data-mini="carre">Mini-cours : x² = a</button></div>
+ <div class="verdict" id="verd8"></div><div class="fait" id="fait8"></div>
+</div></div>
+<!-- ===================== MISSION 9 ===================== -->
+<div class="acti" id="a9"><div class="boite">
+ <h2><span class="badge">9</span>Factoriser pour résoudre <span class="diff">difficile</span></h2>
+ <p class="consigne">Ramène à « … = 0 », factorise, puis applique le produit nul.</p>
+
+ <div class="cahiernote"><b>SUR TA COPIE</b> — en d), passe 9x à gauche : 4x² − 9x = 0.</div>
+ <div id="champs9"></div>
+ <div class="btnrow"><button type="button" class="btn" data-valider="9">Valider</button>
+  <button type="button" class="btn-mc" data-mini="produit">Mini-cours : produit nul</button>
+  <button type="button" class="btn-mc" data-mini="carre">Mini-cours : x² = a</button></div>
+ <div class="verdict" id="verd9"></div><div class="fait" id="fait9"></div>
+</div></div>
+<!-- ===================== MISSION 10 ===================== -->
+<div class="acti" id="a10"><div class="boite">
+ <h2><span class="badge">10</span>Trouve l’erreur <span class="diff">difficile</span></h2>
+ <p class="consigne">Clique la première ligne fausse, ou « Aucune erreur ». Vérifie en remplaçant x.</p>
+
+
+ <div id="cas10"></div>
+ <div class="btnrow">
+  <button type="button" class="btn-mc" data-mini="balance">Mini-cours : la balance</button>
+  <button type="button" class="btn-mc" data-mini="carre">Mini-cours : x² = a</button></div>
+ <div class="verdict" id="verd10"></div><div class="fait" id="fait10"></div>
+</div></div>
+
+<!-- ===================== BILAN ===================== -->
+<div class="acti" id="a11"><div class="boite">
+ <h2><span class="badge">11</span>Bilan</h2>
+ <div id="bilan"></div>
+ <div class="btnrow"><button type="button" class="btn sec" id="recommencer">Recommencer le TP</button></div>
+</div></div>
+
+<div class="clavier" id="clavier" aria-label="Clavier mathématique">
+ <span>Clavier</span>
+ <button type="button" data-car="x">x</button><button type="button" data-car="²" title="au carré">²</button>
+ <button type="button" data-car="(">(</button><button type="button" data-car=")">)</button>
+ <button type="button" data-car="−">−</button><button type="button" data-car="=">=</button>
+ <button type="button" data-car=" ; ">;</button><button type="button" data-car="/">/</button>
+</div>
+
+<script>
+/* =====================================================================
+   BIBLIOTHÈQUE COMMUNE — calcul littéral et équations
+   Animations canvas, analyseur d'expressions, fenêtre de mini-cours.
+   Code couleur constant : x² violet, x bleu, nombres orange,
+   facteur commun turquoise, signe moins rouge, résultat vert.
+   ===================================================================== */
+'use strict';
+const C_ = { x2:'#7c3aed', x:'#2563eb', n:'#ea580c', neg:'#dc2626', ok:'#16a34a', fac:'#0d9488',
+             txt:'#1f2937', gris:'#64748b', trait:'#cbd5e1' };
+const AW = 880, AH = 360;
+
+function cl(v){ return Math.max(0, Math.min(1, v)); }
+function ph(t, a, b){ return cl((t - a) / (b - a)); }
+function ez(p){ p = cl(p); return p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2; }
+function lp(a, b, p){ return a + (b - a) * p; }
+function police(t, b){ return (b === false ? '' : 'bold ') + t + 'px "Segoe UI",system-ui,sans-serif'; }
+
+function txt(c, s, x, y, o){
+  o = o || {};
+  const a = o.a == null ? 1 : o.a; if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.font = police(o.t || 20, o.b);
+  c.fillStyle = o.c || C_.txt; c.textAlign = o.al || 'center'; c.textBaseline = 'middle';
+  c.fillText(s, x, y); c.restore();
+}
+function fond(c){ c.fillStyle = '#ffffff'; c.fillRect(0, 0, AW, AH); }
+function rr(c, x, y, w, h, r){
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+/* Suite de morceaux de texte colorés, posés côte à côte. Renvoie la position de chacun. */
+function jetons(c, toks, x, y, o){
+  o = o || {}; const t = o.t || 26; let tot = 0; const pos = [];
+  toks.forEach(function(k){ c.font = police(t, k.b); k._w = c.measureText(k.s).width; tot += k._w; });
+  let cx = o.al === 'left' ? x : (o.al === 'right' ? x - tot : x - tot / 2);
+  toks.forEach(function(k){
+    const a = (o.a == null ? 1 : o.a) * (k.a == null ? 1 : k.a);
+    txt(c, k.s, cx + k._w / 2, y, { t: t, c: k.c || o.c || C_.txt, a: a, b: k.b });
+    pos.push({ x0: cx, x1: cx + k._w, cx: cx + k._w / 2 }); cx += k._w;
+  });
+  return pos;
+}
+/* Flèche courbe de x0 à x1, sommet à h px au-dessus (h < 0 : en dessous), tracée jusqu'à p. */
+function arc(c, x0, x1, y, h, col, p, ep){
+  p = cl(p); if (p <= 0) return; ep = ep || 2.6;
+  const mx = (x0 + x1) / 2, my = y - 2 * h;
+  const B = function(u){ return { x: (1-u)*(1-u)*x0 + 2*(1-u)*u*mx + u*u*x1, y: (1-u)*(1-u)*y + 2*(1-u)*u*my + u*u*y }; };
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = ep; c.lineCap = 'round';
+  c.beginPath();
+  for (let i = 0; i <= 30; i++){ const q = B(p * i / 30); if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }
+  c.stroke();
+  const u = p, q = B(u);
+  const dx = 2*(1-u)*(mx - x0) + 2*u*(x1 - mx), dy = 2*(1-u)*(my - y) + 2*u*(y - my);
+  const L = Math.hypot(dx, dy) || 1, tx = dx / L, ty = dy / L, nx = -ty, ny = tx, s = ep * 3.6;
+  c.beginPath(); c.moveTo(q.x, q.y);
+  c.lineTo(q.x - tx*s + nx*s*.5, q.y - ty*s + ny*s*.5); c.lineTo(q.x - tx*s - nx*s*.5, q.y - ty*s - ny*s*.5);
+  c.closePath(); c.fill(); c.restore();
+}
+function fleche(c, x0, y0, x1, y1, col, ep){
+  ep = ep || 3; const d = Math.hypot(x1 - x0, y1 - y0) || 1, tx = (x1 - x0) / d, ty = (y1 - y0) / d, nx = -ty, ny = tx, s = ep * 3.4;
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = ep; c.lineCap = 'butt';
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - tx*s, y1 - ty*s); c.stroke();
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - tx*s + nx*s*.55, y1 - ty*s + ny*s*.55);
+  c.lineTo(x1 - tx*s - nx*s*.55, y1 - ty*s - ny*s*.55); c.closePath(); c.fill(); c.restore();
+}
+/* Carte d'un terme ; sy < 1 l'aplatit (retournement). */
+function carte(c, cx, cy, w, h, s, col, o){
+  o = o || {}; const a = o.a == null ? 1 : o.a; if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.translate(cx, cy); c.scale(o.sc || 1, Math.max(.02, (o.sy == null ? 1 : o.sy)) * (o.sc || 1));
+  rr(c, -w/2, -h/2, w, h, 9); c.fillStyle = o.fill || '#ffffff'; c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = col; c.stroke();
+  c.font = police(o.t || 22); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(s, 0, 1); c.restore();
+}
+/* Case d'aire, remplie selon p. */
+function cellule(c, x, y, w, h, col, lab, p, o){
+  o = o || {};
+  c.save(); c.strokeStyle = C_.trait; c.lineWidth = 1.6; c.strokeRect(x, y, w, h);
+  if (p > 0){
+    c.globalAlpha = .2 * p; c.fillStyle = col; c.fillRect(x, y, w, h);
+    c.globalAlpha = p; c.strokeStyle = col; c.lineWidth = 2.4; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  }
+  c.restore();
+  if (lab && p > 0) txt(c, lab, x + w/2, y + h/2, { t: o.t || 24, c: col, a: p });
+}
+function bulle(c, x, y, l1, l2, col, a){
+  if (a <= 0) return; const w = 290, h = l2 ? 54 : 38;
+  c.save(); c.globalAlpha = a; rr(c, x - w/2, y - h/2, w, h, 10); c.fillStyle = '#fff7ed'; c.fill();
+  c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+  c.beginPath(); c.moveTo(x - w/2, y - 8); c.lineTo(x - w/2 - 14, y); c.lineTo(x - w/2, y + 8); c.closePath();
+  c.fillStyle = col; c.fill(); c.restore();
+  txt(c, l1, x, l2 ? y - 11 : y, { t: 16, c: col, a: a });
+  if (l2) txt(c, l2, x, y + 13, { t: 15, c: C_.txt, a: a, b: false });
+}
+function coche(c, x, y, r, a){
+  if (a <= 0) return; c.save(); c.globalAlpha = a; c.fillStyle = C_.ok;
+  c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * .24; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x - r*.45, y + r*.02); c.lineTo(x - r*.1, y + r*.36); c.lineTo(x + r*.48, y - r*.34); c.stroke(); c.restore();
+}
+function croix(c, x, y, r, a){
+  if (a <= 0) return; c.save(); c.globalAlpha = a; c.fillStyle = C_.neg;
+  c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+  const k = r * .38; c.strokeStyle = '#fff'; c.lineWidth = r * .24; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x - k, y - k); c.lineTo(x + k, y + k); c.moveTo(x + k, y - k); c.lineTo(x - k, y + k); c.stroke(); c.restore();
+}
+/* Encadré arrondi autour d'une zone (surlignage). */
+function cadre(c, x0, x1, y, h, col, a){
+  if (a <= 0) return; c.save(); c.globalAlpha = a; rr(c, x0 - 6, y - h/2, x1 - x0 + 12, h, 8);
+  c.fillStyle = col; c.globalAlpha = a * .12; c.fill(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = 2; c.stroke(); c.restore();
+}
+
+/* =====================================================================
+   ANIMATIONS — équations (mini-cours)
+   ===================================================================== */
+function unites(c, x, y, n, col, a){ for (let i = 0; i < n; i++){ const cx = x + (i % 4) * 30 - 45, cy = y - Math.floor(i / 4) * 30; c.save(); c.globalAlpha = a == null ? 1 : a; rr(c, cx - 13, cy - 26, 26, 26, 5); c.fillStyle = col; c.fill(); c.restore(); } }
+/* balance : g = { x: nombre de blocs x, u: unités }, d = { u } ; enl : unités retirées (animées par p) */
+function dessBalance(c, g, d, enl, p, tilt){
+  const cx = 440, py = 300, by = 150, L = 230, ang = tilt || 0;
+  c.fillStyle = '#475569'; c.beginPath(); c.moveTo(cx, by + 6); c.lineTo(cx - 36, py); c.lineTo(cx + 36, py); c.closePath(); c.fill();
+  c.fillStyle = '#cbd5e1'; rr(c, cx - 120, py, 240, 14, 6); c.fill();
+  c.save(); c.translate(cx, by); c.rotate(ang); c.fillStyle = '#334155'; rr(c, -L - 10, -6, 2 * L + 20, 12, 6); c.fill(); c.restore();
+  [-1, 1].forEach(function(s){
+    const px = cx + s * L * Math.cos(ang), pyy = by + s * L * Math.sin(ang);
+    c.strokeStyle = '#64748b'; c.lineWidth = 2; c.beginPath(); c.moveTo(px, pyy); c.lineTo(px - 80, pyy + 90); c.moveTo(px, pyy); c.lineTo(px + 80, pyy + 90); c.stroke();
+    c.fillStyle = '#94a3b8'; rr(c, px - 95, pyy + 90, 190, 10, 5); c.fill();
+    const side = s < 0 ? g : d, base = pyy + 88;
+    let k = 0;
+    for (let i = 0; i < (side.x || 0); i++){ carte(c, px - 60 + i * 50, base - 22, 44, 44, 'x', C_.x, { t: 24 }); k++; }
+    const ux = px + (side.x ? 30 : 0);
+    unites(c, ux, base, side.u - (enl || 0), C_.n, 1);
+    if (enl){ for (let i = 0; i < enl; i++){ const n = side.u - enl + i, cx2 = ux + (n % 4) * 30 - 45, cy2 = base - Math.floor(n / 4) * 30;
+      c.save(); c.globalAlpha = 1 - p; rr(c, cx2 - 13, cy2 - 26 - p * 70, 26, 26, 5); c.fillStyle = C_.neg; c.fill(); c.restore(); } }
+  });
+}
+const ANIMS = {
+balance: { titre: 'La balance : faire la même chose des deux côtés', dur: 9, draw: function(c, t){
+  fond(c);
+  const p = ez(ph(t, 2.2, 4.2));
+  if (t < 4.3) jetons(c, [{ s: 'x', c: C_.x }, { s: ' + 3', c: C_.n }, { s: ' = ' }, { s: '7', c: C_.n }], 440, 40, { t: 30 });
+  else jetons(c, [{ s: 'x', c: C_.x }, { s: ' = ' }, { s: '4', c: C_.ok }], 440, 40, { t: 32 });
+  if (t < 4.3) dessBalance(c, { x: 1, u: 3 }, { u: 7 }, 3, p, 0); else dessBalance(c, { x: 1, u: 0 }, { u: 4 }, 0, 0, 0);
+  bulle(c, 700, 70, 'On enlève 3 de chaque côté', 'la balance reste en équilibre', C_.neg, ez(ph(t, 1.8, 2.4)) * (1 - ez(ph(t, 6, 6.5))));
+  txt(c, 'Solution : x = 4', 440, 345, { t: 22, c: C_.ok, a: ez(ph(t, 5, 5.8)) });
+  coche(c, 600, 345, 14, ez(ph(t, 6.2, 6.8)));
+}},
+deuxcotes: { titre: 'L’inconnue des deux côtés', dur: 10.5, draw: function(c, t){
+  fond(c);
+  const L = [
+    [[{ s: '5x', c: C_.x }, { s: ' − 3 = ' }, { s: '2x', c: C_.x }, { s: ' + 9' }], ''],
+    [[{ s: '5x − 2x', c: C_.x }, { s: ' − 3 = 9' }], '− 2x de chaque côté'],
+    [[{ s: '3x', c: C_.x }, { s: ' = 9 + 3' }], '+ 3 de chaque côté'],
+    [[{ s: '3x', c: C_.x }, { s: ' = 12' }], 'on calcule'],
+    [[{ s: 'x = 12 ÷ 3 = ' }, { s: '4', c: C_.ok }], '÷ 3 de chaque côté']];
+  L.forEach(function(k, i){
+    const p = ez(ph(t, .3 + i * 1.6, 1 + i * 1.6)); if (p <= 0) return;
+    jetons(c, k[0], 300, 52 + i * 62, { t: 28, a: p });
+    if (k[1]) bulle(c, 680, 52 + i * 62, k[1], '', i === 4 ? C_.ok : C_.fac, p);
+  });
+  txt(c, 'Vérification : 5 × 4 − 3 = 17  et  2 × 4 + 9 = 17', 440, 345, { t: 18, c: C_.fac, a: ez(ph(t, 8.4, 9.2)) });
+}},
+mettre: { titre: 'Mettre un problème en équation', dur: 9.6, draw: function(c, t){
+  fond(c);
+  txt(c, '« Le triple d’un nombre, augmenté de 5, vaut 26. »', 440, 34, { t: 20, c: C_.gris });
+  const E = [['1. Choisir l’inconnue', 'x = le nombre cherché', C_.x], ['2. Traduire', '3x + 5 = 26', C_.fac], ['3. Résoudre', '3x = 21   donc   x = 7', C_.n], ['4. Vérifier', '3 × 7 + 5 = 26', C_.ok]];
+  E.forEach(function(e, i){
+    const p = ez(ph(t, .6 + i * 2, 1.3 + i * 2)); if (p <= 0) return;
+    const y = 90 + i * 66;
+    c.save(); c.globalAlpha = p; rr(c, 70, y - 26, 740, 52, 12); c.fillStyle = '#f8fafc'; c.fill(); c.strokeStyle = e[2]; c.lineWidth = 2.4; c.stroke(); c.restore();
+    txt(c, e[0], 100, y, { t: 19, c: e[2], al: 'left', a: p });
+    txt(c, e[1], 520, y, { t: 24, a: p });
+  });
+  coche(c, 760, 288, 16, ez(ph(t, 8.2, 8.8)));
+}},
+produit: { titre: 'L’équation produit nul', dur: 9.6, draw: function(c, t){
+  fond(c);
+  jetons(c, [{ s: 'A', c: C_.x }, { s: ' × ' }, { s: 'B', c: C_.n }, { s: ' = 0   donc   ' }, { s: 'A', c: C_.x }, { s: ' = 0  ou  ' }, { s: 'B', c: C_.n }, { s: ' = 0' }], 440, 36, { t: 24, a: ez(ph(t, .2, .9)) });
+  const P = jetons(c, [{ s: '(x − 3)', c: C_.x }, { s: '(x + 5)', c: C_.n }, { s: ' = 0' }], 440, 108, { t: 32, a: ez(ph(t, 1.4, 2)) });
+  const a = ez(ph(t, 2.6, 3.4)), b = ez(ph(t, 3.6, 4.4));
+  if (a > 0) fleche(c, P[0].cx, 132, 250, 186, C_.x, 3);
+  if (b > 0) fleche(c, P[1].cx, 132, 630, 186, C_.n, 3);
+  carte(c, 230, 214, 200, 50, 'x − 3 = 0', C_.x, { a: a, t: 24 }); carte(c, 650, 214, 200, 50, 'x + 5 = 0', C_.n, { a: b, t: 24 });
+  carte(c, 230, 284, 150, 46, 'x = 3', C_.ok, { a: ez(ph(t, 5, 5.7)), t: 24 }); carte(c, 650, 284, 150, 46, 'x = −5', C_.ok, { a: ez(ph(t, 5.8, 6.5)), t: 24 });
+  txt(c, 'Deux solutions : 3 et −5', 440, 344, { t: 22, c: C_.ok, a: ez(ph(t, 7, 7.7)) });
+}},
+carre: { titre: 'L’équation x² = a', dur: 10.5, draw: function(c, t){
+  fond(c); parabole(c, t);
+}}
+};
+function parabole(c, t, fixe){
+  const ox = 440, oy = 300, sx = 34, sy = 3.6;
+  c.strokeStyle = '#94a3b8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(60, oy); c.lineTo(820, oy); c.moveTo(ox, 335); c.lineTo(ox, 20); c.stroke();
+  for (let k = -10; k <= 10; k++){ if (!k) continue; c.beginPath(); c.moveTo(ox + k * sx, oy - 4); c.lineTo(ox + k * sx, oy + 4); c.stroke(); }
+  txt(c, '0', ox - 10, oy + 14, { t: 13, c: C_.gris, b: false });
+  c.strokeStyle = C_.x2; c.lineWidth = 3.5; c.beginPath(); for (let x = -8.6; x <= 8.6; x += .1){ const X = ox + x * sx, Y = oy - x * x * sy; x > -8.6 ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke();
+  txt(c, 'y = x²', ox + 6.2 * sx + 70, oy - 38 * sy, { t: 18, c: C_.x2 });
+  const cas = [[49, 7, 'x² = 49 : deux solutions, 7 et −7', C_.ok, .6], [0, 0, 'x² = 0 : une seule solution, 0', C_.fac, 4], [-4, null, 'x² = −4 : aucune solution', C_.neg, 7]];
+  cas.forEach(function(k, i){
+    const a = fixe ? 1 : ez(ph(t, k[4], k[4] + .8)) * (i < 2 && !fixe ? 1 - ez(ph(t, cas[i + 1][4] - .3, cas[i + 1][4])) : 1); if (a <= 0) return;
+    const Y = oy - k[0] * sy;
+    c.save(); c.globalAlpha = a; c.strokeStyle = k[3]; c.lineWidth = 2.4; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(60, Y); c.lineTo(820, Y); c.stroke(); c.setLineDash([]);
+    if (k[1] !== null){ [k[1], -k[1]].forEach(function(v){ c.fillStyle = k[3]; c.beginPath(); c.arc(ox + v * sx, Y, 7, 0, 7); c.fill(); }); }
+    c.restore();
+    if (!fixe) txt(c, k[2], 440, 344 - (i === 2 ? 0 : 0), { t: 20, c: k[3], a: a });
+    else txt(c, ['a = 49', 'a = 0', 'a = −4'][i], 110, Y + (i === 2 ? 16 : -12), { t: 15, c: k[3] });
+  });
+}
+/* Lecteur : dessine une animation sur un canvas, à l'échelle de l'écran. */
+
+const LECTEURS = [];
+function creerLecteur(cv, nom, o){
+  o = o || {}; const A = ANIMS[nom];
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = AW * dpr; cv.height = AH * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let t0 = null, raf = 0, actif = false;
+  function dessiner(t){ A.draw(c, t); }
+  function boucle(ts){
+    if (!actif) return;
+    if (t0 === null) t0 = ts;
+    let t = (ts - t0) / 1000;
+    if (o.boucle){ const per = A.dur + 1.8; t = t % per; if (t > A.dur) t = A.dur; }
+    else if (t >= A.dur){ dessiner(A.dur); actif = false; return; }
+    dessiner(t); raf = requestAnimationFrame(boucle);
+  }
+  const L = { nom: nom, dur: A.dur, dessiner: dessiner,
+    jouer: function(){ cancelAnimationFrame(raf); t0 = null; actif = true; raf = requestAnimationFrame(boucle); },
+    arreter: function(){ actif = false; cancelAnimationFrame(raf); },
+    enCours: function(){ return actif; } };
+  LECTEURS.push(L);
+  return L;
+}
+
+/* =====================================================================
+   ANALYSEUR D'EXPRESSIONS — en x, avec multiplication implicite.
+   Accepte : 3x²  3*x^2  -4+6x  2x(3x-1)  (x+2)(x-5)  x² etc.
+   ===================================================================== */
+function normaliser(s){
+  return String(s == null ? '' : s).replace(/[−–—]/g, '-').replace(/[×·*]/g, '*').replace(/,/g, '.')
+    .replace(/\s+/g, '').replace(/X/g, 'x').replace(/\^2/g, '²').replace(/\^3/g, '³');
+}
+function analyser(chaine){
+  const s = normaliser(chaine), T = []; let i = 0;
+  while (i < s.length){
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)){ let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      const v = parseFloat(s.slice(i, j)); if (isNaN(v)) throw new Error('nombre'); T.push({ k: 'n', v: v }); i = j; continue; }
+    if (ch === 'x' || '+-*()²³^'.indexOf(ch) >= 0){ T.push({ k: ch }); i++; continue; }
+    throw new Error('caractere');
+  }
+  if (!T.length) throw new Error('vide');
+  let p = 0;
+  const voir = function(){ return T[p]; }, prendre = function(){ return T[p++]; };
+  function expr(){
+    const t = []; let sg = 1;
+    if (voir() && (voir().k === '+' || voir().k === '-')) sg = prendre().k === '-' ? -1 : 1;
+    t.push({ s: sg, n: terme() });
+    while (voir() && (voir().k === '+' || voir().k === '-')){ const g = prendre().k === '-' ? -1 : 1; t.push({ s: g, n: terme() }); }
+    return (t.length === 1 && t[0].s === 1) ? t[0].n : { k: 'add', t: t };
+  }
+  function terme(){
+    const f = [facteur()];
+    while (voir() && (voir().k === '*' || voir().k === 'n' || voir().k === 'x' || voir().k === '(')){
+      if (voir().k === '*') prendre();
+      f.push(facteur());
+    }
+    return f.length === 1 ? f[0] : { k: 'mul', f: f };
+  }
+  function facteur(){
+    let b = atome();
+    while (voir() && (voir().k === '²' || voir().k === '³' || voir().k === '^')){
+      const o = prendre(); let e = o.k === '²' ? 2 : (o.k === '³' ? 3 : null);
+      if (e === null){ const n = prendre(); if (!n || n.k !== 'n' || !Number.isInteger(n.v) || n.v > 6) throw new Error('puissance'); e = n.v; }
+      b = { k: 'pow', b: b, e: e };
+    }
+    return b;
+  }
+  function atome(){
+    const o = prendre(); if (!o) throw new Error('fin');
+    if (o.k === 'n') return { k: 'n', v: o.v };
+    if (o.k === 'x') return { k: 'x' };
+    if (o.k === '('){ const e = expr(); const f = prendre(); if (!f || f.k !== ')') throw new Error('parenthese'); return { k: 'par', e: e }; }
+    if (o.k === '-') return { k: 'neg', e: facteur() };
+    if (o.k === '+') return facteur();
+    throw new Error('symbole');
+  }
+  const r = expr(); if (p !== T.length) throw new Error('reste');
+  return r;
+}
+function padd(a, b, s){ const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) r[i] = (a[i] || 0) + s * (b[i] || 0); return r; }
+function pmul(a, b){ const r = []; for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) r[i + j] = (r[i + j] || 0) + a[i] * b[j]; return r; }
+function poly(n){
+  switch (n.k){
+    case 'n': return [n.v];
+    case 'x': return [0, 1];
+    case 'par': return poly(n.e);
+    case 'neg': return padd([0], poly(n.e), -1);
+    case 'add': { let r = [0]; n.t.forEach(function(o){ r = padd(r, poly(o.n), o.s); }); return r; }
+    case 'mul': return n.f.reduce(function(a, f){ return pmul(a, poly(f)); }, [1]);
+    case 'pow': { let r = [1]; const b = poly(n.b); for (let i = 0; i < n.e; i++) r = pmul(r, b); return r; }
+  }
+  throw new Error('noeud');
+}
+function pegal(a, b){ for (let i = 0; i < Math.max(a.length, b.length); i++) if (Math.abs((a[i] || 0) - (b[i] || 0)) > 1e-9) return false; return true; }
+function pval(p, x){ return p.reduce(function(s, c, i){ return s + c * Math.pow(x, i); }, 0); }
+function contientPar(n){
+  if (!n || typeof n !== 'object') return false;
+  if (n.k === 'par') return true;
+  if (n.k === 'add') return n.t.some(function(o){ return contientPar(o.n); });
+  if (n.k === 'mul') return n.f.some(contientPar);
+  if (n.k === 'pow' || n.k === 'neg') return contientPar(n.b || n.e);
+  return false;
+}
+/* Forme développée réduite : pas de parenthèse, une seule fois chaque famille. */
+function estReduite(n){
+  if (contientPar(n)) return 'par';
+  const termes = n.k === 'add' ? n.t.map(function(o){ return o.n; }) : [n];
+  const deg = [];
+  for (const t of termes){
+    const p = poly(t), nz = [];
+    p.forEach(function(v, i){ if (Math.abs(v) > 1e-12) nz.push(i); });
+    if (nz.length > 1) return 'nonreduit';
+    if (nz.length === 1) deg.push(nz[0]);
+  }
+  return new Set(deg).size === deg.length ? 'ok' : 'nonreduit';
+}
+function pgcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ const r = a % b; a = b; b = r; } return a; }
+/* Forme factorisée : un produit contenant au moins une parenthèse. Renvoie 'ok', 'pasproduit',
+   ou le facteur qu'on peut encore sortir ('3', 'x'). */
+function estFactorisee(n){
+  let r = n;
+  if (r.k === 'add' && r.t.length === 1) r = r.t[0].n;
+  if (r.k === 'neg') r = r.e;
+  const fs = r.k === 'mul' ? r.f : [r];
+  const aPar = fs.some(function(f){ return f.k === 'par' || (f.k === 'pow' && f.b.k === 'par'); });
+  if (!aPar || (fs.length === 1 && r.k !== 'pow')) return 'pasproduit';
+  for (const f of fs){
+    const base = f.k === 'pow' ? f.b : f;
+    if (base.k !== 'par') continue;
+    const p = poly(base.e), nz = p.filter(function(v){ return Math.abs(v) > 1e-12; });
+    if (nz.length < 2) continue;
+    if (nz.every(function(v){ return Number.isInteger(v); })){
+      const g = nz.reduce(function(a, v){ return pgcd(a, v); }, 0);
+      if (g > 1) return String(g);
+    }
+    if (p.findIndex(function(v){ return Math.abs(v) > 1e-12; }) >= 1) return 'x';
+  }
+  return 'ok';
+}
+function nombreFr(v){ return String(Math.round(v * 1000) / 1000).replace('.', ',').replace('-', '−'); }
+
+/* =====================================================================
+   MINI-COURS
+   ===================================================================== */
+const MINI = {
+  balance:   { anim: 'balance', formule: 'On peut ajouter, enlever, multiplier ou diviser les deux membres par le même nombre',
+               pts: ['x + 3 = 7 : on enlève 3 des deux côtés', '5x = 35 : on divise les deux côtés par 5', 'On divise par le nombre AVEC son signe : −3x = 12 donne x = −4'] },
+  deuxcotes: { anim: 'deuxcotes', formule: 'Les x d’un côté, les nombres de l’autre',
+               pts: ['Retirer le terme en x du membre de droite', 'Puis passer les nombres à droite', 'Toujours vérifier en remplaçant x'] },
+  mettre:    { anim: 'mettre', formule: 'Inconnue → équation → résolution → vérification',
+               pts: ['Écrire ce que représente x', 'Traduire chaque morceau de phrase', 'Vérifier avec l’énoncé, pas avec l’équation'] },
+  produit:   { anim: 'produit', formule: 'A × B = 0  si et seulement si  A = 0 ou B = 0',
+               pts: ['Il faut un produit égal à 0', 'On résout chaque facteur séparément', 'Souvent deux solutions'] },
+  carre:     { anim: 'carre', formule: 'x² = a : deux solutions si a > 0, une si a = 0, aucune si a < 0',
+               pts: ['x² = 49 donne x = 7 ou x = −7', 'Un carré n’est jamais négatif', 'x² − 16 = 0 revient à x² = 16'] }
+};
+const miniEtat = { lecteur: null };
+function ouvrirMini(cle){
+  const M = MINI[cle]; if (!M) return;
+  let f = document.getElementById('mcFond');
+  if (!f){
+    f = document.createElement('div'); f.id = 'mcFond'; f.className = 'mc-fond';
+    f.innerHTML = '<div class="mc-boite" role="dialog" aria-modal="true" aria-labelledby="mcTitre">' +
+      '<div class="mc-tete"><span class="mc-etiq">Mini-cours</span><h3 id="mcTitre"></h3></div>' +
+      '<canvas id="mcCanvas" class="mc-canvas"></canvas>' +
+      '<div class="mc-formule" id="mcFormule"></div><ul class="mc-pts" id="mcPts"></ul>' +
+      '<div class="mc-btns"><button type="button" class="btn sec" id="mcRejouer">Rejouer</button>' +
+      '<button type="button" class="btn" id="mcFermer">Fermer</button></div></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function(e){ if (e.target === f) fermerMini(); });
+    document.getElementById('mcFermer').addEventListener('click', fermerMini);
+    document.getElementById('mcRejouer').addEventListener('click', function(){ if (miniEtat.lecteur) miniEtat.lecteur.jouer(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fermerMini(); });
+  }
+  document.getElementById('mcTitre').textContent = ANIMS[M.anim].titre;
+  document.getElementById('mcFormule').textContent = M.formule;
+  const ul = document.getElementById('mcPts'); ul.innerHTML = '';
+  M.pts.forEach(function(p){ const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+  if (miniEtat.lecteur) miniEtat.lecteur.arreter();
+  miniEtat.lecteur = creerLecteur(document.getElementById('mcCanvas'), M.anim, { boucle: true });
+  f.classList.add('ouvert'); miniEtat.lecteur.jouer(); document.getElementById('mcFermer').focus();
+}
+function fermerMini(){ const f = document.getElementById('mcFond'); if (!f) return; f.classList.remove('ouvert'); if (miniEtat.lecteur) miniEtat.lecteur.arreter(); }
+document.addEventListener('click', function(e){ const b = e.target.closest && e.target.closest('[data-mini]'); if (b) ouvrirMini(b.getAttribute('data-mini')); });
+
+/* =====================================================================
+   DONNÉES DU TP — réponses recalculées
+   num : nombre (fraction acceptée) ; choix : liste ; eq : équation équivalente ;
+   sols : ensemble de solutions (ordre libre, « aucune ») ; fact : factorisé au maximum
+   ===================================================================== */
+const OUINON = ['oui', 'non'];
+const CHAMPS = {
+ 1: [{ id: 'm1a', l: 'a) Membre de gauche pour x = 4', type: 'num', rep: 9 },
+     { id: 'm1b', l: 'b) Membre de droite pour x = 4', type: 'num', rep: 9 },
+     { id: 'm1c', l: 'c) 4 est-il solution ?', type: 'choix', opts: OUINON, rep: 'oui' },
+     { id: 'm1d', l: 'd) 1 est-il solution ?', type: 'choix', opts: OUINON, rep: 'non' }],
+ 2: [{ id: 'm2a', l: 'a) x + 7 = 12', type: 'num', rep: 5, pre: 'x = ' },
+     { id: 'm2b', l: 'b) x − 4 = 9', type: 'num', rep: 13, pre: 'x = ' },
+     { id: 'm2c', l: 'c) 5x = 35', type: 'num', rep: 7, pre: 'x = ' },
+     { id: 'm2d', l: 'd) −3x = 12', type: 'num', rep: -4, pre: 'x = ' }],
+ 3: [{ id: 'm3a', l: 'a) 3x + 4 = 19', type: 'num', rep: 5, pre: 'x = ' },
+     { id: 'm3b', l: 'b) 2x − 7 = −1', type: 'num', rep: 3, pre: 'x = ' },
+     { id: 'm3c', l: 'c) −4x + 9 = 1', type: 'num', rep: 2, pre: 'x = ' },
+     { id: 'm3d', l: 'd) x ÷ 2 + 3 = 8', type: 'num', rep: 10, pre: 'x = ' }],
+ 4: [{ id: 'm4a', l: 'a) 5x − 3 = 2x + 9', type: 'num', rep: 4, pre: 'x = ' },
+     { id: 'm4b', l: 'b) 7x + 2 = 3x − 10', type: 'num', rep: -3, pre: 'x = ' },
+     { id: 'm4c', l: 'c) 4(x − 1) = 2x + 6', type: 'num', rep: 5, pre: 'x = ' },
+     { id: 'm4d', l: 'd) 3(2x + 1) = 4x − 5', type: 'num', rep: -4, pre: 'x = ' }],
+ 5: [{ id: 'm5a', l: 'a) 4x + 1 = 7', type: 'num', rep: 1.5, pre: 'x = ' },
+     { id: 'm5b', l: 'b) 6x − 5 = 2x + 4', type: 'num', rep: 2.25, pre: 'x = ' },
+     { id: 'm5c', l: 'c) 3x = 2', type: 'num', rep: 2 / 3, tol: .005, pre: 'x = ' },
+     { id: 'm5d', l: 'd) 5 − 2x = 8', type: 'num', rep: -1.5, pre: 'x = ' }],
+ 6: [{ id: 'm6a', l: 'a) Équation', type: 'eq', rep: '3x+5=26' },
+     { id: 'm6b', l: 'a) Le nombre', type: 'num', rep: 7 },
+     { id: 'm6c', l: 'b) Équation (x = âge de Tom)', type: 'eq', rep: 'x+x+3=41' },
+     { id: 'm6d', l: 'b) Âge de Tom', type: 'num', rep: 19, post: 'ans' },
+     { id: 'm6e', l: 'c) Équation (x = largeur)', type: 'eq', rep: '2(x+x+4)=36' },
+     { id: 'm6f', l: 'c) Largeur', type: 'num', rep: 7, post: 'cm' }],
+ 7: [{ id: 'm7a', l: 'a) (x − 3)(x + 5) = 0', type: 'sols', rep: [3, -5] },
+     { id: 'm7b', l: 'b) (2x − 8)(x + 1) = 0', type: 'sols', rep: [4, -1] },
+     { id: 'm7c', l: 'c) x(3x + 6) = 0', type: 'sols', rep: [0, -2] },
+     { id: 'm7d', l: 'd) (5 − x)(2x + 3) = 0', type: 'sols', rep: [5, -1.5] }],
+ 8: [{ id: 'm8a', l: 'a) x² = 49', type: 'sols', rep: [7, -7] },
+     { id: 'm8b', l: 'b) x² = 0', type: 'sols', rep: [0] },
+     { id: 'm8c', l: 'c) x² = −4', type: 'sols', rep: [] },
+     { id: 'm8d', l: 'd) 2x² = 50', type: 'sols', rep: [5, -5] },
+     { id: 'm8e', l: 'e) x² − 16 = 0', type: 'sols', rep: [4, -4] }],
+ 9: [{ id: 'm9a', l: 'a) Factorise x² − 5x', type: 'fact', rep: 'x²-5x' },
+     { id: 'm9b', l: 'a) Solutions de x² − 5x = 0', type: 'sols', rep: [0, 5] },
+     { id: 'm9c', l: 'b) Factorise x² − 25', type: 'fact', rep: 'x²-25' },
+     { id: 'm9d', l: 'b) Solutions de x² − 25 = 0', type: 'sols', rep: [5, -5] },
+     { id: 'm9e', l: 'c) Factorise (x + 1)² − 9', type: 'fact', rep: '(x+1)²-9' },
+     { id: 'm9f', l: 'c) Solutions de (x + 1)² − 9 = 0', type: 'sols', rep: [2, -4] },
+     { id: 'm9g', l: 'd) Solutions de 4x² = 9x', type: 'sols', rep: [0, 2.25] }]
+};
+const REUSSITE = {
+ 1: '4 × 4 − 7 = 9 et 2 × 4 + 1 = 9 : égalité vraie. Pour 1 : −3 ≠ 3.',
+ 2: 'On fait la même opération des deux côtés. En d), on divise par −3 : x = −4.',
+ 3: 'D’abord le nombre seul, puis la division. En d) : x ÷ 2 = 5, donc x = 10.',
+ 4: 'Les x à gauche, les nombres à droite. En c) : 4x − 4 = 2x + 6, puis 2x = 10.',
+ 5: 'Une solution peut être décimale ou une fraction : 3x = 2 donne x = 2/3.',
+ 6: 'Inconnue, équation, résolution, vérification. En c) : 2(2x + 4) = 36, donc 4x = 28.',
+ 7: 'Un produit est nul si l’un des facteurs est nul : deux petites équations à résoudre.',
+ 8: 'Un carré n’est jamais négatif : x² = −4 n’a aucune solution. 2x² = 50 donne x² = 25.',
+ 9: 'On ramène tout à « … = 0 », on factorise, puis produit nul. En d) : x(4x − 9) = 0.'
+};
+const CAS = [
+ { titre: 'Résoudre 2x + 6 = 14', lignes: ['2x = 14 + 6', 'x = 10'], err: 0,
+   expl: 'Ligne 1 fausse : on enlève 6 des deux côtés. 2x = 8, donc x = 4.' },
+ { titre: 'Résoudre −3x = 12', lignes: ['x = 12 ÷ 3', 'x = 4'], err: 0,
+   expl: 'Ligne 1 fausse : on divise par −3. x = −4, car −3 × (−4) = 12.' },
+ { titre: 'Résoudre (x − 2)(x + 4) = 0', lignes: ['x − 2 = 0 ou x + 4 = 0', 'x = 2 ou x = −4'], err: -1,
+   expl: 'Tout est juste : un produit est nul si l’un de ses facteurs est nul.' },
+ { titre: 'Résoudre x² = 36', lignes: ['x = 6'], err: 0,
+   expl: 'Incomplet : (−6)² = 36 aussi. Deux solutions : 6 et −6.' }
+];
+
+/* =====================================================================
+   MOTEUR — progression, verrous, étoiles (3 au 1er essai, 2 au 2e, 1 ensuite)
+   ===================================================================== */
+const NB = 11, CLE = 'tp_equations';
+const etat = { debloque: 1, etoiles: {} };
+const ESSAIS = {};
+function charger(){ try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && d.debloque){ etat.debloque = d.debloque; etat.etoiles = d.etoiles || {}; } } catch (e){} }
+function sauver(){ try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e){} }
+function totalEtoiles(){ return Object.keys(etat.etoiles).reduce(function(s, k){ return s + etat.etoiles[k]; }, 0); }
+function etoiles(n){ return '★'.repeat(n) + '☆'.repeat(3 - n); }
+function majProgression(){
+ const pr = document.getElementById('progression'); pr.innerHTML = '';
+ for (let n = 1; n <= NB; n++){
+  const s = document.createElement('div'); s.className = 'seg' + (n < etat.debloque ? ' ok' : (n === etat.debloque ? ' encours' : ''));
+  s.textContent = n === NB ? 'Bilan' : n; s.setAttribute('data-a', n); pr.appendChild(s);
+ }
+ document.getElementById('scoreTot').textContent = totalEtoiles();
+ for (let n = 2; n <= NB; n++){
+  const bo = document.querySelector('#a' + n + ' .boite'); let v = bo.querySelector('.verrou');
+  if (n > etat.debloque){
+   if (!v){ v = document.createElement('div'); v.className = 'verrou';
+    v.innerHTML = '<div class="cadenas"></div><div>Termine la mission ' + (n - 1) + ' pour déverrouiller</div>'; bo.appendChild(v); }
+  } else if (v) v.remove();
+ }
+ for (let n = 1; n < NB; n++){
+  const f = document.getElementById('fait' + n);
+  if (etat.etoiles[n]){ f.textContent = 'Mission réussie  ' + etoiles(etat.etoiles[n]); f.classList.add('vu'); }
+ }
+ bilan();
+}
+function reussir(n){
+ if (!etat.etoiles[n]){ const e = ESSAIS[n] || 0; etat.etoiles[n] = e === 0 ? 3 : (e === 1 ? 2 : 1); }
+ if (etat.debloque === n) etat.debloque = n + 1;
+ sauver(); majProgression();
+ setTimeout(function(){ const s = document.getElementById('a' + (n + 1)); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 1100);
+}
+function echec(n){ ESSAIS[n] = (ESSAIS[n] || 0) + 1; }
+
+/* ===== contrôle d'une réponse ===== */
+function lireNombre(v){
+ const s = normaliser(v).replace(/^x=/, '');
+ const m = s.match(/^([+-]?[0-9.]+)\/([0-9.]+)$/);
+ if (m){ const d = Number(m[2]); return d ? Number(m[1]) / d : NaN; }
+ return s === '' ? NaN : Number(s);
+}
+function lireSolutions(v){
+ const s = normaliser(v).toLowerCase();
+ if (/aucun|pasdesolution|impossible|∅/.test(s)) return [];
+ return s.replace(/x=/g, '').split(/;|ou|et/).filter(function(p){ return p !== ''; }).map(lireNombre);
+}
+function membres(v){ const p = normaliser(v).split('='); if (p.length !== 2 || !p[0] || !p[1]) throw new Error('egal'); return padd(poly(analyser(p[0])), poly(analyser(p[1])), -1); }
+function controle(f, brut){
+ const v = String(brut == null ? '' : brut).trim();
+ if (!v) return { ok: false, m: 'réponse vide.' };
+ if (f.type === 'choix') return v === f.rep ? { ok: true } : { ok: false, m: 'non. Remplace x et compare les deux membres.' };
+ if (f.type === 'num'){
+  const x = lireNombre(v);
+  if (isNaN(x)) return { ok: false, m: 'écris un nombre (décimal ou fraction comme 2/3).' };
+  return Math.abs(x - f.rep) <= (f.tol || 1e-9) ? { ok: true } : { ok: false, m: 'faux. Vérifie en remplaçant x par ta réponse.' };
+ }
+ if (f.type === 'sols'){
+  const L = lireSolutions(v);
+  if (L.some(isNaN)) return { ok: false, m: 'sépare les solutions par « ; » ou écris « aucune ».' };
+  const R = f.rep.slice(), tol = .005;
+  const tous = L.every(function(a){ return R.some(function(b){ return Math.abs(a - b) < tol; }); });
+  const complet = R.every(function(b){ return L.some(function(a){ return Math.abs(a - b) < tol; }); });
+  if (!R.length && L.length) return { ok: false, m: 'faux. Un carré peut-il être négatif ?' };
+  if (tous && !complet) return { ok: false, m: 'juste, mais il manque une solution.' };
+  return tous && complet ? { ok: true } : { ok: false, m: 'faux. Teste chacune de tes solutions dans l’équation.' };
+ }
+ if (f.type === 'eq'){
+  let d, e; try { d = membres(v); } catch (er){ return { ok: false, m: 'écris une équation avec un seul signe « = ».' }; }
+  e = membres(f.rep); let k = null, ok = true;
+  for (let i = 0; i < Math.max(d.length, e.length); i++){ const a = d[i] || 0, b = e[i] || 0;
+   if (Math.abs(b) < 1e-12){ if (Math.abs(a) > 1e-9) ok = false; continue; }
+   const r = a / b; if (k === null) k = r; else if (Math.abs(r - k) > 1e-9) ok = false; }
+  return ok && k && Math.abs(k) > 1e-12 ? { ok: true } : { ok: false, m: 'cette équation ne traduit pas l’énoncé. Relis chaque morceau de phrase.' };
+ }
+ let n; try { n = analyser(v); } catch (e){ return { ok: false, m: 'expression non comprise : vérifie les signes et les parenthèses.' }; }
+ const p = poly(n), q = poly(analyser(f.rep));
+ if (!pegal(p, q)){
+  const xt = [2, 3, -1, 5].find(function(x){ return Math.abs(pval(p, x) - pval(q, x)) > 1e-9; });
+  return { ok: false, m: 'faux. Teste x = ' + nombreFr(xt) + ' : ta réponse vaut ' + nombreFr(pval(p, xt)) + ', il faut ' + nombreFr(pval(q, xt)) + '.' };
+ }
+ if (f.type === 'fact'){
+  const r = estFactorisee(n);
+  if (r === 'pasproduit') return { ok: false, m: 'égal, mais ce n’est pas un produit : écris-le sous la forme (…)(…).' };
+  if (r !== 'ok') return { ok: false, m: 'juste, mais on peut encore factoriser par ' + r + '.' };
+ }
+ return { ok: true };
+}
+function construireChamps(){
+ Object.keys(CHAMPS).forEach(function(n){
+  const z = document.getElementById('champs' + n);
+  CHAMPS[n].forEach(function(f){
+   const d = document.createElement('div'); d.className = 'chp';
+   const l = document.createElement('label'); l.setAttribute('for', f.id); l.innerHTML = '<span class="e">' + f.l + '</span>';
+   let i;
+   if (f.type === 'choix'){ i = document.createElement('select'); i.id = f.id; i.className = 'math';
+    i.innerHTML = '<option value="">choisir…</option>' + f.opts.map(function(o){ return '<option>' + o + '</option>'; }).join(''); }
+   else { i = document.createElement('input'); i.id = f.id; i.className = 'math'; i.autocomplete = 'off'; i.spellcheck = false;
+    i.setAttribute('autocapitalize', 'off');
+    i.placeholder = f.type === 'num' ? (f.pre ? 'x = …' : 'un nombre') : f.type === 'sols' ? 'ex : 3 ; −5   ou   aucune' : f.type === 'eq' ? 'ex : 2x + 1 = 9' : 'ta réponse';
+    i.addEventListener('keydown', function(e){ if (e.key === 'Enter') valider(+n); }); }
+   const w = document.createElement('div'); w.className = 'chp-in'; w.appendChild(i);
+   if (f.post){ const u = document.createElement('span'); u.className = 'unite'; u.textContent = f.post; w.appendChild(u); }
+   d.appendChild(l); d.appendChild(w); z.appendChild(d);
+  });
+ });
+}
+function valider(n){
+ if (n > etat.debloque) return;
+ const msgs = [];
+ CHAMPS[n].forEach(function(f){
+  const i = document.getElementById(f.id), r = controle(f, i.value);
+  i.classList.toggle('bon', r.ok); i.classList.toggle('faux', !r.ok);
+  if (!r.ok) msgs.push(f.l + ' : ' + r.m);
+ });
+ const v = document.getElementById('verd' + n);
+ if (!msgs.length){ v.className = 'verdict ok'; v.textContent = 'Juste. ' + REUSSITE[n]; reussir(n); }
+ else {
+  echec(n); v.className = 'verdict ko';
+  v.innerHTML = '<b>' + (CHAMPS[n].length - msgs.length) + ' réponse(s) juste(s) sur ' + CHAMPS[n].length + '.</b><ul>' +
+   msgs.map(function(m){ return '<li>' + m.replace(/[<>&]/g, '') + '</li>'; }).join('') + '</ul>';
+ }
+}
+document.addEventListener('click', function(e){ const b = e.target.closest && e.target.closest('[data-valider]'); if (b) valider(+b.getAttribute('data-valider')); });
+
+/* ===== mission 10 : trouver l'erreur ===== */
+(function(){
+ const z = document.getElementById('cas10'); let finis = 0;
+ CAS.forEach(function(k){
+  const d = document.createElement('div'); d.className = 'cas';
+  d.innerHTML = '<div class="titre">' + k.titre + '</div>';
+  const choix = k.lignes.map(function(l, i){ return { t: l, v: i }; }).concat([{ t: 'Aucune erreur', v: -1 }]);
+  let fini = false;
+  choix.forEach(function(o){
+   const b = document.createElement('button'); b.type = 'button'; b.className = 'ligne' + (o.v === -1 ? ' aucune' : ''); b.textContent = o.t;
+   b.addEventListener('click', function(){
+    if (fini || 10 > etat.debloque) return;
+    if (o.v === k.err){
+     fini = true; b.classList.add('bon');
+     const e = document.createElement('div'); e.className = 'expl'; e.textContent = k.expl; d.appendChild(e);
+     finis++;
+     if (finis === CAS.length){ const v = document.getElementById('verd10'); v.className = 'verdict ok';
+      v.textContent = 'Les quatre cas sont résolus. Remplacer x par la solution trahit toujours une erreur.'; reussir(10); }
+    } else { echec(10); b.classList.add('faux'); setTimeout(function(){ b.classList.remove('faux'); }, 900); }
+   });
+   d.appendChild(b);
+  });
+  z.appendChild(d);
+ });
+})();
+
+/* ===== bilan ===== */
+const NOMS = ['Tester une solution', 'La balance', 'Deux étapes', 'Inconnue des deux côtés', 'Solutions non entières',
+              'Mettre en équation', 'Produit nul', 'L’équation x² = a', 'Factoriser pour résoudre', 'Trouver l’erreur'];
+function bilan(){
+ const z = document.getElementById('bilan'), t = totalEtoiles();
+ let h = '<table class="tab-bilan"><tr><th>Mission</th><th>Étoiles</th></tr>';
+ NOMS.forEach(function(nm, i){ const e = etat.etoiles[i + 1]; h += '<tr><td>' + (i + 1) + '. ' + nm + '</td><td class="etoiles">' + (e ? etoiles(e) : '—') + '</td></tr>'; });
+ h += '</table><p style="font-size:18px;font-weight:800;color:#155e75">Total : ' + t + ' étoiles sur 30</p>';
+ h += '<div class="cahiernote"><b>Les 3 réflexes</b> — même opération des deux côtés ; ' +
+      'au second degré, tout ramener à « … = 0 » puis factoriser ; toujours vérifier en remplaçant x.</div>';
+ z.innerHTML = h;
+}
+(function(){
+ const b = document.getElementById('recommencer'); let arme = false;
+ b.addEventListener('click', function(){
+  if (!arme){ arme = true; b.textContent = 'Clique encore pour tout effacer';
+   setTimeout(function(){ arme = false; b.textContent = 'Recommencer le TP'; }, 3000); return; }
+  try { localStorage.removeItem(CLE); } catch (e){}
+  location.reload();
+ });
+})();
+
+/* ===== clavier mathématique ===== */
+(function(){
+ let dernier = null;
+ document.addEventListener('focusin', function(e){ if (e.target.classList && e.target.classList.contains('math') && e.target.tagName === 'INPUT') dernier = e.target; });
+ document.getElementById('clavier').addEventListener('mousedown', function(e){ e.preventDefault(); });
+ document.getElementById('clavier').addEventListener('click', function(e){
+  const b = e.target.closest('[data-car]'); if (!b || !dernier) return;
+  const c = b.getAttribute('data-car'), d = dernier.selectionStart == null ? dernier.value.length : dernier.selectionStart,
+        f = dernier.selectionEnd == null ? d : dernier.selectionEnd;
+  dernier.value = dernier.value.slice(0, d) + c + dernier.value.slice(f);
+  dernier.focus(); try { dernier.setSelectionRange(d + c.length, d + c.length); } catch (er){}
+ });
+})();
+
+/* ===== figures fixes ===== */
+function preparer(id){
+ const cv = document.getElementById(id), dpr = Math.min(2, window.devicePixelRatio || 1);
+ cv.width = AW * dpr; cv.height = AH * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); fond(c); return c;
+}
+(function(){
+ const c = preparer('fig1');
+ jetons(c, [{ s: '4x − 7', c: C_.x }, { s: '  =  ' }, { s: '2x + 1', c: C_.n }], 440, 70, { t: 34 });
+ txt(c, 'membre de gauche', 300, 118, { t: 16, c: C_.x }); txt(c, 'membre de droite', 580, 118, { t: 16, c: C_.n });
+ txt(c, 'Un nombre est solution s’il rend les deux membres égaux.', 440, 200, { t: 20, c: C_.gris, b: false });
+ jetons(c, [{ s: 'x = 4 : ' }, { s: '4 × 4 − 7', c: C_.x }, { s: '  et  ' }, { s: '2 × 4 + 1', c: C_.n }], 440, 270, { t: 26 });
+})();
+(function(){
+ const c = preparer('fig2');
+ dessBalance(c, { x: 1, u: 7 }, { u: 12 }, 0, 0, 0);
+ jetons(c, [{ s: 'x', c: C_.x }, { s: ' + 7', c: C_.n }, { s: ' = ' }, { s: '12', c: C_.n }], 440, 40, { t: 30 });
+})();
+(function(){
+ const c = preparer('fig6'), x0 = 290, y0 = 90, W = 300, H = 150;
+ c.save(); rr(c, x0, y0, W, H, 4); c.fillStyle = 'rgba(37,99,235,.08)'; c.fill(); c.strokeStyle = C_.x; c.lineWidth = 3; c.stroke(); c.restore();
+ txt(c, 'x + 4', x0 + W / 2, y0 - 22, { t: 24, c: C_.n }); txt(c, 'x', x0 - 26, y0 + H / 2, { t: 24, c: C_.x });
+ txt(c, 'x', x0 + W + 26, y0 + H / 2, { t: 24, c: C_.x }); txt(c, 'x + 4', x0 + W / 2, y0 + H + 24, { t: 24, c: C_.n });
+ txt(c, 'Périmètre = 36 cm', x0 + W / 2, y0 + H / 2, { t: 22, c: C_.fac });
+ txt(c, 'Problème c) : la longueur dépasse la largeur de 4 cm.', 440, 335, { t: 17, c: C_.gris, b: false });
+})();
+(function(){ const c = preparer('fig8'); parabole(c, 99, true); })();
+
+/* ===== INITIALISATION — à garder en dernier ===== */
+construireChamps(); charger(); majProgression();
+</script>
+<!-- CALC_SCI debut -->
+<script>
+/* Calculatrice scientifique flottante (bouton en bas à droite des TP). Autonome, sans dépendance. */
+(function(){
+ if(window.__calcSci) return; window.__calcSci=1;
+ // l'ancienne calculatrice simple de certains TP est remplacée
+ ['calcBtn','calcPan'].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
+ const css=`#csBtn{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:62px;height:62px;border-radius:50%;border:0;background:#0f172a;color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.38);display:grid;place-items:center;font:800 9px 'Segoe UI',system-ui,sans-serif;line-height:1.05;padding:0}
+#csBtn:hover{background:#1e293b}#csBtn svg{display:block;margin:0 auto 2px}
+#csPan{position:fixed;right:18px;bottom:90px;z-index:2147483001;width:318px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:18px;box-shadow:0 18px 40px rgba(15,23,42,.32);padding:10px;display:none;font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+#csPan.on{display:block}
+#csPan .tt{display:flex;align-items:center;gap:6px;margin-bottom:7px;cursor:move}
+#csPan .tt b{flex:1;font-size:12.5px;color:#334155;letter-spacing:.04em}
+#csPan .tt button{border:0;background:#e2e8f0;border-radius:8px;height:24px;padding:0 8px;font:800 11.5px 'Segoe UI',sans-serif;color:#334155;cursor:pointer}
+#csPan .tt button.x{width:26px;padding:0;font-size:15px}
+#csEcr{background:#0f172a;color:#f8fafc;border-radius:12px;padding:8px 11px;text-align:right;font-family:Consolas,'Courier New',monospace;margin-bottom:8px}
+#csEcr .ex{font-size:14px;color:#cbd5e1;min-height:19px;word-break:break-all;white-space:pre-wrap}
+#csEcr .va{font-size:25px;font-weight:700;min-height:31px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#csEcr .va.err{color:#fca5a5;font-size:16px}
+#csEcr .md{font-size:10.5px;color:#64748b;text-align:left;display:flex;gap:8px}
+#csEcr .md span.on{color:#fde047;font-weight:800}
+#csGr{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#csGr button{border:1px solid #e2e8f0;border-radius:9px;padding:9px 0;font:800 14.5px 'Segoe UI',sans-serif;background:#fff;color:#0f172a;cursor:pointer;min-width:0}
+#csGr button:hover{background:#e2e8f0}
+#csGr button.f{background:#eef2ff;color:#3730a3;font-size:13px}
+#csGr button.o{background:#dbeafe;color:#1e40af}
+#csGr button.c{background:#fee2e2;color:#b91c1c}
+#csGr button.eq{background:#0f172a;color:#fff}
+#csGr button.sh{background:#fef3c7;color:#92400e}
+#csGr button.sh.on{background:#f59e0b;color:#fff}
+#csPan .aide{font-size:10.5px;color:#64748b;margin-top:6px;text-align:center}
+@media print{#csBtn,#csPan{display:none!important}}`;
+ const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+ const btn=document.createElement('button'); btn.id='csBtn'; btn.type='button'; btn.title='Calculatrice scientifique'; btn.setAttribute('aria-label','Ouvrir la calculatrice scientifique');
+ btn.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>Calcul';
+ const pan=document.createElement('div'); pan.id='csPan';
+ // [libellé, insertion, classe, libellé 2nde, insertion 2nde]
+ const T=[
+  ['2nde','#2nd','sh'],['DEG','#mode','f'],['(','(','f'],[')',')','f'],['⌫','#del','c'],
+  ['sin','sin(','f','sin⁻¹','asin('],['cos','cos(','f','cos⁻¹','acos('],['tan','tan(','f','tan⁻¹','atan('],['π','π','f'],['C','#clr','c'],
+  ['x²','²','f','x³','³'],['√','√(','f','∛','cbrt('],['xʸ','^','f'],['ln','ln(','f','eˣ','exp('],['log','log(','f','10ˣ','10^'],
+  ['7','7'],['8','8'],['9','9'],['÷','÷','o'],['1/x','^(-1)','f'],
+  ['4','4'],['5','5'],['6','6'],['×','×','o'],['×10ⁿ','×10^','f'],
+  ['1','1'],['2','2'],['3','3'],['−','−','o'],['Rép','Rép','f'],
+  ['0','0'],[',',','],['(−)','−','f'],['+','+','o'],['=','#eq','eq']];
+ pan.innerHTML=`<div class="tt"><b>CALCULATRICE</b><button type="button" class="hist" title="Rappeler le calcul précédent">↑ calcul</button><button type="button" class="x" title="Fermer">×</button></div>
+ <div id="csEcr"><div class="md"><span class="m-sh">2nde</span><span class="m-an on">DEG</span></div><div class="ex"></div><div class="va">0</div></div>
+ <div id="csGr">${T.map((t,i)=>`<button type="button" data-i="${i}" class="${t[2]||''}">${t[0]}</button>`).join('')}</div>
+ <div class="aide">Clavier possible · virgule ou point · Entrée = résultat</div>`;
+ document.body.appendChild(btn); document.body.appendChild(pan);
+ const ex=pan.querySelector('.ex'), va=pan.querySelector('.va'), mSh=pan.querySelector('.m-sh'), mAn=pan.querySelector('.m-an');
+ let expr='', ans=0, deg=true, sec=false, fini=false, dernier='';
+ const fmt=x=>{ if(!isFinite(x)) return 'Erreur'; if(x===0) return '0'; const a=Math.abs(x); let s;
+  if(a>=1e10||a<1e-6) s=x.toExponential(6).replace(/\.?0+e/,'e').replace('e+',' ×10^').replace('e-',' ×10^-');
+  else s=String(parseFloat(x.toPrecision(10)));
+  return s.replace('.',','); };
+ function maj(){ ex.textContent=expr; mSh.classList.toggle('on',sec); mAn.textContent=deg?'DEG':'RAD'; mAn.classList.add('on');
+  pan.querySelectorAll('#csGr button').forEach(b=>{ const t=T[+b.dataset.i]; if(t[3]) b.textContent=sec?t[3]:t[0]; if(t[1]==='#2nd') b.classList.toggle('on',sec); if(t[1]==='#mode') b.textContent=deg?'DEG':'RAD'; }); }
+ // ---------- analyse de l'expression (sans eval) ----------
+ function calcule(s){
+  s=s.replace(/,/g,'.').replace(/\s+/g,'');
+  let i=0; const pk=()=>s[i];
+  const fn={sin:x=>Math.sin(deg?x*Math.PI/180:x),cos:x=>Math.cos(deg?x*Math.PI/180:x),tan:x=>{ const r=deg?x*Math.PI/180:x; if(deg&&Math.abs(((x%180)+180)%180-90)<1e-9) return NaN; return Math.tan(r); },
+   asin:x=>{ const r=Math.asin(x); return deg?r*180/Math.PI:r; },acos:x=>{ const r=Math.acos(x); return deg?r*180/Math.PI:r; },atan:x=>{ const r=Math.atan(x); return deg?r*180/Math.PI:r; },
+   ln:Math.log,log:Math.log10,exp:Math.exp,cbrt:Math.cbrt,'√':Math.sqrt};
+  function prim(){ const c=pk();
+   if(c==='('){ i++; const v=add(); if(pk()===')') i++; return v; }
+   if(c==='−'||c==='-'){ i++; return -puis(); }
+   if(c==='+'){ i++; return puis(); }
+   if(c==='π'){ i++; return Math.PI; }
+   if(s.startsWith('Rép',i)){ i+=3; return ans; }
+   if(c==='√'){ i++; if(pk()==='('){ i++; const v=add(); if(pk()===')') i++; return Math.sqrt(v); } return Math.sqrt(puis()); }
+   for(const n of ['asin','acos','atan','sin','cos','tan','ln','log','exp','cbrt']) if(s.startsWith(n,i)){ i+=n.length; let v; if(pk()==='('){ i++; v=add(); if(pk()===')') i++; } else v=puis(); return fn[n](v); }
+   if(c==='e'&&!/[a-z]/.test(s[i+1]||'')){ i++; return Math.E; }
+   const m=/^\d*\.?\d+(?:e[+-]?\d+)?|^\d+\./.exec(s.slice(i)); if(m){ i+=m[0].length; return parseFloat(m[0]); }
+   throw new Error('syntaxe'); }
+  function post(){ let v=prim(); for(;;){ if(pk()==='²'){ i++; v=v*v; } else if(pk()==='³'){ i++; v=v*v*v; } else if(pk()==='!'){ i++; let r=1; for(let k=2;k<=v;k++) r*=k; v=r; } else break; } return v; }
+  function puis(){ const b=post(); if(pk()==='^'){ i++; const e=puis(); return Math.pow(b,e); } return b; }
+  function mul(){ let v=puis(); for(;;){ const c=pk(); if(c==='×'||c==='*'){ i++; v*=puis(); } else if(c==='÷'||c==='/'){ i++; v/=puis(); }
+    else if(c&&(c==='('||c==='π'||c==='√'||/[a-zR]/.test(c))){ v*=puis(); } // multiplication implicite : 2π, 3(4), 2sin(30)
+    else break; } return v; }
+  function add(){ let v=mul(); for(;;){ const c=pk(); if(c==='+'){ i++; v+=mul(); } else if(c==='−'||c==='-'){ i++; v-=mul(); } else break; } return v; }
+  // parenthèses non fermées : on les ferme
+  const ouv=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length; if(ouv>0) s+=')'.repeat(ouv);
+  const v=add(); if(i<s.length) throw new Error('syntaxe'); return v; }
+ function egal(){ if(!expr) return; try{ const v=calcule(expr); if(!isFinite(v)) throw new Error('math'); const ouv=(expr.match(/\(/g)||[]).length-(expr.match(/\)/g)||[]).length; if(ouv>0) expr+=')'.repeat(ouv); ans=v; dernier=expr; va.classList.remove('err'); va.textContent=fmt(v); ex.textContent=expr+' ='; fini=true; }
+  catch(e){ va.classList.add('err'); va.textContent=e.message==='math'?'Erreur de calcul':'Erreur de saisie'; } }
+ function tape(x){
+  if(fini){ fini=false; if(/^[+−×÷^²³]/.test(x)||x==='^(-1)'||x==='×10^') expr='Rép'; else expr=''; }
+  expr+=x; va.classList.remove('err'); maj();
+  try{ const v=calcule(expr); va.textContent=isFinite(v)?fmt(v):''; }catch(e){ va.textContent=va.textContent; } }
+ function action(t){
+  const code=sec&&t[4]?t[4]:t[1];
+  if(code==='#2nd'){ sec=!sec; maj(); return; }
+  if(code==='#mode'){ deg=!deg; maj(); if(expr) try{ va.textContent=fmt(calcule(expr)); }catch(e){} return; }
+  if(code==='#del'){ if(fini){ fini=false; } expr=expr.endsWith('Rép')?expr.slice(0,-3):expr.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|ln\(|log\(|exp\(|cbrt\(|×10\^|.)$/,''); maj(); try{ va.textContent=expr?fmt(calcule(expr)):'0'; }catch(e){} return; }
+  if(code==='#clr'){ expr=''; fini=false; va.classList.remove('err'); va.textContent='0'; maj(); return; }
+  if(code==='#eq'){ egal(); return; }
+  tape(code); if(sec&&t[4]){ sec=false; maj(); } }
+ pan.querySelectorAll('#csGr button').forEach(b=>b.addEventListener('click',()=>action(T[+b.dataset.i])));
+ pan.querySelector('.x').onclick=()=>pan.classList.remove('on');
+ pan.querySelector('.hist').onclick=()=>{ if(dernier){ expr=dernier; fini=false; maj(); try{ va.textContent=fmt(calcule(expr)); }catch(e){} } };
+ btn.onclick=()=>{ pan.classList.toggle('on'); };
+ // clavier, seulement si la calculatrice est ouverte et qu'aucun champ de saisie n'a le focus
+ document.addEventListener('keydown',e=>{ if(!pan.classList.contains('on')) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)) return;
+  const k=e.key, map={'*':'×','/':'÷','-':'−','+':'+','^':'^','(':'(',')':')','.':',',',':',','p':'π'};
+  if(/^[0-9]$/.test(k)) tape(k); else if(map[k]) tape(map[k]); else if(k==='Enter'||k==='='){ egal(); } else if(k==='Backspace') action(['','#del']); else if(k==='Escape') action(['','#clr']); else if(k==='s') tape('sin('); else if(k==='c') tape('cos('); else if(k==='t') tape('tan('); else if(k==='r') tape('√('); else return;
+  e.preventDefault(); });
+ // déplacement par la barre de titre
+ const tt=pan.querySelector('.tt'); let dg=null;
+ tt.addEventListener('pointerdown',e=>{ if(e.target.tagName==='BUTTON') return; const r=pan.getBoundingClientRect(); dg={dx:e.clientX-r.left,dy:e.clientY-r.top}; tt.setPointerCapture(e.pointerId); });
+ tt.addEventListener('pointermove',e=>{ if(!dg) return; pan.style.left=Math.max(0,Math.min(innerWidth-pan.offsetWidth,e.clientX-dg.dx))+'px'; pan.style.top=Math.max(0,Math.min(innerHeight-60,e.clientY-dg.dy))+'px'; pan.style.right='auto'; pan.style.bottom='auto'; });
+ tt.addEventListener('pointerup',()=>{ dg=null; });
+ maj();
+ window.__calcSciEval=calcule;
+})();
+
+</script>
+<!-- CALC_SCI fin -->
+<!--DEFI-FINAL--><section id="defi-final" aria-label="Défi final"><div class="df-in"><div class="df-tete"><span class="df-badge">Défi final</span><button type="button" class="df-x">Fermer</button></div><h2 class="df-t">Défi final : résous un problème de A à Z</h2><p class="df-c">Cinéma : formule A à 30 € puis 5 € la séance, formule B à 8 € la séance. Pour combien de séances les deux formules coûtent-elles autant ?</p><div id="defi-hote"></div><div class="df-corr" id="defi-corr" hidden>Correction — On égale les deux prix : 30 + 5x = 8x. On retire 5x : 30 = 3x, donc x = 10. Les deux formules coûtent 80 € pour 10 séances. Recopie ton travail sur ton cahier.</div></div></section><button type="button" id="defi-btn">Défi final</button><style>#defi-final{display:none;font-family:Nunito,system-ui,sans-serif;color:#0f172a;text-align:left;line-height:1.45}
+#defi-final.df-inline{display:block;max-width:1060px;margin:34px auto 40px;padding:0 14px;box-sizing:border-box}
+#defi-final.df-modal{display:block;position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.72);overflow:auto;padding:24px 12px;box-sizing:border-box}
+#defi-final .df-in{background:#fff;border:3px solid #4f46e5;border-radius:20px;padding:18px 18px 14px;box-shadow:0 14px 40px rgba(15,23,42,.18);max-width:1060px;margin:0 auto;box-sizing:border-box}
+#defi-final .df-tete{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#defi-final .df-badge{background:#4f46e5;color:#fff;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 12px}
+#defi-final .df-x{margin-left:auto;display:none;font:inherit;font-weight:800;border:0;background:#e2e8f0;border-radius:10px;padding:6px 12px;cursor:pointer;color:#0f172a}
+#defi-final.df-modal .df-x{display:inline-block}
+#defi-final h2.df-t{font-size:22px;margin:4px 0 4px;color:#1e1b4b;font-weight:900;border:0;padding:0;background:none}
+#defi-final p.df-c{margin:0 0 6px;font-size:15px;font-weight:700;color:#334155}
+#defi-final .df-corr{margin-top:10px;background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;color:#14532d}
+#defi-btn{position:fixed;left:14px;bottom:14px;z-index:2147482999;font:800 14px Nunito,system-ui,sans-serif;background:#4f46e5;color:#fff;border:0;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px rgba(79,70,229,.4);cursor:pointer}
+#defi-btn.ok{background:#16a34a;box-shadow:0 6px 18px rgba(22,163,74,.4)}</style><script>/* ===================== ATELIER : construire un diagramme de A à Z =====================
+   Exercice final des TP : l'élève choisit les éléments utiles (attention aux intrus), les place,
+   les relie avec le bon type de lien, puis fait vérifier. Réponse vérifiable : comparaison au graphe attendu.
+   ATELIER.monter(idHote, cfg, siReussi)
+   cfg = { cle, noeuds:[{id, txt, forme, intrus?}], types:[{k, lab, oriente?, trait?, bout?}],
+           attendu:{ liens:[[a,b,k]] }, aide?, legende? }
+   formes : cercle, bloc, exig, acteur, cu, etat, init, debut, action, test, es, part
+   bouts  : fleche (pleine), ouverte, losange (côté source), contient (⊕ côté source), aucun
+   traits : plein, tirets                                                                        */
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const CSS=`.atl{border:2px solid #c7d2fe;border-radius:16px;background:#f8faff;padding:12px;margin-top:10px}
+.atl .atl-haut{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.atl .atl-pal{display:flex;flex-wrap:wrap;gap:6px}
+.atl .atl-pal button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #94a3b8;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;color:#0f172a}
+.atl .atl-pal button[disabled]{opacity:.35;cursor:default}
+.atl .atl-pal button:hover:not([disabled]){border-color:#4f46e5;background:#eef2ff}
+.atl svg{width:100%;height:auto;background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;touch-action:none;user-select:none;display:block}
+.atl .atl-bas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.atl .atl-bas button{font:inherit;font-weight:800;border-radius:10px;padding:8px 14px;cursor:pointer;border:0}
+.atl .atl-ok{background:#4f46e5;color:#fff}.atl .atl-raz{background:#e2e8f0;color:#0f172a}.atl .atl-sup{background:#fee2e2;color:#991b1b}
+.atl .atl-msg{font-weight:700;font-size:14px;color:#334155;flex:1 1 220px}
+.atl .atl-msg.atl-bien{color:#15803d}.atl .atl-msg.atl-mal{color:#b91c1c}
+.atl-types{position:absolute;z-index:50;background:#fff;border:2px solid #4f46e5;border-radius:12px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:5px;min-width:170px}
+.atl-types b{font-size:12px;color:#475569}
+.atl-types button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #c7d2fe;background:#f8faff;border-radius:8px;padding:5px 8px;cursor:pointer;text-align:left}
+.atl-types button:hover{background:#eef2ff;border-color:#4f46e5}`;
+let cssMis=false;
+const el=(n,a={},p)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; };
+const W=960,H=560;
+function lignes(t,max){ const m=String(t).split(' '),L=[];let c='';for(const w of m){ if((c+' '+w).trim().length>max&&c){L.push(c);c=w;} else c=(c+' '+w).trim(); } if(c)L.push(c); return L; }
+function taille(n){ const f=n.forme; if(f==='cercle')return{w:96,h:96}; if(f==='acteur')return{w:90,h:110}; if(f==='init')return{w:24,h:24};
+  const L=lignes(n.txt,f==='exig'?24:18); const w=Math.max(130,Math.min(240,Math.max(...L.map(l=>l.length))*8.2+28));
+  if(f==='exig')return{w:Math.max(200,w),h:44+L.length*17}; if(f==='test')return{w:w+50,h:70+L.length*8}; if(f==='cu')return{w:w+30,h:56+(L.length-1)*16};
+  return{w,h:Math.max(46,24+L.length*17)}; }
+function bord(n,p,tx,ty){ /* point du contour vers (tx,ty) */ const s=taille(n),dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
+  if(n.forme==='cercle'||n.forme==='init')return{x:p.x+dx/d*s.w/2,y:p.y+dy/d*s.h/2};
+  if(n.forme==='cu'){ const a=s.w/2,b=s.h/2,k=1/Math.sqrt((dx*dx)/(a*a)+(dy*dy)/(b*b)); return{x:p.x+dx*k,y:p.y+dy*k}; }
+  const k=Math.min(Math.abs((s.w/2)/(dx||1e-9)),Math.abs((s.h/2)/(dy||1e-9))); return{x:p.x+dx*k,y:p.y+dy*k}; }
+function dessinerNoeud(g,n,sel,etat){ const s=taille(n),x=-s.w/2,y=-s.h/2,f=n.forme;
+  const col=etat==='ko'?'#dc2626':etat==='ok'?'#16a34a':sel?'#4f46e5':(n.coul||'#1e3a8a'), fond=etat==='ko'?'#fef2f2':etat==='ok'?'#f0fdf4':'#fff', lw=sel?3.5:2.2;
+  const txt=(L,y0,sz=14,w=700)=>L.forEach((l,i)=>{ const t=el('text',{x:0,y:y0+i*17,'text-anchor':'middle','font-size':sz,'font-weight':w,fill:'#0f172a','font-family':'system-ui,sans-serif'},g); t.textContent=l; });
+  if(f==='cercle'){ el('circle',{r:s.w/2,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,11); txt(L,5-(L.length-1)*8.5,13); }
+  else if(f==='init'){ el('circle',{r:12,fill:'#0f172a'},g); }
+  else if(f==='acteur'){ el('rect',{x,y,width:s.w,height:s.h,fill:'transparent'},g); const c=sel?'#4f46e5':'#0f172a'; el('circle',{cx:0,cy:-38,r:11,fill:'#fff',stroke:c,'stroke-width':2.4},g); el('path',{d:'M0 -27 V6 M-20 -14 H20 M0 6 L-16 30 M0 6 L16 30',stroke:c,'stroke-width':2.4,fill:'none'},g); txt(lignes(n.txt,14),48,13); }
+  else if(f==='cu'){ el('ellipse',{rx:s.w/2,ry:s.h/2,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5,13); }
+  else if(f==='test'){ el('path',{d:`M0 ${y} L${s.w/2} 0 L0 ${-y} L${-s.w/2} 0 Z`,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,16); txt(L,5-(L.length-1)*8.5,13); }
+  else if(f==='debut'){ el('rect',{x,y,width:s.w,height:s.h,rx:s.h/2,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5); }
+  else if(f==='es'){ el('path',{d:`M${x+16} ${y} H${-x} L${-x-16} ${-y} H${x} Z`,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5); }
+  else if(f==='etat'){ el('rect',{x,y,width:s.w,height:s.h,rx:14,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5); }
+  else if(f==='exig'){ el('rect',{x,y,width:s.w,height:s.h,fill:fond,stroke:col,'stroke-width':lw},g); const t=el('text',{x:0,y:y+15,'text-anchor':'middle','font-size':11,fill:'#475569','font-style':'italic','font-family':'system-ui,sans-serif'},g); t.textContent='«requirement» '+(n.num||''); txt([n.titre||''],y+31,13,800); txt(lignes(n.txt,24),y+50,12,500); }
+  else if(f==='bloc'||f==='part'){ el('rect',{x,y,width:s.w,height:s.h,fill:fond,stroke:col,'stroke-width':lw},g); if(f==='bloc'){ const t=el('text',{x:0,y:y+14,'text-anchor':'middle','font-size':10,fill:'#475569','font-style':'italic','font-family':'system-ui,sans-serif'},g); t.textContent='«block»'; } const L=lignes(n.txt,18); txt(L,(f==='bloc'?9:5)-(L.length-1)*8.5,13); }
+  else { el('rect',{x,y,width:s.w,height:s.h,rx:4,fill:fond,stroke:col,'stroke-width':lw},g); const L=lignes(n.txt,18); txt(L,5-(L.length-1)*8.5); }
+}
+
+/* ---------- mode « séquence » : lignes de vie + messages dans l'ordre ---------- */
+function popup(ev,titre,groupes,fini){ const box=document.createElement('div'); box.className='atl-types'; let choix={};
+  groupes.forEach((g,gi)=>{ const b=document.createElement('b'); b.textContent=g.titre; box.appendChild(b);
+    g.items.forEach(it=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=it.lab; bt.onclick=()=>{ choix[gi]=it.k; [...bt.parentNode.querySelectorAll('button')].filter(x=>x.dataset.g==gi).forEach(x=>x.style.background=''); bt.style.background='#c7d2fe';
+      if(Object.keys(choix).length===groupes.length){ box.remove(); fini(groupes.map((g,i)=>choix[i])); } }; bt.dataset.g=gi; box.appendChild(bt); }); });
+  const an=document.createElement('button'); an.type='button'; an.textContent='Annuler'; an.style.background='#f1f5f9'; an.onclick=()=>box.remove(); box.appendChild(an);
+  document.body.appendChild(box); const r=box.getBoundingClientRect(); box.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,ev.clientX-r.width/2))+window.scrollX+'px'; box.style.top=Math.max(8,Math.min(window.innerHeight-r.height-8,ev.clientY+10))+window.scrollY+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!box.contains(e.target)){ box.remove(); document.removeEventListener('pointerdown',f,true);} },true),0); }
+function monterSeq(H0,hote,cfg,siReussi){
+  const CLE='atelier:'+(cfg.cle||hote), N={}; cfg.vies.forEach(n=>N[n.id]=n); const T={}; cfg.types.forEach(t=>T[t.k]=t); const LB={}; cfg.messages.forEach(m=>LB[m.k]=m.lab);
+  let E={vies:[],msgs:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.vies) E=s; }catch(e){}
+  const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(E)); }catch(e){} };
+  let sel=null, selM=-1, marques=null; const HS=Math.max(H, 150+ (cfg.attendu.msgs.length+2)*50);
+  H0.innerHTML=`<div class="atl"><div class="atl-haut"><b style="font-size:13px;color:#334155">Lignes de vie :</b><div class="atl-pal"></div></div><svg viewBox="0 0 ${W} ${HS}"></svg>
+   <div class="atl-bas"><button class="atl-ok">Vérifier mon diagramme</button><button class="atl-sup" hidden>Supprimer la sélection</button><button class="atl-raz">Tout effacer</button><span class="atl-msg"></span></div></div>`;
+  const R=H0.querySelector('.atl'), pal=R.querySelector('.atl-pal'), sv=R.querySelector('svg'), msg=R.querySelector('.atl-msg'), bSup=R.querySelector('.atl-sup');
+  const aide='Pose les lignes de vie utiles. Puis clique l’émetteur, puis le récepteur : le message s’ajoute en bas.';
+  const message=(t,k)=>{ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }; message(aide);
+  const defs=el('defs',{},sv);
+  [['p','#0f172a'],['pr','#dc2626'],['pv','#16a34a'],['ps','#4f46e5']].forEach(([id,c])=>{ const m=el('marker',{id:hote+'s'+id,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:9,markerHeight:9,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10 z',fill:c},m);
+    const o=el('marker',{id:hote+'o'+id,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10',fill:'none',stroke:c,'stroke-width':1.6},o); });
+  const X=i=>{ const n=E.vies.length; return W*(i+0.5)/n; };
+  function palette(){ pal.innerHTML=''; cfg.vies.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.textContent=n.txt; b.disabled=E.vies.includes(n.id); b.onclick=()=>{ if(E.vies.length>=5){ message('Cinq lignes de vie au maximum.','ko'); return; } E.vies.push(n.id); marques=null; sauver(); palette(); rendu(); }; pal.appendChild(b); }); }
+  function rendu(){ [...sv.childNodes].forEach(c=>{ if(c!==defs) c.remove(); });
+    E.vies.forEach((id,i)=>{ const x=X(i), n=N[id], mk=marques?marques.vies[id]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':sel===id?'#4f46e5':'#1e3a8a';
+      const g=el('g',{style:'cursor:pointer'},sv); const w=Math.min(170,W/E.vies.length-16);
+      el('rect',{x:x-w/2,y:18,width:w,height:50,rx:6,fill:mk==='ko'?'#fef2f2':'#fff',stroke:col,'stroke-width':sel===id?3.5:2.2},g);
+      const L=lignes(n.txt,16); L.forEach((l,k)=>{ const t=el('text',{x,y:47-(L.length-1)*8+k*16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#0f172a','font-family':'system-ui,sans-serif'},g); t.textContent=l; });
+      el('line',{x1:x,y1:68,x2:x,y2:HS-14,stroke:col,'stroke-width':1.8,'stroke-dasharray':'7 6'},g);
+      el('rect',{x:x-26,y:68,width:52,height:HS-82,fill:'transparent'},g);
+      g.addEventListener('click',ev=>{ ev.stopPropagation(); selM=-1;
+        if(sel&&sel!==id){ const a=sel; sel=null; rendu(); popup(ev,'',[{titre:'Message',items:cfg.messages},{titre:'Type de message',items:cfg.types}],([lab,ty])=>{ E.msgs.push([a,id,lab,ty]); marques=null; sauver(); rendu(); }); }
+        else { sel=sel===id?null:id; bSup.hidden=!sel; rendu(); if(sel) message('Émetteur choisi : clique maintenant le récepteur.'); } }); });
+    E.msgs.forEach((m,i)=>{ const ia=E.vies.indexOf(m[0]), ib=E.vies.indexOf(m[1]); if(ia<0||ib<0) return; const y=112+i*50, x1=X(ia), x2=X(ib), d=x2>x1?1:-1;
+      const mk=marques?marques.msgs[i]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':i===selM?'#4f46e5':'#0f172a', suf=mk==='ko'?'pr':mk==='ok'?'pv':i===selM?'ps':'p', t=T[m[3]]||{};
+      const g=el('g',{style:'cursor:pointer'},sv);
+      el('line',{x1,y1:y,x2,y2:y,stroke:'transparent','stroke-width':18},g);
+      el('line',{x1:x1+d*4,y1:y,x2:x2-d*4,y2:y,stroke:col,'stroke-width':2.4,'stroke-dasharray':t.trait==='tirets'?'8 6':'none','marker-end':`url(#${hote}${t.bout==='ouverte'?'o':'s'}${suf})`},g);
+      const tx=el('text',{x:(x1+x2)/2,y:y-8,'text-anchor':'middle','font-size':13,'font-weight':700,fill:col,'font-family':'system-ui,sans-serif'},g); tx.textContent=(i+1)+'. '+(LB[m[2]]||m[2]);
+      g.addEventListener('click',ev=>{ ev.stopPropagation(); selM=i; sel=null; bSup.hidden=false; rendu(); }); });
+  }
+  sv.addEventListener('click',()=>{ sel=null; selM=-1; bSup.hidden=true; rendu(); });
+  bSup.onclick=()=>{ if(selM>=0){ E.msgs.splice(selM,1); selM=-1; } else if(sel){ E.vies=E.vies.filter(v=>v!==sel); E.msgs=E.msgs.filter(m=>m[0]!==sel&&m[1]!==sel); sel=null; } bSup.hidden=true; marques=null; sauver(); palette(); rendu(); };
+  R.querySelector('.atl-raz').onclick=()=>{ E={vies:[],msgs:[],reussi:false}; sel=null; selM=-1; marques=null; sauver(); palette(); rendu(); message(aide); };
+  R.querySelector('.atl-ok').onclick=()=>{ const A=cfg.attendu, utiles=new Set(A.vies); const mq={vies:{},msgs:[]};
+    let intrus=0; E.vies.forEach(v=>{ mq.vies[v]=utiles.has(v)?'ok':'ko'; if(!utiles.has(v)) intrus++; }); const manq=A.vies.filter(v=>!E.vies.includes(v)).length;
+    let bons=0, premierFaux=-1; E.msgs.forEach((m,i)=>{ const a=A.msgs[i], ok=a&&a.every((v,k)=>v===m[k]); mq.msgs[i]=ok?'ok':'ko'; if(ok&&premierFaux<0) bons++; else if(premierFaux<0) premierFaux=i; });
+    marques=mq; rendu();
+    if(!intrus&&!manq&&bons===A.msgs.length&&E.msgs.length===A.msgs.length){ E.reussi=true; sauver(); message(cfg.bravo||'Bravo : ton diagramme de séquence est complet et juste !','ok'); if(siReussi) siReussi(); return; }
+    const d=[]; if(manq) d.push(manq+' ligne'+(manq>1?'s':'')+' de vie manquante'+(manq>1?'s':'')); if(intrus) d.push(intrus+' intrus à retirer');
+    if(premierFaux>=0){ const a=A.msgs[premierFaux], m=E.msgs[premierFaux]; let p='le message '+(premierFaux+1)+' est faux';
+      if(a){ if(a[2]!==m[2]) p+=' (ce n’est pas le bon message à cet endroit)'; else if(a[0]!==m[0]||a[1]!==m[1]) p+=' (émetteur ou récepteur)'; else p+=' (type de flèche)'; } else p='message '+(premierFaux+1)+' en trop'; d.push(p); }
+    else if(E.msgs.length<A.msgs.length) d.push((A.msgs.length-E.msgs.length)+' message'+(A.msgs.length-E.msgs.length>1?'s':'')+' à ajouter à la suite');
+    message('Pas encore : '+d.join(', ')+'.','ko'); };
+  palette(); rendu(); if(E.reussi){ message(cfg.bravo||'Diagramme déjà réussi.','ok'); if(siReussi) siReussi(); }
+}
+/* ---------- mode « programme » : instructions dans l'ordre, blocs imbriqués ---------- */
+const CSS_PROG=`.atl .atl-prog{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.atl .atl-prog{grid-template-columns:1fr}}
+.atl .atl-code{background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;min-height:260px}
+.atl .atl-code .ln{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}
+.atl .atl-code .num{width:22px;text-align:right;font-size:11px;color:#94a3b8;font-weight:700;flex:none}
+.atl .atl-code .bk{padding:6px 11px;border-radius:8px;color:#fff;font-weight:800;font-size:13.5px;border:2.5px solid transparent;box-shadow:0 2px 0 #0002}
+.atl .atl-code .ln.sel .bk{border-color:#0f172a}
+.atl .atl-code .ln.ok .bk{outline:3px solid #16a34a;outline-offset:1px}.atl .atl-code .ln.ko .bk{outline:3px solid #dc2626;outline-offset:1px}
+.atl .atl-code .vide{color:#94a3b8;font-weight:700;padding:30px 6px;text-align:center}
+.atl .atl-blocs{display:flex;flex-direction:column;gap:6px}
+.atl .atl-blocs button{font:inherit;font-weight:800;font-size:13.5px;color:#fff;border:0;border-radius:8px;padding:7px 11px;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0002}
+.atl .atl-blocs button:hover{filter:brightness(1.1)}
+.atl .atl-outils{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.atl .atl-outils button{font:inherit;font-weight:800;font-size:13px;border-radius:9px;padding:6px 11px;cursor:pointer;border:1.5px solid #94a3b8;background:#fff;color:#0f172a}`;
+let cssProg=false;
+const COUL={ins:'#4f46e5',ouvre:'#d97706',milieu:'#d97706',ferme:'#d97706',evt:'#0e7490',var:'#db2777',fin:'#475569'};
+function monterProg(H0,hote,cfg,siReussi){
+  if(!cssProg){ const st=document.createElement('style'); st.textContent=CSS_PROG; document.head.appendChild(st); cssProg=true; }
+  const CLE='atelier:'+(cfg.cle||hote), B={}; cfg.blocs.forEach(b=>B[b.k]=b);
+  let E={lignes:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.lignes) E=s; }catch(e){}
+  const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(E)); }catch(e){} };
+  let sel=-1, marques=null;
+  const aide=cfg.aide||'Clique les blocs à droite pour écrire le programme. Un bloc s’ajoute sous la ligne sélectionnée.';
+  H0.innerHTML=`<div class="atl"><div class="atl-prog"><div><div class="atl-code"></div><div class="atl-outils"><button data-a="haut">Monter</button><button data-a="bas">Descendre</button><button data-a="sup">Supprimer la ligne</button></div></div>
+   <div><b style="font-size:13px;color:#334155">${cfg.titreBlocs||'Blocs disponibles'}</b><div class="atl-blocs" style="margin-top:6px"></div></div></div>
+   <div class="atl-bas"><button class="atl-ok">Vérifier mon programme</button><button class="atl-raz">Tout effacer</button><span class="atl-msg"></span></div></div>`;
+  const R=H0.querySelector('.atl'), code=R.querySelector('.atl-code'), pal=R.querySelector('.atl-blocs'), msg=R.querySelector('.atl-msg');
+  const message=(t,k)=>{ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }; message(aide);
+  cfg.blocs.forEach(b=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=b.txt; bt.style.background=b.coul||COUL[b.type||'ins']; bt.onclick=()=>{ E.lignes.splice(sel+1,0,b.k); sel=sel+1; marques=null; sauver(); rendu(); }; pal.appendChild(bt); });
+  function rendu(){ code.innerHTML=''; if(!E.lignes.length){ code.innerHTML='<div class="vide">Ton programme est vide : clique un bloc.</div>'; return; }
+    let d=0; E.lignes.forEach((k,i)=>{ const b=B[k]||{txt:k}; const t=b.type||'ins'; if(t==='ferme'||t==='milieu') d=Math.max(0,d-1);
+      const ln=document.createElement('div'); ln.className='ln'+(i===sel?' sel':'')+(marques&&marques[i]?' '+marques[i]:'');
+      ln.innerHTML='<span class="num">'+(i+1)+'</span>'; ln.style.paddingLeft=(d*26)+'px'; const bk=document.createElement('span'); bk.className='bk'; bk.textContent=b.txt; bk.style.background=b.coul||COUL[t]; ln.appendChild(bk);
+      ln.onclick=()=>{ sel=sel===i?-1:i; rendu(); }; code.appendChild(ln); if(t==='ouvre'||t==='milieu') d++; }); }
+  R.querySelector('.atl-outils').onclick=e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a||sel<0) return; const L=E.lignes;
+    if(a==='haut'&&sel>0){ [L[sel-1],L[sel]]=[L[sel],L[sel-1]]; sel--; } else if(a==='bas'&&sel<L.length-1){ [L[sel+1],L[sel]]=[L[sel],L[sel+1]]; sel++; } else if(a==='sup'){ L.splice(sel,1); sel=Math.min(sel,L.length-1); }
+    marques=null; sauver(); rendu(); };
+  R.querySelector('.atl-raz').onclick=()=>{ E={lignes:[],reussi:false}; sel=-1; marques=null; sauver(); rendu(); message(aide); };
+  R.querySelector('.atl-ok').onclick=()=>{ const alts=[cfg.attendu.prog].concat(cfg.attendu.alts||[]); let meil=null, best=-1;
+    alts.forEach(a=>{ let k=0; while(k<a.length&&k<E.lignes.length&&a[k]===E.lignes[k]) k++; if(k>best){ best=k; meil=a; } });
+    const ok=meil.length===E.lignes.length&&best===meil.length; marques=E.lignes.map((x,i)=>i<best?'ok':i===best?'ko':''); rendu();
+    if(ok){ E.reussi=true; sauver(); message(cfg.bravo||'Bravo : ton programme est complet et juste !','ok'); if(siReussi) siReussi(); return; }
+    const intrus=E.lignes.filter(k=>B[k]&&B[k].intrus).length;
+    let t=best+' ligne'+(best>1?'s':'')+' juste'+(best>1?'s':'')+' depuis le début.';
+    if(best<E.lignes.length) t+=' La ligne '+(best+1)+' ne va pas.'; else t+=' Il manque la suite du programme.';
+    if(intrus) t+=' Attention : un bloc utilisé ne sert pas ici.'; message(t,'ko'); };
+  rendu(); if(E.reussi){ message(cfg.bravo||'Programme déjà réussi.','ok'); if(siReussi) siReussi(); }
+}
+window.ATELIER={ monter(hote,cfg,siReussi){
+  const H0=document.getElementById(hote); if(!H0) return;
+  if(!cssMis){ const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st); cssMis=true; }
+  if(cfg.mode==='seq') return monterSeq(H0,hote,cfg,siReussi);
+  if(cfg.mode==='prog') return monterProg(H0,hote,cfg,siReussi);
+  const CLE='atelier:'+(cfg.cle||hote), N={}; cfg.noeuds.forEach(n=>N[n.id]=n);
+  const T={}; cfg.types.forEach(t=>T[t.k]=t);
+  let E={pos:{},liens:[],reussi:false}; try{ const s=JSON.parse(localStorage.getItem(CLE)); if(s&&s.pos) E=s; }catch(e){}
+  const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(E)); }catch(e){} };
+  let sel=null, selLien=-1, marques=null;
+  H0.innerHTML=`<div class="atl"><div class="atl-haut"><b style="font-size:13px;color:#334155">Éléments :</b><div class="atl-pal"></div></div><svg viewBox="0 0 ${W} ${H}"></svg>
+   <div class="atl-bas"><button class="atl-ok">Vérifier mon diagramme</button><button class="atl-sup" hidden>Supprimer la sélection</button><button class="atl-raz">Tout effacer</button><span class="atl-msg">${cfg.aide||'Clique un élément pour le poser. Glisse pour le déplacer. Clique un élément puis un autre pour les relier.'}</span></div></div>`;
+  const R=H0.querySelector('.atl'), pal=R.querySelector('.atl-pal'), sv=R.querySelector('svg'), msg=R.querySelector('.atl-msg'), bSup=R.querySelector('.atl-sup');
+  const defs=el('defs',{},sv);
+  [['','#0f172a'],['k','#dc2626'],['v','#16a34a'],['s','#4f46e5']].forEach(([suf,c])=>{ const m=el('marker',{id:hote+'fl'+suf,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:9,markerHeight:9,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10 z',fill:c},m);
+    const o=el('marker',{id:hote+'ouv'+suf,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10',fill:'none',stroke:c,'stroke-width':1.6},o); });
+  const gl=el('g',{},sv), gn=el('g',{},sv);
+  function message(t,k){ msg.textContent=t; msg.className='atl-msg'+(k?' atl-'+(k==='ok'?'bien':'mal'):''); }
+  function palette(){ pal.innerHTML=''; cfg.noeuds.forEach(n=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(n.titre?n.titre+' : ':'')+(n.forme==='init'?'état initial':n.txt); b.disabled=!!E.pos[n.id];
+    b.onclick=()=>{ const k=Object.keys(E.pos).length; E.pos[n.id]={x:130+(k%4)*230,y:90+Math.floor(k/4)*150%(H-120)}; marques=null; sauver(); palette(); rendu(); }; pal.appendChild(b); }); }
+  function pt(ev){ const r=sv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height}; }
+  function choixType(a,b,ev){ const box=document.createElement('div'); box.className='atl-types'; box.innerHTML='<b>Type de lien</b>';
+    cfg.types.forEach(t=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=t.lab; bt.onclick=()=>{ E.liens=E.liens.filter(l=>!(l[2]===t.k&&((l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a)))); if(!cfg.multi) E.liens=E.liens.filter(l=>!((l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a))); E.liens.push([a,b,t.k]); box.remove(); marques=null; sauver(); rendu(); }; box.appendChild(bt); });
+    const an=document.createElement('button'); an.type='button'; an.textContent='Annuler'; an.style.background='#f1f5f9'; an.onclick=()=>box.remove(); box.appendChild(an);
+    document.body.appendChild(box); const r=box.getBoundingClientRect(); box.style.left=Math.min(window.innerWidth-r.width-8,ev.clientX+window.scrollX+8)+'px'; box.style.top=(ev.clientY+window.scrollY+8)+'px';
+    setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!box.contains(e.target)){ box.remove(); document.removeEventListener('pointerdown',f,true);} },true),0); }
+  function rendu(){ dessinerLiens(); dessinerNoeuds(); }
+  function dessinerLiens(){ gl.innerHTML='';
+    E.liens.forEach((l,i)=>{ const A=N[l[0]],B=N[l[1]],pa=E.pos[l[0]],pb=E.pos[l[1]]; if(!A||!B||!pa||!pb) return; const t=T[l[2]]||{lab:l[2]};
+      const grp=E.liens.filter(m=>(m[0]===l[0]&&m[1]===l[1])||(m[0]===l[1]&&m[1]===l[0])), gi=grp.indexOf(l), dec=(gi-(grp.length-1)/2)*30;
+      const ux=pb.x-pa.x, uy=pb.y-pa.y, un=Math.hypot(ux,uy)||1, sg=(l[0]<l[1])?1:-1, ox=-uy/un*dec*sg, oy=ux/un*dec*sg;
+      const q1=bord(A,pa,pb.x+ox,pb.y+oy), q2=bord(B,pb,pa.x+ox,pa.y+oy), p1={x:q1.x+ox*(dec?0.6:0),y:q1.y+oy*(dec?0.6:0)}, p2={x:q2.x+ox*(dec?0.6:0),y:q2.y+oy*(dec?0.6:0)}, mk=marques?marques.liens[i]:null, col=mk==='ko'?'#dc2626':mk==='ok'?'#16a34a':i===selLien?'#4f46e5':'#0f172a';
+      const g=el('g',{style:'cursor:pointer'},gl);
+      el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'transparent','stroke-width':16},g);
+      const ln=el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:col,'stroke-width':i===selLien?3.5:2.4,'stroke-dasharray':t.trait==='tirets'?'8 6':'none'},g);
+      const suf=mk==='ko'?'k':mk==='ok'?'v':i===selLien?'s':'';
+      if(t.bout==='fleche') ln.setAttribute('marker-end',`url(#${hote}fl${suf})`); else if(t.bout==='ouverte') ln.setAttribute('marker-end',`url(#${hote}ouv${suf})`);
+      const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+      if(t.bout==='losange'){ const q=(d)=>[p1.x+Math.cos(ang)*d,p1.y+Math.sin(ang)*d], n=[-Math.sin(ang)*7,Math.cos(ang)*7], a1=q(0),m=q(11),z=q(22); el('path',{d:`M${a1[0]} ${a1[1]} L${m[0]+n[0]} ${m[1]+n[1]} L${z[0]} ${z[1]} L${m[0]-n[0]} ${m[1]-n[1]} Z`,fill:col},g); }
+      if(t.bout==='contient'){ const cx=p1.x+Math.cos(ang)*9, cy=p1.y+Math.sin(ang)*9; el('circle',{cx,cy,r:9,fill:'#fff',stroke:col,'stroke-width':2},g); el('path',{d:`M${cx-6} ${cy} H${cx+6} M${cx} ${cy-6} V${cy+6}`,stroke:col,'stroke-width':2},g); }
+      if(t.etiquette!==false){ const mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2, s=t.lab; const w=s.length*7.2+14; el('rect',{x:mx-w/2,y:my-11,width:w,height:22,rx:11,fill:'#fff',stroke:col,'stroke-width':1.5},g); const tx=el('text',{x:mx,y:my+4.5,'text-anchor':'middle','font-size':12,'font-weight':800,fill:col,'font-family':'system-ui,sans-serif'},g); tx.textContent=s; }
+      g.addEventListener('pointerdown',e=>{ e.stopPropagation(); selLien=i; sel=null; bSup.hidden=false; rendu(); }); });
+  }
+  function dessinerNoeuds(){ gn.innerHTML='';
+    Object.keys(E.pos).forEach(id=>{ const n=N[id]; if(!n) return; const p=E.pos[id], g=el('g',{transform:`translate(${p.x},${p.y})`,style:'cursor:grab'},gn); dessinerNoeud(g,n,sel===id,marques?marques.noeuds[id]:null);
+      let drag=null;
+      g.addEventListener('pointerdown',e=>{ e.stopPropagation(); const q=pt(e); drag={dx:q.x-p.x,dy:q.y-p.y,bouge:false}; g.setPointerCapture(e.pointerId); });
+      g.addEventListener('pointermove',e=>{ if(!drag) return; const q=pt(e); const nx=Math.max(40,Math.min(W-40,q.x-drag.dx)), ny=Math.max(30,Math.min(H-30,q.y-drag.dy)); if(Math.hypot(nx-p.x,ny-p.y)>3) drag.bouge=true; if(drag.bouge){ p.x=nx; p.y=ny; g.setAttribute('transform',`translate(${p.x},${p.y})`); dessinerLiens(); } });
+      g.addEventListener('pointerup',e=>{ if(!drag) return; const b=drag.bouge; drag=null; if(b){ sauver(); rendu(); return; }
+        if(sel&&sel!==id){ const a=sel; sel=null; choixType(a,id,e); rendu(); } else { sel=sel===id?null:id; selLien=-1; bSup.hidden=!sel; rendu(); } }); });
+  }
+  sv.addEventListener('pointerdown',()=>{ sel=null; selLien=-1; bSup.hidden=true; rendu(); });
+  bSup.onclick=()=>{ if(selLien>=0){ E.liens.splice(selLien,1); selLien=-1; } else if(sel){ delete E.pos[sel]; E.liens=E.liens.filter(l=>l[0]!==sel&&l[1]!==sel); sel=null; } bSup.hidden=true; marques=null; sauver(); palette(); rendu(); };
+  R.querySelector('.atl-raz').onclick=()=>{ E={pos:{},liens:[],reussi:false}; sel=null; selLien=-1; marques=null; sauver(); palette(); rendu(); message(cfg.aide||'Tout est effacé : recommence.'); };
+  R.querySelector('.atl-ok').onclick=()=>{
+    const att=cfg.attendu.liens, utiles=new Set(); att.forEach(l=>{ utiles.add(l[0]); utiles.add(l[1]); }); (cfg.attendu.noeuds||[]).forEach(n=>utiles.add(n));
+    const meme=(l,a)=>l[2]===a[2]&&((l[0]===a[0]&&l[1]===a[1])||(!(T[a[2]]||{}).oriente&&l[0]===a[1]&&l[1]===a[0]));
+    const mq={noeuds:{},liens:[]}; let intrus=0, manquants=0, faux=0, inverse=0, typeFaux=0;
+    Object.keys(E.pos).forEach(id=>{ const u=utiles.has(id); mq.noeuds[id]=u?'ok':'ko'; if(!u) intrus++; });
+    utiles.forEach(id=>{ if(!E.pos[id]) manquants++; });
+    E.liens.forEach((l,i)=>{ const ok=att.some(a=>meme(l,a)); mq.liens[i]=ok?'ok':'ko'; if(!ok){ faux++; if(att.some(a=>a[2]===l[2]&&a[0]===l[1]&&a[1]===l[0])) inverse++; else if(att.some(a=>(a[0]===l[0]&&a[1]===l[1])||(a[0]===l[1]&&a[1]===l[0]))) typeFaux++; } });
+    const trouves=att.filter(a=>E.liens.some(l=>meme(l,a))).length;
+    marques=mq; rendu();
+    if(!intrus&&!manquants&&!faux&&trouves===att.length){ E.reussi=true; sauver(); message(cfg.bravo||'Bravo : ton diagramme est complet et juste !','ok'); if(siReussi) siReussi(); return; }
+    const d=[]; if(manquants) d.push(manquants+' élément'+(manquants>1?'s':'')+' manquant'+(manquants>1?'s':'')); if(intrus) d.push(intrus+' intrus (en rouge) à retirer');
+    if(trouves<att.length) d.push((att.length-trouves)+' lien'+(att.length-trouves>1?'s':'')+' à trouver'); if(typeFaux) d.push(typeFaux+' lien'+(typeFaux>1?'s':'')+' du mauvais type'); if(inverse) d.push(inverse+' flèche'+(inverse>1?'s':'')+' dans le mauvais sens'); if(faux-typeFaux-inverse>0) d.push((faux-typeFaux-inverse)+' lien'+(faux-typeFaux-inverse>1?'s':'')+' en trop');
+    message('Pas encore : '+d.join(', ')+'.','ko'); };
+  palette(); rendu(); if(E.reussi){ message(cfg.bravo||'Diagramme déjà réussi.','ok'); if(siReussi) siReussi(); }
+}};
+})();
+
+const DEFI_CFG={"mode": "prog", "blocs": [{"k": "x1", "txt": "x = 30 − 3 = 27", "type": "ins"}, {"k": "x2", "txt": "35x = 8x", "type": "ins"}, {"k": "l1", "txt": "30 + 5x = 8x", "type": "ins"}, {"k": "l5", "txt": "Vérification : 30 + 5 × 10 = 80 et 8 × 10 = 80", "type": "ins"}, {"k": "l0", "txt": "Soit x le nombre de séances", "type": "ins"}, {"k": "l2", "txt": "30 = 8x − 5x", "type": "ins"}, {"k": "l3", "txt": "30 = 3x", "type": "ins"}, {"k": "x0", "txt": "30 = 13x", "type": "ins"}, {"k": "l4", "txt": "x = 30 ÷ 3 = 10", "type": "ins"}], "attendu": {"prog": ["l0", "l1", "l2", "l3", "l4", "l5"], "alts": []}, "titreBlocs": "Lignes disponibles", "aide": "Clique les lignes dans l’ordre pour écrire ta démarche. Attention aux intrus.", "cle": "defi-02_tp_equations"};
+(function(){
+const S=document.getElementById('defi-final'), B=document.getElementById('defi-btn'), C=document.getElementById('defi-corr');
+function place(){ const de=document.documentElement, bs=getComputedStyle(document.body), hs=getComputedStyle(de);
+  const bloque=/hidden|clip/.test(bs.overflow+bs.overflowY+hs.overflow+hs.overflowY);
+  if(!bloque && de.scrollHeight>innerHeight+80) S.classList.add('df-inline'); }
+function ouvrir(){ if(S.classList.contains('df-inline')){ S.scrollIntoView({behavior:'smooth',block:'start'}); return; } S.classList.add('df-modal'); }
+B.onclick=ouvrir; S.querySelector('.df-x').onclick=()=>S.classList.remove('df-modal');
+S.addEventListener('click',e=>{ if(e.target===S) S.classList.remove('df-modal'); });
+const ok=()=>{ C.hidden=false; B.classList.add('ok'); B.textContent='Défi final réussi'; };
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{ place(); ATELIER.monter('defi-hote',DEFI_CFG,ok); });
+else { place(); ATELIER.monter('defi-hote',DEFI_CFG,ok); }
+})();</script><!--/DEFI-FINAL--></body>
+</html>
