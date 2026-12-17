@@ -39,7 +39,13 @@
 - Pas d'ordinateur en salle d'anglais : rien n'est relié au tableau de bord Firebase. Le TP contient un commentaire
   `__calcSci` pour que `inject_calc.py` n'y ajoute pas la calculatrice ; il n'est pas dans `defis_tp.py`
   (la mission 10 est déjà la construction de A à Z, sur papier).
-- Explications en français, exemples et phrases à travailler en anglais. Voix anglaise du navigateur (speechSynthesis).
+- Explications en français, exemples et phrases à travailler en anglais.
+- Voix : enregistrements Kokoro (voix britannique « bf_emma », modèle kokoro-onnx v1.0 téléchargé depuis GitHub),
+  MP3 intégrés en base64 (`AUDIO_EMMA`, clé = phrase exacte passée à `dire()`). Voix du navigateur en secours
+  si une phrase n'a pas d'enregistrement : toute nouvelle phrase prononcée doit être enregistrée.
+- `06_exercices_projetes_preterit_anglais.html` : 12 exercices courts projetés, réponse sur copie, passage
+  automatique à l'exercice suivant (3 à 10 min, 5 par défaut), mode correction.
+- Bandeaux au nom de Mme Torres. Sources de travail hors dépôt (build, gabarits) : fichiers à éditer directement ici.
 
 ## Arcade : portail de tous les jeux (07/12/2026)
 
