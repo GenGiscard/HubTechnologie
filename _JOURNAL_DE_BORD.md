@@ -16,6 +16,20 @@
 
 
 
+
+## Anglais 4e — le prétérit, « Mystery at the Tower » (17/12/2026)
+
+- Séquence d'anglais pour un collègue, rangée dans l'onglet **Autres** (nouvelle section source « Anglais — cycle 4 »
+  dans `_outils/index_source.html`, ajoutée à `_AUTRES` dans `_outils/index_gen.py`, icône « livre »).
+- Fichiers : `00_hub_preterit_anglais_4e.html` (page de séquence), `01_cours_preterit_anglais.html` (cours projeté,
+  10 animations, simulateurs -ED et sons, constructeur de questions, mémo à retourner, QCM, trace écrite),
+  `02_tp_preterit_anglais.html` (TP **sur papier**, 10 missions, version élève / corrigé à imprimer),
+  `03_jeux_preterit_anglais.html` (3 jeux projetés en équipes), `04_evaluation_preterit_anglais.html` (évaluation écrite /20).
+- Pas d'ordinateur en salle d'anglais : rien n'est relié au tableau de bord Firebase. Le TP contient un commentaire
+  `__calcSci` pour que `inject_calc.py` n'y ajoute pas la calculatrice ; il n'est pas dans `defis_tp.py`
+  (la mission 10 est déjà la construction de A à Z, sur papier).
+- Explications en français, exemples et phrases à travailler en anglais. Voix anglaise du navigateur (speechSynthesis).
+
 ## Arcade : portail de tous les jeux (07/12/2026)
 
 - Nouveau dossier `arcade/` : `arcade/index.html` regroupe les grands jeux (vignettes dans `arcade/img/`)

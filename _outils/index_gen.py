@@ -24,7 +24,7 @@ for sec in soup.select('section.niveau'):
         S['cards'].append(dict(title=h3.get_text(' ', strip=True), href=ta.get('href') if ta else (links[0][1] if links else '#'), desc=d.get_text(' ', strip=True) if d else '', accent=col(am.group(1) if am else S['color']), links=links))
     sections.append(S)
 # Onglets secondaires regroupés dans « Autres »
-_AUTRES = ('Mathématiques', 'Bac Pro MFER', 'Entraînement quotidien', 'Comment ça marche')
+_AUTRES = ('Mathématiques', 'Anglais', 'Bac Pro MFER', 'Entraînement quotidien', 'Comment ça marche')
 _aut = [s for s in sections if s['name'].startswith(_AUTRES)]
 if _aut:
     _pos = sections.index(_aut[0])
@@ -82,7 +82,7 @@ KW = [('sysml', 'sysml'), ('pont', 'pont'), ('énergie', 'energie'), ('energie',
       ('variables', 'code'), ('fonctions, listes', 'code'), ('algorithme', 'code'), ('robotique', 'robot'), ('cybersécurité', 'bouclier'), ('objets connectés', 'puce'), ('simulation', 'courbe'), ('intelligence', 'cerveau'),
       ('espace', 'fusee'), ('santé', 'coeur'), ('dnb', 'livre'), ('bac', 'livre'), ('bts', 'livre'), ('calcul', 'sigma'), ('escape', 'cle'), ('technos oubliées', 'evolution'), ('perceuse', 'outil'), ('pertes', 'energie'),
       ('joint', 'outil'), ('fab-clicker', 'engrenage'), ('survivor', 'jeu'), ('capet', 'regle'), ('plan d', 'regle'), ('trajectoires', 'courbe'), ('bim', 'immeuble'), ('entraînement', 'calendrier'), ('roue', 'engrenage'),
-      ('inventions', 'ampoule'), ('dimensionnement', 'outil')]
+      ('inventions', 'ampoule'), ('dimensionnement', 'outil'), ('anglais', 'livre')]
 def icon(title):
     t = title.lower()
     for k, v in KW:
