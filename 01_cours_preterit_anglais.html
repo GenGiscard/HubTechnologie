@@ -100,6 +100,7 @@ h2{font-size:34px;color:var(--niv-fonce)}
 .trace{margin-top:16px;background:#fffbeb;border:2px dashed #f59e0b;border-radius:14px;padding:14px 20px;width:100%;max-width:1000px}
 .trace h3{color:#b45309;font-size:16px;letter-spacing:1px;margin-bottom:6px}
 .trace p{font-size:17px;line-height:1.6}
+.voix{margin-top:12px;padding:10px 12px;background:#eff6ff;border-radius:9px}.voix label{display:block;font-size:11.5px;font-weight:800;color:#1e3a8a;margin-bottom:4px}.voix select{width:100%;font-size:12px;padding:4px;border:1px solid #bfdbfe;border-radius:6px;margin-bottom:6px}.voix button{width:100%;border:none;background:#1d4ed8;color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:5px}
 .kbd{font-size:12px;background:#e2e8f0;border-radius:5px;padding:2px 7px;font-family:monospace}
 @media (max-width:1000px){nav.side{display:none}main{margin-left:0}section.slide{padding:30px 18px}h1{font-size:36px}h2{font-size:26px}.duo,.qcm{grid-template-columns:1fr}.irr{grid-template-columns:repeat(3,1fr)}}
 @media print{nav.side,.estic-bar,.anavig,.boutons{display:none}main{margin-left:0}section.slide{min-height:auto;page-break-after:always}}
@@ -126,6 +127,7 @@ h2{font-size:34px;color:var(--niv-fonce)}
  <a href="#s10"><span class="dot">10</span>Raconter une histoire</a>
  <a href="#s11"><span class="dot">11</span>Exercices</a>
  <a href="#s12"><span class="dot">✓</span>À retenir</a>
+ <div class="voix"><label for="voixSel">Voix anglaise</label><select id="voixSel"></select><button id="voixTest">Écouter</button></div>
  <div class="aide">Navigation : molette ou touches <span class="kbd">↑</span> <span class="kbd">↓</span><br>Chaque animation se rejoue étape par étape. Les mots se prononcent en anglais quand on clique dessus.</div>
 </nav>
 
@@ -356,10 +358,28 @@ h2{font-size:34px;color:var(--niv-fonce)}
 
 <script>
 /* ---------- Voix anglaise ---------- */
-function dire(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t);
- const vs=speechSynthesis.getVoices(),v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
- if(v) u.voice=v; u.lang=v?v.lang:'en-GB'; u.rate=.85; speechSynthesis.speak(u);}catch(e){} }
-if(window.speechSynthesis) speechSynthesis.getVoices();
+/* ---------- Voix anglaise : on choisit la plus naturelle disponible ---------- */
+const VOIX={liste:[],choix:null};
+function noteVoix(v){const n=v.name;let s=0;
+ if(/natural|neural|online/i.test(n))s+=100;            /* voix neuronales d'Edge (Sonia, Libby, Ryan…) */
+ if(/google/i.test(n))s+=60;                             /* voix Google de Chrome */
+ if(/sonia|libby|ryan|maisie|thomas|serena|daniel|kate|arthur|martha/i.test(n))s+=30;
+ if(/en[-_]GB/i.test(v.lang))s+=20;else if(/en[-_](US|IE|AU)/i.test(v.lang))s+=8;
+ if(/espeak|hazel|george|zira|david|mark/i.test(n)&&!/online|natural/i.test(n))s-=40; /* anciennes voix Windows, très robotiques */
+ return s;}
+function chargeVoix(){if(!window.speechSynthesis)return;
+ VOIX.liste=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>noteVoix(b)-noteVoix(a));
+ let pref=null;try{pref=localStorage.getItem('voixAnglais');}catch(e){}
+ VOIX.choix=VOIX.liste.find(v=>v.name===pref)||VOIX.liste[0]||null;
+ const sel=document.getElementById('voixSel');if(!sel)return;
+ sel.innerHTML=VOIX.liste.length?VOIX.liste.map(v=>`<option${VOIX.choix&&v.name===VOIX.choix.name?' selected':''}>${v.name.replace(/^Microsoft /,'').replace(/ - English.*$/,'')}</option>`).join(''):'<option>Aucune voix anglaise</option>';}
+function dire(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+ const v=VOIX.choix;if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-GB';
+ const neuro=v&&/natural|neural|online|google/i.test(v.name);u.rate=neuro?.95:.85;u.pitch=1;speechSynthesis.speak(u);}catch(e){}}
+if(window.speechSynthesis){chargeVoix();speechSynthesis.onvoiceschanged=chargeVoix;}
+document.addEventListener('change',e=>{if(e.target.id!=='voixSel')return;VOIX.choix=VOIX.liste[e.target.selectedIndex]||null;
+ try{localStorage.setItem('voixAnglais',VOIX.choix?VOIX.choix.name:'');}catch(err){}dire('Yesterday, I visited the Tower of London.');});
+document.addEventListener('click',e=>{if(e.target.id==='voixTest')dire('Yesterday, I visited the Tower of London.');});
 
 /* ---------- Outils de dessin ---------- */
 const lisse=x=>x<0?0:x>1?1:x*x*(3-2*x);

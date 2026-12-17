@@ -92,7 +92,7 @@ h1{font-size:46px;color:var(--niv-fonce);text-align:center}
 <div class="estic-bar">
  <img alt="ESTIC" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEkAAABaCAMAAADD74vbAAAASFBMVEX////+/////v78/f39/P338PHX29/etbnaZm2ObXvaUlvWUVrWUFnWUFjTUFnWTlfURk9QSFsVQ1wTQFoRP1oRP1kMPlgENVGGAjgOAAAC9UlEQVR4nO2Y29abIBBGR0BRiRWhyvu/aRfiAYaDJBftv7ry3SbZmZ0MMySgnrMtoxgfInpYn7Mt46/pIfNYQdKW9CpHzDU1/RcknY0liVzeqWk1he9uniLSp/0kEEkb3uXTFsKlQKQOPkuCRPMh2TCSqol+UBFL1fQl/UMS7gKG87drItAOKByHAakgUegMyiLDiLaWpHQ0C7yMr76eVJyZYv6SviRLqpq+yc5EpPsIv3taEGl82FL5EzzM6F5Q3JylqeLe10thm5cmHaMR6ZW/YZRqYnFNUb6kn0JK32z8F+KL5qedOQWLpkBi6RvgbTL6u688C1AGPAsIrjdHWjc/azQL+va+IjxNuuhmj0g/cfp+SZa0aV0iTWMdiZB2MZvKksQse0ZqSNAA5crcZQUk8ZI9b6I5kTl3DUA7bEbpiCSEnPilVnP3ZQDdpXiRhBVrwQNV3KIJA+DKrMojiUn23H6O8A4JgJJT0ZGEkMKKkeBZSRLFk+5UdL/NJRZzz0nfVTCK0F1xJ8Vix4cQkbal243CUArtoM0ihf1ZEHEINLyfQ9KqjRksCz3ZKS4psf2hXs5ojtu/MIwa2oSifcH+sqigls8y2i02ajWK2w8RK5KcmHyJ+1SDd1a1MmZJvH9TFLtIxj/3Wps1pYgKAl/sIAkYzHXASoqBGOVjyBFS8vtQXKwtqegVFIq5ObN/7+2gQkVltqHd+zIp1ktc0Oh+hFKADiv+NoqTuFEJARaLzfzsNvvmXTgmk4r7fEiLXc+jFGha0Wt6lhBzAzTotoSibXpOz47YxURKDHdtU1BsTrGpJOZ9DBRtAtf0Q3eKzUFB0y6W6TsaboLrXFNoY7FXQswLSysiMXEM0Fzz3t902PRaGfvPAxIrHqhDkWDFcAfvmyExQEuKOkESmc1Qp+jv4LlOzFN0m8B1hLeD3Vmt55yKR9MfpDfFUorHDs629HPoMbrc/09y5PRdMY/lFLdl9IbQZyGuI5bPxbyy7Oga8BBK5Q9Vo+aEf7EnbgAAAABJRU5ErkJggg==">
  <div><b>Anglais · 4e · Le prétérit</b><span>Jeux projetés, en équipes</span></div>
- <div class="menu"><button class="btn sec petit" id="bMenu">Menu des jeux</button><button class="btn sec petit" id="bReset">Remettre les scores à 0</button></div>
+ <div class="menu"><select id="voixSel" title="Voix anglaise" style="font-size:13px;border:2px solid #1d4ed8;border-radius:9px;padding:6px;max-width:220px;color:#1e3a8a"></select><button class="btn sec petit" id="voixTest">Tester la voix</button><button class="btn sec petit" id="bMenu">Menu des jeux</button><button class="btn sec petit" id="bReset">Remettre les scores à 0</button></div>
 </div>
 
 <main>
@@ -163,10 +163,28 @@ h1{font-size:46px;color:var(--niv-fonce);text-align:center}
 
 <script>
 /* ---------- voix anglaise ---------- */
+/* ---------- Voix anglaise : on choisit la plus naturelle disponible ---------- */
+const VOIX={liste:[],choix:null};
+function noteVoix(v){const n=v.name;let s=0;
+ if(/natural|neural|online/i.test(n))s+=100;            /* voix neuronales d'Edge (Sonia, Libby, Ryan…) */
+ if(/google/i.test(n))s+=60;                             /* voix Google de Chrome */
+ if(/sonia|libby|ryan|maisie|thomas|serena|daniel|kate|arthur|martha/i.test(n))s+=30;
+ if(/en[-_]GB/i.test(v.lang))s+=20;else if(/en[-_](US|IE|AU)/i.test(v.lang))s+=8;
+ if(/espeak|hazel|george|zira|david|mark/i.test(n)&&!/online|natural/i.test(n))s-=40; /* anciennes voix Windows, très robotiques */
+ return s;}
+function chargeVoix(){if(!window.speechSynthesis)return;
+ VOIX.liste=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>noteVoix(b)-noteVoix(a));
+ let pref=null;try{pref=localStorage.getItem('voixAnglais');}catch(e){}
+ VOIX.choix=VOIX.liste.find(v=>v.name===pref)||VOIX.liste[0]||null;
+ const sel=document.getElementById('voixSel');if(!sel)return;
+ sel.innerHTML=VOIX.liste.length?VOIX.liste.map(v=>`<option${VOIX.choix&&v.name===VOIX.choix.name?' selected':''}>${v.name.replace(/^Microsoft /,'').replace(/ - English.*$/,'')}</option>`).join(''):'<option>Aucune voix anglaise</option>';}
 function dire(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
- const vs=speechSynthesis.getVoices(),v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
- if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
-if(window.speechSynthesis)speechSynthesis.getVoices();
+ const v=VOIX.choix;if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-GB';
+ const neuro=v&&/natural|neural|online|google/i.test(v.name);u.rate=neuro?.95:.85;u.pitch=1;speechSynthesis.speak(u);}catch(e){}}
+if(window.speechSynthesis){chargeVoix();speechSynthesis.onvoiceschanged=chargeVoix;}
+document.addEventListener('change',e=>{if(e.target.id!=='voixSel')return;VOIX.choix=VOIX.liste[e.target.selectedIndex]||null;
+ try{localStorage.setItem('voixAnglais',VOIX.choix?VOIX.choix.name:'');}catch(err){}dire('Yesterday, I visited the Tower of London.');});
+document.addEventListener('click',e=>{if(e.target.id==='voixTest')dire('Yesterday, I visited the Tower of London.');});
 
 /* ---------- équipes et scores ---------- */
 const COUL=[['Rouge','#dc2626'],['Bleu','#1d4ed8'],['Vert','#16a34a'],['Jaune','#ca8a04']];
