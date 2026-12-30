@@ -184,5 +184,6 @@ def build(oid):
 '''
     out = os.path.join(REPO, f'01_cours_{oid}.html')
     open(out, 'w', encoding='utf-8').write(page); print('ok', out, len(page))
-for oid in (sys.argv[1:] or list(OBJETS)):
-    build(oid)
+if __name__ == '__main__':
+    for oid in (sys.argv[1:] or list(OBJETS)):
+        build(oid)
