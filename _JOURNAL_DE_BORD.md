@@ -2561,3 +2561,9 @@ Tableau d'ancrage complet : `00_programme_technologie.html`.
 - CAO 5e : TP 2 à 4 ajoutés au hub. CAO 4e (cours, 4 TP, évaluation PROFIL4) et CAO 3e (cours, 4 TP dont simulation, assemblage bielle-manivelle et projet, évaluation LIAIS33).
 - Simulations étalonnées (maillage rapide et précis), assemblage vérifié par le solveur. Générateurs dans `_outils/arcade_cao/`.
 - 2026-11-23 : mission « La dichotomie » retirée du TP 3 de programmation 3e (le TP passe à 5 missions).
+
+## 2026-12-31 — Prépa CAPET 3e concours, parcours complet
+- `00_prepa_capet3.html` : ordre de travail, format 2026 et format 2027 (4 h, coefficient 5), plan de dix semaines.
+- 6 cours (leçons déroulées ligne par ligne) et 6 TP (35 exercices, trois niveaux d'aide, nombres tirés au sort), chapitre 0 puis parties A à E.
+- `05_capet3_sujet_2026.html` (38 questions, à rédiger, barème à cocher) et `05_capet3_sujet_blanc.html` (sujet original, 4 h, partie au choix).
+- Générateur : `python3 _outils/prepa_capet/gen.py` (contenus `ch_*.js`, `blanc.py` ; réutilise animations et questions de `_outils/capet26`).

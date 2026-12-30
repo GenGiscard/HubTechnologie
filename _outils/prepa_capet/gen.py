@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Prépa 3e concours : parcours (hub), 6 cours, 6 TP, sujet 2026 par parties, sujet blanc de 4 h.
+   Usage : python3 _outils/prepa_capet/gen.py [dossier]   (par défaut : racine du dépôt)"""
+import os, sys, json, re, html, subprocess
+sys.dont_write_bytecode = True
+ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.dirname(os.path.dirname(ICI)); OUT = sys.argv[1] if len(sys.argv) > 1 else RAC
+sys.path[:0] = [ICI, os.path.join(RAC, '_outils', 'capet26')]
+import gen26_pont as P, blanc
+from accueil import page_hub
+lis = lambda f: open(os.path.join(ICI, f), encoding='utf-8').read()
+CSS = P.CSS + lis('style.css'); JS = P.JS.replace('e[0].isIntersecting', 'e[e.length-1].isIntersecting'); MOT = lis('moteur.js') + lis('figs.js'); svg = P.svg
+HUB, S26, SBL = '00_prepa_capet3.html', '05_capet3_sujet_2026.html', '05_capet3_sujet_blanc.html'
+KS = ['0', 'a', 'b', 'c', 'd', 'e']; COUL = {'0': ('#0d9488', '#115e59', '#ccfbf1'), 'a': ('#2563eb', '#1e40af', '#dbeafe'), 'b': ('#7c3aed', '#5b21b6', '#ede9fe'), 'c': ('#db2777', '#9d174d', '#fce7f3'), 'd': ('#d97706', '#92400e', '#fef3c7'), 'e': ('#16a34a', '#166534', '#dcfce7'), 's': ('#4f46e5', '#312e81', '#e0e7ff')}
+cours = lambda k: f'01_cours_capet3_{k}.html'; tp = lambda k: f'02_tp_capet3_{k}.html'
+META = json.loads(subprocess.run(['node', '-e', "const fs=require('fs');global.R={};const o={};for(const k of ['0','a','b','c','d','e']){const C=new Function(fs.readFileSync(process.argv[1]+'/ch_'+k+'.js','utf8')+';return CH')();o[k]={titre:C.titre,sous:C.sous,mm:C.mm,lecons:C.lecons.map(l=>[l.id,l.t]),anims:C.lecons.map(l=>l.anim).filter(x=>typeof x==='string'),n:C.exos.length}}console.log(JSON.stringify(o))", ICI], capture_output=True, text=True, check=True).stdout)
+nom = lambda k: 'Départ' if k == '0' else 'Partie ' + k.upper()
+esc = html.escape
+
+def page(titre, coul, fil, h1, sous, corps, scripts, on, chips=()):
+    c, cf, cs = coul
+    li = lambda h, t, i, k: f'<a href="{h}" class="{"on" if k == on else ""}">{svg(i, 16)}<span>{t}</span></a>'
+    nav = li(HUB, 'Parcours', 'hub', 'hub') + (li(cours(on[1:]), 'Cours', 'cours', on if on[0] == 'c' else '') + li(tp(on[1:]), 'TP', 'tp', on if on[0] == 't' else '') if on[0] in 'ct' else '') + li(S26, 'Sujet 2026', 'eval', 's26') + li(SBL, 'Sujet blanc', 'horloge', 'sbl')
+    return f'''<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{esc(titre)}</title>
+<style>{CSS}
+:root{{--c:{c};--cf:{cf};--cs:{cs}}}</style></head><body>
+<header class="top"><a class="logo" href="{HUB}"><i>3e</i><span>Prépa CAPET 3e concours</span></a><nav>{nav}</nav></header>
+<section class="hero"><div class="in" style="grid-template-columns:1fr"><div><div class="fil">{fil}</div><h1>{h1}</h1><p class="sous">{sous}</p><div class="chips">{"".join(f'<span class="chip">{x}</span>' for x in chips)}</div></div></div></section>
+<main class="page">{corps}</main>
+<footer class="pied">Préparation au CAPET 3e concours et au 3e CAFEP, SII option ingénierie mécanique.</footer>
+<script>{JS}</script><script>{MOT}</script><script>{scripts}</script></body></html>
+'''
+ecrit = lambda f, t: open(os.path.join(OUT, f), 'w', encoding='utf-8').write(t)
+
+for i, k in enumerate(KS):
+    M = META[k]; ch = lis(f'ch_{k}.js'); suiv = KS[i+1] if i+1 < len(KS) else None
+    som = ''.join(f'<a href="#{a}"><span>{n+1}</span>{t}</a>' for n, (a, t) in enumerate(M['lecons']))
+    bl = ''.join(f'<section class="bloc" id="{a}"><h2><span class="n">{n+1}</span>{t}</h2><div class="lz"></div></section>' for n, (a, t) in enumerate(M['lecons']))
+    mm = '<div class="mm">' + ''.join(f'<div><b>{a}</b>{b}</div>' for a, b in M['mm']) + '</div>'
+    an = '{' + ','.join(f'{a}:{P.anim(a)}' for a in dict.fromkeys(M['anims'])) + '}'
+    corps = f'''{mm}<div class="grille2"><aside class="sommaire"><h4>Leçons</h4>{som}<div class="barre"><i></i></div></aside><div>{bl}<div class="suite"><a class="btn s" href="{HUB}">Retour au parcours</a><a class="btn p" href="{tp(k)}">Passer au TP {svg("tp", 16)}</a></div></div></div>'''
+    ecrit(cours(k), page(f'Cours — {M["titre"]}', COUL[k], f'{nom(k)} · Cours', M['titre'], M['sous'], corps, ch + f';PREPA.cours(CH,{an});K.sommaire("c3:cours-{k}");', 'c'+k, [f'{len(M["lecons"])} leçons', 'Exemples déroulés ligne par ligne', 'Vérification immédiate']))
+    corps = f'''{P.note('info', 'chaque exercice se fait trois fois, avec de nouveaux nombres : <b>guidé</b>, puis <b>avec indices</b>, puis <b>comme au concours</b>. Une étoile par niveau d’aide.')}
+<div class="bilan"><b>0</b><div class="barre"><i></i></div></div><div id="exos"></div>
+<div class="suite"><a class="btn s" href="{cours(k)}">Revoir le cours</a>{f'<a class="btn p" href="{S26}#partie-{k}">Faire la vraie partie {k.upper()} de 2026 {svg("eval", 16)}</a>' if k != '0' else f'<a class="btn p" href="{cours("a")}">Commencer la partie A</a>'}{f'<a class="btn s" href="{cours(suiv)}">Partie suivante</a>' if suiv and k != '0' else ''}</div>'''
+    ecrit(tp(k), page(f'TP — {M["titre"]}', COUL[k], f'{nom(k)} · TP', M['titre'], 'Des problèmes simples d’abord, puis de plus en plus proches du sujet.', corps, ch + f';PREPA.tp(CH,"c3:tp-{k}");', 't'+k, [f'{M["n"]} exercices', '3 niveaux d’aide', 'Nombres renouvelables']))
+
+# ---------- sujets ----------
+def quest(idq, no, titre, pts, enonce, don, fig, corr, bar, ctl, cl='mx'):
+    d = ''.join(f'<span class="mx">{x}</span>' for x in don)
+    vals = esc(json.dumps([dict(l=l, r=r, u=u, tol=t) for l, r, u, t in ctl], ensure_ascii=False))
+    return f'''<article class="sq" id="{idq}" data-pts="{pts}"><h3><span class="no">{no}</span><span class="mx">{titre}</span><span class="pt">{str(pts).replace('.', ',')} pt{'s' if pts >= 2 else ''}</span></h3><div class="eno {cl}">{enonce}</div>{f'<div class="donn">{d}</div>' if d else ''}{fig}
+<button class="btn s voir" style="margin-top:12px">Voir le corrigé et le barème</button><div class="rc">{f'<div class="ctl" data-v="{vals}"></div>' if ctl else ''}{corr}<div class="bar">{''.join(f'<label><input type="checkbox">{b}</label>' for b in bar)}</div></div></article>'''
+def barre(h): return f'<div class="barh"><span class="t">{h}</span><button class="btn p go">Démarrer</button><button class="btn g rz">Tout effacer</button><span class="n">0 / 20</span></div>'
+MXJS = "document.querySelectorAll('.mx').forEach(e=>{e.innerHTML=mx(e.innerHTML)});"
+AIDE = P.note('astuce', 'compose sur papier. Ensuite seulement, ouvre le corrigé et coche ce que tu as vraiment écrit : la note se calcule toute seule.')
+
+corps, js, n26 = AIDE + P.note('info', 'le barème par question n’est pas publié : les points sont une estimation. Pour t’entraîner, fais une partie à la fois. Pour te tester, fais tout en 5 h.') + barre('5:00:00'), MXJS, 0
+corps += '<div class="outils" style="border:0;padding:0;margin:0 0 10px">' + ''.join(f'<a class="btn s" href="#partie-{k}">Partie {k.upper()}</a>' for k in 'abcde') + '</div>'
+for k in 'abcde':
+    ms = P.missions(k); n26 += len(ms)
+    corps += f'<div data-partie="{k}" id="partie-{k}" style="scroll-margin-top:130px;--c:{COUL[k][0]};--cf:{COUL[k][1]}"><div class="ptt"><b>Partie {k.upper()}</b><span>{META[k]["titre"]}</span><em>{len(ms)} questions</em></div>'
+    for m in ms:
+        en = m['enonce']
+        for q in ([m['qcm']] if m.get('qcm') else []) + m.get('qcms', []):
+            if q.get('q'): en += f'<p style="font-weight:700;margin-top:8px">{q["q"]}</p>'
+        bar = ['J’ai annoncé le solide étudié, le principe ou la formule', 'Mon expression littérale est juste', 'Mon résultat est juste, avec son unité', 'J’ai conclu par une phrase'] if m.get('champs') else ['J’ai cité la définition ou le principe utilisé', 'Ma réponse est juste', 'Ma justification est complète', 'Ma phrase de conclusion répond à la question']
+        fig = m.get('schema') or (f'<div id="fig_s{m["id"]}"></div>' if m.get('fig') else '')
+        co = f'<h4 style="margin:6px 0">La démarche</h4>{m["reso"]}' + (f'<h4 style="margin:14px 0 6px">Ce qu’on écrit sur la copie</h4><div class="copie-modele">{m["copie"]}</div>' if m.get('copie') else '')
+        corps += quest('s' + m['id'], m['q'], P.sub(m['titre']), m.get('pts', 1), en, [P.sub(x) for x in m.get('donnees', [])], fig, co, bar, [(P.sub(l), r, u, t) for l, r, u, t in m.get('champs', [])], '')
+    corps += f'<div class="suite"><a class="btn s" href="{tp(k)}">Refaire le TP de la partie {k.upper()}</a></div></div>'
+    js += P.anims_tp(k) + P.figs_js(ms, 's')
+# les énoncés 2026 sont déjà en HTML : pas de conversion
+corps = corps.replace('<span class="mx">', '<span>')
+ecrit(S26, page('Sujet 2026 corrigé — 3e concours', COUL['s'], 'Session 2026 · 5 h · coefficient 4', 'Le sujet du 3e concours 2026', 'Une ligne de pultrusion et sa scie qui coupe en avançant. Le vrai sujet, à rédiger, puis à corriger avec le barème.', corps, js + 'PREPA.sujet("c3:sujet26",18000);', 's26', [f'{n26} questions', 'Schéma à chaque question', 'Corrigé et copie modèle']))
+
+figs, nb = {}, 0
+corps = AIDE + P.note('info', 'sujet original, construit sur le format annoncé pour 2027 : 4 h, parties obligatoires, puis une partie au choix. Ce n’est pas un sujet officiel.') + barre('4:00:00')
+corps += '<section class="bloc"><h2>Le support</h2><p>Un robot portique range des cartons sur une palette. On étudie son axe vertical : un moteur et un réducteur entraînent un pignon, qui déplace un coulisseau à crémaillère. Le coulisseau porte un bras et une pince.</p><div class="fg" id="fSup" style="border:1px solid var(--ligne);border-radius:16px;overflow:hidden;max-width:820px;margin:14px 0"></div><div class="donn"><span class="mx">masse levée M = 60 kg</span><span class="mx">V_max = 0,8 m/s en 0,2 s</span><span class="mx">R = 30 mm</span><span class="mx">k = 1/10</span><span class="mx">η = 0,85</span><span class="mx">g = 9,81 m/s^2</span></div><p>Temps conseillé : lecture 15 min, partie 1 : 1 h 20, partie 2 : 50 min, partie 3 : 50 min, partie 4 : 35 min, relecture 10 min.</p></section>'
+figs['fSup'] = (blanc.AXE, 380); opt = False
+B_ = blanc
+RAPPEL = {'1.2': (B_.ISO, 370), '1.5': (B_.CH, 270), '1.6': (B_.CH, 270), '1.7': (B_.LOI, 320), '1.8': (B_.CH, 270), '2.2': (B_.BRAS, 330), '2.3': (B_.BRAS, 330), '2.4': (B_.BRAS, 330), '2.5': (B_.BRAS, 330), '3.2': (B_.BRIDE, 330), '3.4': (B_.BRIDE, 330), '3.5': (B_.BRIDE, 330), '4A.2': (B_.AXE, 380), '4A.3': (B_.BOUCLE, 300), '4A.4': (B_.BOUCLE, 300), '4B.3': (B_.VERIN, 290), '4B.4': (B_.PINCE, 360)}
+for no, t, typ, qs in blanc.PARTIES:
+    if typ == 'option' and not opt:
+        opt = True; corps += '<section class="bloc"><h2>Partie 4 : choisis une seule des deux</h2><p>Lis les deux avant de décider. Seule la partie choisie compte dans la note.</p><div class="outils" style="border:0;padding:0"><button class="btn s" data-choix="4A">4A : asservir l’axe</button><button class="btn s" data-choix="4B">4B : serrer le carton</button></div></section>'
+    pts = sum(q[2] for q in qs); corps += f'<div data-partie="{no}"{" data-option=1" if typ == "option" else ""}><div class="ptt"><b>Partie {no}</b><span>{t}</span><em>{str(pts).replace(".", ",").replace(",0", "")} points</em></div>'
+    for q, ti, pt, en, don, fg, H, co, ba, ctl in qs:
+        i = 'b' + q.replace('.', '_'); nb += 1
+        if not fg and q in RAPPEL: fg, H = RAPPEL[q]
+        if fg: figs['f' + i] = (fg, H)
+        corps += quest(i, q, ti, pt, en, don, f'<div class="fg" id="f{i}"></div>' if fg else '', '<h4 style="margin:6px 0">Corrigé rédigé</h4>' + ''.join(f'<div class="etape"><span class="num">{n+1}</span><div class="mx f">{x}</div></div>' for n, x in enumerate(co)), ba, ctl)
+    corps += '</div>'
+js = MXJS + ''.join(f'PREPA.figure(document.getElementById("{i}"),{{W:960,H:{h},draw(c,v,T){{{code}}}}},{{}});' for i, (code, h) in figs.items()) + 'PREPA.sujet("c3:blanc",14400);'
+obl = sum(q[2] for p in blanc.PARTIES if p[2] == 'obligatoire' for q in p[3])
+ecrit(SBL, page('Sujet blanc 4 h — 3e concours', COUL['s'], 'Sujet blanc original · 4 h', 'Axe vertical d’un robot de palettisation', 'Un nouveau support, jamais vu, pour vérifier que tu sais refaire tout seul.', corps, js, 'sbl', ['4 heures', f'{nb} questions, dont 4 au choix', 'Note calculée sur 20']))
+page_hub(ecrit, page, META, KS, COUL, cours, tp, S26, SBL, HUB, nom, svg, P.note, n26)
+print('ok', n26, 'questions 2026,', nb, 'questions blanc, obligatoire', obl, 'pts')

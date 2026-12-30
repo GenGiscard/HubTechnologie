@@ -221,6 +221,10 @@ footer.pied{text-align:center;font-size:12.5px;color:var(--gris);padding:26px}
 }
 @media print{.top,.anim .barre-a,.sommaire{display:none}.bloc,.mission{box-shadow:none;break-inside:avoid}}
 
+.fig{border-radius:16px;overflow:hidden;border:1px solid var(--ligne);background:#fff;margin:12px 0 14px;box-shadow:0 14px 30px -24px rgba(15,23,42,.5)}
+.fig canvas{display:block;width:100%;height:auto}
+.fig .leg{font-size:13px;font-weight:600;color:#64748b;padding:7px 14px;border-top:1px solid var(--ligne);background:#f8fafc}
+
 :root{--c:#16a34a;--cf:#166534;--cs:#dcfce7}</style>
 </head>
 <body>
@@ -336,10 +340,19 @@ K.anim=(hote,cfg)=>{
  el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
  bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
  cv.onclick=()=>bp.onclick();
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
+
+/* ---------- figure de schéma (une étape d'animation, figée en fin de phase) ---------- */
+K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('fig'); el.innerHTML=`<canvas></canvas>${o.leg?`<div class="leg">${o.leg}</div>`:''}`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
+ const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
 K.sommaire=(cle)=>{ const liens=[...document.querySelectorAll('.sommaire a[href^="#"]')]; const vus=new Set(K.get(cle,[])); const barre=document.querySelector('.sommaire .barre i');

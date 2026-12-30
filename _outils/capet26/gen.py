@@ -90,7 +90,7 @@ def hero(S, fil, titre, sous, chips, anim_js=None):
     return f'<section class="hero"><div class="in"><div><div class="fil">{fil}</div><h1>{titre}</h1><p class="sous">{sous}</p><div class="chips">{chips_h}</div></div>{vis}</div></section>'
 
 HERO_LOOP = '''(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
- if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;}).observe(cv);
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
  const draw=%s; function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();'''
 
 # ---------- page COURS ----------

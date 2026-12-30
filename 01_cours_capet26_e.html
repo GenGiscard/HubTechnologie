@@ -344,7 +344,7 @@ K.anim=(hote,cfg)=>{
  el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
  bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
  cv.onclick=()=>bp.onclick();
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
@@ -355,7 +355,7 @@ K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementB
  const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
  const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
  function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
  dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
@@ -649,7 +649,7 @@ K.anim("anE5",{W:960,H:540,phases:[
   const lig=[['localisation (position)',0],['groupe de 4 éléments',0],['références : système A puis B',1],['zone composée : 4 cylindres',3]]; lig.forEach(([s,k],i)=>{ if(ph>=k&&!c.FIG) D.t(c,'• '+s,665,260+i*36,{s:15,c:'#334155',a:'left',w:700}); });
  }});
 K.sommaire("cours-e");(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
- if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;}).observe(cv);
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
  const draw=(c,T)=>{ const D=K.D; D.fond(c,'#500724','#831843'); const cx=230,cy=200,R=110; c.fillStyle='#fbcfe8'; c.beginPath(); c.arc(cx,cy,R+40,0,7); c.fill(); c.fillStyle='#831843'; c.beginPath(); c.arc(cx,cy,48,0,7); c.fill();
  for(let k=0;k<4;k++){ const a=Math.PI/4+k*Math.PI/2+T*.15; const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a); c.fillStyle='#831843'; c.beginPath(); c.arc(x,y,14,0,7); c.fill(); c.strokeStyle='#93c5fd'; c.lineWidth=2; c.beginPath(); c.arc(x,y,7+2*Math.sin(T*2),0,7); c.stroke(); }
  c.strokeStyle='#fdf2f8'; c.lineWidth=2; c.strokeRect(410,170,190,44); [450,520].forEach(x=>{ c.beginPath(); c.moveTo(x,170); c.lineTo(x,214); c.stroke(); }); c.beginPath(); c.arc(430,192,9,0,7); c.stroke(); c.beginPath(); c.moveTo(430,180); c.lineTo(430,204); c.moveTo(418,192); c.lineTo(442,192); c.stroke(); D.t(c,'Ø0,1',485,192,{s:16,c:'#fdf2f8',w:800}); D.t(c,'A  B',560,192,{s:16,c:'#fdf2f8',w:800}); D.t(c,'tolérancement normalisé',505,250,{s:14,c:'#fbcfe8',w:800}); }; function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();</script>

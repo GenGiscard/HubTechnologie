@@ -343,7 +343,7 @@ K.anim=(hote,cfg)=>{
  el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
  bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
  cv.onclick=()=>bp.onclick();
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
@@ -354,7 +354,7 @@ K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementB
  const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
  const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
  function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
  dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
@@ -605,7 +605,7 @@ K.anim("anJ4",{W:960,H:540,phases:[
   if(ph===4){ const x=110+4*185; D.halo(c,x,y,60,'rgba(22,163,74,.3)'); }
  }});
 K.sommaire("cours-jury");(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
- if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;}).observe(cv);
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
  const draw=(c,T)=>{ const D=K.D; D.fond(c,'#052e16','#14532d'); const B=[['A',14.9,'#60a5fa'],['B',27.3,'#a5b4fc'],['C',5.6,'#fdba74'],['D',24.4,'#5eead4'],['E',28.3,'#f9a8d4']]; B.forEach(([n,v,col],i)=>{ const x=90+i*100, h=v*9*(0.9+0.1*Math.sin(T*1.5+i)); c.fillStyle=col; D.boite(c,x,330-h,64,h,10); c.fill(); D.t(c,n,x+32,352,{s:16,c:'#dcfce7',w:900}); D.t(c,String(v).replace('.',',')+' %',x+32,316-h,{s:14,c:col,w:900}); }); D.t(c,'réussite par partie, 2026',320,40,{s:15,c:'#bbf7d0',w:800}); }; function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();</script>
 </body>
 </html>

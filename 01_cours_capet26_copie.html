@@ -341,7 +341,7 @@ K.anim=(hote,cfg)=>{
  el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
  bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
  cv.onclick=()=>bp.onclick();
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
@@ -352,7 +352,7 @@ K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementB
  const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
  const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
  function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
  dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
@@ -601,7 +601,7 @@ K.anim("anM4",{W:960,H:540,phases:[
   D.t(c,'exemple de répartition (à adapter à ton profil)',480,120,{s:15,c:'#92400e',w:800});
  }});
 K.sommaire("cours-copie");(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
- if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;}).observe(cv);
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
  const draw=(c,T)=>{ const D=K.D; c.fillStyle='#fffbeb'; c.fillRect(0,0,640,400); for(let y=30;y<400;y+=28){ c.strokeStyle='#fde68a'; c.beginPath(); c.moveTo(0,y); c.lineTo(640,y); c.stroke(); } c.strokeStyle='#fca5a5'; c.lineWidth=2; c.beginPath(); c.moveTo(60,0); c.lineTo(60,400); c.stroke();
   const L=['Question A.8','On isole Σ = {1+2+3+4}','TRD projeté sur x :','F_m1 = F_x + M·ẍ','F_m1 ≈ 1867 N']; const n=Math.floor((T*.8)%7); L.forEach((s,i)=>{ if(i>n) return; c.font="600 22px 'Segoe Print','Comic Sans MS',cursive"; c.fillStyle=i===0?'#b91c1c':'#1e3a8a'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(s.replace(/_/g,''),80,58+i*56); if(i>=3){ const w=c.measureText(s.replace(/_/g,'')).width; c.strokeStyle='#dc2626'; c.lineWidth=2.4; c.strokeRect(70,58+i*56-20,w+20,40); } }); }; function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();</script>
 </body>

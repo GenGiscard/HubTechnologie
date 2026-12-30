@@ -358,7 +358,7 @@ K.anim=(hote,cfg)=>{
  el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
  bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
  cv.onclick=()=>bp.onclick();
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
@@ -369,7 +369,7 @@ K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementB
  const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
  const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
  function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
- if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
  dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
@@ -760,7 +760,7 @@ K.anim("anA9",{W:960,H:540,phases:[
   if(ph===3){ c.globalAlpha=K.ease(p); c.strokeStyle='#16a34a'; c.lineWidth=4; D.boite(c,x0-6,y0+48+3*rh-4,4*cw+12,rh+8,10); c.stroke(); D.pastille(c,'MRT 60A',x0-6+4*cw+70,y0+48+3*rh+rh/2,'#16a34a',{s:16}); c.globalAlpha=1; }
  }});
 K.sommaire("cours-a");(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
- if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;}).observe(cv);
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
  const draw=(c,T)=>{ const D=K.D; D.fond(c,'#0f172a','#172554'); const P=SUP.iso(270,198,.4); const cy=(T%10)/10; let x=150+cy*160, z=0, coupe=null; if(cy>.3&&cy<.7){ z=K.ease((cy-.3)/.2)*92; if(cy>.4) coupe=x+50; } if(cy>=.5&&cy<.7) z=92; if(cy>=.7) { z=92*(1-K.ease((cy-.7)/.1)); x=310-K.ease((cy-.8)/.2)*160; }
   SUP.module(c,P,{x,z,th:T*8,prof:T*30,coupe}); D.t(c,'module de coupe à la volée',320,372,{s:14,c:'#93c5fd',w:800}); }; function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();</script>
 </body>
