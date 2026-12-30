@@ -1,19 +1,8 @@
 # Hub de la séquence 4e « Les liaisons mécaniques »
 import sys, os, html
 
-LETTRE = {'a': '1', 'b': '2', 'c': '3', 'd': '4', 'e': '5', 'f': '6'}
-NOMP = {'a': 'Partie 1', 'b': 'Partie 2', 'c': 'Partie 3', 'd': 'Partie 4', 'e': 'Partie 5', 'f': 'Partie 6'}
-THEME = {
- 'a': 'Repère, six mouvements possibles, degrés de liberté, tableau des mobilités',
- 'b': 'Les dix liaisons usuelles : nom, mouvements, symbole, exemples',
- 'c': 'Classes d’équivalence, graphe des liaisons, schéma cinématique',
- 'd': 'Réaliser une liaison : vis, goupilles, roulements, guidages',
- 'e': 'Transformer et transmettre un mouvement : calculs de course et de vitesse',
- 'f': 'Analyser un mécanisme complet, de l’objet réel au schéma',
-}
-
 HUB_CSS = r'''
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:-34px auto 26px;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:-34px auto 26px;position:relative;z-index:2}
 .stats .s{background:#fff;border:1px solid var(--ligne);border-radius:18px;padding:16px 18px;box-shadow:0 14px 34px -22px rgba(15,23,42,.35)}
 .stats .s b{display:block;font-size:28px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
 .stats .s small{font-size:12.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
@@ -69,26 +58,27 @@ HUB_CSS = r'''
 
 PROG_JS = r'''
 (function(){ document.querySelectorAll('.sq[data-k]').forEach(sq=>{ const k=sq.dataset.k, n=+sq.dataset.n, ns=+sq.dataset.ns;
-  const tp=Object.keys(K.get('tp-'+k,{})).length, ev=K.get('eval-'+k,null), co=K.get('cours-'+k,[]).length;
+  const tp=Object.keys(K.get('tp-'+k,{})).length, co=K.get('cours-'+k,[]).length;
   const set=(cls,txt,ok)=>{ const e=sq.querySelector('.pr.'+cls); if(e){ e.textContent=txt; if(ok) e.classList.add('ok'); } };
   set('pc',co?Math.min(100,Math.round(100*co/ns))+' %':'—',co>=ns);
   set('pt',tp+' / '+n,tp>=n);
-  const jj=['jeu-'+k,'jeu-'+k+'2'].some(x=>K.get(x,null)!==null); set('pj',jj?'joué':'jouer',jj);
-  set('pe',ev!==null?String(ev).replace('.',',')+' / 20':'—',ev!==null&&ev>=16);
-  const g=Math.round(100*(Math.min(1,co/ns)*.2+(tp/n)*.5+((ev||0)/20)*.3)); sq.querySelector('.bar i').style.width=g+'%';
-  const o=document.querySelector('.o[data-k="'+k+'"]'); if(o){ o.style.setProperty('--v',g); o.querySelector('.rg span').textContent=g+' %'; }
+  const jj=Object.keys(localStorage).some(x=>(sq.dataset.jx||'').split(',').some(y=>y&&x.includes(y))); set('pj',jj?'joué':'jouer',jj);
+  const g=Math.round(100*(Math.min(1,co/ns)*.3+Math.min(1,tp/n)*.7)); sq.querySelector('.bar i').style.width=g+'%';
  });
 })();
 '''
 
 
 
+def plus_avant_eval(plus, cartes):
+    return cartes[:-1] + plus + cartes[-1:]
+
 def construire(mods, OUT, g):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'commun'))
     import minihub
-    svg, CSS, JS, HUB, fichiers, HERO_LOOP = g['svg'], g['CSS'], g['JS'], g['HUB'], g['fichiers'], g['HERO_LOOP']
+    svg, CSS, JS, HUB, fichiers, HERO_LOOP, CFG = g['svg'], g['CSS'], g['JS'], g['HUB'], g['fichiers'], g['HERO_LOOP'], g['CFG']
     CODEPROF = ('<span class="codeprof" id="cp"><button type="button" id="cpBtn" title="Codes des évaluations">codes professeur</button><span class="valeur">'
-        + ''.join(f'<span class="ligne"><span>Évaluation partie {"abcdef".index(k)+1}</span><b>{v}</b></span>' for k, v in g['CODES_EVAL'].items() if k in mods)
+        + ''.join(f'<span class="ligne"><span>Évaluation chapitre {i+1}</span><b>{v}</b></span>' for i, (k, v) in enumerate(g['CODES_EVAL'].items()))
         + '</span></span><style>.codeprof{display:block;text-align:right;margin-top:10px;font-size:11px}.codeprof button{background:none;border:none;color:#cbd5e1;font-size:11px;font-family:inherit;cursor:pointer;padding:2px 4px;text-decoration:underline dotted}'
         '.codeprof .valeur{display:none;text-align:left;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;line-height:1.5}.codeprof .valeur .ligne{display:block;white-space:nowrap}'
         ".codeprof .valeur b{font-family:'Courier New',monospace;letter-spacing:2px;color:#b45309}.codeprof .valeur span{color:#92400e;font-size:10.5px;margin-right:6px}.codeprof.ouvert button{display:none}.codeprof.ouvert .valeur{display:inline-block}@media print{.codeprof{display:none}}</style>"
@@ -107,12 +97,12 @@ def construire(mods, OUT, g):
 :root{{--c:{c};--cf:{cf};--cs:{cs}}}</style>
 </head>
 <body>
-<header class="top"><a class="logo" href="{HUB}"><i>4e</i><span>Technologie 4e · Liaisons mécaniques</span></a><nav>{navh}</nav></header>
+<header class="top"><a class="logo" href="{HUB}"><i>{CFG['niv']}</i><span>{CFG['eyebrow']} · {CFG['logo']}</span></a><nav>{navh}</nav></header>
 {hero}
 <main class="page">
 {corps}
 </main>
-<footer class="pied">Technologie 4e — séquence « Les liaisons mécaniques » · ESTIC Don Bosco{CODEPROF}</footer>
+<footer class="pied">{CFG['eyebrow']} — séquence « {CFG['nom']} » · ESTIC Don Bosco{CODEPROF}</footer>
 <script>{JS}</script>
 <script>{scripts}</script>
 </body>
@@ -120,40 +110,35 @@ def construire(mods, OUT, g):
 """
     def lien(k, h, t, on=False):
         return f'<a href="{h}" class="{"on" if on else ""}">{svg(k, 16)}<span>{t}</span></a>'
-    cartes = []
-    for k in 'abcdef':
-        if k not in mods: continue
-        S = mods[k]; f = fichiers(k); col = S['couleurs'][0]
+    cartes, groupes = [], []
+    for i, (k, S) in enumerate(mods.items()):
+        f = fichiers(k); col = S['couleurs'][0]; t = S['titre'].split(' — ', 1)[-1]
         n = len(S['tp']['missions']); ns = len(S['cours']['sections']) + 2
-        tags = f'<span class="r">{len(S["cours"]["sections"])} parties de cours</span><span>{n} missions</span><span>{len(S["cours"]["anims"])} animations</span>'
-        cartes.append(f"""<article class="sq" style="--sc:{col}" data-k="{k}" data-n="{n}" data-ns="{ns}"><div class="hd"><div class="lt">{LETTRE[k]}</div><h3>{S["titre"].split(" — ", 1)[-1]}</h3></div>
-<p class="th">{THEME[k]}</p><div class="tx">{tags}</div><div class="bar"><i></i></div>
-<div class="lk"><a href="{f["cours"]}">{svg("cours", 18)}<span>Cours</span><span class="pr pc">—</span></a><a href="{f["tp"]}">{svg("tp", 18)}<span>TP</span><span class="pr pt">—</span></a><a href="{f["jeu"]}">{svg("jeu", 18)}<span>Jeu</span><span class="pr pj">jouer</span></a><a href="{f["eval"]}">{svg("eval", 18)}<span>Éval.</span><span class="pr pe">—</span></a></div></article>""")
-    objectif = ''.join(f'<div class="o" data-k="{k}" style="--sc:{mods[k]["couleurs"][0]};--v:0"><div class="rg"><span>0 %</span></div><h4>{NOMP[k]}</h4><p>TP fini, éval. ≥ 16</p></div>' for k in 'abcdef' if k in mods)
+        nbo = S['cours'].get('nb_anims') or len(S['cours']['anims'])
+        tags = f'<span class="r">{nbo} animations</span><span>1 simulateur</span><span>{n} missions</span>'
+        cartes.append(f"""<article class="sq" style="--sc:{col}" data-k="{k}" data-n="{n}" data-ns="{ns}" data-jx="{S.get("jx", "")}"><div class="hd"><div class="lt">{i+1}</div><h3>{t}</h3></div>
+<p class="th">{S["theme"]}</p><div class="tx">{tags}</div><div class="bar"><i></i></div>
+<div class="lk"><a href="{f["cours"]}">{svg("cours", 18)}<span>Cours</span><span class="pr pc">—</span></a><a href="{f["tp"]}">{svg("tp", 18)}<span>TP</span><span class="pr pt">—</span></a><a href="{f["jeu"]}">{svg("jeu", 18)}<span>Jeux</span><span class="pr pj">jouer</span></a><a href="{f["eval"]}">{svg("eval", 18)}<span>Éval.</span><span class="pr pe">noté</span></a></div></article>""")
+        plus = [minihub.carte(f['jeu2'], 'Jeu', S['jeu2'][0], S['jeu2'][1], col)] if S.get('jeu2') else []
+        groupes.append((f'Chapitre {i+1} — {t}', col, plus_avant_eval(plus, [minihub.carte(f['cours'], 'Cours', f'Cours {i+1} — {t}', S['sous'], col),
+              minihub.carte(f['tp'], 'TP', f'TP {i+1} — {S["tp"]["titre"].replace("TP — ", "")}', S['tp']['sous'], col),
+              minihub.carte(f['jeu'], 'Jeu', f'Jeu {i+1} — {S["jeu"]["titre"]}', S['jeu']['sous'], col),
+              minihub.carte(f['eval'], 'Évaluation', f'Évaluation {i+1} — {t}', S['eval']['sous'] + ' ' + S['eval']['texte'], col)])))
     parcours = ''.join(f'<div class="p"><div class="nn">{i+1}</div><h4>{t}</h4><p>{d}</p></div>' for i, (t, d) in enumerate([
-        ('Cours', 'Regarde les animations, lis les blocs courts, recopie la trace écrite.'),
-        ('TP', 'Résous les missions. Chaque réponse se vérifie tout de suite.'),
-        ('Jeu', 'Entraîne-toi en t’amusant : vise ton record.'),
-        ('Évaluation', 'Teste-toi. Vise au moins 16 / 20 avant de passer à la suite.')]))
-    groupes = []
-    for k in 'abcdef':
-        if k not in mods: continue
-        S = mods[k]; f = fichiers(k); col = S['couleurs'][0]; t = S['titre'].split(' — ', 1)[-1]; n = 'abcdef'.index(k) + 1
-        cs = [minihub.carte(f['cours'], 'Cours', f'Cours {n} — {t}', S['sous'], col),
-              minihub.carte(f['tp'], 'TP', f'TP {n} — {S["tp"]["titre"].replace("TP — ", "")}', S['tp']['sous'], col),
-              minihub.carte(f['jeu'], 'Jeu', f'Jeu {n} — {S["jeu"]["titre"]}', S['jeu']['sous'], col),
-              minihub.carte(f['eval'], 'Évaluation', f'Évaluation {n} — {t}', S['eval']['sous'] + ' ' + S['eval']['texte'], col)]
-        groupes.append((f'Partie {n} — {t}', col, cs))
+        ('Cours', 'Une énigme, des animations, un simulateur, des exercices et la trace écrite.'),
+        ('TP', 'Des missions vérifiées tout de suite, puis un défi à construire de A à Z.'),
+        ('Jeux', 'Révise en jouant et bats ton record.'),
+        ('Évaluation', 'Avec le code du professeur, une seule tentative.')]))
     mini = minihub.section(groupes)
-    nbm = sum(len(mods[k]['tp']['missions']) for k in mods)
-    navh = lien('hub', HUB, 'Séquence', True) + lien('cours', fichiers('a')['cours'], 'Commencer') + '<a href="index.html">' + svg('hub', 16) + '<span>Portail</span></a>'
-    hero = f"""<section class="hero"><div class="in"><div><div class="fil">Technologie 4e · Séquence longue</div><h1>Les liaisons mécaniques</h1><p class="sous">Comment deux pièces peuvent-elles bouger l’une par rapport à l’autre ? Des mouvements possibles jusqu’au schéma cinématique d’un vrai mécanisme, en six parties.</p><div class="chips"><span class="chip">6 parties</span><span class="chip">{nbm} missions de TP</span><span class="chip">6 jeux</span><span class="chip">6 évaluations</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>"""
-    corps = f"""<div class="stats"><div class="s"><small>Parties</small><b>6</b></div><div class="s"><small>Liaisons étudiées</small><b>10</b></div><div class="s"><small>Missions de TP</small><b>{nbm}</b></div><div class="s"><small>Durée conseillée</small><b>10 à 12 séances</b></div><div class="s"><small>Niveau</small><b>4e</b></div></div>
-<div class="titre-z"><h2>Comment avancer</h2><p>Une partie à la fois, dans l’ordre.</p></div><div class="parc">{parcours}</div>
-<div class="titre-z"><h2>Les six parties</h2><p>Chaque partie a son cours, son TP, son jeu et son évaluation.</p></div><div class="seqs">{''.join(cartes)}</div>
-<div class="titre-z"><h2>Ta progression</h2><p>Enregistrée sur cet ordinateur.</p></div><div class="objectif" style="grid-template-columns:repeat(6,minmax(0,1fr))">{objectif}</div>
+    nbm = sum(len(S['tp']['missions']) for S in mods.values())
+    prem = next(iter(mods))
+    navh = lien('hub', HUB, 'Séquence', True) + lien('cours', fichiers(prem)['cours'], 'Commencer') + '<a href="index.html">' + svg('hub', 16) + '<span>Portail</span></a>'
+    H = g['HUBTXT']
+    hero = f"""<section class="hero"><div class="in"><div><div class="fil">{CFG['eyebrow']} · Séquence</div><h1>{CFG['nom']}</h1><p class="sous">{H['sous']}</p><div class="chips"><span class="chip">3 chapitres</span><span class="chip">{nbm} missions</span><span class="chip">3 simulateurs</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>"""
+    corps = f"""<div class="stats"><div class="s"><small>Chapitres</small><b>3</b></div><div class="s"><small>{H['stat'][0]}</small><b>{H['stat'][1]}</b></div><div class="s"><small>Missions de TP</small><b>{nbm}</b></div><div class="s"><small>Durée conseillée</small><b>{H['duree']}</b></div></div>
+<div class="titre-z"><h2>Les trois chapitres</h2><p>À faire dans l’ordre.</p></div><div class="seqs">{''.join(cartes)}</div>
+<div class="titre-z"><h2>Comment avancer</h2></div><div class="parc">{parcours}</div>
 {mini}"""
-    import seq_a
-    scripts = (HERO_LOOP % seq_a.HERO) + PROG_JS
-    open(os.path.join(OUT, HUB), 'w', encoding='utf-8').write(page('Les liaisons mécaniques — Technologie 4e', ('#0f4c81', '#0b3558', '#dbeafe'), navh, hero, corps, scripts))
+    scripts = (HERO_LOOP % H['hero']) + PROG_JS
+    open(os.path.join(OUT, HUB), 'w', encoding='utf-8').write(page(f"{CFG['nom']} — {CFG['eyebrow']}", H['couleurs'], navh, hero, corps, scripts))
     print('hub ok')

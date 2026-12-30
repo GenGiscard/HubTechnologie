@@ -4,7 +4,7 @@
    o.trous : ids dont le texte est masqué (case à compléter), o.remplis : {id:texte},
    o.faux : ids marqués en rouge. Les flèches s'arrêtent à la base de la pointe. */
 const SYS=(function(){
- const F='Nunito, Segoe UI, sans-serif';
+ const F=(window.SYS_POLICE||"Nunito, 'Segoe UI', sans-serif");
  const COUL={ink:'#1e293b',trait:'#334155',bloc:'#eef2ff',blocB:'#4f46e5',exig:'#fff7ed',exigB:'#c2410c',cu:'#ecfeff',cuB:'#0e7490',etat:'#f0fdf4',etatB:'#15803d',vie:'#f5f3ff',vieB:'#6d28d9',
   energie:'#ea580c',info:'#2563eb',matiere:'#92400e',hl:'#f59e0b',faux:'#dc2626'};
  function setup(cv){ const W=+cv.getAttribute('width'),H=+cv.getAttribute('height'),R=Math.min(2,window.devicePixelRatio||1)*1.25;
@@ -99,5 +99,7 @@ const SYS=(function(){
   const L=M.liens.find(l=>(l.id||(l.de+'>'+l.a))===id); if(!L) return null; const A=M.el.find(x=>x.id===L.de),B=M.el.find(x=>x.id===L.a);
   if(L.type==='msg'||L.type==='retour'||L.type==='async') return [Math.min(A.x,B.x),L.y-14,Math.abs(B.x-A.x),28];
   const ca=centre(A), cb=centre(B), mid=L.pts&&L.pts.length?L.pts[Math.floor((L.pts.length)/2)]:[(ca[0]+cb[0])/2,(ca[1]+cb[1])/2]; return [mid[0]-60+(L.lx||0),mid[1]-14+(L.ly||0),120,28]; }
- return {setup,dessiner,zone,COUL,F,texteC,boite};
+ // points du tracé d'un lien (de bord à bord), pour animer un flux le long de la flèche
+ function chemin(M,id){ const L=M.liens.find(l=>(l.id||(l.de+'>'+l.a))===id), E=i=>M.el.find(e=>e.id===i), A=E(L.de), B=E(L.a); if(L.type==='msg'||L.type==='retour'||L.type==='async') return [[A.x,L.y],[B.x,L.y]]; const m=L.pts||[]; return [bord(A,m[0]||centre(B)),...m,bord(B,m.length?m[m.length-1]:centre(A))]; }
+ return {setup,dessiner,zone,chemin,COUL,F,texteC,boite};
 })();

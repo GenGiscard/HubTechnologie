@@ -254,7 +254,7 @@ L.meca=(c,k,T,cx,cy,s=1,o={})=>{ c.save(); c.translate(cx,cy); c.scale(s,s);
   if(o.compte){ const t1=a1/(2*PI); tours(c,x1,-r2-40,'menante : '+t1.toFixed(1)+' tr',CB); tours(c,x2+40,-r2-40,'menée : '+(t1*Z1/Z2).toFixed(1)+' tr',CA); } }
  if(k==='poulies'){ const r1=o.r1||40, r2=o.r2||80, x1=-140, x2=140, d=x2-x1, b=Math.asin((r1-r2)/d), a1=T*(o.w||1.5), a2=a1*r1/r2;
   const T1=[x1+r1*Math.sin(b),-r1*Math.cos(b)], T2=[x2+r2*Math.sin(b),-r2*Math.cos(b)], B1=[x1+r1*Math.sin(b),r1*Math.cos(b)], B2=[x2+r2*Math.sin(b),r2*Math.cos(b)];
-  c.save(); c.strokeStyle='#1f2937'; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(...T1); c.lineTo(...T2); c.moveTo(...B1); c.lineTo(...B2); c.stroke(); c.beginPath(); c.arc(x1,0,r1+2,-PI/2-b,PI/2+b,true); c.stroke(); c.beginPath(); c.arc(x2,0,r2+2,-PI/2-b,PI/2+b); c.stroke(); c.restore();
+  c.save(); c.strokeStyle='#1f2937'; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(...T1); c.lineTo(...T2); c.moveTo(...B1); c.lineTo(...B2); c.stroke(); c.beginPath(); c.arc(x1,0,r1,-PI/2+b,PI/2-b,true); c.stroke(); c.beginPath(); c.arc(x2,0,r2,-PI/2+b,PI/2-b); c.stroke(); c.restore();
   c.save(); c.strokeStyle='#fbbf24'; c.lineWidth=2; c.setLineDash([10,14]); c.lineDashOffset=-a1*r1; c.beginPath(); c.moveTo(...T1); c.lineTo(...T2); c.stroke(); c.lineDashOffset=a1*r1; c.beginPath(); c.moveTo(...B1); c.lineTo(...B2); c.stroke(); c.restore();
   D.poulie(c,x1,0,r1,a1,CB); D.poulie(c,x2,0,r2,a2,CA);
   if(o.noms!==false){ D.pastille(c,'D1',x1,r1+40,CB,{s:13}); D.pastille(c,'D2',x2,r2+36,CA,{s:13}); D.pastille(c,'courroie',0,-r2-14,'#1f2937',{s:12}); }

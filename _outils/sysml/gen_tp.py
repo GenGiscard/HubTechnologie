@@ -1,9 +1,10 @@
-# Génère les TP SysML : 17 missions progressives sur 3 objets, code des mini-jeux à la fin
+# Génère les TP SysML : un TP par chapitre, deux diagrammes de 13 missions sur 3 objets, un bilan, puis le code des mini-jeux
 import json, html, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from contenu import SEQ
 from contenu_tp import EXTRA, VF
 OUT = sys.argv[1]
+from plan_chapitres import CH, PAR
 D = os.path.dirname(os.path.abspath(__file__))
 LIB = open(os.path.join(D, 'sysml_lib.js'), encoding='utf-8').read()
 MOD = open(os.path.join(D, 'sysml_modeles.js'), encoding='utf-8').read()
@@ -20,6 +21,8 @@ header{max-width:1000px;margin:0 auto;padding:30px 20px 6px}
 h1{font-size:clamp(30px,4vw,44px);font-weight:900;line-height:1.08;margin:12px 0 8px}
 header p{font-size:17px;color:#3b4d66;max-width:70ch}
 .etapes{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.etapes .part{flex-basis:100%;font-weight:900;font-size:15px;color:var(--cf);margin-top:8px}
+.liens{margin-left:auto;display:flex;gap:8px}.liens a{font-weight:800;font-size:14.5px;color:var(--cf);text-decoration:none;background:var(--ct);border-radius:999px;padding:10px 16px}
 .etapes button{font:inherit;font-weight:900;font-size:14px;width:44px;height:44px;border-radius:14px;border:0;background:#fff;color:var(--gris);box-shadow:0 6px 14px -10px rgba(15,23,42,.4);cursor:pointer}
 .etapes button.fait{background:var(--vert);color:#fff}.etapes button.cours{background:linear-gradient(135deg,var(--c),var(--cf));color:#fff}.etapes button:disabled{opacity:.45;cursor:not-allowed}
 main{max-width:1000px;margin:18px auto 50px;padding:0 20px}
@@ -60,7 +63,7 @@ function el(tag,attrs={},parent=null,txt=''){ const e=document.createElement(tag
 const melange=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const CLE='tp_sysml_'+T.cle;
 let etat; try{ etat=JSON.parse(localStorage.getItem(CLE))||{fait:[],etoiles:{}}; }catch(e){ etat={fait:[],etoiles:{}}; }
-const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(etat)); }catch(e){} };
+const sauver=()=>{ try{ localStorage.setItem(CLE,JSON.stringify(etat)); const o={}; etat.fait.forEach(i=>o[i]=1); localStorage.setItem('liai3:tp-s'+T.cle,JSON.stringify(o)); }catch(e){} };
 function idsM(M){ return [...M.el.map(e=>e.id),...M.liens.map(l=>l.id||(l.de+'>'+l.a))]; }
 function canvasModele(zone,M){ const cv=el('canvas',{width:820,height:420,class:'cv'},zone); const c=SYS.setup(cv); return {cv,c}; }
 function peindre(c,M,o){ c.clearRect(0,0,820,420); c.fillStyle='#fff'; c.fillRect(0,0,820,420); SYS.dessiner(c,M,o); }
@@ -99,14 +102,14 @@ const TYPES={
  erreur(zone,m,fin){ const M=MODELES[m.modele]; const {cv,c}=canvasModele(zone,M); let err=0; peindre(c,M,{remplis:m.remplis});
   cv.onclick=ev=>{ const id=cible(cv,M,ev); if(!id) return; if(id===m.cible){ cv.onclick=null; peindre(c,M,{remplis:m.remplis,faux:[id]}); fb(zone,true,'Trouvé ! '+m.expl); fin(err===0); } else { err++; peindre(c,M,{remplis:m.remplis,faux:[id]}); setTimeout(()=>peindre(c,M,{remplis:m.remplis}),600); fb(zone,false,'Ce n’est pas là. Cherche l’élément qui n’a pas sa place.'); } }; },
  atelier(zone,m,fin){ const h=el('div',{id:'atl_'+T.cle},zone); let fait=false; ATELIER.monter(h.id,m.cfg,()=>{ if(fait) return; fait=true; const c=el('div',{class:'cahiernote'},zone,'CORRECTION — '+m.corr); fin(true); }); },
- quiz(zone,m,fin){ const tirer=()=>{ zone.querySelectorAll('.ligneC,.btns.q,.fb').forEach(x=>x.remove()); const Q=melange(m.pool).slice(0,6); const rep={};
-   Q.forEach((q,i)=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,(i+1)+'. '+q[0]); const ch=el('div',{class:'choix'},l); melange(q[1].map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},ch,t); b.onclick=()=>{ ch.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); rep[i]=j; b.style.borderColor='var(--c)'; ch.querySelectorAll('button').forEach(x=>{ if(x!==b) x.style.borderColor=''; }); v.disabled=Object.keys(rep).length<6; }; }); });
+ quiz(zone,m,fin){ const tirer=()=>{ zone.querySelectorAll('.ligneC,.btns.q,.fb').forEach(x=>x.remove()); const Q=melange(m.pool).slice(0,8); const rep={};
+   Q.forEach((q,i)=>{ const l=el('div',{class:'ligneC'},zone); el('div',{class:'q'},l,(i+1)+'. '+q[0]); const ch=el('div',{class:'choix'},l); melange(q[1].map((t,j)=>[t,j])).forEach(([t,j])=>{ const b=el('button',{},ch,t); b.onclick=()=>{ ch.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); rep[i]=j; b.style.borderColor='var(--c)'; ch.querySelectorAll('button').forEach(x=>{ if(x!==b) x.style.borderColor=''; }); v.disabled=Object.keys(rep).length<8; }; }); });
    const bb=el('div',{class:'btns q'},zone), v=el('button',{class:'btn'},bb,'Valider le bilan'); v.disabled=true;
-   v.onclick=()=>{ const n=Q.filter((q,i)=>rep[i]===q[2]).length; if(n>=5){ v.disabled=true; fb(zone,true,n+' / 6 : bilan réussi !'); $('#codefinal').classList.add('on'); fin(n===6); } else { fb(zone,false,n+' / 6 : il en faut au moins 5. Les questions vont changer, relis le cours si besoin.'); v.disabled=true; setTimeout(tirer,2200); } }; };
+   v.onclick=()=>{ const n=Q.filter((q,i)=>rep[i]===q[2]).length; if(n>=6){ v.disabled=true; fb(zone,true,n+' / 8 : bilan réussi !'); $('#codefinal').classList.add('on'); fin(n===8); } else { fb(zone,false,n+' / 8 : il en faut au moins 6. Les questions vont changer, relis le cours si besoin.'); v.disabled=true; setTimeout(tirer,2200); } }; };
   tirer(); },
 };
 const MISSIONS=T.missions;
-function majEtapes(){ const z=$('#etapes'); z.innerHTML=''; MISSIONS.forEach((m,i)=>{ const b=el('button',{title:m.titre},z,String(i+1)); const dispo=i===0||etat.fait.includes(i-1)||etat.fait.includes(i); b.disabled=!dispo; if(etat.fait.includes(i)) b.classList.add('fait'); if(i===courante) b.classList.add('cours'); b.onclick=()=>ouvrir(i); }); }
+function majEtapes(){ const z=$('#etapes'); z.innerHTML=''; MISSIONS.forEach((m,i)=>{ if(m.partie) el('div',{class:'part'},z,m.partie); const b=el('button',{title:m.titre},z,String(i+1)); const dispo=i===0||m.partie||etat.fait.includes(i-1)||etat.fait.includes(i); b.disabled=!dispo; if(etat.fait.includes(i)) b.classList.add('fait'); if(i===courante) b.classList.add('cours'); b.onclick=()=>ouvrir(i); }); }
 let courante=0;
 function ouvrir(i){ courante=i; const m=MISSIONS[i]; const z=$('#mission'); z.innerHTML=''; const h=el('h2',{},z); el('span',{class:'badge'},h,String(i+1)); h.appendChild(document.createTextNode(m.titre));
  if(etat.etoiles[i]) el('span',{class:'etoiles',style:'margin-left:auto;font-size:15px'},h,'★'.repeat(etat.etoiles[i])+'☆'.repeat(3-etat.etoiles[i]));
@@ -119,51 +122,52 @@ document.fonts&&document.fonts.ready&&document.fonts.ready.then(()=>{ /* redessi
 
 import sys as _s; _s.path.insert(0, D); import ateliers
 ATL = open(os.path.join(D, '..', 'commun', 'atelier.js'), encoding='utf-8').read()
-for S in SEQ:
+def missions_de(S):
     X = EXTRA[S['cle']]
     C2 = 'Pour chaque élément, clique la bonne famille. Un point par bonne réponse du premier coup.'
     def cl(d, titre, consigne=None):
         d = dict(d); c = d.pop('consigne', None) or consigne or C2
         return dict(type='classer', titre=titre, consigne=c, **d)
     missions = [
-     dict(type='cliquer', titre='Repère les éléments', consigne='Lis la question dans le cadre bleu, puis clique le bon élément du diagramme.', modele=S['completer']['modele'], items=S['cliquer']),
+     dict(type='cliquer', titre='Repère les éléments', consigne='Lis la question encadrée, puis clique le bon élément du diagramme.', modele=S['completer']['modele'], items=S['cliquer']),
      dict(type='associer', titre='Le bon mot', consigne='Clique un mot à gauche, puis sa définition à droite.', paires=S['vocab']),
      dict(type='completer', titre='Complète le diagramme', consigne='Clique une étiquette, puis la case « ? » où elle va. Attention aux intrus !', **S['completer']),
      cl(S['classer'], 'Trie les éléments'),
      dict(type='ordre', titre='Dans le bon ordre', consigne=S['ordre']['consigne']+' Clique les étiquettes une par une.', items=S['ordre']['items']),
      dict(type='erreur', titre='Trouve l’erreur', consigne='Un élément de ce diagramme est faux. Clique-le.', **S['erreur']),
      dict(type='lecture', titre='Lis un nouveau diagramme', consigne='Observe le diagramme, puis réponds à chaque question. Un point par bonne réponse du premier coup.', **X['lecture']),
-     dict(type='cliquer', titre='Repère sur ce diagramme', consigne='Même diagramme : lis la question, puis clique le bon élément.', modele=X['lecture']['modele'], items=X['cliquer2']),
      dict(type='completer', titre='Complète ce diagramme', consigne='Clique une étiquette, puis sa case « ? ». Attention aux intrus !', **S['completer2']),
-     dict(type='erreur', titre='Trouve l’erreur', consigne='Un élément de ce diagramme est faux. Clique-le.', **X['erreur2']),
      cl(dict(cats=VF, items=X['vf']), 'Vrai ou faux ?', 'Lis chaque phrase, puis clique Vrai ou Faux.'),
-     cl(X['classer2'], 'Trie encore'),
      dict(type='lecture', titre='Nouvel objet : l’arrosage automatique', consigne='Voici le diagramme d’un arrosage automatique. Observe-le, puis réponds.', **X['lecture3']),
      dict(type='completer', titre='Complète l’arrosage automatique', consigne='4 cases à remplir et 2 intrus : clique une étiquette, puis sa case.', **X['completer3']),
      dict(type='erreur', titre='Trouve l’erreur', consigne='Un élément de ce diagramme est faux. Clique-le.', **X['erreur3']),
-     dict(type='ordre', titre='Remets dans l’ordre', consigne=X['ordre2']['consigne']+' Clique les étiquettes une par une.', items=X['ordre2']['items']),
      ateliers.mission(S['cle']),
-     dict(type='quiz', titre='Bilan', consigne='Réponds aux 6 questions puis valide. Il faut au moins 5 bonnes réponses pour obtenir le code.', pool=S['qcm']),
     ]
+    missions[0]['partie'] = S['titre']
+    return missions
+
+for C in CH:
+    A, B = (PAR[k] for k in C['duo'])
+    missions = missions_de(A) + missions_de(B) + [dict(type='quiz', partie='Bilan du chapitre', titre='Bilan', consigne='Réponds aux 8 questions, puis valide. Il faut au moins 6 bonnes réponses pour obtenir le code.', pool=A['qcm'] + B['qcm'])]
     for m in missions:
         m.pop('etiqLiens', None)
-    T = dict(cle=S['cle'], missions=missions)
+    T = dict(cle=C['k'], missions=missions)
     page = f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TP 3ème — {E(S['titre'])} · ESTIC</title>
+<title>TP 3ème — {E(C['titre'])} · ESTIC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body>
-<div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><div class="copy">© ESTIC — Tous droits réservés</div></div>
-<header><span class="eyebrow">TP · 3ème · SysML · {S['sigle']}</span><h1>{E(S['titre'])}</h1><p>{len(missions)} missions : lire, compléter et corriger des diagrammes, puis construire le tien de A à Z. Le code des mini-jeux t’attend à la fin.</p></header>
+<style>{CSS}:root{{--c:{C['couleurs'][0]};--cf:{C['couleurs'][1]};--ct:{C['couleurs'][2]}}}</style></head><body>
+<div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><nav class="liens"><a href="01_cours_sysml_{C['k']}.html">Cours</a><a href="00_hub_sysml_3e.html">Séquence</a></nav></div>
+<header><span class="eyebrow">TP · 3ème · SysML · chapitre {C['k']}</span><h1>{E(C['titre'])}</h1><p>{len(missions)} missions sur deux diagrammes : lire, compléter, corriger, puis construire le tien de A à Z. Le code des mini-jeux t’attend à la fin.</p></header>
 <nav class="etapes" id="etapes" aria-label="Missions"></nav>
 <main><div class="mission" id="mission"></div>
-<div class="codefinal" id="codefinal">Diagramme maîtrisé ! Voici le code des mini-jeux :<div class="code">{S['code_jeux']}</div>
-<div>Entre-le dans <a href="03_jeu_sysml_{S['cle']}.html">SysML Blaster</a> et <a href="03b_jeu_sysml_{S['cle']}.html">Atelier express</a>.</div></div></main>
+<div class="codefinal" id="codefinal">Diagramme maîtrisé ! Voici le code des mini-jeux :<div class="code">{C['code_jeux']}</div>
+<div>Entre-le dans <a href="03_jeu_sysml_{C['k']}.html">SysML Blaster</a> et <a href="03b_jeu_sysml_{C['k']}.html">Atelier express</a>.</div></div></main>
 <script>{LIB}
 {ATL}
 {MOD}
 const T={json.dumps(T, ensure_ascii=False)};
 {JS}</script>
 </body></html>'''
-    f = os.path.join(OUT, f"02_tp_sysml_{S['cle']}.html")
+    f = os.path.join(OUT, f"02_tp_sysml_{C['k']}.html")
     open(f, 'w', encoding='utf-8').write(page); print('tp', f)

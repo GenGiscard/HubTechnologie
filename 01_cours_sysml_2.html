@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours — Chapitre 2 — Décrire la structure</title>
+<style>/* Séquence 4e « Liaisons mécaniques » — système graphique commun */
+:root{--c:#2563eb;--cf:#1e40af;--cs:#dbeafe;--ink:#0f172a;--ink2:#334155;--gris:#64748b;--ligne:#e2e8f0;--fond:#f5f7fb;--ok:#16a34a;--ko:#dc2626;--warn:#d97706;
+ --r:20px;--ombre:0 1px 2px rgba(15,23,42,.05),0 12px 32px -18px rgba(15,23,42,.28);--mono:'JetBrains Mono','Cascadia Code',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:Inter,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--fond);line-height:1.55;font-size:16px;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+img,svg,canvas{max-width:100%}
+::selection{background:var(--cs)}
+
+/* ---------- barre haute ---------- */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 22px;background:rgba(11,18,32,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.08)}
+.top .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.top .logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--c),var(--cf));font-style:normal;font-size:12px;color:#fff}
+.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:13.5px;font-weight:700;color:#cbd5e1;padding:8px 12px;border-radius:10px;white-space:nowrap;transition:background .15s,color .15s}
+.top nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.top nav a.on{background:var(--c);color:#fff}
+.top nav a svg{opacity:.9}
+
+/* ---------- bandeau ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 420px at 85% -20%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%),linear-gradient(135deg,#0b1220 0%,#111c34 55%,color-mix(in srgb,var(--cf) 80%,#0b1220) 100%)}
+.hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,#000,transparent 85%);pointer-events:none}
+.hero .in{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:46px 26px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:34px;align-items:center}
+.hero .fil{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#fff)}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.06;font-weight:900;letter-spacing:-.02em;margin:12px 0 12px;text-wrap:balance}
+.hero p.sous{font-size:17px;color:#cbd5e1;max-width:620px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
+.chip b{color:#fff}
+.hero .vis{position:relative;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.hero .vis canvas{display:block;width:100%;height:auto}
+
+/* ---------- mise en page ---------- */
+.page{max-width:1180px;margin:0 auto;padding:30px 26px 70px}
+.grille2{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start}
+.sommaire{position:sticky;top:76px;background:#fff;border:1px solid var(--ligne);border-radius:var(--r);padding:16px;box-shadow:var(--ombre)}
+.sommaire h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:10px}
+.sommaire a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;font-size:14px;font-weight:650;color:var(--ink2);padding:7px 8px;border-radius:10px;line-height:1.3}
+.sommaire a span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--fond);font-size:11.5px;font-weight:800;color:var(--gris)}
+.sommaire a:hover{background:var(--fond)}
+.sommaire a.vu span{background:var(--c);color:#fff}
+.sommaire .barre{height:6px;border-radius:6px;background:var(--ligne);margin:12px 4px 2px;overflow:hidden}
+.sommaire .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--cf));transition:width .3s}
+
+.bloc{background:#fff;border:1px solid var(--ligne);border-radius:var(--r);box-shadow:var(--ombre);padding:28px 30px;margin-bottom:22px;scroll-margin-top:84px}
+.bloc>h2{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:850;letter-spacing:-.01em;margin-bottom:6px}
+.bloc>h2 .n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;font-size:15px}
+.bloc>.chapo{color:var(--gris);font-size:15.5px;margin:0 0 18px 46px}
+.bloc h3{font-size:17px;font-weight:800;margin:20px 0 8px}
+.bloc p{margin:8px 0}
+.bloc ul{margin:8px 0 8px 22px}
+.bloc li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin:14px 0}
+.carte{border:1px solid var(--ligne);border-radius:16px;padding:16px 18px;background:#fff}
+.carte h4{font-size:14.5px;font-weight:800;margin-bottom:4px;color:var(--cf)}
+.carte p{font-size:14.5px;color:var(--ink2);margin:0}
+
+/* formules */
+.f{font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:1.12em}
+.fbloc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;margin:14px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 7%,#fff),#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:21px;color:var(--ink)}
+.fbloc .fx{text-align:center;line-height:1.7}
+.fbloc .nom{font-family:Inter,'Segoe UI',sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cf);width:100%;text-align:center;margin-bottom:-4px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+.vec{position:relative;display:inline-block}
+.vec::before{content:'';position:absolute;left:8%;right:8%;top:-.22em;height:.5em;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M0 4h17' stroke='%230f172a' stroke-width='1.4'/%3E%3Cpath d='M20 4l-5-3v6z' fill='%230f172a'/%3E%3C/svg%3E")}
+.cadre{display:inline-block;border:2.2px solid var(--c);border-radius:8px;padding:2px 10px;background:#fff}
+var{font-style:italic;font-family:'Cambria Math','Times New Roman',serif}
+sub,sup{font-size:.72em}
+
+/* encadrés */
+.note{display:flex;gap:12px;border-radius:16px;padding:14px 16px;margin:14px 0;font-size:15px;border:1px solid}
+.note svg{flex:none;margin-top:2px}
+.note b{font-weight:800}
+.note.jury{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}
+.note.astuce{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+.note.piege{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+.note.info{background:color-mix(in srgb,var(--c) 7%,#fff);border-color:color-mix(in srgb,var(--c) 25%,#fff);color:var(--ink)}
+.trace{border:2px dashed color-mix(in srgb,var(--c) 45%,#fff);border-radius:18px;padding:20px 22px;background:color-mix(in srgb,var(--c) 4%,#fff)}
+.trace h3{margin-top:0;color:var(--cf)}
+
+/* tableau */
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;margin:12px 0;border:1px solid var(--ligne);border-radius:14px;overflow:hidden}
+table.t th{background:var(--fond);text-align:left;font-weight:800;color:var(--ink2);padding:9px 12px;border-bottom:1px solid var(--ligne)}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--ligne);vertical-align:top}
+table.t tr:last-child td{border-bottom:none}
+table.t tr.hl td{background:color-mix(in srgb,var(--c) 10%,#fff);font-weight:700}
+.tabwrap{overflow-x:auto}
+
+/* ---------- animation ---------- */
+.anim{border-radius:18px;overflow:hidden;border:1px solid var(--ligne);background:#0b1220;margin:16px 0;box-shadow:0 18px 40px -26px rgba(15,23,42,.6)}
+.anim canvas{display:block;width:100%;height:auto;background:#fff;touch-action:manipulation}
+.anim .barre-a{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0f172a;color:#e2e8f0}
+.anim .barre-a button{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:none;background:rgba(255,255,255,.08);color:#fff;transition:background .15s}
+.anim .barre-a button:hover{background:rgba(255,255,255,.16)}
+.anim .barre-a button.prim{background:var(--c)}
+.anim .cap{flex:1;min-width:0;font-size:14.5px;font-weight:650;line-height:1.35}
+.anim .cap small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#fff);margin-bottom:2px}
+.anim .pts{display:flex;gap:5px}
+.anim .pts i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer}
+.anim .pts i.on{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.anim .pts i.vu{background:rgba(255,255,255,.6)}
+
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14.5px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+.btn.p{color:#fff;background:linear-gradient(135deg,var(--c),var(--cf));box-shadow:0 10px 22px -12px var(--c)}
+.btn.p:hover{transform:translateY(-1px)}
+.btn.s{background:#fff;color:var(--cf);border:1px solid color-mix(in srgb,var(--c) 30%,#fff)}
+.btn.s:hover{background:color-mix(in srgb,var(--c) 6%,#fff)}
+.btn.g{background:var(--fond);color:var(--ink2)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* ---------- TP : missions ---------- */
+.mission{background:#fff;border:1px solid var(--ligne);border-radius:var(--r);box-shadow:var(--ombre);margin-bottom:20px;overflow:hidden;scroll-margin-top:84px}
+.mission .mt{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--ligne);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 6%,#fff),#fff)}
+.mission .q{flex:none;font-family:var(--mono);font-weight:800;font-size:13px;color:#fff;background:var(--c);padding:6px 10px;border-radius:10px}
+.mission .mt h3{font-size:17.5px;font-weight:850;margin:0;flex:1}
+.mission .etat{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ligne);display:grid;place-items:center}
+.mission.ok .etat{background:var(--ok);border-color:var(--ok)}
+.mission .mc{padding:20px 22px}
+.enonce{border-left:4px solid var(--c);background:var(--fond);border-radius:0 14px 14px 0;padding:12px 16px;font-size:15px;color:var(--ink2);margin-bottom:14px}
+.enonce b{color:var(--ink)}
+.donnees{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.donnees span{font-size:13.5px;background:#fff;border:1px solid var(--ligne);border-radius:10px;padding:5px 10px}
+.rep{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:12px 0}
+.champ{display:flex;flex-direction:column;gap:5px}
+.champ label{font-size:12.5px;font-weight:800;color:var(--gris)}
+.champ .in{display:flex;align-items:center;border:1.5px solid var(--ligne);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.champ .in:focus-within{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 15%,transparent)}
+.champ input{border:none;outline:none;font:inherit;font-weight:700;padding:10px 12px;width:150px;background:transparent}
+.champ .u{padding:0 12px;font-size:13.5px;font-weight:700;color:var(--gris);border-left:1px solid var(--ligne);align-self:stretch;display:grid;place-items:center;background:var(--fond)}
+.champ.bon .in{border-color:var(--ok);background:#f0fdf4}
+.champ.faux .in{border-color:var(--ko);background:#fef2f2}
+.qcm{display:grid;gap:8px;margin:10px 0}
+.qcm button{text-align:left;border:1.5px solid var(--ligne);background:#fff;border-radius:12px;padding:11px 14px;font-size:14.5px;font-weight:600;color:var(--ink);transition:border-color .12s,background .12s}
+.qcm button:hover{border-color:color-mix(in srgb,var(--c) 45%,#fff)}
+.qcm button.choisi{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,#fff)}
+.qcm button.bon{border-color:var(--ok);background:#f0fdf4}
+.qcm button.faux{border-color:var(--ko);background:#fef2f2}
+.retour{font-size:14.5px;font-weight:700;margin:6px 0;min-height:1.2em}
+.retour.ok{color:var(--ok)}
+.retour.ko{color:var(--ko)}
+details.dep{border:1px solid var(--ligne);border-radius:16px;margin-top:12px;overflow:hidden;background:#fff}
+details.dep>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:800;font-size:14.5px}
+details.dep>summary::-webkit-details-marker{display:none}
+details.dep>summary .ic{display:grid;place-items:center;width:28px;height:28px;border-radius:9px}
+details.dep>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2.4px solid var(--gris);border-bottom:2.4px solid var(--gris);transform:rotate(45deg);transition:transform .2s}
+details.dep[open]>summary::after{transform:rotate(-135deg)}
+details.dep>div{padding:4px 18px 18px;font-size:15px}
+details.mini>summary .ic{background:#eff6ff;color:#1d4ed8}
+details.reso>summary .ic{background:#f0fdf4;color:#15803d}
+details.copie>summary .ic{background:#fff7ed;color:#c2410c}
+.copie-modele{font-family:'Segoe Print','Bradley Hand','Comic Neue',cursive;background:repeating-linear-gradient(#fff 0 27px,#dbeafe 27px 28px);border-left:3px solid #fca5a5;padding:6px 16px 10px 22px;line-height:28px;color:#1e3a8a;font-size:15.5px;border-radius:6px}
+.copie-modele .encadre{display:inline-block;border:2px solid #dc2626;padding:0 8px;border-radius:4px;color:#991b1b;font-weight:700;line-height:24px}
+.copie-modele .souligne{text-decoration:underline;text-decoration-color:#dc2626;text-underline-offset:4px}
+.etape{display:flex;gap:12px;margin:10px 0}
+.etape .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.etape>div{flex:1;min-width:0}
+
+/* ---------- progression ---------- */
+.prog{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:12px 16px;margin-bottom:18px;box-shadow:var(--ombre)}
+.prog .barre{flex:1;height:10px;border-radius:10px;background:var(--ligne);overflow:hidden}
+.prog .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--cf));transition:width .4s}
+.prog b{font-size:14px}
+
+/* ---------- jeu & éval ---------- */
+.scene{background:#fff;border:1px solid var(--ligne);border-radius:24px;box-shadow:var(--ombre);padding:24px;position:relative;overflow:hidden}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.hud .k{display:flex;align-items:center;gap:8px;background:var(--fond);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px}
+.hud .k small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+.ecran{text-align:center;padding:30px 10px}
+.ecran h2{font-size:30px;font-weight:900;letter-spacing:-.01em;margin-bottom:8px}
+.ecran p{color:var(--gris);max-width:620px;margin:6px auto 18px}
+.big{font-size:56px;font-weight:900;background:linear-gradient(135deg,var(--c),var(--cf));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--cf)}
+.qcard{max-width:760px;margin:0 auto}
+.qcard .qtitre{font-size:19px;font-weight:800;margin:10px 0 14px;line-height:1.35}
+.revue{margin-top:20px;text-align:left}
+.revue .it{border:1px solid var(--ligne);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:14.5px}
+.revue .it.ok{border-left:5px solid var(--ok)}
+.revue .it.ko{border-left:5px solid var(--ko)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pop{animation:pp .35s}
+@keyframes pp{50%{transform:scale(1.06)}}
+
+/* ---------- vidéo ---------- */
+.video{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;border:1px solid var(--ligne);border-radius:18px;padding:16px;background:#fff;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.video:hover{transform:translateY(-2px);box-shadow:var(--ombre)}
+.video .vig{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#111827,#1f2937);display:grid;place-items:center;color:#fff;position:relative;overflow:hidden}
+.video .vig::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:var(--c)}
+.video h4{font-size:16.5px;font-weight:850}
+.video p{font-size:14px;color:var(--gris);margin-top:4px}
+
+/* ---------- pied ---------- */
+.suite{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:26px}
+footer.pied{text-align:center;font-size:12.5px;color:var(--gris);padding:26px}
+
+@media (max-width:900px){
+ .hero .in{grid-template-columns:1fr;padding:30px 18px}
+ .hero .vis{order:-1}
+ .grille2{grid-template-columns:minmax(0,1fr)}table.t{display:block;overflow-x:auto}
+ .sommaire{position:static}
+ .page{padding:20px 14px 60px}
+ .bloc{padding:20px 18px}
+ .bloc>.chapo{margin-left:0}
+ .top{padding:8px 12px}
+ .top .logo span{display:none}
+ .video{grid-template-columns:1fr}
+ .fbloc{font-size:18px}
+}
+@media print{.top,.anim .barre-a,.sommaire{display:none}.bloc,.mission{box-shadow:none;break-inside:avoid}}
+
+.fig{border-radius:16px;overflow:hidden;border:1px solid var(--ligne);background:#fff;margin:12px 0 14px;box-shadow:0 14px 30px -24px rgba(15,23,42,.5)}
+.fig canvas{display:block;width:100%;height:auto}
+.fig .leg{font-size:13px;font-weight:600;color:#64748b;padding:7px 14px;border-top:1px solid var(--ligne);background:#f8fafc}
+
+.yt{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 18px 40px -26px rgba(15,23,42,.6);margin:14px 0 6px}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytl{font-size:13px;color:#64748b;font-weight:600;margin:0 0 14px}.ytl a{color:var(--c)}
+.ytg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.symh{display:inline-block;vertical-align:-.22em;width:1.25em;height:1.25em}
+.cadreh{display:inline-flex;border:2px solid #0f172a;border-radius:3px;background:#fff;font-weight:800;vertical-align:middle;margin:0 2px}.cadreh>span{padding:1px 8px;border-left:2px solid #0f172a;display:inline-flex;align-items:center}.cadreh>span:first-child{border-left:0;padding:1px 4px}
+
+/* ===== cours en chapitres : onglets, énigme, exercices vérifiés, simulateurs ===== */
+.ong{border:1px solid var(--ligne);border-radius:20px;background:#fff;overflow:hidden;margin:14px 0}
+.ong-b{display:flex;gap:6px;padding:8px;background:#f1f5f9;overflow-x:auto}
+.ong-b button{flex:1 0 auto;font:inherit;font-weight:800;font-size:14.5px;color:#475569;background:transparent;border:0;border-radius:13px;min-height:44px;padding:8px 14px;cursor:pointer;transition:background .15s,color .15s}
+.ong-b button:hover{background:#e2e8f0}
+.ong-b button.on{background:#fff;color:var(--cf);box-shadow:0 5px 14px -8px rgba(15,23,42,.45)}
+.ong-b button.vu:not(.on)::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-left:8px;vertical-align:middle}
+.ong-p{display:none;padding:14px 16px 16px}.ong-p.on{display:block}
+.ong-p>.anim:first-child{margin-top:0}
+.enig{border-radius:22px;padding:24px 26px;color:#fff;background:linear-gradient(135deg,#0f172a,var(--cf));margin:6px 0}
+.enig .eq{font-size:clamp(19px,2.4vw,25px);font-weight:850;line-height:1.35;margin:0 0 6px}
+.enig .es{color:#cbd5e1;font-weight:600;margin:0 0 14px}
+.enig .ech{display:flex;flex-wrap:wrap;gap:10px}
+.enig .ech button{font:inherit;font-weight:800;font-size:15.5px;min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.enig .ech button:hover{background:rgba(255,255,255,.18)}
+.enig .ech button.on{background:#fff;color:var(--cf);border-color:#fff}
+.enig .er{margin:14px 0 0;font-weight:700;color:#fde68a;min-height:22px}
+.enig.fin .eq{font-size:20px}.enig.fin .ev{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:rgba(255,255,255,.15);margin-bottom:12px}
+.enig.fin .ev.ok{background:#16a34a}.enig.fin .ev.ko{background:#c2410c}
+.vqs{display:grid;gap:12px}
+.vq{border:1px solid var(--ligne);border-radius:18px;padding:16px 18px;background:#fff}
+.vq.ok{border-color:#86efac;background:#f7fef9}
+.vq .vt{font-weight:800;font-size:16.5px;color:var(--ink);margin:0 0 10px}
+.vq .vt i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--cs);color:var(--cf);margin-right:9px;font-size:14px}
+.vq .vc{display:flex;flex-wrap:wrap;gap:8px}
+.vq .vc button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:9px 15px;border-radius:12px;border:2px solid var(--ligne);background:#fff;color:#1e293b;cursor:pointer}
+.vq .vc button:hover{border-color:var(--c)}
+.vq .vc button.ko{background:#fee2e2;border-color:#fca5a5;color:#991b1b}.vq .vc button.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.vq .vn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800}
+.vq .vn input{font:inherit;font-weight:800;font-size:17px;width:120px;min-height:44px;padding:8px 12px;border:2px solid var(--ligne);border-radius:12px}
+.vq .vx{margin:10px 0 0;font-weight:650;color:#475569;display:none}.vq .vx.on{display:block}.vq .vx.ko{color:#b45309}.vq .vx.ok{color:#166534}
+.vscore{font-weight:850;color:var(--cf);margin:12px 0 0}
+.simu{border:1px solid var(--ligne);border-radius:20px;overflow:hidden;background:#fff;margin:14px 0;box-shadow:0 18px 40px -30px rgba(15,23,42,.5)}
+.simu canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.simu .sm{background:#0f172a;color:#fff;font-weight:750;font-size:15.5px;padding:12px 18px;min-height:48px;display:flex;align-items:center}
+.simu .sm.ok{background:#166534}.simu .sm.ko{background:#9a3412}
+.simu .sc{display:flex;flex-wrap:wrap;gap:12px 18px;padding:14px 18px;align-items:flex-end;background:#f8fafc}
+.simu .sg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.simu .sg>span{font-size:13px;font-weight:800;color:#475569}.simu .sg>span b{color:var(--cf);font-size:15px}
+.simu .sg input[type=range]{width:210px;max-width:100%;accent-color:var(--c);height:28px}
+.simu .bs{display:flex;flex-wrap:wrap;gap:6px}
+.simu .bs button{font:inherit;font-weight:800;font-size:14px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--ligne);background:#fff;color:#334155;cursor:pointer}
+.simu .bs button:hover{border-color:var(--c)}
+.simu .bs button.on{background:var(--c);border-color:var(--c);color:#fff}
+.simu .bs button.act{background:linear-gradient(135deg,var(--c),var(--cf));border-color:transparent;color:#fff}
+.simu .sd{padding:12px 18px;border-top:1px solid var(--ligne);display:flex;flex-wrap:wrap;gap:8px}
+.simu .sd span{font-size:14px;font-weight:750;border-radius:12px;padding:8px 12px;background:#f1f5f9;color:#475569}
+.simu .sd span.ok{background:#dcfce7;color:#166534}
+.etape-tp{display:flex;align-items:center;gap:14px;margin:30px 0 14px;padding:16px 20px;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--c),var(--cf))}
+.etape-tp b{flex:none;font-size:14px;font-weight:900;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 14px}
+.etape-tp h2{font-size:20px;font-weight:900;margin:0;color:#fff}.etape-tp small{display:block;font-size:14px;font-weight:650;opacity:.85}
+.jx{display:none}.jx.on{display:block}
+.jxb{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 18px}
+.jxb button{font:inherit;text-align:left;border:2px solid var(--ligne);background:#fff;border-radius:18px;padding:14px 16px;cursor:pointer;color:#475569;font-weight:650;font-size:14px}
+.jxb button b{display:block;font-size:16.5px;color:var(--ink);font-weight:900;margin-bottom:3px}
+.jxb button.on{border-color:var(--c);background:var(--cs)}
+@media(max-width:640px){.simu .sg{width:100%}.simu .sg input[type=range]{width:100%}.ong-p{padding:10px}.enig{padding:20px 18px}}
+@media print{.ong-p{display:block!important}.ong-b,.simu .sc{display:none}}
+/* TP : figures plus compactes, la page défile moins */
+.mission .fig canvas{max-width:640px;margin:0 auto}
+
+:root{--c:#4f46e5;--cf:#312e81;--cs:#e0e7ff}</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="00_hub_sysml_3e.html"><i>3e</i><span>SysML · Chapitre 2</span></a><nav><a href="00_hub_sysml_3e.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></svg><span>Séquence</span></a><a href="01_cours_sysml_2.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg><span>Cours</span></a><a href="02_tp_sysml_2.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></svg><span>TP</span></a><a href="03_jeu_sysml_2.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4zM7 11.5v3M5.5 13h3M16 12h.01M18 14h.01"/></svg><span>Jeu</span></a><a href="04_evaluation_sysml_2.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13l2 2 4-4M9 18h6"/></svg><span>Évaluation</span></a></nav></header>
+<section class="hero"><div class="in"><div><div class="fil">Technologie 3e · Chapitre 2 · Cours</div><h1>Chapitre 2 — Décrire la structure</h1><p class="sous">De quoi est fait le robot, et qu’est-ce qui circule à l’intérieur ?</p><div class="chips"><span class="chip">2 à 3 séances</span><span class="chip">Définition de blocs</span><span class="chip">Blocs internes</span></div></div><div class="vis"><canvas id="heroCv"></canvas></div></div></section>
+<main class="page">
+<div class="grille2"><aside class="sommaire"><h4>Au programme</h4><a href="#enigme"><span>1</span>L’énigme</a><a href="#deux"><span>2</span>Deux diagrammes</a><a href="#bdd"><span>3</span>Définition de blocs</a><a href="#ibd"><span>4</span>Blocs internes</a><a href="#simu"><span>5</span>Simulateur</a><a href="#vocab"><span>6</span>Le vocabulaire</a><a href="#exos"><span>7</span>Exercices</a><a href="#reponse"><span>8</span>Réponse à l’énigme</a><a href="#objectifs"><span>+</span>Objectifs et compétences</a><a href="#trace"><span>T</span>Trace écrite</a><div class="barre"><i></i></div></aside><div><section class="bloc" id="enigme"><h2><span class="n">1</span>L’énigme</h2><div class="enig" data-cle="s2"><p class="eq">On met la batterie, la carte, les moteurs et la brosse en vrac dans la coque. Rien ne marche. Que manque-t-il ?</p><p class="es">Toutes les pièces sont pourtant là.</p><div class="ech"><button type="button">Une pièce plus puissante</button><button type="button">Les échanges entre les pièces</button><button type="button">Un deuxième robot</button></div><p class="er"></p></div></section><section class="bloc" id="deux"><h2><span class="n">2</span>Deux diagrammes, deux questions</h2><p class="chapo">Notre fil rouge : un robot aspirateur.</p><div class="cols"><div class="carte" style="border-top:5px solid #4f46e5"><h4>Le diagramme de définition de blocs <small style="color:#64748b">(bdd)</small></h4><p style="font-size:18px;font-weight:800;margin:6px 0">De quoi est fait l’objet ?</p><p>Exemple : le robot a 2 moteurs de roue.</p></div><div class="carte" style="border-top:5px solid #ea580c"><h4>Le diagramme de blocs internes <small style="color:#64748b">(ibd)</small></h4><p style="font-size:18px;font-weight:800;margin:6px 0">Qu’est-ce qui circule à l’intérieur ?</p><p>Exemple : la batterie alimente la carte.</p></div></div></section><section class="bloc" id="bdd"><h2><span class="n">3</span>Le diagramme de définition de blocs</h2><p class="chapo">La liste organisée des éléments du système.</p><div class="cols"><div class="carte" style="border-top:4px solid #4f46e5"><h4>Le bloc</h4><p>Un élément du système : pièce ou sous-ensemble.</p><p style="font-weight:800;color:#4f46e5">«block» Batterie</p></div><div class="carte" style="border-top:4px solid #1e293b"><h4>La composition</h4><p>Le losange noir : le tout est composé des parties.</p><p style="font-weight:800;color:#1e293b">robot ◆— batterie</p></div><div class="carte" style="border-top:4px solid #0e7490"><h4>Les valeurs</h4><p>Les caractéristiques chiffrées d’un bloc.</p><p style="font-weight:800;color:#0e7490">2600 mAh</p></div></div><div class="ong"><div class="ong-b" role="tablist"><button type="button" role="tab">Le construire</button><button type="button" role="tab">Lire : la trottinette</button><button type="button" role="tab">Bloc ou pas bloc ?</button></div><div class="ong-p" role="tabpanel"><div id="anbdd0"></div></div><div class="ong-p" role="tabpanel"><div id="anbdd1"></div></div><div class="ong-p" role="tabpanel"><div id="anbdd2"></div></div></div></section><section class="bloc" id="ibd"><h2><span class="n">4</span>Le diagramme de blocs internes</h2><p class="chapo">Trois flux : énergie, information, matière.</p><div class="cols"><div class="carte" style="border-top:4px solid #ea580c"><h4>L’énergie</h4><p>Ce qui fait fonctionner : électrique, mécanique…</p><p style="font-weight:800;color:#ea580c">batterie → carte</p></div><div class="carte" style="border-top:4px solid #2563eb"><h4>L’information</h4><p>Un signal, une donnée, un ordre.</p><p style="font-weight:800;color:#2563eb">obstacle détecté</p></div><div class="carte" style="border-top:4px solid #92400e"><h4>La matière</h4><p>Ce qui est transporté ou transformé.</p><p style="font-weight:800;color:#92400e">la poussière</p></div></div><div class="ong"><div class="ong-b" role="tablist"><button type="button" role="tab">Le construire</button><button type="button" role="tab">Lire : la lampe connectée</button><button type="button" role="tab">Suivre un flux</button></div><div class="ong-p" role="tabpanel"><div id="anibd0"></div></div><div class="ong-p" role="tabpanel"><div id="anibd1"></div></div><div class="ong-p" role="tabpanel"><div id="anibd2"></div></div></div></section><section class="bloc" id="simu"><h2><span class="n">5</span>La radiographie du robot</h2><p class="chapo">Clique les blocs, filtre les flux, provoque des pannes.</p><div id="simRadio"></div></section><section class="bloc" id="vocab"><h2><span class="n">6</span>Les mots à connaître</h2><div style="overflow-x:auto"><table class="t"><tr><th>Mot</th><th>Ce que ça veut dire</th><th>Diagramme</th></tr><tr><td><b>Bloc «block»</b></td><td>élément du système : pièce, sous-ensemble ou système entier</td><td><span class="pill" style="background:#4f46e522;color:#4f46e5">bdd</span></td></tr><tr><td><b>Composition ◆</b></td><td>losange noir côté « tout » : le tout est fait des parties</td><td><span class="pill" style="background:#4f46e522;color:#4f46e5">bdd</span></td></tr><tr><td><b>Multiplicité</b></td><td>nombre d’exemplaires d’une partie : 2 moteurs</td><td><span class="pill" style="background:#4f46e522;color:#4f46e5">bdd</span></td></tr><tr><td><b>Valeurs (values)</b></td><td>caractéristiques chiffrées : capacité, tension, vitesse</td><td><span class="pill" style="background:#4f46e522;color:#4f46e5">bdd</span></td></tr><tr><td><b>Architecture</b></td><td>organisation des blocs qui composent le système</td><td><span class="pill" style="background:#4f46e522;color:#4f46e5">bdd</span></td></tr><tr><td><b>Partie</b></td><td>élément placé à l’intérieur : « nom : Type »</td><td><span class="pill" style="background:#312e8122;color:#312e81">ibd</span></td></tr><tr><td><b>Flux d’énergie</b></td><td>énergie électrique, mécanique… qui circule</td><td><span class="pill" style="background:#312e8122;color:#312e81">ibd</span></td></tr><tr><td><b>Flux d’information</b></td><td>signal ou donnée : mesure, ordre, message</td><td><span class="pill" style="background:#312e8122;color:#312e81">ibd</span></td></tr><tr><td><b>Flux de matière</b></td><td>ce qui est déplacé : poussière, eau, air</td><td><span class="pill" style="background:#312e8122;color:#312e81">ibd</span></td></tr><tr><td><b>Sens du flux</b></td><td>la flèche va de la partie qui donne vers celle qui reçoit</td><td><span class="pill" style="background:#312e8122;color:#312e81">ibd</span></td></tr></table></div></section><section class="bloc" id="exos"><h2><span class="n">7</span>À toi de jouer</h2><p class="chapo">Réponds, la correction arrive tout de suite.</p><div class="vqs"><div class="vq" data-aide="Additionne les multiplicités." data-rep="11" data-tol="0.005"><p class="vt"><i>1</i>Le bdd indique : 1 batterie, 2 moteurs, 1 brosse, 6 capteurs, 1 carte. Combien de pièces en tout ?</p><div class="vn"><input inputmode="decimal" autocomplete="off" aria-label="Ta réponse" placeholder="?"><span>pièces</span><button type="button" class="btn p vb">Vérifier</button></div><p class="vx">1 + 2 + 1 + 6 + 1 = 11.</p></div><div class="vq"><p class="vt"><i>2</i>Dans une composition, où se place le losange noir ?</p><div class="vc"><button type="button" data-ok="1">du côté du robot, le tout</button><button type="button" data-ok="0">du côté de la pièce</button><button type="button" data-ok="0">au milieu du trait</button></div><p class="vx">Le losange est collé au tout.</p></div><div class="vq"><p class="vt"><i>3</i>« capacité = 2600 mAh » est :</p><div class="vc"><button type="button" data-ok="1">une valeur du bloc Batterie</button><button type="button" data-ok="0">un flux d’énergie</button><button type="button" data-ok="0">une exigence</button></div><p class="vx">Une valeur est une caractéristique chiffrée du bloc.</p></div><div class="vq"><p class="vt"><i>4</i>« Obstacle détecté » qui va du capteur à la carte est un flux :</p><div class="vc"><button type="button" data-ok="1">d’information</button><button type="button" data-ok="0">d’énergie</button><button type="button" data-ok="0">de matière</button></div><p class="vx">C’est un signal, une donnée.</p></div><div class="vq"><p class="vt"><i>5</i>La poussière va de la brosse au bac. C’est un flux :</p><div class="vc"><button type="button" data-ok="1">de matière</button><button type="button" data-ok="0">d’énergie</button><button type="button" data-ok="0">d’information</button></div><p class="vx">La poussière est transportée.</p></div><div class="vq"><p class="vt"><i>6</i>On veut savoir combien de capteurs possède le robot. Quel diagramme ouvrir ?</p><div class="vc"><button type="button" data-ok="1">la définition de blocs (bdd)</button><button type="button" data-ok="0">les blocs internes (ibd)</button><button type="button" data-ok="0">les cas d’utilisation (uc)</button></div><p class="vx">La multiplicité se lit sur le bdd.</p></div></div></section><section class="bloc" id="reponse"><h2><span class="n">8</span>Retour sur l’énigme</h2><div class="enig fin" data-bon="1"><span class="ev"></span><p class="eq">Il manque les échanges : énergie, information et matière. La liste des pièces, c’est le bdd ; ce qui circule entre elles, c’est l’ibd.</p></div></section><section class="bloc" id="objectifs"><h2><span class="n">+</span>Objectifs et compétences</h2><div class="cols"><div class="carte"><h4>Objectifs</h4><ul><li>Lire l’architecture d’un système et ses multiplicités.</li><li>Distinguer énergie, information et matière.</li><li>Prévoir l’effet d’une panne sur les flux.</li></ul></div><div class="carte"><h4>Compétences</h4><ul><li>Caractériser et choisir un système technique.</li><li>Décrire l’organisation d’un système et ses échanges.</li></ul></div><div class="carte"><h4>Dans ce chapitre</h4><p>Chapitre 2 sur 3. Cours, puis TP de 27 missions.</p></div></div></section><section class="bloc" id="trace"><h2><span class="n">T</span>Trace écrite</h2><div class="trace"><h4>Le diagramme de définition de blocs</h4><ul><li>Un <b>bloc</b> représente un élément du système, avec son nom.</li><li>Le <b>losange noir</b> (composition) relie le système aux blocs qui le composent.</li><li>La <b>multiplicité</b> indique le nombre d’exemplaires d’un bloc.</li><li>Les <b>valeurs</b> donnent les caractéristiques chiffrées d’un bloc.</li></ul><div id="tr0"></div><h4 style="margin-top:18px">Le diagramme de blocs internes</h4><ul><li>Le diagramme de blocs internes montre les <b>parties</b> à l’intérieur du système.</li><li>Les flèches représentent des <b>flux</b> entre les parties.</li><li>Trois natures de flux : <b>énergie</b>, <b>information</b>, <b>matière</b>.</li><li>Une flèche va de la partie qui donne vers la partie qui reçoit.</li></ul><div id="tr1"></div></div></section><div class="suite"><a class="btn s" href="00_hub_sysml_3e.html">Retour à la séquence</a><a class="btn p" href="02_tp_sysml_2.html">Passer au TP <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></svg></a></div></div></div>
+</main>
+<footer class="pied">Technologie 3e — séquence « SysML : décrire un système » · ESTIC Don Bosco</footer>
+<script>/* Technologie 4e — moteur commun : stockage, canvas net, dessin, animations, TP, évaluations, jeux */
+(function(){
+'use strict';
+const K = window.K = {};
+
+/* ---------- stockage (localStorage protégé) ---------- */
+K.get=(k,d)=>{ try{ const v=localStorage.getItem('liai3:'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } };
+K.set=(k,v)=>{ try{ localStorage.setItem('liai3:'+k,JSON.stringify(v)); }catch(e){} };
+
+/* ---------- canvas net (HiDPI) : on dessine toujours dans un repère logique W×H ---------- */
+K.canvas=(cv,W,H)=>{ const r=Math.min(3,Math.max(2,(window.devicePixelRatio||1)*1.5)); cv.width=Math.round(W*r); cv.height=Math.round(H*r);
+ const c=cv.getContext('2d'); c.setTransform(r,0,0,r,0,0); c.W=W; c.H=H; c.R=r; return c; };
+
+/* ---------- outils ---------- */
+const cl=K.cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=K.ease=v=>{ v=cl(v); return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2; };
+const lisse=K.lisse=v=>{ v=cl(v); return v*v*(3-2*v); };
+const seg=K.seg=(p,a,b)=>cl((p-a)/(b-a));
+const rgba=K.rgba=(h,a)=>{ const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; };
+const PI=Math.PI;
+
+/* ---------- bibliothèque de dessin ---------- */
+const P="Inter,'Segoe UI',system-ui,sans-serif", M="'Cambria Math','Times New Roman',serif";
+const D=K.D={
+ P,M,
+ fond(c,a='#f8fafc',b='#eef2f8'){ const g=c.createLinearGradient(0,0,0,c.H); g.addColorStop(0,a); g.addColorStop(1,b); c.fillStyle=g; c.fillRect(0,0,c.W,c.H); },
+ grille(c,pas=30,col='rgba(148,163,184,.14)'){ c.strokeStyle=col; c.lineWidth=1; c.beginPath(); for(let x=0;x<=c.W;x+=pas){ c.moveTo(x+.5,0); c.lineTo(x+.5,c.H); } for(let y=0;y<=c.H;y+=pas){ c.moveTo(0,y+.5); c.lineTo(c.W,y+.5); } c.stroke(); },
+ t(c,s,x,y,o={}){ s=String(s).replace(/_\{([^}]*)\}/g,'$1').replace(/_/g,''); const sz=o.s||16; c.font=`${o.it?'italic ':''}${o.w||700} ${sz}px ${o.m?M:P}`; c.fillStyle=o.c||'#0f172a'; c.textAlign=o.a||'center'; c.textBaseline=o.b||'middle'; c.globalAlpha=o.al??1; c.fillText(s,x,y); c.globalAlpha=1; return c.measureText(s).width; },
+ // texte mathématique simple : "F_m1" → F indice m1, "J^2" exposant
+ tm(c,s,x,y,o={}){ const sz=o.s||18, col=o.c||'#0f172a'; const parts=[]; let i=0; while(i<s.length){ const ch=s[i]; if((ch==='_'||ch==='^')&&i+1<s.length){ let j=i+1, txt=''; if(s[j]==='{'){ j++; while(j<s.length&&s[j]!=='}'){ txt+=s[j]; j++; } j++; } else if(ch==='_'){ while(j<s.length&&/[a-z0-9éèàç’'²]/.test(s[j])){ txt+=s[j]; j++; } if(!txt){ txt=s[j]; j++; } } else { txt=s[j]; j++; } parts.push({t:txt,k:ch}); i=j; } else { let txt=''; while(i<s.length&&s[i]!=='_'&&s[i]!=='^'){ txt+=s[i]; i++; } parts.push({t:txt,k:''}); } }
+  const mes=p=>{ c.font=`${p.k?'':'italic '}${o.w||600} ${p.k?sz*.66:sz}px ${M}`; return c.measureText(p.t).width; };
+  const tot=parts.reduce((a,p)=>a+mes(p),0); let xx=o.a==='left'?x:o.a==='right'?x-tot:x-tot/2;
+  c.textBaseline='middle'; c.textAlign='left'; c.fillStyle=col; c.globalAlpha=o.al??1;
+  parts.forEach(p=>{ const w=mes(p); c.fillText(p.t,xx,y+(p.k==='_'?sz*.3:p.k==='^'?-sz*.35:0)); xx+=w; }); c.globalAlpha=1; return tot; },
+ boite(c,x,y,w,h,r=10){ c.beginPath(); c.roundRect(x,y,w,h,r); },
+ carte(c,x,y,w,h,col='#2563eb',o={}){ c.save(); c.globalAlpha=o.al??1; c.shadowColor=o.actif?rgba(col,.45):'rgba(15,23,42,.14)'; c.shadowBlur=o.actif?22:14; c.shadowOffsetY=5; c.fillStyle=o.f||'#fff'; D.boite(c,x,y,w,h,o.r??14); c.fill(); c.shadowColor='transparent'; c.strokeStyle=col; c.lineWidth=o.actif?3:2; D.boite(c,x,y,w,h,o.r??14); c.stroke(); c.restore(); },
+ pastille(c,s,x,y,col='#2563eb',o={}){ s=String(s).replace(/_\{([^}]*)\}/g,'$1').replace(/_/g,''); const sz=o.s||14; c.font=`800 ${sz}px ${P}`; const w=c.measureText(s).width+sz*1.4, h=sz*1.95; c.save(); c.globalAlpha=o.al??1; c.shadowColor='rgba(15,23,42,.18)'; c.shadowBlur=8; c.shadowOffsetY=2; c.fillStyle=o.f||'#fff'; D.boite(c,x-w/2,y-h/2,w,h,h/2); c.fill(); c.shadowColor='transparent'; c.strokeStyle=col; c.lineWidth=2; c.stroke(); c.fillStyle=o.tc||col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(s,x,y+1); c.restore(); return w; },
+ // flèche fine : le trait s'arrête à la base de la pointe, la pointe va jusqu'au point visé
+ fl(c,x1,y1,x2,y2,col='#0f172a',ep=2.5,L=13){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a), l=L*.48; c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt';
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); c.fill(); },
+ // flèche d'effort épaisse avec liseré blanc
+ force(c,x1,y1,x2,y2,col,ep=6,lab,o={}){ const len=Math.hypot(x2-x1,y2-y1); if(len<3) return; const a=Math.atan2(y2-y1,x2-x1), L=Math.min(len*.6,ep*2.6+8), l=ep*1.7+4, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  const tete=()=>{ c.beginPath(); c.moveTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a)); c.lineTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.closePath(); };
+  c.lineCap='butt'; c.lineJoin='round'; c.strokeStyle='#fff'; c.lineWidth=ep+5; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); tete(); c.lineWidth=5; c.stroke();
+  c.strokeStyle=col; c.lineWidth=ep; c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx+Math.cos(a),by+Math.sin(a)); c.stroke(); c.fillStyle=col; tete(); c.fill();
+  if(lab){ const ox=o.ox??(-Math.sin(a)*22), oy=o.oy??(Math.cos(a)*22); D.tm(c,lab,(x1+x2)/2+ox,(y1+y2)/2+oy,{s:o.s||19,c:col,w:700}); } },
+ // moment : arc fléché autour d'un point
+ moment(c,x,y,r,a0,a1,col,ep=4,lab){ const sens=a1>a0?1:-1; const aL=a1-sens*0.32; c.strokeStyle=col; c.lineWidth=ep; c.lineCap='butt'; c.beginPath(); c.arc(x,y,r,a0,aL,sens<0); c.stroke();
+  const tx=x+r*Math.cos(a1), ty=y+r*Math.sin(a1), bx=x+r*Math.cos(aL), by=y+r*Math.sin(aL); D.fl(c,bx,by,tx,ty,col,ep,ep*3+6); if(lab) D.tm(c,lab,x+(r+22)*Math.cos((a0+a1)/2),y+(r+22)*Math.sin((a0+a1)/2),{s:18,c:col}); },
+ repere(c,x,y,o={}){ const L=o.L||46, col=o.c||'#334155'; const ax=o.ax||[['x',1,0],['y',0,-1]]; ax.forEach(([n,dx,dy])=>{ D.fl(c,x,y,x+dx*L,y+dy*L,col,2.2,10); D.tm(c,n,x+dx*(L+13),y+dy*(L+13),{s:16,c:col}); }); if(o.z){ c.fillStyle=col; c.beginPath(); c.arc(x,y,4,0,7); c.fill(); c.strokeStyle=col; c.lineWidth=1.8; c.beginPath(); c.arc(x,y,9,0,7); c.stroke(); D.tm(c,o.z,x-16,y+14,{s:16,c:col}); } },
+ bati(c,x,y,w,col='#475569'){ c.strokeStyle=col; c.lineWidth=2.4; c.beginPath(); c.moveTo(x,y); c.lineTo(x+w,y); c.stroke(); c.lineWidth=1.6; for(let k=6;k<=w;k+=9){ c.beginPath(); c.moveTo(x+k,y); c.lineTo(x+k-8,y+9); c.stroke(); } },
+ halo(c,x,y,r,col){ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,col); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); },
+ // frontière d'isolement : contour tireté animé
+ frontiere(c,pts,col='#dc2626',T=0,al=1){ c.save(); c.globalAlpha=al; c.setLineDash([10,7]); c.lineDashOffset=-T*30; c.strokeStyle=col; c.lineWidth=2.6; c.fillStyle=rgba(col,.05); c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y)); c.closePath(); c.fill(); c.stroke(); c.restore(); },
+ // roue dentée
+ engrenage(c,x,y,r,n,ang,col='#2563eb'){ const h=Math.max(5,r*.15); c.save(); c.translate(x,y); c.rotate(ang); c.beginPath();
+  for(let k=0;k<n;k++){ const a0=k*2*PI/n, d=PI/n; [[a0-d*.5,r],[a0-d*.28,r+h],[a0+d*.28,r+h],[a0+d*.5,r],[a0+d*1.5,r]].forEach(([a,rr],i)=>{ const px=rr*Math.cos(a), py=rr*Math.sin(a); (k||i)?c.lineTo(px,py):c.moveTo(px,py); }); } c.closePath();
+  const g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r+h); g.addColorStop(0,rgba(col,.7)); g.addColorStop(1,col); c.fillStyle=g; c.fill(); c.strokeStyle='rgba(15,23,42,.3)'; c.lineWidth=1.2; c.stroke();
+  c.fillStyle='rgba(255,255,255,.3)'; c.beginPath(); c.arc(0,0,r*.6,0,7); c.fill(); c.fillStyle='#1e293b'; c.beginPath(); c.arc(0,0,r*.15,0,7); c.fill(); c.fillStyle='#ef4444'; c.beginPath(); c.arc(r*.72,0,Math.max(3,r*.09),0,7); c.fill(); c.restore(); },
+ // poulie + rayons
+ poulie(c,x,y,r,ang,col='#64748b'){ c.save(); c.translate(x,y); c.rotate(ang); const g=c.createRadialGradient(-r*.3,-r*.3,1,0,0,r); g.addColorStop(0,'#f1f5f9'); g.addColorStop(1,'#94a3b8'); c.fillStyle=g; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.strokeStyle=col; c.lineWidth=2.4; c.stroke();
+  c.lineWidth=2; for(let k=0;k<3;k++){ c.rotate(2*PI/3); c.beginPath(); c.moveTo(0,0); c.lineTo(r*.85,0); c.stroke(); } c.fillStyle='#1e293b'; c.beginPath(); c.arc(0,0,r*.16,0,7); c.fill(); c.fillStyle='#ef4444'; c.beginPath(); c.arc(r*.7,0,3.5,0,7); c.fill(); c.restore(); },
+ // courroie ouverte entre deux poulies (horizontales)
+ courroie(c,x1,y1,r1,x2,y2,r2,off=0,col='#1e293b'){ c.save(); c.strokeStyle=col; c.lineWidth=5; c.setLineDash([12,5]); c.lineDashOffset=-off; c.beginPath(); c.moveTo(x1,y1-r1); c.lineTo(x2,y2-r2); c.arc(x2,y2,r2,-PI/2,PI/2); c.lineTo(x1,y1+r1); c.arc(x1,y1,r1,PI/2,PI*1.5); c.stroke(); c.restore(); },
+ ressort(c,x1,y1,x2,y2,n=8,lar=10,col='#334155'){ const L=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1); c.save(); c.translate(x1,y1); c.rotate(a); c.strokeStyle=col; c.lineWidth=2.2; c.beginPath(); c.moveTo(0,0); c.lineTo(L*.12,0); for(let k=0;k<=n;k++){ c.lineTo(L*.12+k*(L*.76/n),(k%2?lar:-lar)*(k===0||k===n?0:1)); } c.lineTo(L,0); c.stroke(); c.restore(); },
+ cote(c,x1,y1,x2,y2,lab,col='#475569',dec=0){ const a=Math.atan2(y2-y1,x2-x1), nx=-Math.sin(a)*dec, ny=Math.cos(a)*dec; D.fl(c,(x1+x2)/2+nx,(y1+y2)/2+ny,x1+nx,y1+ny,col,1.6,9); D.fl(c,(x1+x2)/2+nx,(y1+y2)/2+ny,x2+nx,y2+ny,col,1.6,9); if(lab){ c.save(); c.translate((x1+x2)/2+nx-Math.sin(a)*14,(y1+y2)/2+ny+Math.cos(a)*14-(Math.abs(a)<.1?28:0)); D.tm(c,lab,0,0,{s:16,c:col}); c.restore(); } },
+ jauge(c,x,y,w,h,v,col,fond='#e2e8f0'){ c.fillStyle=fond; D.boite(c,x,y,w,h,h/2); c.fill(); if(v>0){ const g=c.createLinearGradient(x,0,x+w,0); g.addColorStop(0,rgba(col,.7)); g.addColorStop(1,col); c.fillStyle=g; D.boite(c,x,y,Math.max(h,w*cl(v)),h,h/2); c.fill(); } },
+ // bloc « torseur » {R ; M}_P
+ torseur(c,x,y,haut,bas,pt,col='#0f172a',al=1){ c.save(); c.globalAlpha=al; const w=Math.max(D.mes(c,haut),D.mes(c,bas))+30; c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.moveTo(x+7,y-24); c.quadraticCurveTo(x,y-24,x,y-10); c.lineTo(x,y-4); c.lineTo(x-5,y); c.lineTo(x,y+4); c.lineTo(x,y+10); c.quadraticCurveTo(x,y+24,x+7,y+24); c.stroke();
+  c.beginPath(); c.moveTo(x+w-7,y-24); c.quadraticCurveTo(x+w,y-24,x+w,y-10); c.lineTo(x+w,y-4); c.lineTo(x+w+5,y); c.lineTo(x+w,y+4); c.lineTo(x+w,y+10); c.quadraticCurveTo(x+w,y+24,x+w-7,y+24); c.stroke();
+  D.tm(c,haut,x+w/2,y-11,{s:16,c:col}); D.tm(c,bas,x+w/2,y+12,{s:16,c:col}); if(pt) D.tm(c,pt,x+w+16,y+18,{s:14,c:col}); c.restore(); return w+28; },
+ mes(c,s){ c.font=`600 16px ${M}`; return c.measureText(s.replace(/[_^{}]/g,'')).width; },
+ // petit chariot sur rail
+ chariot(c,x,y,w,h,col='#2563eb',lab){ c.save(); c.shadowColor='rgba(15,23,42,.2)'; c.shadowBlur=10; c.shadowOffsetY=4; const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,rgba(col,.85)); g.addColorStop(1,col); c.fillStyle=g; D.boite(c,x,y,w,h,8); c.fill(); c.restore();
+  c.fillStyle='#1e293b'; [x+w*.22,x+w*.78].forEach(px=>{ c.beginPath(); c.arc(px,y+h+5,6,0,7); c.fill(); }); if(lab) D.t(c,lab,x+w/2,y+h/2,{s:14,c:'#fff',w:800}); },
+ // valeur affichée dans un cartouche sombre
+ lcd(c,s,x,y,col='#4ade80',sz=16){ c.font=`800 ${sz}px ${P}`; const w=c.measureText(s).width+20; c.fillStyle='#0f172a'; D.boite(c,x-w/2,y-sz*.9,w,sz*1.8,8); c.fill(); c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(s,x,y+1); },
+};
+
+/* ---------- animation en phases ----------
+   K.anim(id, {W,H, phases:[{t:'légende', d:secondes}], draw(c, ph, p, T)})
+   ph : numéro de phase, p : avancement 0→1 dans la phase, T : temps absolu (s) */
+const ICP={prev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ next:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+ pause:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+ replay:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>'};
+K.ICP=ICP;
+K.cap=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/_([A-Za-z0-9éè]+)/g,'<sub>$1</sub>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>').replace(/\^([0-9])/g,'<sup>$1</sup>');
+K.anim=(hote,cfg)=>{
+ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('anim');
+ el.innerHTML=`<canvas></canvas><div class="barre-a"><button class="b-prev" aria-label="Étape précédente">${ICP.prev}</button><button class="b-play prim" aria-label="Lecture">${ICP.pause}</button><button class="b-next" aria-label="Étape suivante">${ICP.next}</button><div class="cap"><small></small><span></span></div><div class="pts"></div></div>`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H), cap=el.querySelector('.cap span'), sm=el.querySelector('.cap small'), pts=el.querySelector('.pts'), bp=el.querySelector('.b-play');
+ const ph=cfg.phases; let i=0, t0=0, T=0, lecture=true, vis=false, last=null, raf=0, vu=new Set([0]);
+ ph.forEach((p,k)=>{ const d=document.createElement('i'); d.title=p.t; d.onclick=()=>aller(k); pts.appendChild(d); });
+ function maj(){ cap.innerHTML=K.cap(ph[i].t); sm.textContent=`Étape ${i+1} / ${ph.length}`; [...pts.children].forEach((d,k)=>{ d.className=k===i?'on':(vu.has(k)?'vu':''); }); bp.innerHTML=lecture?ICP.pause:(i===ph.length-1&&t0>=(ph[i].d||4)?ICP.replay:ICP.play); }
+ function aller(k){ i=(k+ph.length)%ph.length; t0=0; vu.add(i); maj(); dessine(); }
+ function dessine(){ const d=ph[i].d||4; c.save(); c.clearRect(0,0,W,H); cfg.draw(c,i,cl(t0/d),T); c.restore(); }
+ function boucle(ts){ raf=requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt;
+  if(lecture){ t0+=dt; const d=ph[i].d||4; if(t0>=d+(ph[i].pause??1.1)){ if(i<ph.length-1){ i++; t0=0; vu.add(i); maj(); } else { t0=d; lecture=false; maj(); } } }
+  dessine(); }
+ el.querySelector('.b-prev').onclick=()=>{ lecture=false; aller(i-1); };
+ el.querySelector('.b-next').onclick=()=>{ lecture=false; aller(i+1); };
+ bp.onclick=()=>{ if(!lecture&&i===ph.length-1&&t0>=(ph[i].d||4)){ aller(0); lecture=true; } else lecture=!lecture; maj(); };
+ cv.onclick=()=>bp.onclick();
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.15}).observe(el); } else vis=true;
+ maj(); dessine(); raf=requestAnimationFrame(boucle);
+ return {aller,el};
+};
+
+/* ---------- figure de schéma (une étape d'animation, figée en fin de phase) ---------- */
+K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('fig'); el.innerHTML=`<canvas></canvas>${o.leg?`<div class="leg">${o.leg}</div>`:''}`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); let T=0, last=null, vis=false; const p=o.p??1;
+ const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ dessine(); requestAnimationFrame(boucle); };
+
+/* ---------- sommaire / progression de lecture du cours ---------- */
+K.sommaire=(cle)=>{ const liens=[...document.querySelectorAll('.sommaire a[href^="#"]')]; const vus=new Set(K.get(cle,[])); const barre=document.querySelector('.sommaire .barre i');
+ const maj=()=>{ liens.forEach(a=>a.classList.toggle('vu',vus.has(a.getAttribute('href')))); if(barre) barre.style.width=(100*vus.size/Math.max(1,liens.length))+'%'; K.set(cle,[...vus]); };
+ if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ vus.add('#'+e.target.id); maj(); } }),{rootMargin:'0px 0px -55% 0px'}); liens.forEach(a=>{ const s=document.querySelector(a.getAttribute('href')); if(s) io.observe(s); }); }
+ maj(); };
+
+/* ---------- TP : vérification des réponses ---------- */
+const num=s=>{ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(',','.').replace(/·10\^?|x10\^?|×10\^?/i,'e'); return parseFloat(s); };
+K.num=num;
+K.ok=(v,rep,tol)=>{ const x=num(v); if(!isFinite(x)) return false; const r=+rep; if(r===0) return Math.abs(x)<=(tol||1e-9); return Math.abs(x-r)<=Math.abs(r)*(tol??.03); };
+K.tp=(cle)=>{
+ const etat=K.get(cle,{}); const missions=[...document.querySelectorAll('.mission')];
+ const prog=()=>{ const n=missions.filter(m=>etat[m.id]).length; const b=document.querySelector('.prog .barre i'); if(b) b.style.width=(100*n/missions.length)+'%'; const t=document.querySelector('.prog b'); if(t) t.textContent=`${n} / ${missions.length} questions réussies`; K.set(cle,etat); };
+ missions.forEach(m=>{
+  if(etat[m.id]) m.classList.add('ok');
+  const bt=m.querySelector('.verif'), ret=m.querySelector('.retour');
+  // QCM (ordre des choix mélangé à chaque ouverture)
+  m.querySelectorAll('.qcm').forEach(q=>{ if(!q.dataset.fixe){ [...q.children].sort(()=>Math.random()-.5).forEach(b=>q.appendChild(b)); } const multi=q.dataset.multi==='1'; q.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(!multi) q.querySelectorAll('button').forEach(x=>x.classList.remove('choisi')); b.classList.toggle('choisi'); q.querySelectorAll('button').forEach(x=>x.classList.remove('bon','faux')); }); });
+  if(!bt) return;
+  bt.onclick=()=>{ let tout=true;
+   m.querySelectorAll('.champ[data-rep]').forEach(ch=>{ const inp=ch.querySelector('input'); const ok=K.ok(inp.value,ch.dataset.rep,ch.dataset.tol?+ch.dataset.tol:.03); ch.classList.toggle('bon',ok); ch.classList.toggle('faux',!ok); if(!ok) tout=false; });
+   m.querySelectorAll('.qcm').forEach(q=>{ q.querySelectorAll('button').forEach(b=>{ const bon=b.dataset.ok==='1', ch=b.classList.contains('choisi'); b.classList.toggle('bon',bon&&ch); b.classList.toggle('faux',!bon&&ch); if(bon!==ch) tout=false; }); });
+   if(tout){ etat[m.id]=1; m.classList.add('ok'); ret.className='retour ok'; ret.textContent=m.dataset.bravo||'Juste ! Relis la correction, puis passe à la mission suivante.'; }
+   else { ret.className='retour ko'; ret.textContent=m.dataset.aide||'Pas encore : observe bien la figure, ouvre le mini-cours, puis réessaie.'; m.querySelector('.mc').classList.remove('shake'); void m.offsetWidth; m.querySelector('.mc').classList.add('shake'); }
+   prog(); };
+ });
+ document.addEventListener('atelier-ok',e=>{ const m=document.getElementById(e.detail); if(m){ etat[m.id]=1; m.classList.add('ok'); const ret=m.querySelector('.retour'); if(ret){ ret.className='retour ok'; ret.textContent='Défi réussi ! Relis la correction et recopie ton graphe.'; } prog(); } });
+ const raz=document.getElementById('razTP'); if(raz) raz.onclick=()=>{ Object.keys(etat).forEach(k=>delete etat[k]); missions.forEach(m=>m.classList.remove('ok')); prog(); };
+ prog();
+};
+
+/* ---------- évaluation : QCM et réponses chiffrées, note sur 20 ---------- */
+K.eval=(hote,Q,cle,opt={})=>{
+ const el=document.getElementById(hote); let i=0, rep=[], t0=0, chrono=null; const duree=opt.duree||0;
+ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ const meilleur=K.get(cle,null);
+ function accueil(){ el.innerHTML=`<div class="ecran"><span class="pill">${Q.length} questions · ${duree?Math.round(duree/60)+' min':'sans limite'}</span><h2>${opt.titre||'Évaluation'}</h2><p>${opt.texte||''}</p>${meilleur!==null?`<p><b>Ton meilleur score : ${meilleur} / 20</b></p>`:''}<button class="btn p" id="go">Commencer</button></div>`; el.querySelector('#go').onclick=()=>{ i=0; rep=[]; t0=Date.now(); if(duree){ chrono=setInterval(tic,500); } q(); }; }
+ function tic(){ const r=duree-(Date.now()-t0)/1000; const h=el.querySelector('.chrono'); if(h) h.textContent=fmt(Math.max(0,r)); if(r<=0){ clearInterval(chrono); fin(); } }
+ function q(){ const x=Q[i]; let corps='';
+  if(x.type==='num') corps=`<div class="rep"><div class="champ"><label>Ta réponse</label><div class="in"><input inputmode="decimal" autocomplete="off" id="ri"><span class="u">${x.u||''}</span></div></div></div>`;
+  else { const ord=x.c.map((s,k)=>k).sort(()=>Math.random()-.5); corps=`<div class="qcm">${ord.map(k=>`<button data-k="${k}">${x.c[k]}</button>`).join('')}</div>`; }
+  el.innerHTML=`<div class="hud"><div class="k"><small>Question</small>${i+1} / ${Q.length}</div>${duree?`<div class="k"><small>Temps</small><span class="chrono">${fmt(duree-(Date.now()-t0)/1000)}</span></div>`:''}<div class="k" style="margin-left:auto"><small>Partie</small>${x.tag||''}</div></div>
+  <div class="qcard"><div class="qtitre">${x.q}</div>${x.fig?`<div class="fig">${x.fig}</div>`:''}${corps}<div class="suite"><span></span><button class="btn p" id="val">${i<Q.length-1?'Valider et continuer':'Valider et terminer'}</button></div></div>`;
+  let choix=null; el.querySelectorAll('.qcm button').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.qcm button').forEach(z=>z.classList.remove('choisi')); b.classList.add('choisi'); choix=+b.dataset.k; });
+  const ri=el.querySelector('#ri'); if(ri){ ri.focus(); ri.onkeydown=e=>{ if(e.key==='Enter') el.querySelector('#val').click(); }; }
+  el.querySelector('#val').onclick=()=>{ const v=x.type==='num'?(ri.value):choix; if(v===null||v===''){ el.querySelector('.qcard').classList.remove('shake'); void el.offsetWidth; el.querySelector('.qcard').classList.add('shake'); return; }
+   rep[i]=v; i++; if(i<Q.length) q(); else fin(); }; }
+ function juste(x,v){ return x.type==='num'?K.ok(v,x.r,x.tol??.03):(+v===x.r); }
+ function fin(){ if(chrono) clearInterval(chrono); let pts=0, tot=0; Q.forEach((x,k)=>{ const w=x.pts||1; tot+=w; if(rep[k]!==undefined&&juste(x,rep[k])) pts+=w; });
+  const note=Math.round(20*pts/tot*10)/10; const best=Math.max(note,K.get(cle,0)||0); K.set(cle,best);
+  const mention=note>=18?'Excellent travail':note>=14?'Très bien, encore quelques détails':note>=10?'Bases en place, à consolider':'Reprends le cours et le TP';
+  el.innerHTML=`<div class="ecran"><span class="pill">Résultat</span><div class="big" style="margin:12px 0">${note} / 20</div><h2 style="font-size:22px">${mention}</h2><p>Meilleur score enregistré : ${best} / 20</p><div class="suite" style="justify-content:center"><button class="btn p" id="re">Recommencer</button><a class="btn s" href="${opt.tp||'#'}">Revoir le TP</a></div>
+  <div class="revue">${Q.map((x,k)=>{ const ok=rep[k]!==undefined&&juste(x,rep[k]); const bonne=x.type==='num'?`${x.rs||x.r} ${x.u||''}`:x.c[x.r]; return `<div class="it ${ok?'ok':'ko'}"><b>${k+1}. ${x.q}</b><br>${ok?'Juste':'Ta réponse : '+(rep[k]===undefined?'—':(x.type==='num'?rep[k]+' '+(x.u||''):x.c[rep[k]]))+' · Attendu : <b>'+bonne+'</b>'}${x.ex?`<div style="margin-top:6px;color:#475569">${x.ex}</div>`:''}</div>`; }).join('')}</div></div>`;
+  el.querySelector('#re').onclick=accueil; }
+ accueil();
+};
+
+/* ---------- jeux génériques ---------- */
+K.jeu={};
+// « duel » : questions rapides à 2-4 choix, chrono par question, combo et vies
+K.jeu.duel=(hote,cfg)=>{
+ const el=document.getElementById(hote); const cle=cfg.cle;
+ function accueil(){ const best=K.get(cle,0); el.innerHTML=`<div class="ecran"><span class="pill">${cfg.sous||'Jeu'}</span><h2>${cfg.titre}</h2><p>${cfg.regle}</p><p><b>Record : ${best} pts</b></p><button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=jouer; }
+ function jouer(){ const Q=[...cfg.Q].sort(()=>Math.random()-.5).slice(0,cfg.n||12); let i=0, sc=0, combo=0, vies=3, t=0, lim=cfg.temps||8, int=null;
+  function q(){ if(i>=Q.length||vies<=0) return fin(); const x=Q[i]; const ord=x.c.map((s,k)=>k).sort(()=>Math.random()-.5); t=lim;
+   el.innerHTML=`<div class="hud"><div class="k"><small>Score</small><span id="sc">${sc}</span></div><div class="k"><small>Combo</small>x${1+Math.min(4,combo)}</div><div class="k"><small>Vies</small>${'<svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>'.repeat(vies)}</div><div class="k" style="margin-left:auto;min-width:120px"><small>Temps</small><div style="flex:1;height:8px;border-radius:8px;background:#e2e8f0;overflow:hidden"><i id="tb" style="display:block;height:100%;width:100%;background:var(--c)"></i></div></div></div>
+   <div class="qcard"><div class="pill">${i+1} / ${Q.length}</div><div class="qtitre">${x.q}</div>${x.fig||''}<div class="qcm">${ord.map(k=>`<button data-k="${k}">${x.c[k]}</button>`).join('')}</div><div class="retour"></div></div>`;
+   const fin1=(k)=>{ clearInterval(int); const ok=k===x.r; el.querySelectorAll('.qcm button').forEach(b=>{ b.disabled=true; if(+b.dataset.k===x.r) b.classList.add('bon'); else if(+b.dataset.k===k) b.classList.add('faux'); });
+    const r=el.querySelector('.retour'); if(ok){ combo++; const g=Math.round((50+t*10)*(1+Math.min(4,combo-1)*.5)); sc+=g; r.className='retour ok'; r.innerHTML=`+${g} — ${x.ex||'Bien vu.'}`; } else { combo=0; vies--; r.className='retour ko'; r.innerHTML=x.ex||'Raté.'; el.querySelector('.qcard').classList.add('shake'); }
+    setTimeout(()=>{ i++; q(); },ok?1300:2600); };
+   el.querySelectorAll('.qcm button').forEach(b=>b.onclick=()=>fin1(+b.dataset.k));
+   int=setInterval(()=>{ t-=.1; const tb=el.querySelector('#tb'); if(tb) tb.style.width=(100*t/lim)+'%'; if(t<=0) fin1(-1); },100); }
+  function fin(){ const best=Math.max(sc,K.get(cle,0)); K.set(cle,best); el.innerHTML=`<div class="ecran"><span class="pill">Fin de partie</span><div class="big" style="margin:12px 0">${sc} pts</div><p>Record : ${best} pts</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=jouer; }
+  q(); }
+ accueil();
+};
+// « tri » : ranger des étiquettes dans des bacs (clic sur l'étiquette puis sur le bac)
+K.jeu.tri=(hote,cfg)=>{
+ const el=document.getElementById(hote); const cle=cfg.cle;
+ function accueil(){ const best=K.get(cle,null); el.innerHTML=`<div class="ecran"><span class="pill">${cfg.sous||'Jeu'}</span><h2>${cfg.titre}</h2><p>${cfg.regle}</p>${best!==null?`<p><b>Meilleur temps : ${best} s</b></p>`:''}<button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=()=>manche(0,0,Date.now()); }
+ function manche(m,err,t0){ if(m>=cfg.manches.length) return fin(err,t0); const M=cfg.manches[m]; const items=M.items.map((x,k)=>({...x,k})).sort(()=>Math.random()-.5); let sel=null, rest=items.length;
+  el.innerHTML=`<div class="hud"><div class="k"><small>Manche</small>${m+1} / ${cfg.manches.length}</div><div class="k"><small>Erreurs</small><span id="er">${err}</span></div><div class="k" style="margin-left:auto"><small>Temps</small><span id="tm">0 s</span></div></div>
+  <div class="qtitre" style="font-weight:800;font-size:18px;margin-bottom:6px">${M.titre}</div>${M.fig||''}
+  <div id="pile" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;min-height:48px">${items.map(x=>`<button class="btn g eti" data-k="${x.k}" style="font-weight:700">${x.t}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(${M.bacs.length},minmax(0,1fr));gap:12px">${M.bacs.map((b,j)=>`<div class="bac" data-j="${j}" style="min-height:150px;border:2px dashed var(--ligne);border-radius:16px;padding:10px;cursor:pointer;transition:border-color .15s,background .15s"><div style="font-weight:850;color:var(--cf);margin-bottom:8px">${b}</div><div class="dans" style="display:flex;flex-direction:column;gap:6px"></div></div>`).join('')}</div><div class="retour"></div>`;
+  const tm=setInterval(()=>{ const z=el.querySelector('#tm'); if(z) z.textContent=Math.round((Date.now()-t0)/1000)+' s'; else clearInterval(tm); },500);
+  el.querySelectorAll('.eti').forEach(b=>b.onclick=()=>{ el.querySelectorAll('.eti').forEach(z=>z.classList.remove('p')); sel=b; b.classList.add('p'); el.querySelectorAll('.bac').forEach(z=>z.style.borderColor='color-mix(in srgb,var(--c) 45%,#fff)'); });
+  el.querySelectorAll('.bac').forEach(bac=>bac.onclick=()=>{ if(!sel) return; const x=items.find(z=>z.k===+sel.dataset.k); const r=el.querySelector('.retour');
+   if(x.b===+bac.dataset.j){ const d=document.createElement('div'); d.className='pill'; d.style.cssText='text-transform:none;letter-spacing:0;font-size:13px'; d.textContent=x.t; bac.querySelector('.dans').appendChild(d); sel.remove(); rest--; r.className='retour ok'; r.textContent=x.ex||'Bien rangé.'; }
+   else { err++; el.querySelector('#er').textContent=err; r.className='retour ko'; r.textContent=x.ex?('Non : '+x.ex):'Pas dans ce bac.'; bac.classList.remove('shake'); void bac.offsetWidth; bac.classList.add('shake'); }
+   sel=null; el.querySelectorAll('.bac').forEach(z=>z.style.borderColor=''); if(rest===0){ clearInterval(tm); setTimeout(()=>manche(m+1,err,t0),900); } }); }
+ function fin(err,t0){ const s=Math.round((Date.now()-t0)/1000)+err*10; const best=K.get(cle,null); const nb=best===null?s:Math.min(best,s); K.set(cle,nb);
+  el.innerHTML=`<div class="ecran"><span class="pill">Terminé</span><div class="big" style="margin:12px 0">${s} s</div><p>Temps + 10 s par erreur. Meilleur : ${nb} s</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=()=>manche(0,0,Date.now()); }
+ accueil();
+};
+// « paires » : memory symbole ↔ définition
+K.jeu.paires=(hote,cfg)=>{
+ const el=document.getElementById(hote); const cle=cfg.cle;
+ function accueil(){ const best=K.get(cle,null); el.innerHTML=`<div class="ecran"><span class="pill">${cfg.sous||'Jeu'}</span><h2>${cfg.titre}</h2><p>${cfg.regle}</p>${best!==null?`<p><b>Record : ${best} coups</b></p>`:''}<button class="btn p" id="go">Jouer</button></div>`; el.querySelector('#go').onclick=jouer; }
+ function jouer(){ const cartes=[]; cfg.paires.forEach((p,k)=>{ cartes.push({k,h:p[0]}); cartes.push({k,h:p[1]}); }); cartes.sort(()=>Math.random()-.5); let ouv=[], coups=0, trouve=0, bloque=false;
+  el.innerHTML=`<div class="hud"><div class="k"><small>Coups</small><span id="cp">0</span></div><div class="k"><small>Paires</small><span id="pr">0</span> / ${cfg.paires.length}</div></div><div id="pl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px"></div><div class="retour"></div>`;
+  const pl=el.querySelector('#pl');
+  cartes.forEach((x,i)=>{ const b=document.createElement('button'); b.style.cssText='aspect-ratio:1.25;border-radius:16px;border:2px solid var(--ligne);background:linear-gradient(135deg,var(--c),var(--cf));color:#fff;font-weight:800;font-size:14px;padding:8px;display:grid;place-items:center;transition:transform .2s'; b.innerHTML='<span style="font-size:26px;opacity:.6">?</span>'; b.dataset.i=i;
+   b.onclick=()=>{ if(bloque||b.dataset.f||ouv.includes(b)) return; b.style.background='#fff'; b.style.color='var(--ink)'; b.innerHTML=x.h; ouv.push(b);
+    if(ouv.length===2){ coups++; el.querySelector('#cp').textContent=coups; const [a,c2]=ouv; if(cartes[+a.dataset.i].k===cartes[+c2.dataset.i].k){ [a,c2].forEach(z=>{ z.dataset.f=1; z.style.borderColor='var(--ok)'; z.style.background='#f0fdf4'; }); trouve++; el.querySelector('#pr').textContent=trouve; const r=el.querySelector('.retour'); r.className='retour ok'; r.innerHTML=cfg.ex?cfg.ex[cartes[+a.dataset.i].k]:'Paire trouvée.'; ouv=[]; if(trouve===cfg.paires.length) setTimeout(fin,900); }
+     else { bloque=true; setTimeout(()=>{ [a,c2].forEach(z=>{ z.style.background='linear-gradient(135deg,var(--c),var(--cf))'; z.style.color='#fff'; z.innerHTML='<span style="font-size:26px;opacity:.6">?</span>'; }); ouv=[]; bloque=false; },1100); } } };
+   pl.appendChild(b); });
+  function fin(){ const best=K.get(cle,null); const nb=best===null?coups:Math.min(best,coups); K.set(cle,nb); el.innerHTML=`<div class="ecran"><span class="pill">Bravo</span><div class="big" style="margin:12px 0">${coups} coups</div><p>Le minimum possible est ${cfg.paires.length}. Record : ${nb}</p><button class="btn p" id="go">Rejouer</button></div>`; el.querySelector('#go').onclick=jouer; } }
+ accueil();
+};
+// « correcteur » : repérer les lignes fautives d'une copie
+K.jeu.spot=(hote,cfg)=>{
+ const el=document.getElementById(hote); const cle=cfg.cle;
+ function accueil(){ const best=K.get(cle,null); el.innerHTML=`<div class="ecran"><span class="pill">${cfg.sous||'Jeu'}</span><h2>${cfg.titre}</h2><p>${cfg.regle}</p>${best!==null?`<p><b>Record : ${best} / ${cfg.copies.reduce((a,c)=>a+c.lignes.filter(l=>l.e).length,0)}</b></p>`:''}<button class="btn p" id="go">Corriger</button></div>`; el.querySelector('#go').onclick=()=>copie(0,0); }
+ function copie(n,sc){ if(n>=cfg.copies.length) return fin(sc); const C=cfg.copies[n]; const nbE=C.lignes.filter(l=>l.e).length; let trouves=0, faux=0;
+  el.innerHTML=`<div class="hud"><div class="k"><small>Copie</small>${n+1} / ${cfg.copies.length}</div><div class="k"><small>Erreurs à trouver</small><span id="re">${nbE}</span></div><div class="k"><small>Clics à tort</small><span id="fx">0</span></div><button class="btn s" id="fini" style="margin-left:auto">Copie corrigée</button></div>
+  <div class="qtitre" style="font-weight:800;margin-bottom:8px">${C.titre}</div><div class="copie-modele" id="cp">${C.lignes.map((l,i)=>`<div class="ln" data-i="${i}" style="cursor:pointer;border-radius:6px;padding:0 6px"><span class="tx">${/</.test(l.t)?l.t:K.cap(l.t)}</span></div>`).join('')}</div><div class="retour"></div>`;
+  el.querySelectorAll('.ln').forEach(d=>d.onclick=()=>{ if(d.dataset.v) return; d.dataset.v=1; const l=C.lignes[+d.dataset.i]; const r=el.querySelector('.retour');
+   if(l.e){ trouves++; d.style.background='#fee2e2'; d.querySelector('.tx').style.textDecoration='line-through'; d.insertAdjacentHTML('beforeend',`<div style="font-family:Inter,sans-serif;font-size:13px;color:#991b1b;line-height:1.4;text-decoration:none;margin:2px 0 6px">${l.e}</div>`); el.querySelector('#re').textContent=nbE-trouves; r.className='retour ok'; r.textContent='Bien vu.'; if(trouves===nbE) setTimeout(()=>copie(n+1,sc+trouves-faux*.5),1200); }
+   else { faux++; d.style.background='#dcfce7'; el.querySelector('#fx').textContent=faux; r.className='retour ko'; r.textContent='Cette ligne est correcte.'; } });
+  el.querySelector('#fini').onclick=()=>copie(n+1,sc+trouves-faux*.5); }
+ function fin(sc){ sc=Math.max(0,Math.round(sc*10)/10); const best=Math.max(sc,K.get(cle,0)||0); K.set(cle,best); el.innerHTML=`<div class="ecran"><span class="pill">Correction terminée</span><div class="big" style="margin:12px 0">${sc} pts</div><p>1 point par erreur repérée, −0,5 par clic à tort. Record : ${best}</p><button class="btn p" id="go">Recommencer</button></div>`; el.querySelector('#go').onclick=()=>copie(0,0); }
+ accueil();
+};
+
+})();
+
+window.SYS_POLICE="Inter,'Segoe UI',system-ui,sans-serif";
+/* ===== SYS : dessin de diagrammes SysML sur canvas (cours, TP, jeux, évaluations) =====
+   Un modèle = {W,H, el:[éléments], liens:[liens]}. SYS.dessiner(c,M,o) le trace.
+   o.vis(id) → opacité 0..1 (apparition progressive), o.hl : ids surlignés,
+   o.trous : ids dont le texte est masqué (case à compléter), o.remplis : {id:texte},
+   o.faux : ids marqués en rouge. Les flèches s'arrêtent à la base de la pointe. */
+const SYS=(function(){
+ const F=(window.SYS_POLICE||"Nunito, 'Segoe UI', sans-serif");
+ const COUL={ink:'#1e293b',trait:'#334155',bloc:'#eef2ff',blocB:'#4f46e5',exig:'#fff7ed',exigB:'#c2410c',cu:'#ecfeff',cuB:'#0e7490',etat:'#f0fdf4',etatB:'#15803d',vie:'#f5f3ff',vieB:'#6d28d9',
+  energie:'#ea580c',info:'#2563eb',matiere:'#92400e',hl:'#f59e0b',faux:'#dc2626'};
+ function setup(cv){ const W=+cv.getAttribute('width'),H=+cv.getAttribute('height'),R=Math.min(2,window.devicePixelRatio||1)*1.25;
+  cv.width=Math.round(W*R); cv.height=Math.round(H*R); const c=cv.getContext('2d'); c.setTransform(R,0,0,R,0,0); c.W=W; c.H=H; c.R=R; return c; }
+ function boite(c,x,y,w,h,r){ c.beginPath(); c.roundRect(x,y,w,h,r); }
+ function lignes(c,txt,maxw){ const mots=String(txt).split(' '), L=[]; let cur=''; mots.forEach(m=>{ const t=cur?cur+' '+m:m; if(c.measureText(t).width>maxw&&cur){ L.push(cur); cur=m; } else cur=t; }); if(cur) L.push(cur); return L; }
+ function texteC(c,txt,x,y,maxw,taille,coul,poids=800,lh){ c.font=`${poids} ${taille}px ${F}`; c.fillStyle=coul; c.textAlign='center'; const L=lignes(c,txt,maxw); lh=lh||taille*1.22; const y0=y-(L.length-1)*lh/2; L.forEach((l,i)=>c.fillText(l,x,y0+i*lh+taille*.35)); return L.length; }
+ function ombre(c,on){ if(on){ c.shadowColor='rgba(15,23,42,.16)'; c.shadowBlur=10; c.shadowOffsetY=4; } else { c.shadowColor='transparent'; c.shadowBlur=0; c.shadowOffsetY=0; } }
+ function halo(c,e){ const z=zoneEl(e); if(!z) return; c.save(); c.fillStyle='rgba(250,204,21,.28)'; c.beginPath(); c.roundRect(z[0]-8,z[1]-8,z[2]+16,z[3]+16,14); c.fill(); c.restore(); }
+ function zoneEl(e){ if(e.type==='cu') return [e.x-e.rx,e.y-e.ry,2*e.rx,2*e.ry]; if(e.type==='acteur') return [e.x-34,e.y-46,68,90]; if(e.type==='vie') return [e.x-e.w/2,e.y,e.w,36]; if(e.type==='init'||e.type==='final') return [e.x-12,e.y-12,24,24]; if(e.w&&e.h) return [e.x,e.y,e.w,e.h]; return null; }
+ function etatEl(o,e){ return {hl:o.hl&&o.hl.includes(e.id), trou:o.trous&&o.trous.includes(e.id)&&!(o.remplis&&o.remplis[e.id]), txt:(o.remplis&&o.remplis[e.id])||e.txt, faux:o.faux&&o.faux.includes(e.id)}; }
+ function contour(c,s,base){ return s.faux?COUL.faux:s.hl?COUL.hl:base; }
+ function trou(c,x,y,w,h){ c.save(); c.setLineDash([6,5]); c.strokeStyle='#94a3b8'; c.lineWidth=2; boite(c,x,y,w,h,8); c.fillStyle='#f8fafc'; c.fill(); c.stroke(); c.restore(); c.font=`900 18px ${F}`; c.fillStyle='#94a3b8'; c.textAlign='center'; c.fillText('?',x+w/2,y+h/2+6); }
+ /* ---------- éléments ---------- */
+ const D={
+  cadre(c,e,s){ c.strokeStyle='#64748b'; c.lineWidth=1.6; c.strokeRect(e.x,e.y,e.w,e.h); c.font=`800 13px ${F}`; const t=e.txt, w=c.measureText(t).width+24;
+   c.fillStyle='#f1f5f9'; c.beginPath(); c.moveTo(e.x,e.y); c.lineTo(e.x+w,e.y); c.lineTo(e.x+w,e.y+14); c.lineTo(e.x+w-10,e.y+26); c.lineTo(e.x,e.y+26); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#334155'; c.textAlign='left'; c.fillText(t,e.x+8,e.y+18); },
+  frontiere(c,e,s){ c.fillStyle='rgba(255,255,255,.7)'; c.strokeStyle=contour(c,s,'#475569'); c.lineWidth=2; boite(c,e.x,e.y,e.w,e.h,6); c.fill(); c.stroke(); if(s.trou) trou(c,e.x+e.w/2-80,e.y+6,160,26); else { c.font=`900 15px ${F}`; c.fillStyle='#334155'; c.textAlign='center'; c.fillText(s.txt,e.x+e.w/2,e.y+22); } },
+  bloc(c,e,s){ const B=e.coul||COUL.blocB; ombre(c,1); c.fillStyle=e.fond||COUL.bloc; boite(c,e.x,e.y,e.w,e.h,6); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,B); c.lineWidth=s.hl||s.faux?3.5:2; c.stroke();
+   const hT=e.props?44:e.h; c.font=`700 11px ${F}`; c.fillStyle='#64748b'; c.textAlign='center'; c.fillText(e.stereo||'«block»',e.x+e.w/2,e.y+(e.props?16:e.h/2-8));
+   if(s.trou) trou(c,e.x+12,e.y+(e.props?20:e.h/2-4),e.w-24,22); else { let fs=14; c.font=`900 ${fs}px ${F}`; while(e.props&&fs>10.5&&c.measureText(s.txt).width>e.w-12){ fs-=.5; c.font=`900 ${fs}px ${F}`; } if(e.props){ c.fillStyle=COUL.ink; c.textAlign='center'; c.fillText(s.txt,e.x+e.w/2,e.y+36); } else texteC(c,s.txt,e.x+e.w/2,e.y+e.h/2+8,e.w-14,14,COUL.ink,900); }
+   if(e.props){ c.strokeStyle=B; c.lineWidth=1.2; c.beginPath(); c.moveTo(e.x,e.y+hT); c.lineTo(e.x+e.w,e.y+hT); c.stroke(); c.font=`700 11px ${F}`; c.fillStyle='#64748b'; c.textAlign='left'; c.fillText(e.titreProps||'values',e.x+8,e.y+hT+14);
+    c.font=`700 12px ${F}`; c.fillStyle=COUL.ink; e.props.forEach((p,i)=>{ if(o_trouProp(s,e,i)) trou(c,e.x+8,e.y+hT+20+i*18,e.w-16,16); else c.fillText(p,e.x+8,e.y+hT+32+i*18); }); } },
+  part(c,e,s){ const B=e.coul||COUL.blocB; ombre(c,1); c.fillStyle='#fff'; boite(c,e.x,e.y,e.w,e.h,6); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,B); c.lineWidth=s.hl||s.faux?3.5:2; c.stroke();
+   if(s.trou) trou(c,e.x+10,e.y+e.h/2-11,e.w-20,22); else { const n=texteC(c,s.txt,e.x+e.w/2,e.y+e.h/2,e.w-14,13.5,COUL.ink,900); } },
+  exig(c,e,s){ const B=COUL.exigB; ombre(c,1); c.fillStyle=COUL.exig; boite(c,e.x,e.y,e.w,e.h,6); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,B); c.lineWidth=s.hl||s.faux?3.5:2; c.stroke();
+   c.font=`700 11px ${F}`; c.fillStyle='#9a3412'; c.textAlign='center'; c.fillText('«requirement»',e.x+e.w/2,e.y+15); c.font=`900 13.5px ${F}`; c.fillStyle=COUL.ink; c.fillText(e.nom,e.x+e.w/2,e.y+32);
+   c.strokeStyle=B; c.lineWidth=1.2; c.beginPath(); c.moveTo(e.x,e.y+40); c.lineTo(e.x+e.w,e.y+40); c.stroke();
+   c.font=`800 11.5px ${F}`; c.fillStyle='#475569'; c.textAlign='left'; c.fillText('id = '+e.num,e.x+8,e.y+56);
+   if(s.trou) trou(c,e.x+8,e.y+62,e.w-16,e.h-68); else { c.font=`700 12px ${F}`; c.fillStyle=COUL.ink; lignes(c,'texte = « '+s.txt+' »',e.w-16).forEach((l,i)=>c.fillText(l,e.x+8,e.y+74+i*15)); } },
+  acteur(c,e,s){ const x=e.x,y=e.y,k=e.k||1, col=contour(c,s,'#1e293b'); c.strokeStyle=col; c.lineWidth=2.6; c.lineCap='round';
+   c.beginPath(); c.arc(x,y-34*k,9*k,0,7); c.fillStyle='#fff'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(x,y-25*k); c.lineTo(x,y); c.moveTo(x-14*k,y-16*k); c.lineTo(x+14*k,y-16*k); c.moveTo(x,y); c.lineTo(x-11*k,y+18*k); c.moveTo(x,y); c.lineTo(x+11*k,y+18*k); c.stroke();
+   if(s.trou) trou(c,x-56,y+24*k,112,22); else texteC(c,s.txt,x,y+34*k,120,13,COUL.ink,900); },
+  cu(c,e,s){ ombre(c,1); c.fillStyle=COUL.cu; c.beginPath(); c.ellipse(e.x,e.y,e.rx,e.ry,0,0,7); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,COUL.cuB); c.lineWidth=s.hl||s.faux?3.5:2; c.stroke();
+   if(s.trou) trou(c,e.x-e.rx+16,e.y-11,2*e.rx-32,22); else texteC(c,s.txt,e.x,e.y,2*e.rx-20,13,COUL.ink,900); },
+  vie(c,e,s){ ombre(c,1); c.fillStyle=COUL.vie; boite(c,e.x-e.w/2,e.y,e.w,36,6); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,COUL.vieB); c.lineWidth=s.hl?3.5:2; c.stroke();
+   if(s.trou) trou(c,e.x-e.w/2+8,e.y+7,e.w-16,22); else texteC(c,s.txt,e.x,e.y+18,e.w-10,13,COUL.ink,900);
+   c.save(); c.setLineDash([7,6]); c.strokeStyle='#7c3aed'; c.lineWidth=1.8; c.beginPath(); c.moveTo(e.x,e.y+36); c.lineTo(e.x,e.y2); c.stroke(); c.restore();
+   (e.act||[]).forEach(([a,b])=>{ c.fillStyle='#ede9fe'; c.strokeStyle='#6d28d9'; c.lineWidth=1.5; c.fillRect(e.x-6,a,12,b-a); c.strokeRect(e.x-6,a,12,b-a); }); },
+  etat(c,e,s){ ombre(c,1); c.fillStyle=COUL.etat; boite(c,e.x,e.y,e.w,e.h,18); c.fill(); ombre(c,0); c.strokeStyle=contour(c,s,COUL.etatB); c.lineWidth=s.hl||s.faux?3.5:2; c.stroke();
+   if(s.trou) trou(c,e.x+12,e.y+e.h/2-11,e.w-24,22); else texteC(c,s.txt,e.x+e.w/2,e.y+e.h/2,e.w-16,14,COUL.ink,900);
+   if(e.entree){ c.font=`700 11px ${F}`; c.fillStyle='#166534'; c.textAlign='center'; c.fillText(e.entree,e.x+e.w/2,e.y+e.h-8); } },
+  init(c,e,s){ c.fillStyle=contour(c,s,'#1e293b'); c.beginPath(); c.arc(e.x,e.y,9,0,7); c.fill(); },
+  final(c,e,s){ c.strokeStyle='#1e293b'; c.lineWidth=2; c.beginPath(); c.arc(e.x,e.y,11,0,7); c.stroke(); c.fillStyle='#1e293b'; c.beginPath(); c.arc(e.x,e.y,6.5,0,7); c.fill(); },
+  port(c,e,s){ c.fillStyle='#fff'; c.strokeStyle=contour(c,s,'#1e293b'); c.lineWidth=2; c.fillRect(e.x-7,e.y-7,14,14); c.strokeRect(e.x-7,e.y-7,14,14); },
+  texte(c,e,s){ if(s.trou){ trou(c,e.x-e.w/2,e.y-11,e.w,22); return; } c.font=`${e.poids||800} ${e.taille||13}px ${F}`; c.fillStyle=e.coul||COUL.ink; c.textAlign=e.al||'center'; c.fillText(s.txt,e.x,e.y+5); },
+  fragment(c,e,s){ c.strokeStyle='#64748b'; c.lineWidth=1.6; c.strokeRect(e.x,e.y,e.w,e.h); c.font=`900 12px ${F}`; const w=c.measureText(e.txt).width+18; c.fillStyle='#f1f5f9'; c.beginPath(); c.moveTo(e.x,e.y); c.lineTo(e.x+w,e.y); c.lineTo(e.x+w,e.y+12); c.lineTo(e.x+w-8,e.y+20); c.lineTo(e.x,e.y+20); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#334155'; c.textAlign='left'; c.fillText(e.txt,e.x+6,e.y+15); if(e.garde){ c.font=`800 12px ${F}`; c.fillText(e.garde,e.x+w+8,e.y+15); } },
+ };
+ function o_trouProp(s,e,i){ return s.trousProps&&s.trousProps.includes(i); }
+ /* ---------- géométrie des liens ---------- */
+ function centre(e){ if(e.type==='cu'||e.type==='acteur'||e.type==='init'||e.type==='final'||e.type==='port') return [e.x,e.type==='acteur'?e.y-12:e.y]; if(e.type==='vie') return [e.x,e.y+18]; return [e.x+e.w/2,e.y+e.h/2]; }
+ function bord(e,vers){ const [cx,cy]=centre(e), dx=vers[0]-cx, dy=vers[1]-cy;
+  if(e.type==='cu'){ const t=1/Math.sqrt((dx*dx)/(e.rx*e.rx)+(dy*dy)/(e.ry*e.ry)); return [cx+dx*t,cy+dy*t]; }
+  if(e.type==='acteur'){ const d=Math.hypot(dx,dy)||1; return [cx+dx/d*30,cy+dy/d*34]; }
+  if(e.type==='init'||e.type==='final'){ const d=Math.hypot(dx,dy)||1, r=e.type==='init'?9:11; return [cx+dx/d*r,cy+dy/d*r]; }
+  if(e.type==='port') return [cx,cy];
+  const hw=e.w/2, hh=e.h/2; const t=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9, Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9); return [cx+dx*t,cy+dy*t]; }
+ function tete(c,x1,y1,x2,y2,style,col){ const a=Math.atan2(y2-y1,x2-x1), L=14, l=7, bx=x2-L*Math.cos(a), by=y2-L*Math.sin(a);
+  c.beginPath(); c.moveTo(bx+l*Math.sin(a),by-l*Math.cos(a)); c.lineTo(x2,y2); c.lineTo(bx-l*Math.sin(a),by+l*Math.cos(a));
+  if(style==='plein'){ c.closePath(); c.fillStyle=col; c.fill(); return [bx,by]; } c.setLineDash([]); c.strokeStyle=col; c.lineWidth=2; c.stroke(); return [x2,y2]; }
+ function losange(c,x,y,a,plein,col){ c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(10,-6); c.lineTo(20,0); c.lineTo(10,6); c.closePath(); c.fillStyle=plein?col:'#fff'; c.fill(); c.strokeStyle=col; c.lineWidth=1.8; c.stroke(); c.restore(); return [x+20*Math.cos(a),y+20*Math.sin(a)]; }
+ function plusCercle(c,x,y,a,col){ const cx=x+8*Math.cos(a), cy=y+8*Math.sin(a); c.fillStyle='#fff'; c.strokeStyle=col; c.lineWidth=1.8; c.beginPath(); c.arc(cx,cy,8,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(cx-5,cy); c.lineTo(cx+5,cy); c.moveTo(cx,cy-5); c.lineTo(cx,cy+5); c.stroke(); return [x+16*Math.cos(a),y+16*Math.sin(a)]; }
+ const STY={ assoc:{d:0,fin:0}, compo:{d:0,deb:'losangeP'}, agreg:{d:0,deb:'losangeV'}, contient:{d:0,deb:'plus'}, satisfait:{d:1,fin:'ouvert',st:'«satisfy»'}, raffine:{d:1,fin:'ouvert',st:'«refine»'}, verifie:{d:1,fin:'ouvert',st:'«verify»'}, derive:{d:1,fin:'ouvert',st:'«deriveReqt»'},
+  include:{d:1,fin:'ouvert',st:'«include»'}, extend:{d:1,fin:'ouvert',st:'«extend»'}, flux:{d:0,fin:'plein'}, msg:{d:0,fin:'plein'}, async:{d:0,fin:'ouvert'}, retour:{d:1,fin:'ouvert'}, trans:{d:0,fin:'ouvert'}, connecteur:{d:0,fin:0} };
+ function lien(c,M,L,s){ const E=id=>M.el.find(e=>e.id===id); const A=E(L.de), B=E(L.a); if(!A||!B) return; const st=STY[L.type]||STY.assoc;
+  let col=L.coul||(L.nature?COUL[L.nature]:'#334155'); if(s.faux) col=COUL.faux; else if(s.hl&&!L.nature) col=COUL.hl;
+  let pts;
+  if(L.type==='msg'||L.type==='retour'||L.type==='async'){ pts=[[A.x+(B.x>A.x?6:-6),L.y],[B.x+(B.x>A.x?-6:6),L.y]]; }
+  else { const mid=L.pts||[]; const p0=bord(A,mid[0]||centre(B)), p1=bord(B,mid.length?mid[mid.length-1]:centre(A)); pts=[p0,...mid,p1]; }
+  if(s.hl){ c.save(); c.strokeStyle='rgba(250,204,21,.45)'; c.lineWidth=14; c.lineCap='round'; c.beginPath(); c.moveTo(...pts[0]); for(let i=1;i<pts.length;i++) c.lineTo(...pts[i]); c.stroke(); c.restore(); }
+  c.save(); c.strokeStyle=col; c.lineWidth=s.hl||s.faux?3.2:(L.type==='flux'?3:2); c.lineCap='butt';
+  // extrémités décorées
+  let [x0,y0]=pts[0], [xa,ya]=pts[1]; const a0=Math.atan2(ya-y0,xa-x0);
+  if(st.deb==='losangeP'||st.deb==='losangeV'){ const p=losange(c,x0,y0,a0,st.deb==='losangeP',col); pts[0]=p; }
+  if(st.deb==='plus'){ const p=plusCercle(c,x0,y0,a0,col); pts[0]=p; }
+  const n=pts.length, [xb,yb]=pts[n-2], [x1,y1]=pts[n-1];
+  let fin=[x1,y1]; if(st.fin) fin=tete(c,xb,yb,x1,y1,st.fin,col);
+  c.strokeStyle=col; if(st.d) c.setLineDash([7,5]); c.beginPath(); c.moveTo(...pts[0]); for(let i=1;i<n-1;i++) c.lineTo(...pts[i]); c.lineTo(...(st.fin==='plein'?fin:[x1,y1])); c.stroke(); c.setLineDash([]);
+  // étiquette
+  const lab=s.trou?null:(s.lab!=null?s.lab:(L.label!=null?L.label:st.st)); const mi=Math.floor((n-1)/2), m=[(pts[mi][0]+pts[mi+1][0])/2+(L.lx||0),(pts[mi][1]+pts[mi+1][1])/2+(L.ly||0)];
+  if(s.trou){ trou(c,m[0]-60,m[1]-12,120,24); }
+  else if(lab){ c.font=`800 12px ${F}`; const w=c.measureText(lab).width+12; c.fillStyle='rgba(255,255,255,.92)'; boite(c,m[0]-w/2,m[1]-10,w,20,10); c.fill(); c.fillStyle=L.nature?col:(s.hl?'#b45309':'#334155'); c.textAlign='center'; c.fillText(lab,m[0],m[1]+4); }
+  if(L.mult){ c.font=`900 12px ${F}`; c.fillStyle='#334155'; c.textAlign='center'; c.fillText(L.mult,x1+(L.mx||12),y1+(L.my||-8)); }
+  c.restore(); }
+ function dessiner(c,M,o={}){ const vis=o.vis||(()=>1);
+  (M.el||[]).filter(e=>e.type==='cadre'||e.type==='frontiere'||e.type==='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; D[e.type](c,e,etatEl(o,e)); });
+  (M.liens||[]).forEach(L=>{ const a=vis(L.id||(L.de+'>'+L.a)); if(a<=0) return; c.globalAlpha=a; const id=L.id||(L.de+'>'+L.a); lien(c,M,L,{hl:o.hl&&o.hl.includes(id),faux:o.faux&&o.faux.includes(id),trou:o.trous&&o.trous.includes(id)&&!(o.remplis&&o.remplis[id]),lab:o.remplis&&o.remplis[id]}); });
+  (M.el||[]).filter(e=>e.type!=='cadre'&&e.type!=='frontiere'&&e.type!=='fragment').forEach(e=>{ const a=vis(e.id); if(a<=0) return; c.globalAlpha=a; const s=etatEl(o,e); if(s.hl) halo(c,e); s.trousProps=o.trousProps&&o.trousProps[e.id]; D[e.type](c,e,s); });
+  c.globalAlpha=1; }
+ // zone cliquable d'un élément ou du milieu d'un lien (pour les TP)
+ function zone(M,id){ const e=M.el.find(x=>x.id===id); if(e){ if(e.type==='cu') return [e.x-e.rx,e.y-e.ry,2*e.rx,2*e.ry]; if(e.type==='acteur') return [e.x-40,e.y-48,80,96]; if(e.type==='vie') return [e.x-e.w/2,e.y,e.w,36]; if(e.type==='init'||e.type==='final') return [e.x-14,e.y-14,28,28]; if(e.type==='texte') return [e.x-(e.w||100)/2,e.y-14,e.w||100,28]; if(e.type==='frontiere') return [e.x+e.w/2-80,e.y+4,160,30]; return [e.x,e.y,e.w,e.h]; }
+  const L=M.liens.find(l=>(l.id||(l.de+'>'+l.a))===id); if(!L) return null; const A=M.el.find(x=>x.id===L.de),B=M.el.find(x=>x.id===L.a);
+  if(L.type==='msg'||L.type==='retour'||L.type==='async') return [Math.min(A.x,B.x),L.y-14,Math.abs(B.x-A.x),28];
+  const ca=centre(A), cb=centre(B), mid=L.pts&&L.pts.length?L.pts[Math.floor((L.pts.length)/2)]:[(ca[0]+cb[0])/2,(ca[1]+cb[1])/2]; return [mid[0]-60+(L.lx||0),mid[1]-14+(L.ly||0),120,28]; }
+ // points du tracé d'un lien (de bord à bord), pour animer un flux le long de la flèche
+ function chemin(M,id){ const L=M.liens.find(l=>(l.id||(l.de+'>'+l.a))===id), E=i=>M.el.find(e=>e.id===i), A=E(L.de), B=E(L.a); if(L.type==='msg'||L.type==='retour'||L.type==='async') return [[A.x,L.y],[B.x,L.y]]; const m=L.pts||[]; return [bord(A,m[0]||centre(B)),...m,bord(B,m.length?m[m.length-1]:centre(A))]; }
+ return {setup,dessiner,zone,chemin,COUL,F,texteC,boite};
+})();
+/* ===== Modèles SysML du fil rouge (robot aspirateur) et modèles de transfert ===== */
+const MODELES={
+/* ---------- EXIGENCES ---------- */
+req:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'req [Exigences] Robot aspirateur'},
+ {id:'e0',type:'exig',x:300,y:40,w:220,h:104,nom:'Nettoyer le sol',num:'1',txt:'Aspirer la poussière d’une pièce sans aide'},
+ {id:'e1',type:'exig',x:24,y:196,w:220,h:104,nom:'Autonomie',num:'1.1',txt:'Nettoyer 90 min au moins sans recharge'},
+ {id:'e2',type:'exig',x:300,y:196,w:220,h:104,nom:'Discrétion',num:'1.2',txt:'Bruit inférieur à 65 dB'},
+ {id:'e3',type:'exig',x:576,y:196,w:220,h:104,nom:'Sécurité',num:'1.3',txt:'Ne jamais tomber dans un escalier'},
+ {id:'b1',type:'bloc',x:64,y:348,w:140,h:52,txt:'Batterie'},
+ {id:'b3',type:'bloc',x:616,y:348,w:140,h:52,txt:'Capteur de vide'}],
+ liens:[{id:'l1',de:'e0',a:'e1',type:'contient'},{id:'l2',de:'e0',a:'e2',type:'contient'},{id:'l3',de:'e0',a:'e3',type:'contient'},
+ {id:'s1',de:'b1',a:'e1',type:'satisfait',lx:58},{id:'s3',de:'b3',a:'e3',type:'satisfait',lx:58}]},
+req_trott:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'req [Exigences] Trottinette électrique'},
+ {id:'e0',type:'exig',x:300,y:40,w:220,h:104,nom:'Se déplacer en ville',num:'1',txt:'Transporter une personne en ville'},
+ {id:'e1',type:'exig',x:24,y:196,w:220,h:104,nom:'Vitesse',num:'1.1',txt:'Vitesse maximale de 25 km/h'},
+ {id:'e2',type:'exig',x:300,y:196,w:220,h:104,nom:'Freinage',num:'1.2',txt:'S’arrêter en moins de 4 m'},
+ {id:'e3',type:'exig',x:576,y:196,w:220,h:104,nom:'Masse',num:'1.3',txt:'Peser moins de 15 kg'},
+ {id:'b1',type:'bloc',x:64,y:348,w:140,h:52,txt:'Moteur'},
+ {id:'b2',type:'bloc',x:340,y:348,w:140,h:52,txt:'Frein à disque'}],
+ liens:[{id:'l1',de:'e0',a:'e1',type:'contient'},{id:'l2',de:'e0',a:'e2',type:'contient'},{id:'l3',de:'e0',a:'e3',type:'contient'},
+ {id:'s1',de:'b1',a:'e1',type:'satisfait',lx:58},{id:'s2',de:'b2',a:'e2',type:'satisfait',lx:58}]},
+/* ---------- CAS D'UTILISATION ---------- */
+uc:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'uc [Cas d’utilisation] Robot aspirateur'},
+ {id:'sys',type:'frontiere',x:250,y:44,w:340,h:362,txt:'Robot aspirateur'},
+ {id:'a1',type:'acteur',x:120,y:200,txt:'Utilisateur'},
+ {id:'a2',type:'acteur',x:710,y:310,txt:'Base de charge'},
+ {id:'c1',type:'cu',x:420,y:110,rx:120,ry:30,txt:'Nettoyer une pièce'},
+ {id:'c2',type:'cu',x:420,y:190,rx:120,ry:30,txt:'Programmer un nettoyage'},
+ {id:'c3',type:'cu',x:420,y:270,rx:120,ry:30,txt:'Vider le bac à poussière'},
+ {id:'c4',type:'cu',x:420,y:350,rx:120,ry:30,txt:'Recharger la batterie'}],
+ liens:[{id:'u1',de:'a1',a:'c1',type:'assoc'},{id:'u2',de:'a1',a:'c2',type:'assoc'},{id:'u3',de:'a1',a:'c3',type:'assoc'},{id:'u4',de:'a2',a:'c4',type:'assoc'}]},
+uc_portail:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'uc [Cas d’utilisation] Portail automatique'},
+ {id:'sys',type:'frontiere',x:250,y:44,w:340,h:362,txt:'Portail automatique'},
+ {id:'a1',type:'acteur',x:120,y:160,txt:'Habitant'},
+ {id:'a2',type:'acteur',x:120,y:330,txt:'Visiteur'},
+ {id:'a3',type:'acteur',x:710,y:250,txt:'Installateur'},
+ {id:'c1',type:'cu',x:420,y:120,rx:120,ry:30,txt:'Ouvrir le portail'},
+ {id:'c2',type:'cu',x:420,y:220,rx:120,ry:30,txt:'Sonner à l’interphone'},
+ {id:'c3',type:'cu',x:420,y:320,rx:120,ry:30,txt:'Régler la vitesse'}],
+ liens:[{id:'u1',de:'a1',a:'c1',type:'assoc'},{id:'u2',de:'a2',a:'c2',type:'assoc'},{id:'u3',de:'a3',a:'c3',type:'assoc'}]},
+/* ---------- DÉFINITION DE BLOCS ---------- */
+bdd:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'bdd [Architecture] Robot aspirateur'},
+ {id:'b0',type:'bloc',x:320,y:44,w:180,h:58,txt:'Robot aspirateur'},
+ {id:'b1',type:'bloc',x:18,y:250,w:146,h:118,txt:'Batterie',props:['capacité = 2600 mAh','tension = 14,4 V']},
+ {id:'b2',type:'bloc',x:178,y:250,w:146,h:118,txt:'Moteur de roue',props:['vitesse = 0,3 m/s']},
+ {id:'b3',type:'bloc',x:338,y:250,w:146,h:118,txt:'Brosse',props:['diamètre = 17 cm']},
+ {id:'b4',type:'bloc',x:498,y:250,w:146,h:118,txt:'Capteur',props:['portée = 10 cm']},
+ {id:'b5',type:'bloc',x:658,y:250,w:146,h:118,txt:'Carte de commande',props:['type = microcontrôleur']}],
+ liens:[{id:'k1',de:'b0',a:'b1',type:'compo',pts:[[410,170],[91,170]],label:''},{id:'k2',de:'b0',a:'b2',type:'compo',pts:[[410,170],[251,170]],label:'',mult:'2',mx:14,my:-10},
+ {id:'k3',de:'b0',a:'b3',type:'compo',label:''},{id:'k4',de:'b0',a:'b4',type:'compo',pts:[[410,170],[571,170]],label:'',mult:'6',mx:14,my:-10},{id:'k5',de:'b0',a:'b5',type:'compo',pts:[[410,170],[731,170]],label:''}]},
+bdd_trott:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'bdd [Architecture] Trottinette électrique'},
+ {id:'b0',type:'bloc',x:320,y:44,w:180,h:58,txt:'Trottinette'},
+ {id:'b1',type:'bloc',x:40,y:250,w:160,h:100,txt:'Batterie',props:['énergie = 360 Wh']},
+ {id:'b2',type:'bloc',x:230,y:250,w:160,h:100,txt:'Moteur',props:['puissance = 350 W']},
+ {id:'b3',type:'bloc',x:420,y:250,w:160,h:100,txt:'Roue',props:['diamètre = 8,5 pouces']},
+ {id:'b4',type:'bloc',x:610,y:250,w:160,h:100,txt:'Guidon',props:['largeur = 42 cm']}],
+ liens:[{id:'k1',de:'b0',a:'b1',type:'compo',pts:[[410,170],[120,170]],label:''},{id:'k2',de:'b0',a:'b2',type:'compo',pts:[[410,170],[310,170]],label:''},
+ {id:'k3',de:'b0',a:'b3',type:'compo',pts:[[410,170],[500,170]],label:'',mult:'2',mx:14,my:-10},{id:'k4',de:'b0',a:'b4',type:'compo',pts:[[410,170],[690,170]],label:''}]},
+/* ---------- BLOCS INTERNES ---------- */
+ibd:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'ibd [Robot aspirateur]'},
+ {id:'p1',type:'part',x:40,y:80,w:170,h:64,txt:'batterie : Batterie',coul:'#059669'},
+ {id:'p2',type:'part',x:325,y:80,w:170,h:64,txt:'carte : Carte de commande',coul:'#4f46e5'},
+ {id:'p3',type:'part',x:610,y:80,w:170,h:64,txt:'moteurs : Moteur de roue',coul:'#ea580c'},
+ {id:'p4',type:'part',x:40,y:290,w:170,h:64,txt:'capteurs : Capteur',coul:'#2563eb'},
+ {id:'p5',type:'part',x:325,y:290,w:170,h:64,txt:'brosse : Brosse',coul:'#ea580c'},
+ {id:'p6',type:'part',x:610,y:290,w:170,h:64,txt:'bac : Bac à poussière',coul:'#92400e'}],
+ liens:[{id:'f1',de:'p1',a:'p2',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f2',de:'p2',a:'p3',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f3',de:'p4',a:'p2',type:'flux',nature:'info',label:'obstacle détecté',lx:-44,ly:22},
+ {id:'f4',de:'p2',a:'p5',type:'flux',nature:'energie',label:'énergie électrique',lx:70},
+ {id:'f5',de:'p5',a:'p6',type:'flux',nature:'matiere',label:'poussière',ly:-16}]},
+ibd_lampe:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'ibd [Lampe connectée]'},
+ {id:'p1',type:'part',x:40,y:80,w:170,h:64,txt:'pile : Batterie',coul:'#059669'},
+ {id:'p2',type:'part',x:325,y:80,w:170,h:64,txt:'module : Carte Wi-Fi',coul:'#4f46e5'},
+ {id:'p3',type:'part',x:610,y:80,w:170,h:64,txt:'led : DEL',coul:'#ea580c'},
+ {id:'p4',type:'part',x:325,y:290,w:170,h:64,txt:'capteur : Capteur de lumière',coul:'#2563eb'}],
+ liens:[{id:'f1',de:'p1',a:'p2',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f2',de:'p2',a:'p3',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f3',de:'p4',a:'p2',type:'flux',nature:'info',label:'luminosité',lx:-48}]},
+/* ---------- SÉQUENCE ---------- */
+seq:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'sd [Lancer un nettoyage]'},
+ {id:'v1',type:'vie',x:130,y:46,w:130,y2:404,txt:'Utilisateur'},
+ {id:'v2',type:'vie',x:410,y:46,w:130,y2:404,txt:'Application'},
+ {id:'v3',type:'vie',x:690,y:46,w:130,y2:404,txt:'Robot'}],
+ liens:[{id:'m1',de:'v1',a:'v2',type:'msg',y:116,label:'appuyer sur « Nettoyer »'},
+ {id:'m2',de:'v2',a:'v3',type:'msg',y:166,label:'ordre de démarrage'},
+ {id:'m3',de:'v3',a:'v2',type:'retour',y:216,label:'état : en cours'},
+ {id:'m4',de:'v2',a:'v1',type:'retour',y:262,label:'afficher « nettoyage »'},
+ {id:'m5',de:'v3',a:'v2',type:'async',y:322,label:'nettoyage terminé'},
+ {id:'m6',de:'v2',a:'v1',type:'async',y:372,label:'notification'}]},
+seq_portail:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'sd [Ouvrir le portail]'},
+ {id:'v1',type:'vie',x:130,y:46,w:130,y2:404,txt:'Habitant'},
+ {id:'v2',type:'vie',x:410,y:46,w:130,y2:404,txt:'Télécommande'},
+ {id:'v3',type:'vie',x:690,y:46,w:130,y2:404,txt:'Portail'}],
+ liens:[{id:'m1',de:'v1',a:'v2',type:'msg',y:120,label:'appuyer sur le bouton'},
+ {id:'m2',de:'v2',a:'v3',type:'msg',y:180,label:'signal radio « ouvrir »'},
+ {id:'m4',de:'v3',a:'v1',type:'async',y:250,label:'feu orange clignote'},
+ {id:'m5',de:'v3',a:'v1',type:'async',y:320,label:'portail ouvert'}]},
+/* ---------- ÉTATS ---------- */
+stm:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'stm [Robot aspirateur]'},
+ {id:'i0',type:'init',x:46,y:212},
+ {id:'s1',type:'etat',x:90,y:180,w:160,h:64,txt:'Veille'},
+ {id:'s2',type:'etat',x:330,y:56,w:170,h:64,txt:'Nettoyage'},
+ {id:'s3',type:'etat',x:600,y:180,w:190,h:64,txt:'Retour à la base'},
+ {id:'s4',type:'etat',x:330,y:320,w:170,h:64,txt:'Charge'}],
+ liens:[{id:'t0',de:'i0',a:'s1',type:'trans',label:''},
+ {id:'t1',de:'s1',a:'s2',type:'trans',label:'bouton appuyé',lx:-58,ly:-8},
+ {id:'t2',de:'s2',a:'s3',type:'trans',label:'batterie < 15 %',lx:62,ly:-8},
+ {id:'t3',de:'s3',a:'s4',type:'trans',label:'arrivé sur la base',lx:72,ly:8},
+ {id:'t4',de:'s4',a:'s1',type:'trans',label:'batterie pleine',lx:-62,ly:8}]},
+stm_portail:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'stm [Portail automatique]'},
+ {id:'i0',type:'init',x:46,y:212},
+ {id:'s1',type:'etat',x:90,y:180,w:160,h:64,txt:'Fermé'},
+ {id:'s2',type:'etat',x:330,y:56,w:170,h:64,txt:'Ouverture'},
+ {id:'s3',type:'etat',x:600,y:180,w:190,h:64,txt:'Ouvert'},
+ {id:'s4',type:'etat',x:330,y:320,w:170,h:64,txt:'Fermeture'}],
+ liens:[{id:'t0',de:'i0',a:'s1',type:'trans',label:''},
+ {id:'t1',de:'s1',a:'s2',type:'trans',label:'bouton appuyé',lx:-58,ly:-8},
+ {id:'t2',de:'s2',a:'s3',type:'trans',label:'fin de course',lx:62,ly:-8},
+ {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 30 s',lx:62,ly:8},
+ {id:'t4',de:'s4',a:'s1',type:'trans',label:'fin de course',lx:-62,ly:8}]},
+/* ---------- TROISIÈME OBJET (TP) : ARROSAGE AUTOMATIQUE ---------- */
+req_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'req [Exigences] Arrosage automatique'},
+ {id:'e0',type:'exig',x:300,y:40,w:220,h:104,nom:'Arroser le jardin',num:'1',txt:'Arroser les plantes sans intervention'},
+ {id:'e1',type:'exig',x:24,y:196,w:220,h:104,nom:'Durée',num:'1.1',txt:'Arroser 20 min au plus par jour'},
+ {id:'e2',type:'exig',x:300,y:196,w:220,h:104,nom:'Autonomie',num:'1.2',txt:'Fonctionner 6 mois sur piles'},
+ {id:'e3',type:'exig',x:576,y:196,w:220,h:104,nom:'Débit',num:'1.3',txt:'Débit inférieur à 15 L/min'},
+ {id:'b1',type:'bloc',x:64,y:348,w:140,h:52,txt:'Programmateur'},
+ {id:'b2',type:'bloc',x:340,y:348,w:140,h:52,txt:'Piles'},
+ {id:'b3',type:'bloc',x:616,y:348,w:140,h:52,txt:'Électrovanne'}],
+ liens:[{id:'l1',de:'e0',a:'e1',type:'contient'},{id:'l2',de:'e0',a:'e2',type:'contient'},{id:'l3',de:'e0',a:'e3',type:'contient'},
+ {id:'s1',de:'b1',a:'e1',type:'satisfait',lx:58},{id:'s2',de:'b2',a:'e2',type:'satisfait',lx:58},{id:'s3',de:'b3',a:'e3',type:'satisfait',lx:58}]},
+uc_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'uc [Cas d’utilisation] Arrosage automatique'},
+ {id:'sys',type:'frontiere',x:250,y:44,w:340,h:362,txt:'Arrosage automatique'},
+ {id:'a1',type:'acteur',x:120,y:200,txt:'Jardinier'},
+ {id:'a2',type:'acteur',x:710,y:310,txt:'Réseau d’eau'},
+ {id:'c1',type:'cu',x:420,y:110,rx:120,ry:30,txt:'Programmer l’arrosage'},
+ {id:'c2',type:'cu',x:420,y:190,rx:120,ry:30,txt:'Lancer un arrosage manuel'},
+ {id:'c3',type:'cu',x:420,y:270,rx:120,ry:30,txt:'Consulter l’historique'},
+ {id:'c4',type:'cu',x:420,y:350,rx:120,ry:30,txt:'Arroser le jardin'}],
+ liens:[{id:'u1',de:'a1',a:'c1',type:'assoc'},{id:'u2',de:'a1',a:'c2',type:'assoc'},{id:'u3',de:'a1',a:'c3',type:'assoc'},{id:'u4',de:'a2',a:'c4',type:'assoc'}]},
+bdd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'bdd [Architecture] Arrosage automatique'},
+ {id:'b0',type:'bloc',x:310,y:44,w:200,h:58,txt:'Arrosage automatique'},
+ {id:'b1',type:'bloc',x:40,y:250,w:160,h:100,txt:'Programmateur',props:['durée max = 120 min']},
+ {id:'b2',type:'bloc',x:230,y:250,w:160,h:100,txt:'Électrovanne',props:['débit = 15 L/min']},
+ {id:'b3',type:'bloc',x:420,y:250,w:160,h:100,txt:'Capteur d’humidité',props:['seuil = 30 %']},
+ {id:'b4',type:'bloc',x:610,y:250,w:160,h:100,txt:'Pile',props:['tension = 1,5 V']}],
+ liens:[{id:'k1',de:'b0',a:'b1',type:'compo',pts:[[410,170],[120,170]],label:''},{id:'k2',de:'b0',a:'b2',type:'compo',pts:[[410,170],[310,170]],label:''},
+ {id:'k3',de:'b0',a:'b3',type:'compo',pts:[[410,170],[500,170]],label:''},{id:'k4',de:'b0',a:'b4',type:'compo',pts:[[410,170],[690,170]],label:'',mult:'2',mx:14,my:-10}]},
+ibd_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'ibd [Arrosage automatique]'},
+ {id:'p1',type:'part',x:40,y:80,w:170,h:64,txt:'piles : Pile',coul:'#059669'},
+ {id:'p2',type:'part',x:325,y:80,w:170,h:64,txt:'programmateur : Programmateur',coul:'#4f46e5'},
+ {id:'p3',type:'part',x:610,y:80,w:170,h:64,txt:'vanne : Électrovanne',coul:'#ea580c'},
+ {id:'p4',type:'part',x:325,y:290,w:170,h:64,txt:'capteur : Capteur d’humidité',coul:'#2563eb'},
+ {id:'p5',type:'part',x:610,y:290,w:170,h:64,txt:'tuyau : Tuyau d’arrosage',coul:'#92400e'}],
+ liens:[{id:'f1',de:'p1',a:'p2',type:'flux',nature:'energie',label:'énergie électrique',ly:-16},
+ {id:'f2',de:'p2',a:'p3',type:'flux',nature:'info',label:'ordre d’ouverture',ly:-16},
+ {id:'f3',de:'p4',a:'p2',type:'flux',nature:'info',label:'humidité du sol',lx:-60},
+ {id:'f4',de:'p3',a:'p5',type:'flux',nature:'matiere',label:'eau',lx:30}]},
+seq_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'sd [Programmer un arrosage]'},
+ {id:'v1',type:'vie',x:130,y:46,w:130,y2:404,txt:'Jardinier'},
+ {id:'v2',type:'vie',x:410,y:46,w:130,y2:404,txt:'Programmateur'},
+ {id:'v3',type:'vie',x:690,y:46,w:130,y2:404,txt:'Électrovanne'}],
+ liens:[{id:'m1',de:'v1',a:'v2',type:'msg',y:112,label:'régler 7 h, 20 min'},
+ {id:'m2',de:'v2',a:'v1',type:'retour',y:160,label:'programme enregistré'},
+ {id:'m3',de:'v2',a:'v3',type:'msg',y:218,label:'ouvrir la vanne'},
+ {id:'m4',de:'v3',a:'v2',type:'retour',y:266,label:'vanne ouverte'},
+ {id:'m5',de:'v2',a:'v3',type:'msg',y:322,label:'fermer la vanne'},
+ {id:'m6',de:'v2',a:'v1',type:'async',y:374,label:'arrosage terminé'}]},
+stm_arro:{W:820,H:420,el:[
+ {id:'cadre',type:'cadre',x:6,y:6,w:808,h:408,txt:'stm [Arrosage automatique]'},
+ {id:'i0',type:'init',x:46,y:212},
+ {id:'s1',type:'etat',x:90,y:180,w:160,h:64,txt:'Attente'},
+ {id:'s2',type:'etat',x:330,y:56,w:170,h:64,txt:'Mesure du sol'},
+ {id:'s3',type:'etat',x:600,y:180,w:190,h:64,txt:'Arrosage'},
+ {id:'s4',type:'etat',x:330,y:320,w:170,h:64,txt:'Fermeture'}],
+ liens:[{id:'t0',de:'i0',a:'s1',type:'trans',label:''},
+ {id:'t1',de:'s1',a:'s2',type:'trans',label:'il est 7 h',lx:-58,ly:-8},
+ {id:'t2',de:'s2',a:'s3',type:'trans',label:'sol sec',lx:62,ly:-8},
+ {id:'t3',de:'s3',a:'s4',type:'trans',label:'après 20 min',lx:72,ly:8},
+ {id:'t4',de:'s4',a:'s1',type:'trans',label:'vanne fermée',lx:-62,ly:8}]},
+};
+/* ===== Robot aspirateur du fil rouge : dessins partagés par les simulateurs et les en-têtes ===== */
+const ROB=(()=>{ const D=K.D, PI=Math.PI;
+ // robot vu de dessus ; a : direction (rad), o.led : couleur du voyant, o.t : temps pour la brosse
+ const corps=(c,x,y,r,a=0,o={})=>{ c.save(); c.translate(x,y); c.rotate(a); c.save(); c.shadowColor='rgba(15,23,42,.4)'; c.shadowBlur=r*.4; c.shadowOffsetY=r*.12; const g=c.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r); g.addColorStop(0,'#64748b'); g.addColorStop(1,'#1e293b'); c.fillStyle=g; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.restore();
+  c.strokeStyle='#0f172a'; c.lineWidth=r*.12; c.beginPath(); c.arc(0,0,r*.95,-PI*.38,PI*.38); c.stroke(); c.strokeStyle='rgba(255,255,255,.18)'; c.lineWidth=r*.05; c.beginPath(); c.arc(0,0,r*.72,0,7); c.stroke();
+  c.fillStyle=o.led||'#22c55e'; c.save(); c.shadowColor=o.led||'#22c55e'; c.shadowBlur=r*.5; c.beginPath(); c.arc(-r*.15,0,r*.17,0,7); c.fill(); c.restore();
+  if(o.brosse){ c.save(); c.translate(r*.72,r*.62); c.rotate((o.t||0)*9); c.strokeStyle='#f8fafc'; c.lineWidth=r*.06; for(let i=0;i<3;i++){ c.rotate(2*PI/3); c.beginPath(); c.moveTo(0,0); c.lineTo(r*.42,0); c.stroke(); } c.restore(); } c.restore(); };
+ // sol de la pièce ; o.esc : escalier à droite, o.base : base de charge
+ const piece=(c,x,y,w,h,o={})=>{ c.save(); c.beginPath(); c.roundRect(x,y,w,h,18); c.clip(); c.fillStyle='#e7cfa8'; c.fillRect(x,y,w,h); for(let j=0;j*26<h;j++){ c.fillStyle=j%2?'rgba(120,72,20,.07)':'rgba(255,255,255,.10)'; c.fillRect(x,y+j*26,w,26); c.strokeStyle='rgba(120,72,20,.22)'; c.lineWidth=1; c.beginPath(); c.moveTo(x,y+j*26); c.lineTo(x+w,y+j*26); for(let k=(j%2)*55;k<w;k+=110){ c.moveTo(x+k,y+j*26); c.lineTo(x+k,y+j*26+26); } c.stroke(); }
+  c.fillStyle='#7c93b8'; c.beginPath(); c.roundRect(x+w*.28,y+h*.30,w*.34,h*.34,10); c.fill(); c.strokeStyle='#dbe4f3'; c.lineWidth=3; c.strokeRect(x+w*.28+9,y+h*.30+9,w*.34-18,h*.34-18);
+  if(o.esc){ const n=5,l=17; for(let i=0;i<n;i++){ const k=1-i*.17; c.fillStyle=`rgb(${Math.round(150*k)},${Math.round(110*k)},${Math.round(75*k)})`; c.fillRect(x+w-n*l+i*l,y+h*.12,l,h*.76); c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=2; c.beginPath(); c.moveTo(x+w-n*l+i*l+1,y+h*.12); c.lineTo(x+w-n*l+i*l+1,y+h*.88); c.stroke(); } }
+  if(o.base){ const [bx,by]=o.base; c.fillStyle='#0f172a'; c.beginPath(); c.roundRect(bx-14,by-30,20,60,6); c.fill(); c.fillStyle='#22c55e'; c.beginPath(); c.arc(bx-4,by,4,0,7); c.fill(); }
+  c.restore(); c.strokeStyle='#8b7355'; c.lineWidth=5; c.beginPath(); c.roundRect(x,y,w,h,18); c.stroke(); };
+ const poussiere=(c,L)=>L.forEach(([x,y,r])=>{ c.fillStyle='rgba(87,60,35,.55)'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); });
+ const pile=(c,x,y,p,o={})=>{ const w=o.w||110,h=o.h||38; c.strokeStyle='#334155'; c.lineWidth=3; c.fillStyle='#fff'; D.boite(c,x,y,w,h,8); c.fill(); c.stroke(); c.fillStyle='#334155'; c.fillRect(x+w+1,y+h*.3,6,h*.4); const col=p<15?'#dc2626':p<40?'#f59e0b':'#16a34a'; if(p>0){ c.fillStyle=col; D.boite(c,x+4,y+4,Math.max(6,(w-8)*Math.min(100,p)/100),h-8,5); c.fill(); } D.t(c,Math.round(p)+' %',x+w/2,y+h/2+1,{s:15,c:p>55?'#fff':'#0f172a',w:900}); };
+ // point à la fraction f d'une ligne brisée
+ const sur=(P,f)=>{ const S=[]; let t=0; for(let i=1;i<P.length;i++){ const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); S.push(l); t+=l; } let d=f*t,i=0; while(i<S.length-1&&d>S[i]){ d-=S[i]; i++; } const q=S[i]?d/S[i]:0; return [P[i][0]+(P[i+1][0]-P[i][0])*q,P[i][1]+(P[i+1][1]-P[i][1])*q]; };
+ return {corps,piece,poussiere,pile,sur}; })();
+/* animation K.anim construite à partir d'un scénario de contenu.py : [légende, éléments montrés, surlignés, faux, remplacements] */
+const DIAG=def=>{ const M=MODELES[def.modele], tous=[...M.el.map(e=>e.id),...M.liens.map(l=>l.id||(l.de+'>'+l.a))]; let deja=[];
+ const PH=def.phases.map(([t,show,hl,faux,rempl])=>{ const nouv=show.includes('*')?tous.filter(i=>!deja.includes(i)):show, avant=deja.slice(); deja=deja.concat(nouv); return {t,d:Math.max(3,1.6+nouv.length*.45),nouv,avant,hl,faux:faux||[],rempl:rempl||{}}; });
+ return {W:820,H:420,phases:PH,draw(c,i,p,T){ const q=PH[i], n=Math.max(1,q.nouv.length); K.D.fond(c,'#ffffff','#f5f8ff'); c.fillStyle='rgba(30,41,59,.05)'; for(let x=14;x<820;x+=24) for(let y=14;y<420;y+=24){ c.beginPath(); c.arc(x,y,1.2,0,7); c.fill(); }
+  const vis=id=>q.avant.includes(id)?1:(k=>k<0?0:K.cl((p*1.4-k/n*.9)*n/1.2))(q.nouv.indexOf(id)); SYS.dessiner(c,M,{vis,hl:p>.15?q.hl:[],faux:q.faux,remplis:q.rempl});
+  M.liens.filter(l=>l.type==='flux'&&vis(l.id)>=1).forEach(l=>{ const P=SYS.chemin(M,l.id), col=SYS.COUL[l.nature]; for(let k=0;k<3;k++){ const f=((T*.45+k/3)%1)*.9, [x,y]=ROB.sur(P,f); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,6,0,7); c.fill(); c.fillStyle=col; c.beginPath(); c.arc(x,y,4,0,7); c.fill(); } }); }}; };
+const TRACE=m=>({W:820,H:420,phases:[{t:''}],draw(c){ c.fillStyle='#fff'; c.fillRect(0,0,820,420); SYS.dessiner(c,MODELES[m],{}); }});
+const HEROS=(dessin)=>(c,T)=>{ const g=c.createLinearGradient(0,0,640,400); g.addColorStop(0,'#0f172a'); g.addColorStop(1,'#1e3a5f'); c.fillStyle=g; c.fillRect(0,0,640,400); dessin(c,T); };
+/* ===== Simulateurs des trois chapitres SysML ===== */
+const nf=(x,d=0)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const SIMUS={
+/* 1. Le cahier des charges : on règle le robot, chaque exigence se vérifie par une mesure */
+besoin(){ const D=K.D, mes=v=>{ const auto=v.cap*14.4/1000/v.p*60, bruit=45+v.p*.6, masse=2.4+v.cap*.0003; return [
+  {id:'1.1',n:'Autonomie',t:'90 min au moins',m:nf(auto)+' min',ok:auto>=90},{id:'1.2',n:'Discrétion',t:'moins de 65 dB',m:nf(bruit)+' dB',ok:bruit<65},{id:'1.3',n:'Sécurité',t:'ne pas tomber',m:v.vide[0]?'s’arrête':'tombe',ok:!!v.vide[0]},{id:'1.4',n:'Masse',t:'moins de 3,5 kg',m:nf(masse,2)+' kg',ok:masse<3.5},{id:'1.5',n:'Efficacité',t:'25 W au moins',m:v.p+' W',ok:v.p>=25}]; };
+ K.simu('simBesoin',{W:960,H:470,init(v){ v.vide=[0]; v.s=0; v.d=Array.from({length:26},(_,i)=>[50+((i*97)%300),60+((i*61)%340),2+i%3]); },
+  ctrl:[{k:'cap',lab:'Batterie',min:1000,max:5000,pas:100,val:1800,f:x=>nf(x)+' mAh'},{k:'p',lab:'Puissance d’aspiration',min:10,max:50,pas:1,val:38,f:x=>x+' W'},{k:'vide',lab:'Option',bits:['Capteur de vide']}],
+  defis:[['satisfaire les 5 exigences',v=>mes(v).every(e=>e.ok)],['y arriver avec au moins 30 W',v=>v.p>=30&&mes(v).every(e=>e.ok)]],
+  draw(c,v,T,dt,msg){ D.fond(c,'#ffffff','#fff7ed'); ROB.piece(c,24,24,420,420,{esc:true}); v.s+=dt; const t=v.s%9, arret=v.vide[0], bx=444-85-32;
+   let x,y=235,a=0,k=1; if(t<4){ x=80+(bx-80)*K.lisse(t/4); } else if(arret){ if(t<4.8){ x=bx; a=0; } else if(t<5.6){ x=bx; a=Math.PI*K.lisse((t-4.8)/.8); } else { a=Math.PI; x=bx-(bx-80)*K.lisse((t-5.6)/3.4); } } else { const q=Math.min(1,(t-4)/1.6); x=bx+72*q; a=q*2.2; k=1-.65*q; if(t>6.6) k=0; }
+   ROB.poussiere(c,v.d.filter(q=>!(Math.abs(q[1]-235)<34&&(t>4||q[0]<x)))); if(k>0){ c.save(); c.globalAlpha=Math.min(1,k+.15); ROB.corps(c,x,y,32*k,a,{brosse:true,t:T,led:arret?'#22c55e':(t>4?'#ef4444':'#22c55e')}); c.restore(); }
+   if(arret&&t>=4&&t<4.9) D.pastille(c,'vide détecté : stop',x-60,y-56,'#15803d',{s:15}); if(!arret&&t>4.6) D.pastille(c,'chute !',x-40,y-60,'#dc2626',{s:17});
+   const L=mes(v); D.t(c,'1 · Nettoyer le sol',700,44,{s:19,c:'#7c2d12',w:900}); L.forEach((e,i)=>{ const yy=70+i*76, col=e.ok?'#16a34a':'#dc2626'; D.carte(c,474,yy,462,64,col,{f:e.ok?'#f0fdf4':'#fef2f2'}); D.t(c,e.id,494,yy+33,{s:15,c:'#9a3412',w:900,a:'left'}); D.t(c,e.n,534,yy+22,{s:17,c:'#0f172a',w:900,a:'left'}); D.t(c,e.t,534,yy+46,{s:14.5,c:'#475569',w:700,a:'left'}); D.t(c,e.m,868,yy+33,{s:20,c:col,w:900,a:'right'}); c.strokeStyle=col; c.lineWidth=5; c.lineCap='round'; c.lineJoin='round'; c.beginPath(); if(e.ok){ c.moveTo(892,yy+33); c.lineTo(900,yy+42); c.lineTo(917,yy+22); } else { c.moveTo(894,yy+23); c.lineTo(914,yy+43); c.moveTo(914,yy+23); c.lineTo(894,yy+43); } c.stroke(); });
+   const ko=L.filter(e=>!e.ok); msg(ko.length?ko.length+(ko.length>1?' exigences ne sont pas satisfaites : ':' exigence n’est pas satisfaite : ')+ko.map(e=>e.n.toLowerCase()).join(', ')+'.':'Les 5 exigences sont satisfaites : on peut construire ce robot.',!ko.length); }}); },
+/* 2. La radiographie : les blocs du bdd et les flux de l'ibd sur le robot lui-même */
+radio(){ const D=K.D, N={energie:'#ea580c',info:'#2563eb',matiere:'#92400e'};
+ const B=[{id:'cap',n:'Capteur',q:6,v:'portée = 10 cm',x:300,y:78,w:150,h:34,col:'#2563eb'},{id:'bro',n:'Brosse',q:1,v:'diamètre = 17 cm',x:300,y:142,w:190,h:36,col:'#0e7490'},{id:'car',n:'Carte de commande',q:1,v:'type = microcontrôleur',x:300,y:222,w:130,h:50,col:'#4f46e5'},{id:'mg',n:'Moteur de roue',q:2,v:'vitesse = 0,3 m/s',x:137,y:240,w:44,h:104,col:'#b45309'},{id:'md',n:'Moteur de roue',q:2,v:'vitesse = 0,3 m/s',x:463,y:240,w:44,h:104,col:'#b45309'},{id:'bac',n:'Bac à poussière',q:1,v:'reçoit la poussière',x:300,y:318,w:170,h:56,col:'#92400e'},{id:'bat',n:'Batterie',q:1,v:'capacité = 2600 mAh',x:300,y:396,w:130,h:40,col:'#15803d'}];
+ const F=[['bat','car','energie',[[365,396],[405,396],[405,236],[365,236]]],['car','mg','energie',[[235,240],[159,240]]],['car','md','energie',[[365,210],[441,210]]],['car','bro','energie',[[300,197],[300,160]]],['cap','car','info',[[225,78],[186,78],[186,212],[235,212]]],['bro','bac','matiere',[[221,160],[221,290]]]];
+ const T3=['energie','info','matiere'], nom=i=>B.find(b=>b.id===i).n;
+ K.simu('simRadio',{W:960,H:480,init(v){ v.sel=2; v.p=[0,0,0]; v.vus=new Set(); },
+  ctrl:[{k:'f',lab:'Flux affichés',opts:['Tous','Énergie','Information','Matière']},{k:'p',lab:'Provoque une panne',bits:['Débrancher la batterie','Masquer les capteurs','Remplir le bac']}],
+  clic(x,y,v){ const i=B.findIndex(b=>Math.abs(x-b.x)<=b.w/2+6&&Math.abs(y-b.y)<=b.h/2+6); if(i>=0){ v.sel=i; v.vus.add(B[i].n); v.clic=B[i].id; } },
+  defis:[['clique le bloc présent 6 fois',v=>v.clic==='cap'],['coupe seulement le flux d’information',v=>!v.p[0]&&v.p[1]&&!v.p[2]],['n’affiche que la matière',v=>v.f===3]],
+  draw(c,v,T,dt,msg){ D.fond(c,'#ffffff','#eef2ff'); const g=c.createRadialGradient(240,170,40,300,240,220); g.addColorStop(0,'#475569'); g.addColorStop(1,'#1e293b'); c.save(); c.shadowColor='rgba(15,23,42,.35)'; c.shadowBlur=26; c.shadowOffsetY=10; c.fillStyle=g; c.beginPath(); c.arc(300,240,214,0,7); c.fill(); c.restore(); c.strokeStyle='#0f172a'; c.lineWidth=12; c.beginPath(); c.arc(300,240,208,-Math.PI*.86,-Math.PI*.14); c.stroke();
+   const mort=v.p[0], coupe=([a,b,n])=>mort?true:(n==='info'&&v.p[1])||(n==='matiere'&&v.p[2]);
+   B.forEach((b,i)=>{ const off=(mort&&b.id!=='bat')||(b.id==='cap'&&v.p[1]); c.save(); c.globalAlpha=off?.45:1; if(v.sel===i){ c.save(); c.shadowColor='#fde047'; c.shadowBlur=22; c.fillStyle='#fde047'; D.boite(c,b.x-b.w/2-5,b.y-b.h/2-5,b.w+10,b.h+10,12); c.fill(); c.restore(); } c.fillStyle=b.col; D.boite(c,b.x-b.w/2,b.y-b.h/2,b.w,b.h,8); c.fill(); c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2; c.stroke();
+    if(b.id==='bro'){ c.save(); D.boite(c,b.x-b.w/2,b.y-b.h/2,b.w,b.h,8); c.clip(); c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=3; const d=mort?0:(T*50)%18; for(let x=-20;x<b.w+20;x+=18){ c.beginPath(); c.moveTo(b.x-b.w/2+x+d,b.y+20); c.lineTo(b.x-b.w/2+x+d+12,b.y-20); c.stroke(); } c.restore(); }
+    if(b.id==='bac'){ const h=v.p[2]?b.h-8:14; c.fillStyle='#d6b58a'; D.boite(c,b.x-b.w/2+4,b.y+b.h/2-4-h,b.w-8,h,5); c.fill(); }
+    if(b.w<60){ c.save(); c.translate(b.x,b.y); c.rotate(-Math.PI/2); D.t(c,'moteur',0,1,{s:14,c:'#fff',w:900}); c.restore(); } else D.t(c,b.id==='car'?'carte':b.id==='cap'?'6 capteurs':b.id==='bac'?'bac':b.n.toLowerCase(),b.x,b.y+(b.id==='bac'?-8:1),{s:15,c:'#fff',w:900}); c.restore(); });
+   F.forEach(f=>{ const [a,b,n,P]=f; if(v.f&&T3[v.f-1]!==n) return; const k=coupe(f), col=n==='energie'?'#fb923c':n==='info'?'#60a5fa':'#e7c08a'; c.save(); c.globalAlpha=k?.3:1; c.strokeStyle='#0f172a'; c.lineWidth=8; c.lineJoin='round'; c.beginPath(); P.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q)); c.stroke(); c.strokeStyle=col; c.lineWidth=4; c.stroke(); const e=P[P.length-1], d=P[P.length-2]; const L=Math.hypot(e[0]-d[0],e[1]-d[1]); D.fl(c,e[0]-(e[0]-d[0])/L*16,e[1]-(e[1]-d[1])/L*16,e[0],e[1],col,4,15); if(!k) for(let i=0;i<3;i++){ const [x,y]=ROB.sur(P,((T*.55+i/3)%1)*.92); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,4.5,0,7); c.fill(); } c.restore(); });
+   const b=B[v.sel]; D.carte(c,570,24,366,178,b.col,{f:'#fff',actif:true}); D.t(c,'«block»',753,50,{s:14,c:'#64748b',w:700}); D.t(c,b.n,753,78,{s:22,c:'#0f172a',w:900}); c.strokeStyle=b.col; c.lineWidth=2; c.beginPath(); c.moveTo(570,100); c.lineTo(936,100); c.stroke(); D.t(c,b.v,753,126,{s:16,c:'#334155',w:750}); D.t(c,'dans le robot : '+b.q,753,166,{s:18,c:b.col,w:900});
+   const ids=b.id==='mg'||b.id==='md'?['mg','md']:[b.id], li=F.filter(f=>ids.includes(f[0])||ids.includes(f[1])).filter((f,i,A)=>A.findIndex(g=>nom(g[0])===nom(f[0])&&nom(g[1])===nom(f[1]))===i); li.slice(0,5).forEach((f,i)=>{ const y=218+i*46, s=ids.includes(f[0]); D.carte(c,570,y,366,40,N[f[2]],{f:'#fff'}); D.t(c,s?'donne':'reçoit',586,y+21,{s:14,c:N[f[2]],w:900,a:'left'}); D.t(c,({energie:'énergie',info:'information',matiere:'matière'})[f[2]]+(s?' → ':' ← ')+nom(s?f[1]:f[0]).toLowerCase(),648,y+21,{s:14.5,c:'#0f172a',w:750,a:'left'}); });
+   if(v.p[0]) msg('Batterie débranchée : plus aucun flux d’énergie, tout le robot s’arrête.',false); else if(v.p[1]) msg('Capteurs masqués : la carte ne reçoit plus d’information, le robot ne voit plus les obstacles.',false); else if(v.p[2]) msg('Bac plein : la poussière ne passe plus de la brosse au bac.',false); else msg('Clique un bloc du robot : sa fiche et ses échanges s’affichent à droite.'); }}); },
+/* 3. Le robot en direct : la scène, la machine à états et le journal des messages avancent ensemble */
+direct(){ const D=K.D, E={s1:'Veille',s2:'Nettoyage',s3:'Retour à la base',s4:'Charge'}, LED={s1:'#94a3b8',s2:'#22c55e',s3:'#f59e0b',s4:'#38bdf8'}, BX=64, BY=250;
+ const dire=(v,a,b,t,r)=>{ v.log.push([a,b,t,r]); if(v.log.length>4) v.log.shift(); }, passer=(v,t,s)=>{ v.et=s; v.tr=t; v.dt=1.6; };
+ const init=v=>{ v.et='s1'; v.bat=100; v.x=BX+34; v.y=BY; v.a=0; v.log=[]; v.tr='t0'; v.dt=1.4; v.ph=0; v.note=''; v.d=Array.from({length:34},(_,i)=>[60+((i*83)%320),70+((i*127)%330),2+i%3]); };
+ K.simu('simDirect',{W:960,H:560,init(v){ init(v); v.cycles=0; v.faux=false; },
+  ctrl:[{lab:'Événements',btn:[['Appuyer sur le bouton',v=>{ if(v.et==='s1'){ passer(v,'t1','s2'); v.ph=0; v.note=''; dire(v,'Utilisateur','Application','appuyer sur « Nettoyer »'); dire(v,'Application','Robot','ordre de démarrage'); dire(v,'Robot','Application','état : en cours',1); } else { v.note='Rien ne se passe : aucune transition « bouton appuyé » ne part de l’état '+E[v.et]+'.'; if(v.et==='s4') v.faux=true; } }],['Vider la batterie',v=>{ if(v.et==='s2') v.bat=Math.min(v.bat,15.5); else v.note='Le robot ne nettoie pas : sa batterie ne se vide pas.'; }],['Recommencer',v=>init(v)]]}],
+  defis:[['faire un cycle complet, de Veille à Veille',v=>v.cycles>0],['appuyer sur le bouton pendant la charge',v=>v.faux]],
+  draw(c,v,T,dt,msg){ D.fond(c,'#ffffff','#f0fdf4'); v.dt=Math.max(0,v.dt-dt); let cx,cy;
+   if(v.et==='s2'){ v.bat-=dt*7; v.ph+=dt*.55; cx=230+150*Math.sin(v.ph*1.9); cy=250+150*Math.sin(v.ph*1.3+.4); if(v.bat<15){ passer(v,'t2','s3'); v.note=''; dire(v,'Robot','Application','batterie faible',2); } }
+   if(v.et==='s3'){ v.bat=Math.max(4,v.bat-dt*1.2); cx=BX+34; cy=BY; if(Math.hypot(v.x-cx,v.y-cy)<5){ passer(v,'t3','s4'); v.note=''; dire(v,'Robot','Application','nettoyage terminé',2); dire(v,'Application','Utilisateur','notification',2); } }
+   if(v.et==='s4'){ v.bat+=dt*16; if(v.bat>=100){ v.bat=100; passer(v,'t4','s1'); v.note=''; v.cycles++; } }
+   if(cx!==undefined&&dt){ const dx=cx-v.x, dy=cy-v.y, d=Math.hypot(dx,dy), pas=Math.min(d,150*dt); if(d>.5){ v.x+=dx/d*pas; v.y+=dy/d*pas; let da=Math.atan2(dy,dx)-v.a; da=Math.atan2(Math.sin(da),Math.cos(da)); v.a+=da*Math.min(1,dt*6); } }
+   if(v.et==='s2') v.d=v.d.filter(q=>Math.hypot(q[0]-v.x,q[1]-v.y)>32);
+   ROB.piece(c,24,50,400,410,{base:[BX-20,BY]}); ROB.poussiere(c,v.d); ROB.corps(c,v.x,v.y,30,v.a,{led:LED[v.et],brosse:v.et==='s2',t:T}); D.t(c,'Dans la maison',24,26,{s:17,c:'#0f172a',w:900,a:'left'}); ROB.pile(c,304,8,v.bat,{h:34});
+   if(v.et==='s4'){ const k=(T*2)%1; c.fillStyle='rgba(56,189,248,'+(1-k)+')'; c.beginPath(); c.arc(v.x,v.y,30+k*22,0,7); c.fill(); ROB.corps(c,v.x,v.y,30,v.a,{led:LED.s4}); }
+   D.t(c,'État actuel : '+E[v.et],224,494,{s:20,c:'#14532d',w:900}); if(v.et==='s2') D.t(c,'La batterie se vide en nettoyant',224,524,{s:15,c:'#64748b',w:700}); if(v.et==='s1') D.t(c,'Appuie sur le bouton pour démarrer',224,524,{s:15,c:'#64748b',w:700});
+   c.save(); c.translate(448,14); c.scale(.6,.6); c.fillStyle='#fff'; D.boite(c,0,0,820,420,14); c.fill(); SYS.dessiner(c,MODELES.stm,{hl:[v.et].concat(v.dt>0?[v.tr]:[])}); c.restore();
+   D.t(c,'Journal des messages',448,296,{s:17,c:'#0f172a',w:900,a:'left'}); const X={Utilisateur:510,Application:694,Robot:878}; Object.entries(X).forEach(([n,x])=>{ D.carte(c,x-58,312,116,32,'#6d28d9',{f:'#f5f3ff'}); D.t(c,n,x,329,{s:14,c:'#4c1d95',w:850}); c.setLineDash([6,5]); c.strokeStyle='#a78bfa'; c.lineWidth=2; c.beginPath(); c.moveTo(x,346); c.lineTo(x,546); c.stroke(); c.setLineDash([]); });
+   v.log.forEach(([a,b,t,r],i)=>{ const y=384+i*46, x1=X[a], x2=X[b], s=Math.sign(x2-x1); D.t(c,t,(x1+x2)/2,y-12,{s:13.5,c:'#0f172a',w:750}); if(r===1) c.setLineDash([7,5]); c.strokeStyle='#1e293b'; c.lineWidth=2.4; c.beginPath(); c.moveTo(x1,y); c.lineTo(x2-s*(r?1:12),y); c.stroke(); c.setLineDash([]); if(r){ c.beginPath(); c.moveTo(x2-s*12,y-6); c.lineTo(x2,y); c.lineTo(x2-s*12,y+6); c.stroke(); } else D.fl(c,x2-s*14,y,x2,y,'#1e293b',2.4,12); }); if(!v.log.length) D.t(c,'aucun message',602,440,{s:14,c:'#94a3b8',w:700});
+   msg(v.note||({s1:'Veille : le robot attend. Seul le bouton le fait changer d’état.',s2:'Nettoyage : le robot travaille jusqu’à « batterie < 15 % ».',s3:'Retour à la base : la prochaine transition est « arrivé sur la base ».',s4:'Charge : la prochaine transition est « batterie pleine ».'})[v.et],v.note?false:undefined); }}); }
+};
+</script>
+<script>/* ===== Briques des cours en chapitres : onglets, énigme, exercices vérifiés, simulateurs, choix de jeu ===== */
+(()=>{
+document.querySelectorAll('.ong').forEach(o=>{ const b=[...o.querySelectorAll(':scope>.ong-b>button')], p=[...o.querySelectorAll(':scope>.ong-p')];
+ const aller=i=>{ b.forEach((x,k)=>{ x.classList.toggle('on',k===i); x.setAttribute('aria-selected',k===i); }); p.forEach((x,k)=>x.classList.toggle('on',k===i)); b[i].classList.add('vu'); };
+ b.forEach((x,i)=>x.onclick=()=>aller(i)); aller(0); });
+/* énigme : l'hypothèse choisie au début est rappelée à la fin du cours */
+const deb=document.querySelector('.enig:not(.fin)'), fin=document.querySelector('.enig.fin');
+if(deb){ const cle='enigme-'+deb.dataset.cle, bt=[...deb.querySelectorAll('.ech button')], er=deb.querySelector('.er');
+ const maj=()=>{ const v=K.get(cle,null); bt.forEach((b,i)=>b.classList.toggle('on',i===v)); er.textContent=v===null?'Choisis ton hypothèse avant de continuer.':'Hypothèse notée. La réponse est à la fin du cours.';
+  if(fin){ const e=fin.querySelector('.ev'), bon=+fin.dataset.bon; if(v===null){ e.className='ev'; e.textContent='Tu n’avais pas donné d’hypothèse'; } else { e.className='ev '+(v===bon?'ok':'ko'); e.textContent='Ton hypothèse : '+bt[v].textContent; } } };
+ bt.forEach((b,i)=>b.onclick=()=>{ K.set(cle,i); maj(); }); maj(); }
+/* exercices du cours : réponse vérifiée tout de suite */
+document.querySelectorAll('.vqs').forEach(z=>{ const L=[...z.querySelectorAll('.vq')], sc=document.createElement('p'); sc.className='vscore'; z.after(sc); let n=0, prem=0; const maj=()=>{ sc.textContent=n<L.length?n+' / '+L.length+' exercices réussis':'Tout est réussi : '+prem+' / '+L.length+' du premier coup.'; }; maj();
+ L.forEach(q=>{ let essais=0; const x=q.querySelector('.vx'), ex=x.textContent; const bon=()=>{ q.classList.add('ok'); x.className='vx on ok'; x.textContent='Juste. '+ex; n++; if(!essais) prem++; maj(); };
+  const non=t=>{ essais++; x.className='vx on ko'; x.textContent=t; };
+  const c=q.querySelector('.vc'); if(c){ const bs=[...c.children]; if(!c.dataset.fixe) bs.sort(()=>Math.random()-.5).forEach(b=>c.appendChild(b)); bs.forEach(b=>b.onclick=()=>{ if(q.classList.contains('ok')||b.classList.contains('ko')) return; if(b.dataset.ok==='1'){ b.classList.add('ok'); bon(); } else { b.classList.add('ko'); non('Pas celle-là. '+(q.dataset.aide||'Relis la question et essaie encore.')); } }); }
+  const i=q.querySelector('input'); if(i){ const v=()=>{ if(q.classList.contains('ok')||!i.value.trim()) return; if(K.ok(i.value,q.dataset.rep,+q.dataset.tol||.01)){ i.disabled=true; bon(); } else non('Pas encore. '+(q.dataset.aide||'Vérifie ton calcul.')); }; q.querySelector('.vb').onclick=v; i.onkeydown=e=>{ if(e.key==='Enter') v(); }; } }); });
+/* simulateur : K.simu(id,{W,H,init(v),ctrl:[…],defis:[[texte,test(v)]],draw(c,v,T,dt,msg),clic(x,y,v)})
+   ctrl : {k,lab,min,max,pas,val,f} curseur · {k,lab,opts:[…]} choix · {lab,btn:[[texte,fn(v)]]} boutons · {k,lab,bits:[…]} interrupteurs ; si(v) : visible ou non */
+K.simu=(id,cfg)=>{ const el=document.getElementById(id); if(!el) return; const W=cfg.W||960,H=cfg.H||480; el.classList.add('simu'); el.innerHTML='<canvas></canvas><div class="sm"></div><div class="sc"></div>'+(cfg.defis?'<div class="sd"></div>':'');
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H), sm=el.querySelector('.sm'), sc=el.querySelector('.sc'), v={}; let T=0,last=null,vis=false; const G=[];
+ const msg=(t,e)=>{ if(sm.textContent!==t) sm.textContent=t; sm.className='sm'+(e===undefined?'':e?' ok':' ko'); };
+ if(cfg.init) cfg.init(v);
+ const maj=()=>G.forEach(g=>g());
+ cfg.ctrl.forEach(q=>{ const g=document.createElement('div'); g.className='sg'; sc.appendChild(g); const t=document.createElement('span'); g.appendChild(t); t.textContent=q.lab||'';
+  if(q.si) G.push(()=>g.style.display=q.si(v)?'':'none');
+  if(q.min!==undefined){ v[q.k]=q.val; const i=document.createElement('input'); Object.assign(i,{type:'range',min:q.min,max:q.max,step:q.pas||1}); i.value=q.val; i.setAttribute('aria-label',q.lab); g.appendChild(i); i.oninput=()=>{ v[q.k]=+i.value; if(cfg.change) cfg.change(v,q.k); maj(); }; G.push(()=>{ if(+i.value!==v[q.k]) i.value=v[q.k]; t.innerHTML=q.lab+' : <b>'+(q.f?q.f(v[q.k]):v[q.k])+'</b>'; }); return; }
+  const z=document.createElement('div'); z.className='bs'; g.appendChild(z);
+  if(q.opts){ if(v[q.k]===undefined) v[q.k]=q.val||0; q.opts.forEach((o,j)=>{ const b=document.createElement('button'); b.textContent=o; z.appendChild(b); b.onclick=()=>{ v[q.k]=j; if(cfg.change) cfg.change(v,q.k); maj(); }; G.push(()=>b.classList.toggle('on',v[q.k]===j)); }); }
+  if(q.bits){ if(!v[q.k]) v[q.k]=q.bits.map(()=>0); q.bits.forEach((o,j)=>{ const b=document.createElement('button'); b.textContent=o; z.appendChild(b); b.onclick=()=>{ v[q.k][j]=v[q.k][j]?0:1; if(cfg.change) cfg.change(v,q.k); maj(); }; G.push(()=>{ b.classList.toggle('on',!!v[q.k][j]); b.setAttribute('aria-pressed',!!v[q.k][j]); }); }); }
+  if(q.btn) q.btn.forEach(([o,fn])=>{ const b=document.createElement('button'); b.className='act'; b.textContent=o; z.appendChild(b); b.onclick=()=>{ fn(v,msg); maj(); }; }); });
+ const D=(cfg.defis||[]).map(([t,f])=>{ const s=document.createElement('span'); s.textContent='Défi : '+t; el.querySelector('.sd').appendChild(s); return {s,f,ok:false,t}; });
+ const image=dt=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,v,T,dt,msg); c.restore(); D.forEach(d=>{ if(!d.ok&&d.f(v)){ d.ok=true; d.s.className='ok'; d.s.textContent='Réussi : '+d.t; } }); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; image(dt); }
+ if(cfg.clic) cv.onclick=e=>{ const r=cv.getBoundingClientRect(); cfg.clic((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,v,msg); maj(); };
+ maj(); image(0); if('IntersectionObserver' in window) new IntersectionObserver(e=>{ vis=e[e.length-1].isIntersecting; },{threshold:.05}).observe(el); else vis=true; requestAnimationFrame(boucle); (K.SIM=K.SIM||{})[id]={v,maj}; return v; };
+/* page de jeux : un seul jeu lancé à la fois, au premier clic */
+K.choixJeu=J=>{ const b=[...document.querySelectorAll('.jxb button')], p=[...document.querySelectorAll('.jx')], fait=new Set(); const aller=i=>{ b.forEach((x,k)=>x.classList.toggle('on',k===i)); p.forEach((x,k)=>x.classList.toggle('on',k===i)); if(!fait.has(i)){ fait.add(i); J[i](); } }; b.forEach((x,i)=>x.onclick=()=>aller(i)); aller(0); };
+})();
+K.anim("anbdd0",DIAG({"titre": "Construire le diagramme de définition de blocs", "modele": "bdd", "phases": [["STRUCTURE — Le cadre « bdd » : block definition diagram.", ["cadre"], []], ["En haut, le bloc du système entier : le robot aspirateur.", ["b0"], ["b0"]], ["En dessous, les blocs qui le composent : batterie, moteurs, brosse…", ["b1", "b2", "b3", "b4", "b5"], ["b1", "b2", "b3", "b4", "b5"]], ["Le losange noir côté robot : le robot est composé de ces blocs.", ["k1", "k2", "k3", "k4", "k5"], ["k1", "k3", "k5"]], ["Le chiffre est une multiplicité : 2 moteurs de roue, 6 capteurs.", [], ["k2", "k4"]]]}));
+K.anim("anbdd1",DIAG({"titre": "Lire un autre diagramme : la trottinette", "modele": "bdd_trott", "phases": [["À toi de lire : l’architecture d’une trottinette électrique.", ["*"], []], ["La trottinette est composée de 4 sortes de blocs.", [], ["b0", "k1", "k2", "k3", "k4"]], ["Multiplicité 2 : la trottinette a deux roues.", [], ["k3", "b3"]], ["Valeur du moteur : puissance = 350 W.", [], ["b2"]]]}));
+K.anim("anbdd2",DIAG({"titre": "Bloc ou pas bloc ?", "modele": "bdd", "phases": [["Un bloc est un élément du système : on peut le toucher ou le remplacer.", ["*"], ["b1", "b3"]], ["« Nettoyer » est une action, pas un bloc : sa place est dans un cas d’utilisation.", [], [], ["b3"], {"b3": "Nettoyer"}], ["Le losange est toujours côté système : le tout, pas la partie.", [], ["k1", "k2", "k3", "k4", "k5"]]]}));
+K.anim("anibd0",DIAG({"titre": "Construire le diagramme de blocs internes", "modele": "ibd", "phases": [["STRUCTURE — Le cadre « ibd » : internal block diagram, l’intérieur du robot.", ["cadre"], []], ["On place les parties : nom de la partie, deux-points, puis type de bloc.", ["p1", "p2", "p3", "p4", "p5", "p6"], ["p1", "p2", "p3"]], ["Flux d’énergie : la batterie alimente la carte, qui alimente les moteurs et la brosse.", ["f1", "f2", "f4"], ["f1", "f2", "f4"]], ["Flux d’information : les capteurs signalent un obstacle à la carte.", ["f3"], ["f3"]], ["Flux de matière : la brosse pousse la poussière vers le bac.", ["f5"], ["f5"]]]}));
+K.anim("anibd1",DIAG({"titre": "Lire un autre diagramme : la lampe connectée", "modele": "ibd_lampe", "phases": [["À toi de lire : l’intérieur d’une lampe connectée.", ["*"], []], ["La pile alimente le module Wi-Fi : flux d’énergie électrique.", [], ["f1"]], ["Le capteur mesure la luminosité : flux d’information vers le module.", [], ["f3", "p4"]], ["Le module alimente la DEL, qui produit la lumière.", [], ["f2", "p3"]]]}));
+K.anim("anibd2",DIAG({"titre": "Suivre un flux de bout en bout", "modele": "ibd", "phases": [["Suis l’énergie : de la batterie… jusqu’aux moteurs de roue.", ["*"], ["p1", "f1", "p2", "f2", "p3"]], ["Suis l’information : du capteur… jusqu’à la carte qui décide.", [], ["p4", "f3", "p2"]], ["Suis la matière : la poussière va de la brosse au bac.", [], ["p5", "f5", "p6"]]]}));
+SIMUS.radio();
+K.fig("tr0",TRACE("bdd"),0,{leg:"Le diagramme de définition de blocs du robot, à recopier"});
+K.fig("tr1",TRACE("ibd"),0,{leg:"Le diagramme de blocs internes du robot, à recopier"});
+
+K.sommaire("cours-s2");(function(){ const cv=document.getElementById('heroCv'); if(!cv) return; const c=K.canvas(cv,640,400); let T=0, last=null, vis=true;
+ if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;}).observe(cv);
+ const draw=HEROS((c,T)=>{ c.fillStyle='#f8fafc'; K.D.boite(c,30,40,580,320,18); c.fill(); c.save(); c.translate(38,52); c.scale(.69,.69); const M=MODELES.ibd; SYS.dessiner(c,M,{}); M.liens.forEach(l=>{ const P=SYS.chemin(M,l.id); for(let k=0;k<2;k++){ const q=ROB.sur(P,((T*.4+k/2)%1)*.9); c.fillStyle='#fff'; c.beginPath(); c.arc(q[0],q[1],8,0,7); c.fill(); c.fillStyle=SYS.COUL[l.nature]; c.beginPath(); c.arc(q[0],q[1],5.5,0,7); c.fill(); } }); c.restore(); }); function f(ts){ requestAnimationFrame(f); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; c.clearRect(0,0,640,400); draw(c,T); } requestAnimationFrame(f); })();</script>
+</body>
+</html>

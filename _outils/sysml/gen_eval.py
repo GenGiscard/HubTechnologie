@@ -1,7 +1,7 @@
 # Génère les évaluations SysML à partir du moteur d'évaluation existant (robotique 3e)
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from contenu import SEQ
+from plan_chapitres import CH, PAR
 REPO, OUT = sys.argv[1], sys.argv[2]
 D = os.path.dirname(os.path.abspath(__file__))
 LIB = open(os.path.join(D, 'sysml_lib.js'), encoding='utf-8').read()
@@ -51,29 +51,32 @@ const FAB={
 };
 '''
 
-for S in SEQ:
+sans = lambda d: {k: v for k, v in d.items() if k != 'etiqLiens'}
+for C in CH:
+    A, B = (PAR[k] for k in C['duo'])
+    S = dict(titre=C['titre'], fb=C['fb'], code_eval=C['code_eval'], cle=C['k'])
     s = BASE
-    q = S['qcm']
-    acts = f'''const ACTIVITES=[
-FAB.qcm('Les bases du diagramme',DATA.qcm.slice(0,3),1),
-FAB.associer(DATA.vocab),
-FAB.completer('Complète le diagramme du robot',DATA.completer),
-FAB.qcm('Lire le diagramme',DATA.qcm.slice(3,6),1),
-FAB.cliquer(DATA.completer.modele,DATA.cliquer),
-FAB.classer(DATA.classer),
-FAB.erreur(DATA.erreur),
-FAB.completer('Complète le diagramme d’un autre objet',DATA.completer2),
-FAB.ordre(DATA.ordre),
-FAB.qcm('Pour aller plus loin',DATA.qcm.slice(6,9),1),
+    acts = '''const ACTIVITES=[
+FAB.qcm('Les bases',[...DATA.a.qcm.slice(0,2),...DATA.b.qcm.slice(0,2)],1),
+FAB.associer([...DATA.a.vocab.slice(0,3),...DATA.b.vocab.slice(0,3)]),
+FAB.completer('Complète le premier diagramme',DATA.a.completer),
+FAB.cliquer(DATA.a.completer.modele,DATA.a.cliquer),
+FAB.erreur(DATA.a.erreur),
+FAB.completer('Complète le second diagramme',DATA.b.completer),
+FAB.cliquer(DATA.b.completer.modele,DATA.b.cliquer),
+FAB.erreur(DATA.b.erreur),
+FAB.classer(DATA.b.classer),
+FAB.completer('Un autre objet : premier diagramme',DATA.a.completer2),
+FAB.completer('Un autre objet : second diagramme',DATA.b.completer2),
+FAB.qcm('Pour aller plus loin',[...DATA.a.qcm.slice(6,8),...DATA.b.qcm.slice(6,8)],1),
 ];
 /* ===FIN ACTIVITES=== */'''
-    data = dict(qcm=q, vocab=S['vocab'], completer={k: v for k, v in S['completer'].items() if k != 'etiqLiens'}, completer2={k: v for k, v in S['completer2'].items() if k != 'etiqLiens'},
-                cliquer=S['cliquer'], classer=S['classer'], erreur=S['erreur'], ordre=S['ordre'])
+    data = {x: dict(qcm=Q['qcm'], vocab=Q['vocab'], completer=sans(Q['completer']), completer2=sans(Q['completer2']), cliquer=Q['cliquer'], classer=Q['classer'], erreur=Q['erreur']) for x, Q in (('a', A), ('b', B))}
     a = s.index('const ACTIVITES=['); b = s.index('/* ===FIN ACTIVITES=== */') + len('/* ===FIN ACTIVITES=== */')
     s = s[:a] + FACT + 'const DATA=' + json.dumps(data, ensure_ascii=False) + ';\n' + acts + s[b:]
     s = s.replace('<title>Évaluation 3ème — Robotique &amp; Projet · ESTIC</title>', f"<title>Évaluation 3ème — {S['titre']} · ESTIC</title>")
     s = re.sub(r'<!-- ===CONFIG_TITRE=== -->.*?<!-- ===FIN CONFIG_TITRE=== -->',
-               f'<!-- ===CONFIG_TITRE=== -->\n <h1>Évaluation — {S["titre"]}</h1>\n <div class="sous">10 activités : lire, compléter et corriger des diagrammes SysML. Tout se fait en cliquant.</div>\n <!-- ===FIN CONFIG_TITRE=== -->', s, flags=re.S)
+               f'<!-- ===CONFIG_TITRE=== -->\n <h1>Évaluation — {S["titre"]}</h1>\n <div class="sous">12 activités : lire, compléter et corriger des diagrammes SysML. Tout se fait en cliquant.</div>\n <!-- ===FIN CONFIG_TITRE=== -->', s, flags=re.S)
     s = s.replace("evaluations/robotique_3e_v2'", f"evaluations/{S['fb']}'").replace("resultats_robotique_3e.csv", f"resultats_{S['fb']}.csv")
     s = s.replace('var CODE = "BRAS517";', f'var CODE = "{S["code_eval"]}";')
     s = s.replace('<style>', f'<script>{LIB}\n{MOD}</script>\n<style>', 1)

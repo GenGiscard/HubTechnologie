@@ -3,6 +3,7 @@ import json, html, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from contenu import SEQ
 OUT = sys.argv[1]
+from plan_chapitres import CH, PAR
 D = os.path.dirname(os.path.abspath(__file__))
 LIB = open(os.path.join(D, 'sysml_lib.js'), encoding='utf-8').read()
 MOD = open(os.path.join(D, 'sysml_modeles.js'), encoding='utf-8').read()
@@ -93,9 +94,9 @@ const melange=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floo
 const cv=document.getElementById('jeu'); cv.setAttribute('width',820); cv.setAttribute('height',420); const c=SYS.setup(cv);
 let N=null;
 function texteDe(M,id){ const e=M.el.find(x=>x.id===id); if(e) return e.txt; const l=M.liens.find(x=>(x.id||(x.de+'>'+x.a))===id); return l&&l.label; }
-function niveaux(){ const L=[J.n1,J.n2]; const fam=Object.keys(MODELES).filter(k=>k.split('_')[0]===J.famille);
+function niveaux(){ const L=[J.n1,J.n2]; const fam=Object.keys(MODELES).filter(k=>J.familles.includes(k.split('_')[0]));
  fam.forEach(k=>{ const M=MODELES[k]; const cand=[...M.el.filter(e=>e.txt&&e.type!=='cadre').map(e=>e.id),...M.liens.filter(l=>l.label).map(l=>l.id)];
-  for(let r=0;r<2;r++){ const tr=melange(cand).slice(0,Math.min(4,cand.length)); const intrus=melange(J.intrus).slice(0,2); L.push({modele:k,trous:tr,etiq:[...tr.map(id=>texteDe(M,id)),...intrus]}); } });
+  for(let r=0;r<2;r++){ const tr=melange(cand).slice(0,Math.min(4,cand.length)); const intrus=melange(J.intrus[k.split('_')[0]]).slice(0,2); L.push({modele:k,trous:tr,etiq:[...tr.map(id=>texteDe(M,id)),...intrus]}); } });
  return [L[0],L[1],...melange(L.slice(2)).slice(0,3)]; }
 function partie(){ N={liste:niveaux(),i:0,score:0}; niveau(); }
 function niveau(){ const n=N.liste[N.i]; N.M=MODELES[n.modele]; N.n=n; N.rem={}; N.choisi=null; N.temps=45; N.err=0;
@@ -107,7 +108,7 @@ cv.addEventListener('click',ev=>{ if(!N||N.pause) return; const r=cv.getBounding
  const id=N.n.trous.find(t=>{ const z=SYS.zone(N.M,t); return z&&x>=z[0]-6&&x<=z[0]+z[2]+6&&y>=z[1]-6&&y<=z[1]+z[3]+6; }); if(!id) return;
  if(N.rem[id]){ N.boutons[N.rem[id]].classList.remove('pose'); delete N.rem[id]; peindre(); return; }
  if(!N.choisi) return; const bon=texteDe(N.M,id);
- if(N.choisi===bon){ N.rem[id]=N.choisi; N.boutons[N.choisi].classList.add('pose'); N.boutons[N.choisi].classList.remove('sel'); N.choisi=null; peindre(); flash('#16a34a');
+ if(N.choisi===bon){ N.rem[id]=N.choisi; if(!N.n.trous.some(t=>!N.rem[t]&&texteDe(N.M,t)===bon)) N.boutons[N.choisi].classList.add('pose'); N.boutons[N.choisi].classList.remove('sel'); N.choisi=null; peindre(); flash('#16a34a');
   if(N.n.trous.every(t=>N.rem[t])){ const gain=100+Math.round(N.temps)*10; N.score+=gain; N.pause=true; bandeau('Niveau réussi ! +'+gain); setTimeout(()=>{ N.pause=false; N.i++; if(N.i>=N.liste.length) fin(true); else niveau(); },1300); } }
  else { N.temps=Math.max(0,N.temps-5); N.err++; peindre([id]); setTimeout(()=>peindre(),450); flash('#dc2626'); bandeau('−5 s : ce n’est pas la bonne case'); } });
 function flash(col){ const f=document.getElementById('flash'); f.style.boxShadow='inset 0 0 0 6px '+col; setTimeout(()=>f.style.boxShadow='',250); }
@@ -128,19 +129,21 @@ def ov(code, intro_titre, intro_txt, touches, S):
 <div class="ov cache" id="ovIntro"><div class="carte"><h1>{intro_titre}</h1><p>{intro_txt}</p><div class="touches">{touches}</div><p>Record : <span class="record recAff">0</span></p><button class="btn go">Jouer</button></div></div>
 <div class="ov cache" id="ovFin"><div class="carte"><h1 id="titreFin">Partie terminée</h1><p>Score : <b id="scoreFin">0</b></p><p>Record : <span class="record recAff">0</span></p><button class="btn go">Rejouer</button></div></div>'''
 
-for S in SEQ:
-    a, af = S['accent'], S['accent']
+for C in CH:
+    A, B = (PAR[k] for k in C['duo']); a = af = C['couleurs'][0]
+    S = dict(cle=C['k'], court=C['titre'], code_jeux=C['code_jeux'], qcm=A['qcm'] + B['qcm'])
     head = lambda t: f'''<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{t} — {E(S['court'])} · ESTIC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">'''
-    bar = f'<div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><a href="00_hub_sysml_{S["cle"]}_3e.html">Retour à la séquence</a></div>'
+    bar = f'<div class="estic-bar"><img alt="Logo ESTIC" src="logo_estic.png"><div><b>Professeur AGOSTINI</b><span>Technologie · ESTIC</span></div><a href="00_hub_sysml_3e.html">Retour à la séquence</a></div>'
+    autre = lambda h, t: bar.replace('<a href=', f'<a href="{h}">{t}</a><a style="margin-left:18px" href=', 1)
     J = dict(cle=S['cle'], code=S['code_jeux'], accent=a, qcm=S['qcm'], jeu='blaster')
-    p1 = head('SysML Blaster') + f'''<style>:root{{--a:{a};--af:#1e1b4b}}{BASE_CSS}</style></head><body>{bar}
+    p1 = head('SysML Blaster') + f'''<style>:root{{--a:{a};--af:#1e1b4b}}{BASE_CSS}</style></head><body>{autre('03b_jeu_sysml_' + S['cle'] + '.html', 'Atelier express')}
 <div class="scene"><canvas id="jeu" width="960" height="540"></canvas>
 {ov(S['code_jeux'],'SysML Blaster','Une question s’affiche en haut. Tire sur la bonne réponse avant qu’elle ne touche le sol ! Les mauvaises réponses te coûtent une vie.','<span>← → ou souris : se déplacer</span><span>Espace ou clic : tirer</span>',S)}</div>
 <script>const J={json.dumps(J, ensure_ascii=False)};{LOCK_JS}{BLASTER_JS}</script></body></html>'''
     open(os.path.join(OUT, f"03_jeu_sysml_{S['cle']}.html"), 'w', encoding='utf-8').write(p1)
-    J2 = dict(cle=S['cle'], code=S['code_jeux'], jeu='atelier', famille=S['completer']['modele'].split('_')[0],
-              n1=S['completer'], n2=S['completer2'], intrus=INTRUS[S['cle']])
+    J2 = dict(cle=S['cle'], code=S['code_jeux'], jeu='atelier', familles=[A['cle'], B['cle']],
+              n1=A['completer'], n2=B['completer'], intrus={x: INTRUS[x] for x in (A['cle'], B['cle'])})
     for k in ('n1', 'n2'):
         J2[k] = {kk: vv for kk, vv in J2[k].items() if kk != 'etiqLiens'}
     css2 = BASE_CSS + '''
@@ -152,7 +155,7 @@ canvas#jeu{width:100%;aspect-ratio:820/420;background:#fff;cursor:pointer}
 #etiqs button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:14px;padding:11px 16px;background:#fff;color:#1b2f4b;cursor:pointer;min-height:46px;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
 #etiqs button.sel{background:#fde047}#etiqs button.pose{opacity:.25;pointer-events:none}
 #bandeau{position:absolute;top:24px;left:50%;transform:translate(-50%,-20px);opacity:0;background:#fff;color:#1b2f4b;font-weight:900;border-radius:999px;padding:10px 20px;transition:.25s;z-index:4}#bandeau.on{opacity:1;transform:translate(-50%,0)}'''
-    p2 = head('Atelier express') + f'''<style>:root{{--a:{a};--af:#1e1b4b}}{css2}</style></head><body>{bar}
+    p2 = head('Atelier express') + f'''<style>:root{{--a:{a};--af:#1e1b4b}}{css2}</style></head><body>{autre('03_jeu_sysml_' + S['cle'] + '.html', 'SysML Blaster')}
 <div class="scene"><div id="bandeau"></div><div class="atelier"><div class="hud"><span id="niv">Niveau</span><div class="barre"><div id="tps"></div></div><span id="sc">Score 0</span></div>
 <div id="flash"><canvas id="jeu" width="820" height="420"></canvas></div><div id="etiqs"></div></div>
 {ov(S['code_jeux'],'Atelier express','Complète les diagrammes avant la fin du chrono. Clique une étiquette, puis la case « ? ». Une erreur coûte 5 secondes !','<span>5 niveaux</span><span>45 s par niveau</span>',S)}</div>

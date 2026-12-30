@@ -16,6 +16,13 @@
 
 
 
+## Liaisons mécaniques 4e et SysML 3e : trois chapitres chacune (30/12/2026)
+- Liaisons : 6 parties → 3 chapitres (1 Mouvements et liaisons, 2 Du mécanisme au schéma, 3 Transmettre et transformer). Contenus d'origine dans `seq_a…f.py`, assemblage dans `_outils/liaisons_4e/chapitres.py`, génération par `gen.py`.
+- SysML : 6 mini-séquences → 3 chapitres de deux diagrammes (req+uc, bdd+ibd, sd+stm) et un seul hub `00_hub_sysml_3e.html`. Tout se génère avec `_outils/sysml/gen_chapitres.py`.
+- Cours : énigme, onglets, simulateur, exercices vérifiés, trace écrite. Briques communes : `_outils/commun/cours_plus.js` et `.css`.
+- Anciennes adresses conservées : elles redirigent vers le bon chapitre. Nouvelles évaluations : `liaisons_4e_ch1…3` et `sysml_ch1…3_3e` ; les anciennes restent au tableau de bord, marquées « ancienne version ».
+- Corrigé : missions E13/E14 en double, courroie détachée des poulies, niveau impossible dans Atelier express, animations figées si la page défile vite.
+
 ## Ponts 5e, SI et CAPET : nouvelle version (30/12/2026)
 - Ponts 5e : cours enrichi (énigme, haubans, portées, simulateur de chantier, exercices corrigés). Ajouts dans `_outils/cours_anim/ponts_plus.*`.
 - SI : 14 cours de mécanique reconstruits (`_outils/si/build_si.py`, contenus dans `data/`, animations dans `scenes/`).
