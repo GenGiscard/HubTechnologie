@@ -75,8 +75,8 @@ T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148
  if(ph===1){ titre(c,'Isolement du plateau {plateau + charge}'); T2.hayon(c,{fade:true,plateauAl:1});
   D.frontiere(c,[[ox-26,oy+22],[ox-26,sp(0,0.5)[1]],[sp(1.56,0)[0],sp(0,0.5)[1]],[sp(1.56,0)[0],oy+22]],R,T);
   D.force(c,gx,gy-70,gx,gy+60,R,6,'P',{ox:18,oy:0}); D.force(c,ppx,gy-34,ppx,gy+26,'#f97316',5,'P_p',{ox:20,oy:0});
-  fv(120,'F_{CD} ?'); D.force(c,ox-90,oy,ox,oy,B,5,'X_O ?',{ox:0,oy:-20}); D.force(c,ox,oy+90,ox,oy,B,5,'Y_O ?',{ox:-34,oy:0});
-  D.carte(c,650,330,280,120,'#1e3a8a'); D.t(c,'Inconnues : X_O, Y_O, F_CD',790,360,{s:14,c:'#1e3a8a',w:800}); D.t(c,'Équations du PFS plan : 3',790,388,{s:14,c:'#334155',w:700}); D.t(c,'→ problème isostatique',790,416,{s:14,c:'#16a34a',w:800}); }
+  fv(120,'F_{CD} ?'); [.5,2,3.6,5.2].forEach(a=>D.fl(c,ox+16*Math.cos(a),oy+16*Math.sin(a),ox+62*Math.cos(a),oy+62*Math.sin(a),B,2.4,10)); D.pastille(c,'action en O : direction ?',ox-10,oy+112,B,{s:12.5});
+  D.carte(c,650,330,280,120,'#1e3a8a'); D.t(c,'Inconnues : F_CD, et l’action en O',790,350,{s:14,c:'#1e3a8a',w:800}); D.t(c,'(direction et valeur) : 3 en tout',790,374,{s:14,c:'#334155',w:700}); D.t(c,'3 équations dans le plan : on sait résoudre',790,410,{s:12.5,c:'#16a34a',w:800}); }
  if(ph===2){ titre(c,'Le vérin seul : solide soumis à deux actions'); T2.hayon(c,{fade:true,verinAl:1});
   const m=8; D.frontiere(c,[[ccx-m-6,ccy+m+6],[ccx+m+6,ccy+m+10],[dx+m+8,dy-m+6],[dx-m-8,dy-m-6]],R,T);
   D.force(c,dx+UCD[0]*80,dy-UCD[1]*80,dx,dy,V,6,'',{}); D.force(c,ccx-UCD[0]*55,ccy+UCD[1]*55,ccx,ccy,V,6,'',{}); D.pastille(c,'action du plateau en D',dx+120,dy-70,V,{s:12}); D.pastille(c,'action du châssis en C',ccx+140,ccy+18,V,{s:12});
@@ -87,7 +87,7 @@ T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148
   fv(150,'',V); D.pastille(c,'F_CD = 17 143 N',dx+40,dy+150,V,{s:13});
   const r=[-8820,-7900], k=130/11841; D.force(c,ox,oy,ox+r[0]*k,oy-r[1]*k,B,6,'',{}); // action du châssis sur le plateau, appliquée en O
   D.pastille(c,'R_O = 11 841 N',ox-60,oy+138,B,{s:13});
-  D.carte(c,650,330,280,120,'#1e3a8a'); D.t(c,'X_O = − 8 820 N',790,362,{s:15,c:B,w:800}); D.t(c,'Y_O = − 7 900 N',790,390,{s:15,c:B,w:800}); D.t(c,'R_O pousse vers le bas et la gauche',790,418,{s:12.5,c:'#334155',w:700}); }
+  D.carte(c,640,60,300,300,'#1e3a8a',{al:.98}); D.t(c,'Triangle des forces (1 cm : 2 000 N)',790,82,{s:13,c:'#1e3a8a',w:900}); { const q=.0125,a0=[800,190],a1=[800,190+6800*q],a2=[800+8820*q,190+6800*q-14700*q]; D.force(c,a0[0],a0[1],a1[0],a1[1],R,5,'',{}); D.force(c,a1[0],a1[1],a2[0],a2[1],V,5,'',{}); D.force(c,a2[0],a2[1],a0[0],a0[1],B,5,'',{}); D.t(c,'poids',a0[0]-34,a0[1]+44,{s:13,c:R,w:900}); D.t(c,'3,4 cm',a0[0]-34,a0[1]+62,{s:13,c:R,w:800}); D.t(c,'vérin 8,6 cm',a1[0]+92,a1[1]-40,{s:13,c:V,w:900}); D.t(c,'action en O',a0[0]-14,a0[1]-62,{s:13,c:B,w:900}); D.t(c,'5,9 cm',a0[0]-14,a0[1]-44,{s:13,c:B,w:800}); D.t(c,'le châssis retient le plateau',790,336,{s:13,c:'#334155',w:800}); } }
  if(ph===4){ titre(c,'Méthode graphique : trois forces concourantes (charge seule)'); const S2=0.62; c.save(); c.translate(SO.x*(1-S2)+10,SO.y*(1-S2)+120); c.scale(S2,S2); T2.hayon(c,{fade:true,plateauAl:1,points:false}); c.restore();
   const tr=(x,y)=>{ const [a,b]=sp(x,y); return [a*S2+SO.x*(1-S2)+10, b*S2+SO.y*(1-S2)+120]; };
   const O2=tr(0,0), D2=tr(H.D[0],0), G2=tr(H.xP,0), I2=tr(H.xP,0.8333);
@@ -96,7 +96,7 @@ T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148
   D.cote(c,I2[0]+70,G2[1],I2[0]+70,I2[1],'y_I = 0,833 m','#475569'); tiret(c,I2[0],I2[1],I2[0]+80,I2[1],'#94a3b8',1.2,[3,4]);
   // dynamique des forces : échelle 50 N par pixel
   const S=[760,120], A=[S[0],S[1]+120], Bp=[A[0]-162,A[1]+150];
-  D.carte(c,560,70,380,410,'#1e3a8a',{al:.98}); D.t(c,'Dynamique fermé (1 mm ↔ 50 N)',750,92,{s:13.5,c:'#1e3a8a',w:900});
+  D.carte(c,560,70,380,410,'#1e3a8a',{al:.98}); D.t(c,'Triangle des forces (1 mm : 50 N)',750,92,{s:13.5,c:'#1e3a8a',w:900});
   D.force(c,S[0],S[1],A[0],A[1],R,5,'P',{ox:18,oy:0}); D.force(c,A[0],A[1],Bp[0],Bp[1],B,5,'R_O',{ox:20,oy:14}); D.force(c,Bp[0],Bp[1],S[0],S[1],V,5,'F_{CD}',{ox:-30,oy:-6});
   D.t(c,'F_CD ≈ 15 744 N   R_O ≈ 11 039 N',750,455,{s:13,c:'#334155',w:800}); }
  if(ph===5){ titre(c,'Le vérin : pression = effort / surface du piston'); T2.hayon(c,{fade:true,verinAl:1,points:false});
@@ -122,10 +122,10 @@ T2.statique=(c,ph,p,T)=>{ D.fond(c,'#ffffff','#f4f7fb'); D.grille(c,30,'rgba(148
   const v=206, a=ang(v); c.strokeStyle=R; c.lineWidth=3; c.beginPath(); c.moveTo(mx,my); c.lineTo(mx+(r-14)*Math.cos(a),my+(r-14)*Math.sin(a)); c.stroke(); c.fillStyle='#0f172a'; c.beginPath(); c.arc(mx,my,5,0,7); c.fill(); D.t(c,'bar',mx,my+28,{s:11,c:'#475569'}); D.pastille(c,'206 bar > 160 bar',mx,my-r-20,R,{s:13}); }
  if(ph===8){ titre(c,'Moments en O : bras de levier de chaque action'); T2.hayon(c,{fade:true,plateauAl:1});
   D.force(c,gx,gy-70,gx,gy+60,R,6,'P',{ox:16,oy:0}); D.force(c,ppx,gy-34,ppx,gy+26,'#f97316',5,'P_p',{ox:20,oy:0});
-  const fy=110; D.force(c,dx,dy+fy,dx,dy,V,6,'F_{CD} sin α',{ox:-60,oy:0}); tiret(c,dx,dy,dx+UCD[0]*-80,dy+UCD[1]*80,V,1.5);
-  const yb=sp(0,0.52)[1]; D.cote(c,ox,yb,dx,yb,F2(H.D[0]),'#0e7490'); D.cote(c,ox,yb-26,ppx,yb-26,F2(H.xPp),'#f97316'); D.cote(c,ox,yb-52,gx,yb-52,F2(H.xP),R);
-  [dx,ppx,gx].forEach(x=>tiret(c,x,dy-12,x,yb-58,'#cbd5e1',1.2,[3,4])); tiret(c,ox,oy-12,ox,yb-58,'#cbd5e1',1.2,[3,4]);
-  D.moment(c,ox,oy,34,PI*.15,-PI*.85,'#0f172a',3); D.carte(c,640,330,290,120,'#1e3a8a'); D.t(c,'M_O(F_CD) = 0,40 × F_CD sin α',785,362,{s:13.5,c:V,w:800}); D.t(c,'M_O(P) = − 0,90 × P',785,388,{s:13.5,c:R,w:800}); D.t(c,'Les actions en O : moment nul',785,414,{s:13,c:'#334155',w:700}); }
+  fv(150,'F_{CD}',V); { const t=(ox-dx)*UCD[0]-(oy-dy)*UCD[1], hx=dx+t*UCD[0], hy=dy-t*UCD[1]; tiret(c,dx,dy,hx-(dx-hx)*.25,hy-(dy-hy)*.25,V,1.5); c.strokeStyle='#ea580c'; c.lineWidth=4; c.beginPath(); c.moveTo(ox,oy); c.lineTo(hx,hy); c.stroke(); D.pastille(c,'0,343 m',ox+(hx-ox)*.4-46,oy+(hy-oy)*.4+26,'#ea580c',{s:13}); }
+  const yb=sp(0,0.52)[1];  D.cote(c,ox,yb-26,ppx,yb-26,F2(H.xPp),'#f97316'); D.cote(c,ox,yb-52,gx,yb-52,F2(H.xP),R);
+  [ppx,gx].forEach(x=>tiret(c,x,dy-12,x,yb-58,'#cbd5e1',1.2,[3,4])); tiret(c,ox,oy-12,ox,yb-58,'#cbd5e1',1.2,[3,4]);
+  D.moment(c,ox,oy,34,PI*.15,-PI*.85,'#0f172a',3); D.carte(c,640,330,290,120,'#1e3a8a'); D.t(c,'vérin : 0,343 × F_CD',785,362,{s:13.5,c:V,w:800}); D.t(c,'poids : '+F2(H.xP)+' × P + '+F2(H.xPp)+' × P plateau',785,388,{s:13.5,c:R,w:800}); D.t(c,'Les actions en O : moment nul',785,414,{s:13,c:'#334155',w:700}); }
 };
 
 /* =====================================================================
