@@ -46,7 +46,7 @@ C_IO = r'''{W:960,H:540,phases:[
  {t:"I_0 ≈ 1,02·10⁶ mm⁴ : 80 % de l’arbre plein avec seulement 56 % de sa matière.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
   const cx=260,cy=270,Re=170,Ri=113;
-  c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,0,7,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
+  c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,2*Math.PI,0,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
   if(ph>=1){ const n=14; for(let k=0;k<n;k++){ const r=Ri+(Re-Ri)*(k+.5)/n; const a=(T*.6+k*.7)%(2*Math.PI); const w=(r/Re)**2; c.fillStyle=`rgba(124,45,18,${.25+.7*w})`; c.beginPath(); c.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),5,0,7); c.fill(); } D.pastille(c,'poids r² : l’extérieur domine',cx,cy+Re+34,'#9a3412',{s:14}); }
   c.fillStyle='#fff'; c.beginPath(); c.arc(cx,cy,4,0,7); c.fill(); D.cote(c,cx,cy,cx+Re*Math.cos(-.5),cy+Re*Math.sin(-.5),'R_e','#7c2d12'); D.cote(c,cx,cy,cx+Ri*Math.cos(2.4),cy+Ri*Math.sin(2.4),'R_i','#7c2d12');
   if(ph>=2){ D.carte(c,500,90,420,90,'#ea580c',{f:'#fff7ed'}); D.tm(c,'I_0 = π (D⁴ − d⁴) / 32',710,124,{s:24,c:'#9a3412'}); D.tm(c,'= π (60⁴ − 40⁴) / 32 mm⁴',710,158,{s:19,c:'#9a3412'}); }
@@ -61,7 +61,7 @@ C_TAU = r'''{W:960,H:540,phases:[
  {t:"τ_max = 106·10³ × 30 / 1,02·10⁶ ≈ 3,1 MPa ≪ 400 MPa : l’arbre ne risque rien.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
   const cx=300,cy=270,Re=180,Ri=120;
-  c.fillStyle='#fde68a'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,0,7,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
+  c.fillStyle='#fde68a'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,2*Math.PI,0,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
   const k=K.ease(ph===0?p:1); for(let a=0;a<2*Math.PI;a+=Math.PI/6){ for(let r=Ri+12;r<=Re;r+=22){ const L=r/Re*46*k; const tx=-Math.sin(a+T*.2), ty=Math.cos(a+T*.2); const x=cx+r*Math.cos(a+T*.2), y=cy+r*Math.sin(a+T*.2); D.fl(c,x-tx*L/2,y-ty*L/2,x+tx*L/2,y+ty*L/2,'#dc2626',2,7); } }
   // profil τ(r)
   const ox=600, oy=450; D.fl(c,ox,oy,ox+300,oy,'#334155',2,10); D.tm(c,'r',ox+310,oy+18,{s:16}); D.fl(c,ox,oy,ox,oy-300,'#334155',2,10); D.tm(c,'τ',ox-16,oy-300,{s:18});
@@ -179,6 +179,9 @@ MISSIONS = [
   'copie': 'Arbre : 0,10° ; accouplement : 0,61° à 0,95° ; 106 N·m &lt; 160 N·m nominal.<br><span class="encadre">L’exigence Id 1.2.1.3 est satisfaite.</span>'},
 ]
 
+# schéma affiché en tête de chaque question du TP : (animation, étape, légende)
+FIGURES = [(C_COH, 1, 'L’arbre coupé en une section d’abscisse y'), (C_IO, 0, 'Section creuse de l’arbre'), (C_TORSION, 1, 'Déformation d’un arbre en torsion'), (C_ROTEX, 2, 'Accouplement ROTEX GS et raideurs'), (C_BILAN, 0, 'La chaîne complète, du réducteur à la poulie')]
+for _m, _f in zip(MISSIONS, FIGURES): _m["fig"] = _f
 TP = {'titre': 'TP — Partie C, question par question', 'sous': 'Cinq questions de RDM et de technologie, la partie la moins réussie de 2026 : chaque point gagné ici compte double.',
       'intro': note('jury', '5,6 % de réussite en 2026 sur cette partie. Elle ne demande pourtant que trois formules : le torseur de cohésion, I<sub>0</sub> et θ = M<sub>t</sub>/(G I<sub>0</sub>).'),
       'missions': MISSIONS, 'anims': {'mC1': C_COH, 'mC2': C_IO, 'mC3': C_TORSION, 'mC4': C_ROTEX}}
@@ -197,7 +200,7 @@ JEU_JS = r'''
   const cv=el.querySelector('#cvc'), c=K.canvas(cv,900,240); let T=0,t0=null,raf=0;
   const calc=()=>{ const I0=Math.PI*(Re**4-Ri**4)/2; const th=k.C*1e3/(G*I0)*1e3; const tau=k.C*1e3*Re/I0; const A=Math.PI*(Re*Re-Ri*Ri); return {I0,th,tau,A}; };
   function dessine(){ const D=K.D; D.fond(c,'#ffffff','#fff7ed'); const v=calc(); const okT=v.th<=k.thmax, okS=v.tau<=k.tau;
-   const cx=130,cy=120,s=1.6; c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re*s,0,7); c.arc(cx,cy,Ri*s,0,7,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re*s,0,7); c.stroke();
+   const cx=130,cy=120,s=1.6; c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re*s,0,7); c.arc(cx,cy,Ri*s,2*Math.PI,0,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re*s,0,7); c.stroke();
    const tw=Math.min(2.5,v.th/k.thmax*1.2)*(0.8+.2*Math.sin(T*2)); const x0=260,x1=560,R=40; const g=c.createLinearGradient(0,cy-R,0,cy+R); g.addColorStop(0,'#fde68a'); g.addColorStop(1,'#b45309'); c.fillStyle=g; c.fillRect(x0,cy-R,x1-x0,2*R);
    for(let q=0;q<6;q++){ c.beginPath(); let up=false; for(let j=0;j<=30;j++){ const xx=x0+(x1-x0)*j/30, a=q/6*2*Math.PI+tw*j/30; if(Math.cos(a)<0){ up=false; continue; } const yy=cy+R*Math.sin(a); if(!up){ c.moveTo(xx,yy); up=true; } else c.lineTo(xx,yy); } c.strokeStyle='rgba(124,45,18,.7)'; c.lineWidth=2; c.stroke(); }
    D.t(c,'θ = '+(v.th*1000).toFixed(2).replace('.',',')+'·10⁻³ rad/m',740,60,{s:16,c:okT?'#16a34a':'#dc2626',w:900}); D.jauge(c,610,78,260,12,v.th/k.thmax/1.5,okT?'#16a34a':'#dc2626');

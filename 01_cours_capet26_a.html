@@ -221,6 +221,10 @@ footer.pied{text-align:center;font-size:12.5px;color:var(--gris);padding:26px}
 }
 @media print{.top,.anim .barre-a,.sommaire{display:none}.bloc,.mission{box-shadow:none;break-inside:avoid}}
 
+.fig{border-radius:16px;overflow:hidden;border:1px solid var(--ligne);background:#fff;margin:12px 0 14px;box-shadow:0 14px 30px -24px rgba(15,23,42,.5)}
+.fig canvas{display:block;width:100%;height:auto}
+.fig .leg{font-size:13px;font-weight:600;color:#64748b;padding:7px 14px;border-top:1px solid var(--ligne);background:#f8fafc}
+
 :root{--c:#2563eb;--cf:#1e40af;--cs:#dbeafe}</style>
 </head>
 <body>
@@ -358,6 +362,15 @@ K.anim=(hote,cfg)=>{
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
+
+/* ---------- figure de schéma (une étape d'animation, figée en fin de phase) ---------- */
+K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('fig'); el.innerHTML=`<canvas></canvas>${o.leg?`<div class="leg">${o.leg}</div>`:''}`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
+ const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
 K.sommaire=(cle)=>{ const liens=[...document.querySelectorAll('.sommaire a[href^="#"]')]; const vus=new Set(K.get(cle,[])); const barre=document.querySelector('.sommaire .barre i');
@@ -598,7 +611,7 @@ K.anim("anA2",{W:960,H:540,phases:[
   if(ph>=0) D.frontiere(c,[[x0-26,118],[x0+326,118],[x0+326,410],[x0-26,410]],'#dc2626',T,K.ease(ph===0?p*1.5:1));
   if(ph===0) D.pastille(c,'Σ = {1+2+3+4}',x0+150,96,'#dc2626',{s:16});
   const G=[x0+150,290];
-  if(ph>=1){ c.fillStyle='#0f172a'; c.beginPath(); c.arc(G[0],G[1],5,0,7); c.fill(); D.tm(c,'G',G[0]+14,G[1]-12,{s:16}); D.force(c,G[0],G[1],G[0],G[1]+K.ease(ph===1?p:1)*95,'#16a34a',6,'(m_1+m_2+m_3+m_4)g',{ox:105,oy:30,s:16}); }
+  if(ph>=1){ c.fillStyle='#0f172a'; c.beginPath(); c.arc(G[0],G[1],5,0,7); c.fill(); D.tm(c,'G',G[0]+14,G[1]-12,{s:16}); D.force(c,G[0],G[1],G[0],G[1]+K.ease(ph===1?p:1)*95,'#16a34a',6,'',{}); D.tm(c,'(m_1+m_2+m_3+m_4) g',G[0]+232,G[1]+20,{s:17,c:'#16a34a'}); }
   if(ph>=2){ const k=K.ease(ph===2?p:1); [[x0+30,404],[x0+270,404]].forEach(([x,y])=>{ D.force(c,x,y+52*k,x,y,'#0891b2',5); }); D.tm(c,'R_{0→1}·x = 0',x0+150,470,{s:17,c:'#0891b2'}); }
   if(ph>=3){ const k=K.ease(ph===3?p:1); D.force(c,x0+300,368,x0+300+110*k,368,'#2563eb',7,'F_{m1}',{oy:-24}); }
   if(ph>=4){ const k=K.ease(ph===4?p:1); D.force(c,x0,368,x0-110*k,368,'#ea580c',7,'F_x',{oy:-24}); }
@@ -620,9 +633,9 @@ K.anim("anA3",{W:960,H:540,phases:[
   c.save(); c.translate(480,300+zz); c.rotate(T*4); c.fillStyle='#e2e8f0'; c.strokeStyle='#475569'; c.lineWidth=2; c.beginPath(); c.arc(0,0,58,0,7); c.fill(); c.stroke(); for(let k=0;k<3;k++){ c.rotate(2*Math.PI/3); c.beginPath(); c.moveTo(0,0); c.lineTo(50,0); c.stroke(); } c.restore(); D.t(c,'(4)',480,300+zz,{s:16,w:800});
   D.frontiere(c,[[400,140+zz],[560,140+zz],[560,372+zz],[400,372+zz]],'#dc2626',T,K.ease(ph===0?p*1.4:1));
   if(ph===0) D.pastille(c,"Σ’ = {3+4}",480,410,'#dc2626',{s:16});
-  if(ph>=1){ const k=K.ease(ph===1?p:1); D.force(c,500,200+zz,500,200+zz+70*k,'#16a34a',5,'m_3g',{ox:34}); D.force(c,480,300+zz,480,300+zz+100*k,'#16a34a',5,'m_4g',{ox:36,oy:30}); }
+  if(ph>=1){ const k=K.ease(ph===1?p:1); D.force(c,500,200+zz,500,200+zz+70*k,'#16a34a',5,'',{}); D.tm(c,'m_3 g',610,215+zz,{s:17,c:'#16a34a'}); D.force(c,480,300+zz,480,300+zz+100*k,'#16a34a',5,'',{}); D.tm(c,'m_4 g',610,330+zz,{s:17,c:'#16a34a'}); }
   if(ph>=2){ const k=K.ease(ph===2?p:1); D.force(c,400-60*k,230+zz,400,230+zz,'#0891b2',5); D.force(c,560+60*k,250+zz,560,250+zz,'#0891b2',5); D.tm(c,'R_{2→3}·z = 0',260,230,{s:17,c:'#0891b2'}); }
-  if(ph>=3){ const k=K.ease(ph===3?p:1); D.force(c,440,170+zz,440,170+zz-80*k,'#2563eb',6,'F_{m3}',{ox:-38}); D.force(c,520,372+zz,520,372+zz+70*k,'#ea580c',6,'F_z',{ox:30}); }
+  if(ph>=3){ const k=K.ease(ph===3?p:1); D.force(c,440,170+zz,440,170+zz-80*k,'#2563eb',6,'',{}); D.tm(c,'F_{m3}',392,130+zz,{s:18,c:'#2563eb'}); D.force(c,520,372+zz,520,372+zz+70*k,'#ea580c',6,'F_z',{ox:30}); }
   D.repere(c,820,420,{ax:[['y',1,0],['z',0,-1]]});
   if(ph===4){ c.globalAlpha=K.ease(p); D.carte(c,120,450,720,62,'#2563eb',{f:'#eff6ff'}); D.tm(c,'−(m_3+m_4)g + F_{m3} − F_z = (m_3+m_4) z̈',480,481,{s:23,c:'#1e3a8a'}); c.globalAlpha=1; }
  }});
@@ -664,10 +677,10 @@ K.anim("anA5",{W:960,H:540,phases:[
   c.strokeStyle='#94a3b8'; c.lineWidth=10; c.beginPath(); c.moveTo(652,170); c.lineTo(700,170); c.lineTo(700,250); c.stroke();
   const xc=716+((T*22)%110); D.chariot(c,xc,166,76,34,'#2563eb','chariot'); D.t(c,'R_p = 35 mm',805,320,{s:14,c:'#475569',w:800}); c.globalAlpha=1;
   // valeurs
-  const L=[['ω_m1 ≈ 31 rad/s',110,380,0],['ω_r = k_r ω_m1 ≈ 0,62 rad/s',300,430,1],['V_x = 1,3 m/min',805,350,3]];
+  const L=[['ω_m1 ≈ 31 rad/s',110,380,0],['ω_r = k_r ω_m1 ≈ 0,62 rad/s',210,430,1],['V_x = 1,3 m/min',805,350,3]];
   L.forEach(([s,x,y,n])=>{ if(ph>=n) D.pastille(c,s,x,y+20,'#0f172a',{s:14}); });
   if(ph>=3){ D.force(c,xc+20,140,xc+70,140,'#2563eb',5,'V_x',{oy:-18}); }
-  if(ph===4){ c.globalAlpha=K.ease(p); D.carte(c,190,450,580,64,'#2563eb',{f:'#eff6ff'}); D.tm(c,'V_x = R_p · k_r · ω_{m1}',480,482,{s:28,c:'#1e3a8a'}); c.globalAlpha=1; }
+  if(ph===4){ c.globalAlpha=K.ease(p); D.carte(c,400,428,520,64,'#2563eb',{f:'#eff6ff'}); D.tm(c,'V_x = R_p · k_r · ω_{m1}',660,460,{s:28,c:'#1e3a8a'}); c.globalAlpha=1; }
  }});
 K.anim("anA6",{W:960,H:540,phases:[
  {t:"Puissance d’entrée : celle du moteur, P_e = C_m1 · ω_m1.",d:3.5},

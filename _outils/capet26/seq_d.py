@@ -47,7 +47,7 @@ D_RSG = r'''{W:960,H:540,phases:[
  {t:"Roulement sans glissement : en I, la roue et la matière ont la même vitesse.",d:4.5},
  {t:"Champ des vitesses de la roue : V(I,roue/bâti) = V(O,roue/bâti) + IO ∧ Ω(roue/bâti).",d:4.5},
  {t:"O est fixe, IO = R z, Ω = ω y : R z ∧ ω y = −R ω x.",d:4.5},
- {t:"D’où V_x = −R · ω_roue/bâti (ω < 0 : la roue tourne en sens horaire vu de face).",d:5}],
+ {t:"D’où V_x = −R · ω_roue/bâti (ω < 0 : la roue tourne en sens anti-horaire sur la figure).",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f0fdfa'); D.grille(c,30);
   const cx=420,cy=220,R=130; const V=60; const ang=-T*V/R;
   // matière
@@ -59,7 +59,7 @@ D_RSG = r'''{W:960,H:540,phases:[
   D.force(c,650,cy+R+22,770,cy+R+22,'#f59e0b',7,'V_x',{oy:-30});
   // repère : x droite, z haut, y entrant
   D.repere(c,860,110,{ax:[['x',1,0],['z',0,-1]]}); c.strokeStyle='#334155'; c.lineWidth=1.8; c.beginPath(); c.arc(860,110,9,0,7); c.stroke(); c.beginPath(); c.moveTo(854,104); c.lineTo(866,116); c.moveTo(866,104); c.lineTo(854,116); c.stroke(); D.tm(c,'y',842,128,{s:16});
-  if(ph>=0) D.moment(c,cx,cy,R+30,-0.2,0.9,'#7c3aed',4,'ω < 0');
+  if(ph>=0) D.moment(c,cx,cy,R+30,Math.PI+.95,Math.PI-.05,'#7c3aed',4); D.tm(c,'ω < 0',cx-R-74,cy-R*.55,{s:18,c:'#7c3aed'});
   if(ph>=1){ D.force(c,cx,cy+R,cx+110,cy+R,'#dc2626',5); D.pastille(c,'V(I, roue/matière) = 0',cx-150,cy+R-50,'#dc2626',{s:14}); }
   if(ph>=2){ D.carte(c,600,170,330,70,'#7c3aed',{f:'#f5f3ff'}); D.tm(c,'V_{I} = V_{O} + IO ∧ Ω',765,205,{s:21,c:'#5b21b6'}); D.fl(c,cx,cy+R,cx,cy+8,'#7c3aed',2.6,11); D.tm(c,'IO',cx+20,cy+R/2,{s:16,c:'#7c3aed'}); }
   if(ph>=3){ D.carte(c,600,260,330,70,'#0d9488',{f:'#f0fdfa'}); D.tm(c,'R z ∧ ω y = −R ω x',765,295,{s:21,c:'#115e59'}); }
@@ -73,15 +73,15 @@ D_BLOC = r'''{W:960,H:540,phases:[
  {t:"Variateur → moteur → réducteur : c’est la chaîne de puissance, sortie Ω (rad/s).",d:4.5},
  {t:"Le codeur incrémental mesure Ω et la renvoie au comparateur : la boucle est fermée.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#f0fdfa');
-  const y=200, bw=118, bh=64;
-  const B=[['adaptateur',150,0],['correcteur',380,2],['variateur',530,3],['moteur',680,3],['réducteur',830,3]];
+  const y=200, bw=104, bh=64;
+  const B=[['adaptateur',152,0],['correcteur',395,2],['variateur',545,3],['moteur',687,3],['réducteur',825,3]];
   const on=n=>ph>=n;
-  D.fl(c,20,y,150-bw/2-2,y,'#0f172a',2.4,11); D.tm(c,'Ω_c (rad/s)',62,y-22,{s:15});
+  D.fl(c,14,y,152-bw/2-2,y,'#0f172a',2.4,11); D.tm(c,'Ω_c (rad/s)',62,y-50,{s:15});
   B.forEach(([n,x,k])=>{ if(!on(k)) return; D.carte(c,x-bw/2,y-bh/2,bw,bh,k===3?'#16a34a':'#0d9488',{f:k===3?'#f0fdf4':'#f0fdfa',actif:ph===k}); D.t(c,n,x,y,{s:15,c:'#0f172a',w:800}); });
   if(on(1)){ c.fillStyle='#fff'; c.strokeStyle='#0f172a'; c.lineWidth=2.4; c.beginPath(); c.arc(265,y,22,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(250,y-15); c.lineTo(280,y+15); c.moveTo(280,y-15); c.lineTo(250,y+15); c.stroke(); D.t(c,'+',246,y-30,{s:16,w:900}); D.t(c,'−',250,y+38,{s:18,w:900});
-   D.fl(c,150+bw/2,y,243,y,'#0f172a',2.4,11); D.tm(c,'(inc)',220,y-22,{s:13,c:'#475569'}); }
-  if(on(2)){ D.fl(c,287,y,380-bw/2,y,'#0f172a',2.4,11); D.tm(c,'ε (inc)',320,y-22,{s:15,c:'#dc2626'}); }
-  if(on(3)){ D.fl(c,380+bw/2,y,530-bw/2,y,'#0f172a',2.4,11); D.t(c,'PWM',455,y-22,{s:12,c:'#475569',w:800}); D.fl(c,530+bw/2,y,680-bw/2,y,'#0f172a',2.4,11); D.tm(c,'u_m (V)',605,y-22,{s:13}); D.fl(c,680+bw/2,y,830-bw/2,y,'#0f172a',2.4,11); D.tm(c,'Ω_m',755,y-22,{s:14}); D.fl(c,830+bw/2,y,950,y,'#0f172a',2.4,11); D.tm(c,'Ω (rad/s)',915,y-24,{s:14}); }
+   D.fl(c,152+bw/2,y,243,y,'#0f172a',2.4,11); D.tm(c,'(inc)',218,y-50,{s:14,c:'#475569'}); }
+  if(on(2)){ D.fl(c,287,y,395-bw/2-1,y,'#0f172a',2.4,11); D.tm(c,'ε (inc)',314,y-50,{s:15,c:'#dc2626'}); }
+  if(on(3)){ D.fl(c,395+bw/2,y,545-bw/2-1,y,'#0f172a',2.4,11); D.t(c,'PWM',470,y-50,{s:13,c:'#475569',w:800}); D.fl(c,545+bw/2,y,687-bw/2-1,y,'#0f172a',2.4,11); D.tm(c,'u_m (V)',616,y-50,{s:15}); D.fl(c,687+bw/2,y,825-bw/2-1,y,'#0f172a',2.4,11); D.tm(c,'Ω_m',756,y-50,{s:15}); D.fl(c,825+bw/2,y,950,y,'#0f172a',2.4,11); D.tm(c,'Ω (rad/s)',908,y-50,{s:15}); }
   if(on(4)){ const yr=360; D.carte(c,560,yr-bh/2,170,bh,'#7c3aed',{f:'#f5f3ff',actif:ph===4}); D.t(c,'codeur incrémental',645,yr,{s:15,w:800});
    c.strokeStyle='#0f172a'; c.lineWidth=2.4; c.beginPath(); c.moveTo(905,y); c.lineTo(905,yr); c.lineTo(731,yr); c.stroke(); D.fl(c,745,yr,732,yr,'#0f172a',2.4,11);
    c.beginPath(); c.moveTo(560,yr); c.lineTo(265,yr); c.lineTo(265,y+36); c.stroke(); D.fl(c,265,y+60,265,y+23,'#0f172a',2.4,11); D.tm(c,'mesure (inc)',400,yr-20,{s:14,c:'#7c3aed'});
@@ -117,7 +117,7 @@ COURS = {
    'html': '<div id="anD2"></div>' + fbloc(f'N = 100 fentes × 4 fronts = 400 inc/tr     K<sub>cod</sub> = {fr("400", "2π")} ≈ {cadre("63,7 inc·rad<sup>−1</sup>")}', 'D.2') + note('piege', 'unité : K<sub>cod</sub> = Imω/ω, en (inc/s)/(rad/s) = <b>inc/rad</b>. Le corrigé publié écrit « inc/s », ce qui est une coquille. Donne l’unité juste.')},
   {'id': 'rsg', 'court': 'Roulement sans glissement', 'titre': 'Roulement sans glissement et composition des vitesses (D.3 à D.5)',
    'chapo': 'Écrire l’hypothèse vectoriellement, composer, puis utiliser le champ des vitesses du solide.',
-   'html': '<div id="anD3"></div>' + fbloc(f'{vec("V")}(I, roue/matière) = {vec("0")}', 'D.3 : hypothèse de RSG') + fbloc(f'{vec("V")}(I, roue/bâti) = {vec("V")}(I, matière/bâti) = V<sub>x</sub> {vec("x")}', 'Composition des vitesses') + fbloc(f'{vec("V")}(I, roue/bâti) = {vec("V")}(O, roue/bâti) + {vec("IO")} ∧ {vec("Ω")}(roue/bâti) = R {vec("z")} ∧ ω {vec("y")} = −R ω {vec("x")}   ⇒   {cadre("V<sub>x</sub> = −R · ω<sub>roue/bâti</sub>")}', 'D.4') + fbloc(f'Im<sub>Vx</sub> = K<sub>cod</sub> · ω<sub>roue/bâti</sub> = −{fr("K<sub>cod</sub>", "R")} · V<sub>x</sub>', 'D.5 : image de la vitesse de défilement') + note('astuce', 'vérifie le signe : la matière avance selon +x et la roue posée dessus tourne en sens horaire vu de face ; avec y entrant, ω < 0. Donc −Rω > 0 : cohérent avec V<sub>x</sub> > 0.') + note('jury', 'D.3 demande une expression <b>vectorielle</b> : une égalité scalaire « V = Rω » ne rapporte pas les points.')},
+   'html': '<div id="anD3"></div>' + fbloc(f'{vec("V")}(I, roue/matière) = {vec("0")}', 'D.3 : hypothèse de RSG') + fbloc(f'{vec("V")}(I, roue/bâti) = {vec("V")}(I, matière/bâti) = V<sub>x</sub> {vec("x")}', 'Composition des vitesses') + fbloc(f'{vec("V")}(I, roue/bâti) = {vec("V")}(O, roue/bâti) + {vec("IO")} ∧ {vec("Ω")}(roue/bâti) = R {vec("z")} ∧ ω {vec("y")} = −R ω {vec("x")}   ⇒   {cadre("V<sub>x</sub> = −R · ω<sub>roue/bâti</sub>")}', 'D.4') + fbloc(f'Im<sub>Vx</sub> = K<sub>cod</sub> · ω<sub>roue/bâti</sub> = −{fr("K<sub>cod</sub>", "R")} · V<sub>x</sub>', 'D.5 : image de la vitesse de défilement') + note('astuce', 'vérifie le signe : la matière avance selon +x et la roue posée dessus tourne en sens anti-horaire sur la figure ; avec y entrant, ω < 0. Donc −Rω > 0 : cohérent avec V<sub>x</sub> > 0.') + note('jury', 'D.3 demande une expression <b>vectorielle</b> : une égalité scalaire « V = Rω » ne rapporte pas les points.')},
   {'id': 'asservi', 'court': 'Schéma-bloc', 'titre': 'Le schéma-bloc fonctionnel de l’asservissement (D.6)',
    'chapo': 'Placer chaque composant, nommer chaque grandeur, fermer la boucle.',
    'html': '<div id="anD4"></div>' + etapes(['Entrée : consigne de vitesse Ω<sub>c</sub> (rad/s), puis <b>adaptateur</b> (rad/s → inc), indispensable pour comparer des grandeurs de même nature.', '<b>Comparateur</b> : ε = consigne − mesure (en inc).', '<b>Correcteur</b> (carte de commande) → ordre PWM.', '<b>Variateur</b> → tension u<sub>m</sub> (V) → <b>moteur</b> → Ω<sub>m</sub> → <b>réducteur</b> → Ω (rad/s), sortie.', 'Retour : <b>codeur incrémental</b> mesurant Ω, vers l’entrée − du comparateur.']) + '<div id="anD5"></div>' + note('jury', 'le sujet impose : consigne, sortie, comparateur, écart, correcteur et composants. Chaque élément oublié coûte des points ; les unités sur les flèches en font gagner.')},
@@ -174,6 +174,9 @@ MISSIONS = [
   'copie': 'Ω<sub>c</sub> → [adaptateur] → (+) ⊗ (−) → ε → [correcteur] → PWM → [variateur] → u<sub>m</sub> → [moteur] → [réducteur] → Ω<br>retour : Ω → [codeur incrémental] → (−)<br><span class="encadre">unités sur chaque flèche : rad/s, inc, V</span>'},
 ]
 
+# schéma affiché en tête de chaque question du TP : (animation, étape, légende)
+FIGURES = [(D_CODEUR, 2, 'Disque du codeur et signaux A et B'), (D_X4, 1, 'Signaux A et B sur trois fentes'), (D_RSG, 0, 'La roue codeuse roule sur la matière'), (D_RSG, 1, 'Vitesses au point de contact I'), (D_CODEUR, 1, 'Le codeur lié à la roue'), (D_BOUCLE, 1, 'Vitesse sans correction')]
+for _m, _f in zip(MISSIONS, FIGURES): _m["fig"] = _f
 TP = {'titre': 'TP — Partie D, question par question', 'sous': 'Codeur, roulement sans glissement et schéma-bloc : six questions où la rigueur vectorielle fait la note.',
       'intro': note('info', 'D.3 et D.4 sont très guidées : le sujet te dit quoi composer et quelle relation utiliser. Suis-le à la lettre et écris les vecteurs.'),
       'missions': MISSIONS, 'anims': {'mD1': D_CODEUR, 'mD2': D_X4, 'mD3': D_RSG, 'mD6': D_BLOC}}

@@ -56,7 +56,7 @@ B_DISQUE = r'''{W:960,H:540,phases:[
   const cx=280,cy=275,R=190; const n=ph===0?Math.floor(K.ease(p)*12)+1:12;
   for(let k=n;k>=1;k--){ const r=R*k/12; c.fillStyle=k%2?'#c7d2fe':'#e0e7ff'; c.beginPath(); c.arc(cx,cy,r,0,7); c.fill(); }
   c.strokeStyle='#4338ca'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke();
-  const kk=ph>=1?7:0; if(ph>=1){ const r1=R*(kk-1)/12, r2=R*kk/12; c.fillStyle='rgba(219,39,119,.75)'; c.beginPath(); c.arc(cx,cy,r2,0,7); c.arc(cx,cy,r1,0,7,true); c.fill(); D.cote(c,cx,cy,cx+r2*Math.cos(-.6),cy+r2*Math.sin(-.6),'r','#be185d'); D.pastille(c,'dr',cx+r2+18,cy+30,'#be185d',{s:13}); }
+  const kk=ph>=1?7:0; if(ph>=1){ const r1=R*(kk-1)/12, r2=R*kk/12; c.fillStyle='rgba(219,39,119,.75)'; c.beginPath(); c.arc(cx,cy,r2,0,7); c.arc(cx,cy,r1,2*Math.PI,0,true); c.fill(); D.cote(c,cx,cy,cx+r2*Math.cos(-.6),cy+r2*Math.sin(-.6),'r','#be185d'); D.pastille(c,'dr',cx+r2+18,cy+30,'#be185d',{s:13}); }
   c.fillStyle='#1e293b'; c.beginPath(); c.arc(cx,cy,5,0,7); c.fill();
   D.cote(c,cx,cy+R+26,cx+R,cy+R+26,'R_4','#475569');
   const fx=520; const L=[['dm = μ_4 · 2πr · dr',1],['dJ = r² dm = 2πμ_4 r³ dr',2],['J = 2πμ_4 ∫₀^{R4} r³ dr = πμ_4 R_4⁴/2',3],['m_4 = μ_4 π R_4²  ⇒  J_scie = m_4R_4²/2',4]];
@@ -221,6 +221,9 @@ MISSIONS = [
   'copie': 'On isole {3+4} ; statique ; liaisons parfaites. PFS projeté sur z : 2·p·S − 400 − 100 = 0 ⇒ S<sub>min</sub> = 625 mm², D<sub>min</sub> ≈ 28,2 mm.<br>Ø32 : 2 × 0,4 × π·32²/4 ≈ 643 N ≥ 500 N.<br><span class="encadre">2 vérins CP96 Ø32, course 320 mm</span>'},
 ]
 
+# schéma affiché en tête de chaque question du TP : (animation, étape, légende)
+FIGURES = [(B_SYM, 0, 'La scie dans le repère (G4 ; x, y, z)'), (B_DISQUE, 1, 'Une couronne de rayon r et d’épaisseur dr'), (B_CHAINE, 1, 'Entraînement de la scie'), (B_CHAINE, 3, 'Entraînement de la scie'), (B_CHAINE, 2, 'Rapport de transmission'), (B_JEQ, 1, 'Les inerties en présence'), (B_CHAINE, 3, 'Actions extérieures à Σ'), (B_CHAINE, 1, 'Liaisons et courroie supposées parfaites'), (B_TEC, 2, 'Loi de vitesse exigée'), (B_VERIN, 2, 'Deux vérins en parallèle')]
+for _m, _f in zip(MISSIONS, FIGURES): _m["fig"] = _f
 TP = {'titre': 'TP — Partie B, question par question', 'sous': 'Matrice d’inertie, intégrale, énergie cinétique, TEC et vérins : les dix questions avec les vraies données.',
       'intro': note('info', 'les questions B.3 à B.8 sont courtes et très guidées : le jury les classe parmi les mieux traitées. Ne les saute jamais.'),
       'missions': MISSIONS, 'anims': {'mB1': B_SYM, 'mB2': B_DISQUE, 'mB6': B_JEQ, 'mB9': B_TEC, 'mB10': B_VERIN}}

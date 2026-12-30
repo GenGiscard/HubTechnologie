@@ -27,12 +27,12 @@ E_CENTRAGE = r'''{W:960,H:540,phases:[
   c.fillStyle='#fbcfe8'; c.strokeStyle='#be185d'; c.lineWidth=2.5; c.fillRect(x0,90,60,360); c.strokeRect(x0,90,60,360); c.fillStyle='#fff'; c.fillRect(x0,cy-56,60,112); c.strokeRect(x0,cy-56,60,112);
   D.t(c,'porte-scie (3)',x0+30,72,{s:14,c:'#be185d',w:800});
   // moteur (corps + bride + centrage)
-  const xm=x0-12-dx; c.fillStyle='#16a34a'; D.boite(c,xm-300,cy-110,240,220,18); c.fill(); for(let k=0;k<9;k++){ c.strokeStyle='#15803d'; c.lineWidth=3; c.beginPath(); c.moveTo(xm-290+k*26,cy-104); c.lineTo(xm-290+k*26,cy+104); c.stroke(); }
+  const xm=x0+12-dx; c.fillStyle='#16a34a'; D.boite(c,xm-300,cy-110,240,220,18); c.fill(); for(let k=0;k<9;k++){ c.strokeStyle='#15803d'; c.lineWidth=3; c.beginPath(); c.moveTo(xm-290+k*26,cy-104); c.lineTo(xm-290+k*26,cy+104); c.stroke(); }
   c.fillStyle='#86efac'; c.strokeStyle='#15803d'; c.lineWidth=2; c.fillRect(xm-60,cy-160,48,320); c.strokeRect(xm-60,cy-160,48,320);
   c.fillStyle=ph>=2?'#fde047':'#bbf7d0'; c.fillRect(xm-12,cy-55,12+(ph>=2?0:0),110); c.strokeRect(xm-12,cy-55,12,110);
-  c.fillStyle='#475569'; c.fillRect(xm,cy-12,140,24); D.t(c,'arbre moteur',xm+180,cy-26,{s:13,c:'#475569',w:800});
+  c.fillStyle='#475569'; c.fillRect(xm,cy-12,140,24); D.t(c,'arbre moteur',xm+192,cy-10,{s:13,c:'#475569',w:800});
   if(ph>=1){ c.fillStyle='rgba(219,39,119,.25)'; c.fillRect(x0-4,90,8,cy-56-90); c.fillRect(x0-4,cy+56,8,450-cy-56); D.pastille(c,'A : appui-plan prépondérant',x0+150,130,'#db2777',{s:14}); }
-  if(ph>=2){ D.pastille(c,'B : centrage court Ø110 j6',x0+150,cy+90,'#ca8a04',{s:14}); D.cote(c,xm-12,cy-80,xm,cy-80,'T','#ca8a04',0); D.cote(c,xm-30,cy-55,xm-30,cy+55,'N = Ø110','#ca8a04',0); }
+  if(ph>=2){ D.pastille(c,'B : centrage court Ø110 j6',x0+190,cy+36,'#ca8a04',{s:14}); D.tm(c,'T',xm-6,cy-74,{s:18,c:'#ca8a04'}); D.cote(c,xm-82,cy-55,xm-82,cy+55,'','#ca8a04',0); D.pastille(c,'N = Ø110',xm-150,cy,'#ca8a04',{s:14}); }
   if(ph>=3){ D.carte(c,560,330,370,100,'#db2777',{f:'#fdf2f8',actif:ph===3}); D.tm(c,'L/D = 3,5/110 ≈ 0,032',745,365,{s:22,c:'#9d174d'}); D.t(c,'≪ 0,8 : centrage court',745,402,{s:16,c:'#9d174d',w:800}); }
   if(ph>=4){ [-1,1].forEach(s=>{ const y=cy+s*95; c.fillStyle='#334155'; c.fillRect(xm-70,y-6,200,12); c.fillStyle='#1e293b'; c.fillRect(xm-80,y-14,14,28); c.fillRect(x0+60,y-12,16,24); }); D.pastille(c,'4 × H M8-60',x0-200,cy+150,'#334155',{s:14}); }
  }}'''
@@ -47,7 +47,7 @@ E_PROCEDES = r'''{W:960,H:540,phases:[
   if(ph<=1){ const k=ph===1?K.ease(p):0; const P=[[180,150,280,24],[180,174,24,220],[436,174,24,220],[180,394,280,24]]; P.forEach(([x,y,w,h],i)=>{ const ox=(i-1.5)*60*(1-k), oy=(i%2?1:-1)*40*(1-k); c.fillStyle='#cbd5e1'; c.strokeStyle='#475569'; c.lineWidth=2; c.fillRect(x+ox,y+oy,w,h); c.strokeRect(x+ox,y+oy,w,h); });
    if(ph===1&&p>.5){ const q=(p-.5)*2; c.strokeStyle='#f59e0b'; c.lineWidth=6; c.lineCap='round'; [[204,174,204,174+220*q],[436,174,436,174+220*q]].forEach(([a,b,c2,d])=>{ c.beginPath(); c.moveTo(a,b); c.lineTo(c2,d); c.stroke(); }); D.halo(c,204,174+220*q,30,'rgba(253,224,71,.6)'); c.lineCap='butt'; }
    const crit=[['petite série : 6 postes',0],['plats d’acier allié ≥ 10 mm',0],['géométrie de tôles planes',0],['rigidité et coût d’outillage nul',0]]; crit.forEach(([s],i)=>{ D.carte(c,560,110+i*80,360,60,'#db2777',{f:'#fdf2f8',al:K.ease(ph===0?p*4-i:1)}); c.globalAlpha=K.ease(ph===0?p*4-i:1); D.t(c,s,740,140+i*80,{s:16,c:'#9d174d',w:800}); c.globalAlpha=1; });
-   D.pastille(c,ph===1?'découpe puis soudage MAG':'ensemble mécanosoudé',320,90,'#be185d',{s:15}); }
+   D.pastille(c,ph===1?'découpe puis soudage MAG':'plats d’acier à assembler',320,90,'#be185d',{s:15}); }
   if(ph===2){ c.fillStyle='#e2e8f0'; c.fillRect(120,300,520,90); c.strokeStyle='#475569'; c.lineWidth=2; c.strokeRect(120,300,520,90); const xf=140+((T*120)%480); c.fillStyle='rgba(219,39,119,.25)'; c.fillRect(120,296,xf-120,6);
    c.save(); c.translate(xf,250); c.fillStyle='#64748b'; c.fillRect(-14,-140,28,110); c.save(); c.scale(1,.3); c.rotate(T*12); for(let k=0;k<6;k++){ c.rotate(Math.PI/3); c.fillStyle=k%2?'#94a3b8':'#cbd5e1'; c.fillRect(0,-12,70,24); } c.restore(); c.restore(); D.pastille(c,'fraise à surfacer → surface A',380,450,'#db2777',{s:15}); }
   if(ph===3){ c.fillStyle='#e2e8f0'; c.fillRect(200,150,400,260); c.strokeStyle='#475569'; c.lineWidth=2; c.strokeRect(200,150,400,260); c.fillStyle='#fff'; c.fillRect(350,150,100,260); c.strokeRect(350,150,100,260);
@@ -104,15 +104,15 @@ E_LOC = r'''{W:960,H:540,phases:[
   c.fillStyle='#fbcfe8'; c.beginPath(); c.arc(cx,cy,R+60,0,7); c.fill(); c.strokeStyle='#be185d'; c.lineWidth=2; c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.arc(cx,cy,72,0,7); c.fill(); c.stroke();
   for(let k=0;k<4;k++){ const a=Math.PI/4+k*Math.PI/2; const x=cx+R*Math.cos(a)+Math.sin(T+k)*2.5, y=cy+R*Math.sin(a)+Math.cos(T*1.2+k)*2.5; c.fillStyle='#fff'; c.beginPath(); c.arc(cx+R*Math.cos(a),cy+R*Math.sin(a),20,0,7); c.fill(); c.strokeStyle='#be185d'; c.stroke(); if(ph>=0){ c.fillStyle='#0f172a'; c.beginPath(); c.arc(x,y,4,0,7); c.fill(); } }
   if(ph>=1) D.pastille(c,'A : plan de la face (primaire)',cx,40,'#db2777',{s:14});
-  if(ph>=2){ c.strokeStyle='#0f172a'; c.lineWidth=1.5; c.setLineDash([8,4,2,4]); c.beginPath(); c.moveTo(cx-R-80,cy); c.lineTo(cx+R+80,cy); c.moveTo(cx,cy-R-80); c.lineTo(cx,cy+R+80); c.stroke(); c.setLineDash([]); c.fillStyle='#0f172a'; c.beginPath(); c.arc(cx,cy,5,0,7); c.fill(); D.pastille(c,'B : DROITE-B (secondaire)',cx+150,cy+26,'#0f172a',{s:13}); }
+  if(ph>=2){ c.strokeStyle='#0f172a'; c.lineWidth=1.5; c.setLineDash([8,4,2,4]); c.beginPath(); c.moveTo(cx-R-80,cy); c.lineTo(cx+R+80,cy); c.moveTo(cx,cy-R-80); c.lineTo(cx,cy+R+80); c.stroke(); c.setLineDash([]); c.fillStyle='#0f172a'; c.beginPath(); c.arc(cx,cy,5,0,7); c.fill(); D.pastille(c,'B : DROITE-B (secondaire)',cx-135,cy+22,'#0f172a',{s:13}); }
   if(ph>=3){ const k=ph===3?K.ease(p):1; c.strokeStyle='#2563eb'; c.lineWidth=1.5; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke(); c.setLineDash([]);
    for(let j=0;j<4;j++){ const a=Math.PI/4+j*Math.PI/2; c.strokeStyle='#2563eb'; c.lineWidth=2.5; c.beginPath(); c.arc(cx+R*Math.cos(a),cy+R*Math.sin(a),9*k,0,7); c.stroke(); } D.cote(c,cx,cy,cx+R*Math.cos(Math.PI/4),cy+R*Math.sin(Math.PI/4),'R65','#2563eb'); }
-  if(ph>=4){ c.strokeStyle='#ea580c'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,110,0,Math.PI/4); c.stroke(); D.t(c,'45°',cx+122,cy+30,{s:16,c:'#ea580c',w:900}); }
+  if(ph>=4){ c.strokeStyle='#ea580c'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,110,0,Math.PI/4); c.stroke(); D.t(c,'45°',cx+134,cy+34,{s:16,c:'#ea580c',w:900}); }
   // cartouche
   D.carte(c,640,120,290,300,'#db2777',{f:'#fff'}); D.t(c,'4 × Ø9 H13',785,150,{s:18,c:'#0f172a',w:800});
   c.strokeStyle='#0f172a'; c.lineWidth=2; c.strokeRect(670,175,230,46); [710,790,845].forEach(x=>{ c.beginPath(); c.moveTo(x,175); c.lineTo(x,221); c.stroke(); }); c.beginPath(); c.arc(690,198,10,0,7); c.stroke(); c.beginPath(); c.moveTo(690,184); c.lineTo(690,212); c.moveTo(676,198); c.lineTo(704,198); c.stroke();
   D.t(c,'Ø0,1',750,198,{s:16,c:'#0f172a',w:800}); D.t(c,'A',817,198,{s:16,c:'#0f172a',w:800}); D.t(c,'B',872,198,{s:16,c:'#0f172a',w:800});
-  const lig=[['localisation (position)',0],['groupe de 4 éléments',0],['références : système A puis B',1],['zone composée : 4 cylindres',3]]; lig.forEach(([s,k],i)=>{ if(ph>=k) D.t(c,'• '+s,665,260+i*36,{s:15,c:'#334155',a:'left',w:700}); });
+  const lig=[['localisation (position)',0],['groupe de 4 éléments',0],['références : système A puis B',1],['zone composée : 4 cylindres',3]]; lig.forEach(([s,k],i)=>{ if(ph>=k&&!c.FIG) D.t(c,'• '+s,665,260+i*36,{s:15,c:'#334155',a:'left',w:700}); });
  }}'''
 
 HERO = r'''(c,T)=>{ const D=K.D; D.fond(c,'#500724','#831843'); const cx=230,cy=200,R=110; c.fillStyle='#fbcfe8'; c.beginPath(); c.arc(cx,cy,R+40,0,7); c.fill(); c.fillStyle='#831843'; c.beginPath(); c.arc(cx,cy,48,0,7); c.fill();
@@ -203,6 +203,9 @@ MISSIONS = [
   'copie': 'Localisation — position — groupe de 4 axes — références multiples en <span class="souligne">système</span> : A (primaire) puis B (secondaire, ⊥ A)<br><span class="encadre">zone composée : 4 cylindres Ø0,1 à 90° sur R65, ⊥ PLAN-A, centrés sur DROITE-B, calés à 45°</span>'},
 ]
 
+# schéma affiché en tête de chaque question du TP : (animation, étape, légende)
+FIGURES = [(E_CENTRAGE, 2, 'Montage du moteur sur le porte-scie'), (E_PROCEDES, 0, 'Les plats du porte-scie'), (E_LOC, 0, 'Surfaces A, B et les quatre trous'), (E_PLAN, 0, 'Surface réelle, très agrandie'), (E_PERP, 0, 'Surface A et axe réel du cylindre B'), (E_LOC, 0, 'Les quatre trous Ø9 H13')]
+for _m, _f in zip(MISSIONS, FIGURES): _m["fig"] = _f
 TP = {'titre': 'TP — Partie E, question par question', 'sous': 'Centrage, procédés et les trois documents réponses : la partie la mieux réussie, à rendre parfaite.',
       'intro': note('jury', 'les documents réponses sont à rendre « même non complétés ». Remplis-les toujours : chaque case cochée juste rapporte.'),
       'missions': MISSIONS, 'anims': {'mE1': E_CENTRAGE, 'mE2': E_PROCEDES, 'mE4': E_PLAN, 'mE5': E_PERP, 'mE6': E_LOC}}

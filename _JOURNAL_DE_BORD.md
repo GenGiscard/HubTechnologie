@@ -16,6 +16,14 @@
 
 
 
+## Ponts 5e, SI et CAPET : nouvelle version (30/12/2026)
+- Ponts 5e : cours enrichi (énigme, haubans, portées, simulateur de chantier, exercices corrigés). Ajouts dans `_outils/cours_anim/ponts_plus.*`.
+- SI : 14 cours de mécanique reconstruits (`_outils/si/build_si.py`, contenus dans `data/`, animations dans `scenes/`).
+- SI : 14 sujets, bac et BTS modernisés (`moderniser_sujets.js`, `retouches_si.py`), réponses toutes vérifiables ; TP au même thème (`moderniser_tp.py`). Statique (cours, TP, sujet, évaluation) sans trigonométrie ni projections.
+- BTS galet, B3 : correction du corrigé (tolérance ±0,03).
+- CAPET 2026 : chaque question des TP et de l'épreuve blanche a son schéma ou son tableau (liste `FIGURES` dans chaque `seq_*.py`, moteur `K.fig`).
+- CAPET : sens de la roue codeuse (2026, D) et de la rentrée du vérin (2025, C) corrigés, étiquettes et couronnes redessinées.
+
 ## Comment ça marche ? — refonte complète (17/12/2026)
 
 - Portail : Mathématiques, Bac Pro MFER, Entraînement quotidien et Comment ça marche regroupés dans l’onglet

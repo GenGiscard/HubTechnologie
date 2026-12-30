@@ -45,7 +45,7 @@ E_VERIN = r'''{W:960,H:540,phases:[
   if(ph>=1){ c.fillStyle='rgba(56,189,248,.35)'; c.fillRect(xp+20,y+6,x+L-xp-26,h-12); for(let i=0;i<4;i++) D.fl(c,xp+90,y+22+i*26,xp+26,y+22+i*26,'#0284c7',2.2,9); }
   c.fillStyle='#64748b'; c.fillRect(xp,y+6,20,h-12); c.fillStyle='#94a3b8'; c.fillRect(xp+20,y+h/2-14,L+80-(xp-x),28); D.t(c,'tige Ø10',x+L+40,y+h/2-30,{s:13,c:'#475569',w:800}); D.t(c,'piston Ø25',xp+10,y-16,{s:13,c:'#475569',w:800});
   if(ph>=1) D.force(c,xp-10,y+h/2,xp-90,y+h/2,'#2563eb',6,'rentrée',{oy:-24});
-  if(ph>=2){ const cx=230,cy=420; c.fillStyle='rgba(56,189,248,.4)'; c.beginPath(); c.arc(cx,cy,62,0,7); c.arc(cx,cy,25,0,7,true); c.fill(); c.strokeStyle='#0284c7'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,62,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,25,0,7); c.stroke(); D.t(c,'section annulaire',cx+150,cy,{s:14,c:'#0369a1',w:800}); }
+  if(ph>=2){ const cx=230,cy=420; c.fillStyle='rgba(56,189,248,.4)'; c.beginPath(); c.arc(cx,cy,62,0,7); c.arc(cx,cy,25,2*Math.PI,0,true); c.fill(); c.strokeStyle='#0284c7'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,62,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,25,0,7); c.stroke(); D.t(c,'section annulaire',cx+150,cy,{s:14,c:'#0369a1',w:800}); }
   const box=(yy,s,col,on)=>{ D.carte(c,560,yy,370,64,col,{f:'#fff',actif:on}); D.tm(c,s,745,yy+32,{s:18,c:col}); };
   box(60,'E_nécessaire = 7,4 / 0,036 ≈ 205 N','#db2777',ph===0);
   if(ph>=2) box(150,'E_possible = 0,8·p·π(D² − d²)/4 ≈ 198 N','#0284c7',ph===2);

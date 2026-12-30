@@ -221,6 +221,10 @@ footer.pied{text-align:center;font-size:12.5px;color:var(--gris);padding:26px}
 }
 @media print{.top,.anim .barre-a,.sommaire{display:none}.bloc,.mission{box-shadow:none;break-inside:avoid}}
 
+.fig{border-radius:16px;overflow:hidden;border:1px solid var(--ligne);background:#fff;margin:12px 0 14px;box-shadow:0 14px 30px -24px rgba(15,23,42,.5)}
+.fig canvas{display:block;width:100%;height:auto}
+.fig .leg{font-size:13px;font-weight:600;color:#64748b;padding:7px 14px;border-top:1px solid var(--ligne);background:#f8fafc}
+
 :root{--c:#ea580c;--cf:#9a3412;--cs:#ffedd5}</style>
 </head>
 <body>
@@ -345,6 +349,15 @@ K.anim=(hote,cfg)=>{
  maj(); dessine(); raf=requestAnimationFrame(boucle);
  return {aller,el};
 };
+
+/* ---------- figure de schéma (une étape d'animation, figée en fin de phase) ---------- */
+K.fig=(hote,cfg,ph,o={})=>{ const el=typeof hote==='string'?document.getElementById(hote):hote; if(!el) return;
+ const W=cfg.W||960, H=cfg.H||540; el.classList.add('fig'); el.innerHTML=`<canvas></canvas>${o.leg?`<div class="leg">${o.leg}</div>`:''}`;
+ const cv=el.querySelector('canvas'), c=K.canvas(cv,W,H); c.FIG=true; let T=0, last=null, vis=false; const p=o.p??1;
+ const dessine=()=>{ c.save(); c.clearRect(0,0,W,H); cfg.draw(c,ph,p,T); c.restore(); };
+ function boucle(ts){ requestAnimationFrame(boucle); if(!vis){ last=null; return; } const dt=last===null?0:Math.min(.05,(ts-last)/1000); last=ts; T+=dt; dessine(); }
+ if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ vis=e[0].isIntersecting; },{threshold:.05}).observe(el); } else vis=true;
+ dessine(); requestAnimationFrame(boucle); };
 
 /* ---------- sommaire / progression de lecture du cours ---------- */
 K.sommaire=(cle)=>{ const liens=[...document.querySelectorAll('.sommaire a[href^="#"]')]; const vus=new Set(K.get(cle,[])); const barre=document.querySelector('.sommaire .barre i');
@@ -566,7 +579,7 @@ K.anim("anC2",{W:960,H:540,phases:[
  {t:"I_0 ≈ 1,02·10⁶ mm⁴ : 80 % de l’arbre plein avec seulement 56 % de sa matière.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
   const cx=260,cy=270,Re=170,Ri=113;
-  c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,0,7,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
+  c.fillStyle='#f59e0b'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,2*Math.PI,0,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2.5; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
   if(ph>=1){ const n=14; for(let k=0;k<n;k++){ const r=Ri+(Re-Ri)*(k+.5)/n; const a=(T*.6+k*.7)%(2*Math.PI); const w=(r/Re)**2; c.fillStyle=`rgba(124,45,18,${.25+.7*w})`; c.beginPath(); c.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),5,0,7); c.fill(); } D.pastille(c,'poids r² : l’extérieur domine',cx,cy+Re+34,'#9a3412',{s:14}); }
   c.fillStyle='#fff'; c.beginPath(); c.arc(cx,cy,4,0,7); c.fill(); D.cote(c,cx,cy,cx+Re*Math.cos(-.5),cy+Re*Math.sin(-.5),'R_e','#7c2d12'); D.cote(c,cx,cy,cx+Ri*Math.cos(2.4),cy+Ri*Math.sin(2.4),'R_i','#7c2d12');
   if(ph>=2){ D.carte(c,500,90,420,90,'#ea580c',{f:'#fff7ed'}); D.tm(c,'I_0 = π (D⁴ − d⁴) / 32',710,124,{s:24,c:'#9a3412'}); D.tm(c,'= π (60⁴ − 40⁴) / 32 mm⁴',710,158,{s:19,c:'#9a3412'}); }
@@ -598,7 +611,7 @@ K.anim("anC4",{W:960,H:540,phases:[
  {t:"τ_max = 106·10³ × 30 / 1,02·10⁶ ≈ 3,1 MPa ≪ 400 MPa : l’arbre ne risque rien.",d:5}],
  draw(c,ph,p,T){ const D=K.D; D.fond(c,'#ffffff','#fff7ed');
   const cx=300,cy=270,Re=180,Ri=120;
-  c.fillStyle='#fde68a'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,0,7,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
+  c.fillStyle='#fde68a'; c.beginPath(); c.arc(cx,cy,Re,0,7); c.arc(cx,cy,Ri,2*Math.PI,0,true); c.fill(); c.strokeStyle='#92400e'; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,Re,0,7); c.stroke(); c.beginPath(); c.arc(cx,cy,Ri,0,7); c.stroke();
   const k=K.ease(ph===0?p:1); for(let a=0;a<2*Math.PI;a+=Math.PI/6){ for(let r=Ri+12;r<=Re;r+=22){ const L=r/Re*46*k; const tx=-Math.sin(a+T*.2), ty=Math.cos(a+T*.2); const x=cx+r*Math.cos(a+T*.2), y=cy+r*Math.sin(a+T*.2); D.fl(c,x-tx*L/2,y-ty*L/2,x+tx*L/2,y+ty*L/2,'#dc2626',2,7); } }
   // profil τ(r)
   const ox=600, oy=450; D.fl(c,ox,oy,ox+300,oy,'#334155',2,10); D.tm(c,'r',ox+310,oy+18,{s:16}); D.fl(c,ox,oy,ox,oy-300,'#334155',2,10); D.tm(c,'τ',ox-16,oy-300,{s:18});
