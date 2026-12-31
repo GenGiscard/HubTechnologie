@@ -9,9 +9,10 @@ import gen26_pont as P, blanc
 from accueil import page_hub
 lis = lambda f: open(os.path.join(ICI, f), encoding='utf-8').read()
 CSS = P.CSS + lis('style.css'); JS = P.JS.replace('e[0].isIntersecting', 'e[e.length-1].isIntersecting'); MOT = lis('moteur.js') + lis('figs.js'); svg = P.svg
+FOR = '03_formules_capet3.html'
 HUB, S26, SBL = '00_prepa_capet3.html', '05_capet3_sujet_2026.html', '05_capet3_sujet_blanc.html'
 KS = ['0', 'a', 'b', 'c', 'd', 'e']; COUL = {'0': ('#0d9488', '#115e59', '#ccfbf1'), 'a': ('#2563eb', '#1e40af', '#dbeafe'), 'b': ('#7c3aed', '#5b21b6', '#ede9fe'), 'c': ('#db2777', '#9d174d', '#fce7f3'), 'd': ('#d97706', '#92400e', '#fef3c7'), 'e': ('#16a34a', '#166534', '#dcfce7'), 's': ('#4f46e5', '#312e81', '#e0e7ff')}
-cours = lambda k: f'01_cours_capet3_{k}.html'; tp = lambda k: f'02_tp_capet3_{k}.html'
+cours = lambda k: f'01_cours_capet3_{k}.html'; tp = lambda k: f'02_tp_capet3_{k}.html'; base = lambda k: f'01_bases_capet3_{k}.html'
 META = json.loads(subprocess.run(['node', '-e', "const fs=require('fs');global.R={};const o={};for(const k of ['0','a','b','c','d','e']){const C=new Function(fs.readFileSync(process.argv[1]+'/ch_'+k+'.js','utf8')+';return CH')();o[k]={titre:C.titre,sous:C.sous,mm:C.mm,lecons:C.lecons.map(l=>[l.id,l.t]),anims:C.lecons.map(l=>l.anim).filter(x=>typeof x==='string'),n:C.exos.length}}console.log(JSON.stringify(o))", ICI], capture_output=True, text=True, check=True).stdout)
 nom = lambda k: 'Départ' if k == '0' else 'Partie ' + k.upper()
 esc = html.escape
@@ -19,7 +20,7 @@ esc = html.escape
 def page(titre, coul, fil, h1, sous, corps, scripts, on, chips=()):
     c, cf, cs = coul
     li = lambda h, t, i, k: f'<a href="{h}" class="{"on" if k == on else ""}">{svg(i, 16)}<span>{t}</span></a>'
-    nav = li(HUB, 'Parcours', 'hub', 'hub') + (li(cours(on[1:]), 'Cours', 'cours', on if on[0] == 'c' else '') + li(tp(on[1:]), 'TP', 'tp', on if on[0] == 't' else '') if on[0] in 'ct' else '') + li(S26, 'Sujet 2026', 'eval', 's26') + li(SBL, 'Sujet blanc', 'horloge', 'sbl')
+    nav = li(HUB, 'Parcours', 'hub', 'hub') + (li(base(on[1:]), 'Bases', 'cours', on if on[0] == 'b' else '') + li(cours(on[1:]), 'Cours', 'cours', on if on[0] == 'c' else '') + li(tp(on[1:]), 'TP', 'tp', on if on[0] == 't' else '') if on[0] in 'bct' else '') + li(FOR, 'Formules', 'jeu', 'for') + li(S26, 'Sujet 2026', 'eval', 's26') + li(SBL, 'Sujet blanc', 'horloge', 'sbl')
     return f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{esc(titre)}</title>
 <style>{CSS}
@@ -32,18 +33,36 @@ def page(titre, coul, fil, h1, sous, corps, scripts, on, chips=()):
 '''
 ecrit = lambda f, t: open(os.path.join(OUT, f), 'w', encoding='utf-8').write(t)
 
+BASES = json.loads(subprocess.run(['node', '-e', "const fs=require('fs');global.R={};const o={};for(const k of ['0','a','b','c','d','e']){const B=new Function(fs.readFileSync(process.argv[1]+'/base_'+k+'.js','utf8')+';return B')();o[k]={titre:B.titre,n:B.notions.map(x=>[x.id,x.t]),lien:B.lien}}console.log(JSON.stringify(o))", ICI], capture_output=True, text=True, check=True).stdout)
+OU = {i: (k, t) for k in KS for i, t in BASES[k]['n']}
+for k in KS:
+    nb = BASES[k]
+    corps = f'''{P.note('astuce', 'aucune connaissance n’est demandée ici. Bouge les curseurs, lis l’exemple, puis réponds. Si tu bloques, le bouton « montre-moi » donne la réponse expliquée.')}
+<div class="bilan"><b>0</b><div class="barre"><i></i></div></div><div id="notions"></div>
+<div class="suite"><a class="btn s" href="{HUB}">Retour au parcours</a><a class="btn p" href="{cours(k)}">Passer au cours</a></div>'''
+    ecrit(base(k), page(f'Bases — {nb["titre"]}', COUL[k], f'{nom(k)} · Avant le cours', nb['titre'], 'On part de zéro, avec des exemples de tous les jours et des nombres simples.', corps, lis(f'base_{k}.js') + f';PREPA.bases(B,"c3:bases-{k}");', 'b'+k, [f'{len(nb["n"])} notions', 'Des curseurs à bouger', 'De toutes petites questions']))
 for i, k in enumerate(KS):
     M = META[k]; ch = lis(f'ch_{k}.js'); suiv = KS[i+1] if i+1 < len(KS) else None
     som = ''.join(f'<a href="#{a}"><span>{n+1}</span>{t}</a>' for n, (a, t) in enumerate(M['lecons']))
     bl = ''.join(f'<section class="bloc" id="{a}"><h2><span class="n">{n+1}</span>{t}</h2><div class="lz"></div></section>' for n, (a, t) in enumerate(M['lecons']))
     mm = '<div class="mm">' + ''.join(f'<div><b>{a}</b>{b}</div>' for a, b in M['mm']) + '</div>'
     an = '{' + ','.join(f'{a}:{P.anim(a)}' for a in dict.fromkeys(M['anims'])) + '}'
-    corps = f'''{mm}<div class="grille2"><aside class="sommaire"><h4>Leçons</h4>{som}<div class="barre"><i></i></div></aside><div>{bl}<div class="suite"><a class="btn s" href="{HUB}">Retour au parcours</a><a class="btn p" href="{tp(k)}">Passer au TP {svg("tp", 16)}</a></div></div></div>'''
+    corps = f'''{P.note('astuce', f'des mots te sont inconnus ? Commence par <a href="{base(k)}">les bases de cette partie</a>, sans aucun prérequis.')}{mm}<div class="grille2"><aside class="sommaire"><h4>Leçons</h4>{som}<div class="barre"><i></i></div></aside><div>{bl}<div class="suite"><a class="btn s" href="{HUB}">Retour au parcours</a><a class="btn p" href="{tp(k)}">Passer au TP {svg("tp", 16)}</a></div></div></div>'''
     ecrit(cours(k), page(f'Cours — {M["titre"]}', COUL[k], f'{nom(k)} · Cours', M['titre'], M['sous'], corps, ch + f';PREPA.cours(CH,{an});K.sommaire("c3:cours-{k}");', 'c'+k, [f'{len(M["lecons"])} leçons', 'Exemples déroulés ligne par ligne', 'Vérification immédiate']))
     corps = f'''{P.note('info', 'chaque exercice se fait trois fois, avec de nouveaux nombres : <b>guidé</b>, puis <b>avec indices</b>, puis <b>comme au concours</b>. Une étoile par niveau d’aide.')}
 <div class="bilan"><b>0</b><div class="barre"><i></i></div></div><div id="exos"></div>
 <div class="suite"><a class="btn s" href="{cours(k)}">Revoir le cours</a>{f'<a class="btn p" href="{S26}#partie-{k}">Faire la vraie partie {k.upper()} de 2026 {svg("eval", 16)}</a>' if k != '0' else f'<a class="btn p" href="{cours("a")}">Commencer la partie A</a>'}{f'<a class="btn s" href="{cours(suiv)}">Partie suivante</a>' if suiv and k != '0' else ''}</div>'''
-    ecrit(tp(k), page(f'TP — {M["titre"]}', COUL[k], f'{nom(k)} · TP', M['titre'], 'Des problèmes simples d’abord, puis de plus en plus proches du sujet.', corps, ch + f';PREPA.tp(CH,"c3:tp-{k}");', 't'+k, [f'{M["n"]} exercices', '3 niveaux d’aide', 'Nombres renouvelables']))
+    ecrit(tp(k), page(f'TP — {M["titre"]}', COUL[k], f'{nom(k)} · TP', M['titre'], 'Des problèmes simples d’abord, puis de plus en plus proches du sujet.', corps, ch + ';CH.avant=' + json.dumps({e: [[f'{base(OU[x][0])}#{x}', OU[x][1]] for x in L] for e, L in BASES[k]['lien'].items()}, ensure_ascii=False) + f';PREPA.tp(CH,"c3:tp-{k}");', 't'+k, [f'{M["n"]} exercices', '3 niveaux d’aide', 'Nombres renouvelables']))
+
+corps = f'''<div class="fst"><div><b id="fSues"></b>sues par cœur</div><div><b id="fVues"></b>commencées</div><div><b id="fDues"></b>à revoir</div><div><b id="fSerie"></b>d’affilée</div></div><div class="fbarre"><i id="fBar"></i></div>
+<div class="fong"><button>Séance du jour</button><button>Chanson</button><button>Jeu</button><button>Quelle formule ?</button><button>Toutes</button></div>
+<section class="fpan"><div id="seance"></div></section>
+<section class="fpan"><div class="rapz"><div id="paroles"></div><div><div id="grande"></div><div class="rco"><button class="btn p" id="play">Lancer la chanson</button><label><input type="checkbox" id="voix" checked>Voix</label><label><input type="checkbox" id="vite">Plus rapide</label><label><input type="checkbox" id="cache">Cacher la formule (dis-la, puis touche pour vérifier)</label></div></div></div>{P.note('astuce', 'touche le titre d’un couplet pour le répéter en boucle. Chante avec, puis cache la formule, puis coupe la voix.')}</section>
+<section class="fpan"><div class="jh"><span>Points <b id="pts">0</b></span><span>Vies <b id="vies">3</b></span><span>Record <b id="rec">0</b></span><label><input type="checkbox" id="tout"> Toutes les formules</label></div><div id="ciel"><div class="goutte" style="top:30%">Une situation tombe. Touche la bonne formule avant le sol.</div></div><button class="btn p" id="go">Jouer</button><div id="tirs"></div><p id="expl"></p></section>
+<section class="fpan"><h2 class="h2f" style="font-size:22px;font-weight:900;margin:0 0 4px">Qu’est-ce que je cherche ?</h2><p style="margin:0 0 14px">Lis la question, repère l’unité attendue, choisis la famille.</p><div id="groupes"></div><div id="cands"></div><h2 style="font-size:22px;font-weight:900;margin:28px 0 0">À toi de choisir</h2><div id="defi"></div></section>
+<section class="fpan" id="pTout"><button class="btn s" id="imp">Imprimer la fiche</button><div id="toutes"></div></section>'''
+NF = int(subprocess.run(['node', '-e', "console.log(new Function(require('fs').readFileSync(process.argv[1],'utf8')+';return FO.length')())", os.path.join(ICI, 'formules_data.js')], capture_output=True, text=True, check=True).stdout)
+ecrit(FOR, page('Les formules par cœur — 3e concours', COUL['c'], 'À faire tous les jours', 'Les formules par cœur', 'Les retenir, et surtout savoir laquelle choisir.', corps, lis('formules_data.js') + lis('formules.js'), 'for', [f'{NF} formules', 'Une astuce pour chacune', 'Dix minutes par jour']))
 
 # ---------- sujets ----------
 def quest(idq, no, titre, pts, enonce, don, fig, corr, bar, ctl, cl='mx'):
@@ -93,5 +112,5 @@ for no, t, typ, qs in blanc.PARTIES:
 js = MXJS + ''.join(f'PREPA.figure(document.getElementById("{i}"),{{W:960,H:{h},draw(c,v,T){{{code}}}}},{{}});' for i, (code, h) in figs.items()) + 'PREPA.sujet("c3:blanc",14400);'
 obl = sum(q[2] for p in blanc.PARTIES if p[2] == 'obligatoire' for q in p[3])
 ecrit(SBL, page('Sujet blanc 4 h — 3e concours', COUL['s'], 'Sujet blanc original · 4 h', 'Axe vertical d’un robot de palettisation', 'Un nouveau support, jamais vu, pour vérifier que tu sais refaire tout seul.', corps, js, 'sbl', ['4 heures', f'{nb} questions, dont 4 au choix', 'Note calculée sur 20']))
-page_hub(ecrit, page, META, KS, COUL, cours, tp, S26, SBL, HUB, nom, svg, P.note, n26)
+page_hub(ecrit, page, META, BASES, base, KS, COUL, cours, tp, S26, SBL, FOR, NF, HUB, nom, svg, P.note, n26)
 print('ok', n26, 'questions 2026,', nb, 'questions blanc, obligatoire', obl, 'pts')
