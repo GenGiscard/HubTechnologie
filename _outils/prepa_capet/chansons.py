@@ -411,3 +411,14 @@ Je mesure, je compare, je corrige, c'est réglé !
 [Outro]
 Bip, bip, bip, c'est réglé'''),
 ]
+# pistes générées dans Suno (deux versions par chanson)
+LIENS = {
+'force': ['dd5810d2-ceb9-401e-b501-9a6885e98984', '33f44138-0b45-4b2c-9371-65e657e36c44'],
+'tours': ['01e68456-150e-409d-88ab-61988cb8793d', '50db880e-13bf-4799-b395-9cb438a29350'],
+'rendement': ['a1a1ee4a-a2d1-4efe-b655-72572e4e1265', '06562eb2-beb1-4f56-9501-a8156f82a2db'],
+'inertie': ['3311e3c3-f9b4-497e-b2f2-1128ea52e113', 'abfe96b8-3f36-485c-9432-eefd44c13558'],
+'verin': ['332d10d8-60e7-4add-8122-64cef44a62a1', '196b7141-31d7-4cc1-a113-e9773fc830ac'],
+'limite': ['0256eff8-3814-41b8-b041-1f77378699bf', '6e82acdd-5db1-4b07-8490-dc3bc5f006c4'],
+'poutre': ['09401c3a-ea58-4f34-bc77-13cc7a0f8407', '1df35423-c284-4ef6-a387-076bee0888f2'],
+'codeur': ['dfafcf53-ddea-4fad-85a0-3340e02cdf81', 'ef6dd5a5-d0ae-4bec-99b1-629fbc827584'],
+}
