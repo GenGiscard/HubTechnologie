@@ -2569,3 +2569,4 @@ Tableau d'ancrage complet : `00_programme_technologie.html`.
 - Générateur : `python3 _outils/prepa_capet/gen.py` (contenus `ch_*.js`, `blanc.py` ; réutilise animations et questions de `_outils/capet26`).
 - 2026-12-31 (suite) : `01_bases_capet3_*.html` (41 notions de zéro, curseurs et petites questions, contenus `base_*.js`, reliées aux exercices des TP) et `03_formules_capet3.html` (36 formules : révision espacée, chanson, jeu, choix de la formule ; `formules_data.js`, `formules.js`).
 - 2027-01-02 : `03_chansons_capet3.html`, 8 chansons à générer dans Suno (36 formules ; textes et styles dans `_outils/prepa_capet/chansons.py`).
+- 2027-01-02 : chansons « une idée à la fois » (17, deux versions chacune) : `03_chansons_statique_rdm.html`, `03_chansons_gps.html` (élèves) et `03_chansons_capet3.html` ; liens dans `_outils/chansons/sons.py`, pages par `_outils/chansons/gen.py`.
